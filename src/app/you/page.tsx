@@ -44,6 +44,7 @@ import { loadGrowth } from "@/lib/growth-server";
 import { MonthDoneCard } from "@/components/task-style/MonthDoneCard";
 import { loadMomentum, settleMomentum } from "@/lib/momentum-server";
 import { loadLevel } from "@/lib/level-server";
+import { picksKeyOf } from "@/lib/picks-seen";
 import { loadEmblemPicks } from "@/lib/skill-effects";
 import { loadWallet } from "@/lib/credits-server";
 import { MomentsPull } from "@/components/today/MomentumCard";
@@ -108,7 +109,7 @@ export default async function YouSheetPage() {
   const settled = await settleMomentum(userId, today, { now, collect: true });
   // One wave: the sheet (cached) and the Full day's reads (Today's cached board and its streak; a failure reads as none).
   // The rest load beside it, each a failed read of its own: the month's done tasks (the card reads them again), the
-  // days with the skill points, the free emblems left to pick, and the avatar's targets.
+  // days with the skill points, the gifts left to pick, and the avatar's targets.
   const monthRead = loadMonthDoneCore(userId, monthKeyOf(today)).catch(() => null);
   const momentumRead = loadMomentum(userId, today, { now, collect: true }).catch(() => null);
   const picksRead = loadLevel(userId)
@@ -138,6 +139,7 @@ export default async function YouSheetPage() {
   const momentum = await momentumRead;
   const live = momentum?.live ? momentum : null;
   const picks = await picksRead;
+  const offersSeen = picksKeyOf({ perks: (live?.perkOffer.length ?? 0) > 0, points: live?.points.total ?? 0, gifts: (picks?.offer.length ?? 0) > 0, level: s.levelView.level });
   const avatar = await avatarRead;
   const skills = await skillsRead;
   const wallet = await walletRead;
@@ -163,7 +165,7 @@ export default async function YouSheetPage() {
       <MomentsPull when={settled.wrote} />
       <div className="you-sheet">
         <CharacterHero level={s.levelView} title={s.title} epithet={s.epithet} transcendent={s.transcendent} distance={s.distance} tracks={s.life.edges}>
-          <YouOffers points={live?.points.left ?? 0} perks={live?.perkOffer ?? []} picks={picks?.left ?? 0} emblems={picks?.offer ?? []} {...OFFER_ACTIONS} />
+          <YouOffers points={live?.points.left ?? 0} perks={live?.perkOffer ?? []} picks={picks?.left ?? 0} emblems={picks?.offer ?? []} gift={picks?.level} seen={offersSeen} {...OFFER_ACTIONS} />
         </CharacterHero>
         <div className="you-col">
           <GoalNow view={goal} />

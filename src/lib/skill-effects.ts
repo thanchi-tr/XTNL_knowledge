@@ -25,12 +25,15 @@ import {
   NEUTRAL_MODIFIERS,
   type ActiveModifiers,
 } from "./skill-gates";
-import { emblemOffer, freeCodesOf, picksLeft, type HeldRow } from "./free-emblems";
+import { freeCodesOf, picksLeft, type HeldRow } from "./free-emblems";
 import { picksOf } from "./level";
+import { giftLevel, giftOffer } from "./level-gift";
+import { giftGround, readGifts } from "./level-gift-server";
+import { readCollectFacts } from "./collect-server";
 import type { EmblemOffer } from "./reward-types";
 import { resolveResonance, foldSetGrants, type LoadoutResonance } from "./loadout-sets";
 import { loadAugments, computeRate, type CapitalRate } from "./capital";
-import { weekStartOf } from "./life-day";
+import { todayKey, weekStartOf } from "./life-day";
 import { fieldBreadth } from "./xp";
 import type { OwnedAugment } from "./augments";
 import { loadLifeTracks } from "./life-tracks-server";
@@ -478,12 +481,19 @@ export function loadProgressionFresh(userId: string, now: Date = new Date()): Pr
   return loadProgressionUncached(userId, now);
 }
 
-/** The free emblem to choose now: how many picks are left and the three on offer (none without a pick). For Now and You. */
-export async function loadEmblemPicks(userId: string, level: number): Promise<{ left: number; offer: EmblemOffer[] }> {
-  if (picksOf(level) === 0) return { left: 0, offer: [] };
-  const held = await loadProgression(userId);
-  const left = picksLeft(level, held);
-  return { left, offer: left > 0 ? emblemOffer(held) : [] };
+/**
+ * The gift to choose now (level-gift.ts): how many are left, the level the next one is for, and what is on offer. `offer` has
+ * something in it exactly when something to pick waits: none without a pick, and none while there is nothing to give yet. For
+ * Now, You and Emblems.
+ */
+export async function loadEmblemPicks(userId: string, level: number, now: Date = new Date()): Promise<{ left: number; offer: EmblemOffer[]; level: number }> {
+  if (picksOf(level) === 0) return { left: 0, offer: [], level: 0 };
+  const [held, gifts] = await Promise.all([loadProgression(userId), readGifts(userId)]);
+  const left = picksLeft(level, { freeCodes: held.freeCodes, gifts: gifts.length });
+  if (left === 0) return { left, offer: [], level: 0 };
+  const today = todayKey(now);
+  const ground = await giftGround(prisma, userId, today, await readCollectFacts(userId, today), held);
+  return { left, offer: giftOffer(ground), level: giftLevel(ground) };
 }
 
 /** Modifiers alone — the hot path for the review engine. */

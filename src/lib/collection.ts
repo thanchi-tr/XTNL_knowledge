@@ -7,6 +7,8 @@
  *   findState(…)                     what the next chest can hold (finds.ts draws from it)
  *   claimable(…)                     what is won by doing and not written yet; keepsakeDraft(…) its one moment
  *   lookOf(won) · boostDue(…)        the chest in use; the boosts to pay
+ *   stepsDue(…) · stepShow(…)        the objects that paid steps of a goal still bring; one of them as its screen draws it
+ *   wishAt(won, day) · wishTopics(…)  the shelf picked for a chest's object (the Scout perk); the shelves it can be picked from
  *   showOf · chestShow               a find as a screen draws it
  *   collectView · collectionView     the part Now, the chest and You read, and the whole page
  *
@@ -21,15 +23,16 @@ import type {
   ChestShow, ChoiceShow, Claim, CollectFacts, CollectView, CollectionView, DayDeeds, Find, FindKind, FindShow, Finish, FreshView, MarkId, MarkView, MonthView, ObjectId, PieceView, ShelfView, Tally, TopicChoices, TopicId, TreatView, WoodId, WoodView,
 } from "./collection-types";
 import { weekAt, type DaysInput } from "./days";
-import { BACK_AFTER, BOOST_GAP, BOOST_XP, RECENT_DAYS, oddsView, type FindState } from "./finds";
+import { BACK_AFTER, BOOST_GAP, BOOST_XP, RECENT_DAYS, oddsView, stepFind, nextOf, type FindState } from "./finds";
 import { goalTaskOf } from "./goal-day";
 import { goalHref, marksOf, parseKey } from "./goal-view";
 import { addDays, dayKeyOf, daysBetween, weekStartKeyOf, type DayKey } from "./life-day";
-import { COSMETICS, GOAL_LINEAGE, MOMENT_KEYS, WEAR_KEY, boostRowKey, gotKey, type ChestReceipt } from "./momentum";
+import { COSMETICS, GOAL_LINEAGE, MOMENT_KEYS, WEAR_KEY, boostRowKey, checkpointRowKey, gotKey, milestoneRowKey, stepKey, type ChestReceipt } from "./momentum";
 import { QUOTES } from "./quotes-library";
 import type { Quote } from "./quotes";
 import { kinOfTopic } from "./topic-kin";
 import { DOING_AT, NEAR, NO_CHOICES, OBJECTS, RANK_AT, SHELF_SIZE, TOPICS, TOPIC_IDS, cardTopic, fieldKnown, isTopicId, objectById, objectsOf, rankNoOf, sessionTopic, taskTopic, topicById, topicName, topicOfGoal } from "./topics";
+import { isDayKey } from "./weight";
 
 export const COLLECTION_PATH = "/you/collection";
 
@@ -251,6 +254,8 @@ export interface Won {
   /** Won by doing: the ids behind "got:". */
   got: ReadonlySet<string>;
   claims: readonly { id: string; day: DayKey; title: string; qty: number | null; /** The life day it was written. */ on: DayKey }[];
+  /** What the paid steps of goals gave, by the step: "<goalId>.<s>.<m>". */
+  steps: ReadonlyMap<string, { id: ObjectId; finish: Finish; day: DayKey; /** The life day it was written. */ on: DayKey }>;
   /** The wear:chest row: a look, "plain", or null when there is none. */
   wear: string | null;
   topics: TopicChoices;
@@ -259,6 +264,10 @@ export interface Won {
   took: ReadonlySet<DayKey>;
   /** Daily chests opened. */
   chests: number;
+  /** The shelves picked for a next object (wishKey), oldest first. `used`: a later chest held an object of it, whichever of two was taken then. */
+  wishes: readonly { monday: DayKey; day: DayKey; topic: TopicId; /** What it took the place of, and the day that was picked: the chests after that day, up to the change, still follow it. */ before: { topic: TopicId; day: DayKey } | null; /** The shelf of the object that came for it. */ came: TopicId | null }[];
+  /** The levels whose gift was an object (giftKey), lowest first. */
+  gifts: readonly { level: number; id: ObjectId }[];
 }
 
 const LINES = new Map<string, Quote>(QUOTES.map((q) => [q.key, q]));
@@ -289,11 +298,14 @@ export function wonOf(chests: readonly { day: DayKey; receipt: ChestReceipt }[],
   const picks = new Map<DayKey, 0 | 1>();
   const pickedOn = new Map<DayKey, DayKey>();
   const claims: Won["claims"][number][] = [];
+  const steps = new Map<string, { id: ObjectId; finish: Finish; day: DayKey; on: DayKey }>();
   const own: { id: string; title: string }[] = [];
   const took = new Set<DayKey>();
   const goals = new Map<string, TopicId>();
   const fields = new Map<string, TopicId>();
   let wear: string | null = null;
+  const wishes: { monday: DayKey; day: DayKey; topic: TopicId; before: Won["wishes"][number]["before"] }[] = [];
+  const gifts: { level: number; id: ObjectId; finish: Finish; day: DayKey }[] = [];
   for (const r of collect) {
     const key = r.dedupeKey ?? "";
     const cut = key.indexOf(":") + 1;
@@ -301,6 +313,9 @@ export function wonOf(chests: readonly { day: DayKey; receipt: ChestReceipt }[],
     switch (key.slice(0, cut)) {
       case "got:":
         claims.push({ id: of, day: r.day, title: r.detail ?? of, qty: r.qty, on: r.occurredAt ? dayKeyOf(r.occurredAt) : r.day });
+        break;
+      case "step:":
+        if (r.detail && objectById(r.detail)) steps.set(of, { id: r.detail, finish: r.qty === 2 || r.qty === 3 ? r.qty : 1, day: r.day, on: r.occurredAt ? dayKeyOf(r.occurredAt) : r.day });
         break;
       case "pick:":
         picks.set(of, r.qty === 1 ? 1 : 0);
@@ -319,6 +334,15 @@ export function wonOf(chests: readonly { day: DayKey; receipt: ChestReceipt }[],
         if (!isTopicId(r.detail)) break;
         if (of.startsWith("goal:")) goals.set(of.slice(5), r.detail);
         else if (of.startsWith("field:")) fields.set(of.slice(6), r.detail);
+        break;
+      case "wish:":
+        {
+          const [topic, was, since] = (r.detail ?? "").split("|");
+          if (isTopicId(topic)) wishes.push({ monday: of, day: r.day, topic, before: isTopicId(was) && isDayKey(since) ? { topic: was, day: since } : null });
+        }
+        break;
+      case "gift:":
+        if (r.detail && objectById(r.detail) && Number.isInteger(Number(of))) gifts.push({ level: Number(of), id: r.detail, finish: r.qty === 2 || r.qty === 3 ? r.qty : 1, day: r.day });
     }
   }
 
@@ -332,8 +356,12 @@ export function wonOf(chests: readonly { day: DayKey; receipt: ChestReceipt }[],
     if (objectById(c.id)) have(c.id, 1, c.day);
     if (WOOD_BY_ID.has(c.id)) looks.push({ id: c.id, day: c.day });
   }
+  for (const s of steps.values()) have(s.id, s.finish, s.day);
+  for (const g of gifts) have(g.id, g.finish, g.day);
   const finds: Won["finds"][number][] = [];
   const open: { day: DayKey; two: TwoFinds }[] = [];
+  /** The topics each chest's objects were of, both sides of a choice. */
+  const drawn: { day: DayKey; topics: TopicId[] }[] = [];
   let n = 0;
   for (const { day, receipt: r } of [...chests].sort(oldest)) {
     if (isTrim(r.cosmetic)) looks.push({ id: r.cosmetic, day });
@@ -343,19 +371,25 @@ export function wonOf(chests: readonly { day: DayKey; receipt: ChestReceipt }[],
     const pick = two ? picks.get(day) : undefined;
     if (two && pick === undefined) open.push({ day, two });
     const find = two ? (pick === undefined ? null : two[pick]) : isKnownFind(r.find) ? r.find : null;
+    drawn.push({ day, topics: (two ?? (find ? [find] : [])).flatMap((f) => (f.k === "object" ? [objectById(f.id)!.topic] : [])) });
     if (!find) continue;
     finds.push({ day, since: pickedOn.get(day) ?? day, find });
     if (find.k === "object") have(find.id, find.f ?? 1, pickedOn.get(day) ?? day);
   }
   return {
-    objects, finds, open, picks, looks, claims, own, took, wear, chests: n,
+    objects, finds, open, picks, looks, claims, steps, own, took, wear, chests: n,
     reserved: new Set(open.flatMap((o) => o.two.flatMap((f) => (f.k === "object" ? [f.id] : [])))),
     got: new Set(claims.map((c) => c.id)),
     topics: { goals, fields },
+    wishes: wishes.sort(oldest).map((x) => {
+      const from = (t: TopicId | undefined, on: (d: DayKey) => boolean) => (t && drawn.some((d) => on(d.day) && d.topics.includes(t)) ? t : null);
+      return { ...x, came: from(x.before?.topic, (d) => d > x.before!.day && d <= x.day) ?? from(x.topic, (d) => d > x.day) };
+    }),
+    gifts: gifts.sort((a, b) => a.level - b.level).map(({ level, id }) => ({ level, id })),
   };
 }
 
-const finishesOf = (w: Won): Map<ObjectId, Finish> => new Map([...w.objects].map(([id, o]) => [id, o.finish]));
+const finishesOf = (w: Pick<Won, "objects">): Map<ObjectId, Finish> => new Map([...w.objects].map(([id, o]) => [id, o.finish]));
 const ownedIn = (w: Pick<Won, "objects">, topic: TopicId): number => objectsOf(topic).filter((o) => w.objects.has(o.id)).length;
 /** Something of it was done, or an object of it is there. */
 export const metTopics = (w: Won, t: Tally | null): TopicId[] => TOPIC_IDS.filter((id) => (t?.deeds[id] ?? 0) > 0 || ownedIn(w, id) > 0);
@@ -392,11 +426,26 @@ function linesFor(day: DayKey, w: Won, f: CollectFacts, t: Tally): FindState["li
   const fits = t.practised.has(day) ? ["persist", "drive"] : ["savour", "begin"];
   return left.map((q) => ({ key: q.key, fits: q.needs.some((n) => fits.includes(n)) }));
 }
+/**
+ * The shelf picked for the object of `day`'s chest: the newest pick made on a day before it, until an object of it has come.
+ * The day it is picked never counts, so a chest already waiting holds what it held, a pick changed that day among it.
+ */
+export function wishAt(w: Won, day: DayKey): TopicId | null {
+  const changed = w.wishes.find((x) => x.before !== null && x.before.day < day && day <= x.day);
+  if (changed) return changed.before!.topic;
+  const last = w.wishes.filter((x) => x.day < day).at(-1);
+  return last && last.came === null ? last.topic : null;
+}
+/** The shelves with something done for them and an object still to come, the most done first. */
+export const wishTopics = (w: Won, t: Tally): TopicId[] => {
+  const s = { have: finishesOf(w), reserved: w.reserved };
+  return TOPIC_IDS.filter((id) => (t.deeds[id] ?? 0) > 0 && nextOf(s, id) !== null).sort((a, b) => t.deeds[b]! - t.deeds[a]!);
+};
 /** Every find there is, both sides of the open choices among them. */
 const allFinds = (w: Won): Find[] => [...w.finds.map((x) => x.find), ...w.open.flatMap((o) => o.two)];
 
-/** `boosts`: the dedupeKeys of the BOOST rows. `f` null, or `t` NO_TALLY: the counts could not be read, and the chest still holds something. */
-export function findState(day: DayKey, w: Won, boosts: readonly string[], t: Tally, f: CollectFacts | null): FindState {
+/** `boosts`: the dedupeKeys of the BOOST rows. `f` null, or `t` NO_TALLY: the counts could not be read, and the chest still holds something. `scout`: the perk is owned, and the shelf picked for it counts. */
+export function findState(day: DayKey, w: Won, boosts: readonly string[], t: Tally, f: CollectFacts | null, scout = false): FindState {
   const paid = new Set(boosts);
   /** By chest, oldest first; an open choice is both its sides. */
   const log = [...w.finds.map((x) => ({ day: x.day, sides: [x.find] })), ...w.open.map((o) => ({ day: o.day, sides: [...o.two] }))].sort(oldest);
@@ -430,6 +479,7 @@ export function findState(day: DayKey, w: Won, boosts: readonly string[], t: Tal
     boost: t.practisable ? "practice" : movedLately ? "move" : null,
     boostOpen: w.finds.some((x) => x.find.k === "boost" && !paid.has(boostRowKey(x.day))),
     sinceBoost: boostAt < 0 ? BOOST_GAP : w.finds.length - 1 - boostAt,
+    wish: scout ? wishAt(w, day) : null,
   };
 }
 
@@ -554,6 +604,23 @@ export function claimable(p: ClaimInput): Claim[] {
   return out.sort((a, b) => claimRank(a.id) - claimRank(b.id));
 }
 
+/**
+ * What each paid step of a goal gives that gave nothing yet, oldest first: a step paid before steps gave an object, or while its
+ * goal could not be read. `paid`: as in ClaimInput. A goal that is gone gives nothing: its topic is not known any more.
+ */
+export function stepsDue(paid: readonly string[], w: Pick<Won, "objects" | "reserved" | "steps" | "topics">, goals: CollectFacts["goals"]): { step: string; id: ObjectId; f: Finish }[] {
+  const have = finishesOf(w);
+  return [...new Set(paid.flatMap((k) => stepOfKey(k) ?? []))].flatMap((step) => {
+    const goal = goals.find((g) => step.startsWith(`${g.id}.`));
+    const find = goal && !w.steps.has(step) ? stepFind({ have, reserved: w.reserved }, topicOfGoal(goal, w.topics)) : null;
+    if (!find) return [];
+    have.set(find.id, find.f);
+    return [{ step, ...find }];
+  });
+}
+/** A step's pay row ('cp:goal.<goalId>.<s>.<m>', or 'ms:' for the goal's last one) as its object's row names it; null for a roadmap's. */
+const stepOfKey = (key: string): string | null => [checkpointRowKey(GOAL_LINEAGE), milestoneRowKey(GOAL_LINEAGE)].flatMap((p) => (key.startsWith(p) ? [key.slice(p.length)] : []))[0] ?? null;
+
 /** "in Music", and "on your own path". */
 const inTopic = (id: TopicId): string => (id === "path" ? "on your own path" : `in ${topicName(id)}`);
 /** The rarest wood or object of one run as its one moment, with the others in it. Marks and months never make one. */
@@ -656,6 +723,15 @@ export function showOf(find: Find, w: Won, f: CollectFacts | null, t: Tally | nu
   }
 }
 
+const stepObject = (w: Won, s: { id: ObjectId; finish: Finish } | undefined): FindShow | null => (s ? showOf({ k: "object", id: s.id, n: 0, ...(s.finish === 1 ? {} : { f: s.finish }) }, w, null) : null);
+/** What a paid step gave, with its row in `w`: "Tuning fork", "For your Music shelf, 3 of 8". One that comes again is said as a chest says it. */
+export function stepShow(w: Won, step: string): FindShow | null {
+  const show = stepObject(w, w.steps.get(step));
+  if (!show?.sub || show.finish || show.sub.endsWith(" is full")) return show;
+  const topic = objectById(show.id)!.topic;
+  return { ...show, sub: show.sub.replace(topicName(topic), `For your ${topic === "path" ? "own path" : `${topicName(topic)} shelf`}`) };
+}
+
 function choiceShow(day: DayKey, two: TwoFinds, picked: 0 | 1 | null, w: Won, f: CollectFacts | null, t: Tally | null, today: DayKey | null): ChoiceShow | null {
   const a = showOf(two[0], w, f, t, today);
   const b = showOf(two[1], w, f, t, today);
@@ -695,18 +771,25 @@ function freshOf(c: { id: string; title: string }, w: Won): FreshView | null {
   return { id: c.id, title: c.title, sub: "The month's coin", wood: null, art: art(`month-${c.id.slice(-2)}`) };
 }
 
-export function collectView(p: { today: DayKey; w: Won; t: Tally; f: CollectFacts; boosts: readonly CollectRow[] }): CollectView {
+export function collectView(p: { today: DayKey; w: Won; t: Tally; f: CollectFacts; boosts: readonly CollectRow[]; /** Scout is owned. */ scout?: boolean }): CollectView {
   const { today, w, t, f } = p;
   const last = w.finds.find((x) => x.day === today);
   const open = w.open[0];
   const wrote = (r: CollectRow) => (r.occurredAt ? dayKeyOf(r.occurredAt) : r.day);
+  const claimed = w.claims.filter((c) => c.on === today).sort((a, b) => claimRank(a.id) - claimRank(b.id));
   return {
-    odds: oddsView(findState(today, w, p.boosts.flatMap((b) => b.dedupeKey ?? []), t, f)),
+    odds: oddsView(findState(today, w, p.boosts.flatMap((b) => b.dedupeKey ?? []), t, f, p.scout)),
     lastFind: last ? showOf(last.find, w, f, t, today) : null,
     choice: open ? choiceShow(open.day, open.two, null, w, f, t, today) : null,
     boost: boostView(w, p.boosts, t),
     fresh: [
-      ...w.claims.filter((c) => c.on === today).sort((a, b) => claimRank(a.id) - claimRank(b.id)).flatMap((c) => freshOf(c, w) ?? []),
+      ...claimed.filter((c) => claimRank(c.id) < CLAIM_ORDER.length).flatMap((c) => freshOf(c, w) ?? []),
+      // After a wood and what was won by doing, before the coins.
+      ...[...w.steps].filter(([, s]) => s.on === today).flatMap(([step, s]) => {
+        const show = stepObject(w, s);
+        return show ? [{ id: stepKey(step), title: show.title, sub: `For a step of a goal · ${show.sub}`, wood: null, art: objectArt(s.id, s.finish) }] : [];
+      }),
+      ...claimed.filter((c) => claimRank(c.id) >= CLAIM_ORDER.length).flatMap((c) => freshOf(c, w) ?? []),
       ...p.boosts.filter((b) => wrote(b) === today).map((b) => {
         const x = w.finds.find((y) => boostRowKey(y.day) === b.dedupeKey)?.find;
         return { id: b.dedupeKey ?? "boost", title: `${BOOST_XP} XP more`, sub: x?.k === "boost" && x.on === "move" ? "For moving" : "For your practice", wood: null, art: art("boost") };
@@ -754,8 +837,22 @@ function markView(id: MarkId, n: number | null, w: Won): MarkView | null {
   return { id, name: MARK_WORDS[id][count === 1 ? 0 : 1], count, step: at > 0 ? steps[at - 1] : null, next: steps[at] ?? null, metal, art: art(`mark-${id}-${metal ?? "bronze"}`) };
 }
 
+/** What the page says of the shelf picked for the next object. Null: the counts could not be read, or nothing can come from any shelf yet. */
+function wishView(w: Won, t: Tally, today: DayKey): CollectionView["wish"] {
+  const from = wishTopics(w, t);
+  const named = (id: TopicId) => ({ id, name: topicName(id) });
+  const last = w.wishes.at(-1);
+  const week = w.wishes.find((x) => x.monday === weekStartKeyOf(today));
+  return {
+    topic: last && last.came === null && from.includes(last.topic) ? named(last.topic) : null,
+    tomorrow: last?.day === today,
+    came: week?.came ? named(week.came) : null,
+    topics: from.map(named),
+  };
+}
+
 /** `t` and `f` null: the counts could not be read, and what is won is shown without them. `total`: DaysView.total. */
-export function collectionView(p: { today: DayKey; w: Won; t: Tally | null; f: CollectFacts | null; total: number; boosts: readonly CollectRow[]; heads?: Partial<Record<TopicId, number>> }): CollectionView {
+export function collectionView(p: { today: DayKey; w: Won; t: Tally | null; f: CollectFacts | null; total: number; boosts: readonly CollectRow[]; heads?: Partial<Record<TopicId, number>>; /** Scout is owned. */ scout?: boolean }): CollectionView {
   const { today, w, t, f } = p;
   const met = new Set(metTopics(w, t));
   const wearing = lookOf(w) ?? "plain";
@@ -783,6 +880,7 @@ export function collectionView(p: { today: DayKey; w: Won; t: Tally | null; f: C
     treats: newest.flatMap((x): TreatView[] => (x.find.k === "treat" ? [{ day: x.day, title: TREAT_TITLE.get(x.find.id) ?? x.find.title ?? "A treat", taken: w.took.has(x.day) }] : [])),
     own: w.own,
     choices: w.open.flatMap((o) => choiceShow(o.day, o.two, null, w, f, t, today) ?? []),
+    wish: p.scout && t ? wishView(w, t, today) : null,
     boost: boostView(w, p.boosts, t),
   };
 }

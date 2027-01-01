@@ -3,7 +3,7 @@ import { DayTurn } from "@/components/home/DayTurn";
 import { YouTabs } from "@/components/home/YouTabs";
 import { YouTabsSlot } from "@/components/home/YouTabsSlot";
 import { todayKey } from "@/lib/life-day";
-import "@/components/reward/reward.css"; // the pick of a free emblem
+import "@/components/reward/reward.css"; // the pick of a level's gift
 import "@/components/home/you.css";
 import "@/components/skills/skills.css";
 // The fifteen skies are drawn only on the path header (a .sky-scope) and the

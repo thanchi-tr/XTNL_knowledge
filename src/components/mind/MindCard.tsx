@@ -57,6 +57,7 @@ import {
   type PauseLength,
 } from "@/lib/mind";
 import Link from "next/link";
+import { unmarkHardCheck } from "@/lib/hard-day";
 import { EMPTY_LINE, monthLineOf } from "@/lib/mind-month";
 import { GOAL_LEVELS, LIFE_LEVELS, type QuoteLine } from "@/lib/quotes";
 import { Button } from "@/components/ui/Button";
@@ -280,6 +281,7 @@ export function MindCard({
     write(
       () => actions.deleteCheck(check.id, REFRESH),
       (v) => {
+        unmarkHardCheck(check.id);
         gotGone(check.id);
         setSaid(v.deleted === 0 ? "Already deleted." : "Check-up taken back.");
         // A sheet opened since is a new check-in: it stays, with the focus where it is.

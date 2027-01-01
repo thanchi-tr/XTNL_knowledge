@@ -8,6 +8,8 @@
  *   tomorrowWay(item)         what "Tomorrow" does with one thing put off, and what it is said to do before and after
  *   endOfferOf(…)             the one thing the finished screen may still offer; goalOfferOf(…) its words for a goal
  *   threeLeft(…)              the last open one of the day's three; threeName(…) what it is called here, threeWay(…) where it starts
+ *   threeNow(…)               the day's three with what was tapped since the page was read; chestLineOf(…) the line at the top that counts them
+ *   goalAheadOf(…)            the goal's practice ticked here that the page's figures do not have yet, for the day's end
  *   doneLineOf(…)             the line under Done: what this tap is about to bring; closesThree(…) whether it is the chest
  *   cardXpOf / cardRoomOf     what the cards answered here added to the level, and how much of that today still takes
  *   chestReady(…)             whether today's chest waits; welcomeDays(…) the days missed, for the first screen after them
@@ -21,14 +23,17 @@
  *
  * The rows come from the board itself (today-board buildBoard), so this never decides what is due.
  */
-import { moveBlockOf, type Board, type BoardRow } from "@/lib/today-board";
+import { isDoneStatus, moveBlockOf, type Board, type BoardData, type BoardRow } from "@/lib/today-board";
 import type { ScheduledView } from "@/lib/scheduled-tasks";
 import { addDays, dayKeyOf, daysBetween, type DayKey } from "@/lib/life-day";
 import { rowAccentOf, runKeptOf, splitTodayLane } from "@/components/today/board-ui";
-import { goalTaskOf, isGoalTaskKey } from "@/lib/goal-day";
+import { MIN_PRACTICE, goalTaskOf, isGoalTaskKey, practiceMinutesOf } from "@/lib/goal-day";
 import { needsPeople } from "@/lib/mind-support";
 import { HARD_CHECK, HARD_DAY } from "@/lib/hard-day";
+import { WELCOME_AFTER } from "@/lib/lighter";
 import { GOALS_PATH, goalHref, type MainGoalView } from "@/lib/goal-view";
+import { mainPracticeOf } from "@/lib/goal-words";
+import { NOTHING_AHEAD, type GoalAhead } from "@/lib/goal-end";
 import { answersWanted, planNote } from "@/lib/note-card";
 import { dateOf, dayOf, many, spanOf } from "@/lib/now-box";
 import { ideaMovesOf, movesLineOf, type CardResult, type IdeaMove } from "@/components/workspace/review-model";
@@ -154,7 +159,7 @@ export const isHardDay = (p: Put): boolean => p.skip.some((x) => HARD.includes(x
 /** The list as it was, for the Undo of "Stop for today": what the day has been marked with since, and what was put away, stay. */
 export const listBack = (was: Put, now: Put): Put => ({ ...now, later: was.later, skip: [...new Set([...was.skip, ...now.skip.filter((x) => HARD.includes(x))])] });
 const PUT_MAX = 60;
-const ID = /^(?:mood|weigh|yesterday|cards|chest|chest-y|welcome|hard(?:-c)?|(?:emblem|perk):\d{1,4}|pick:\d{4}-\d{2}-\d{2}|[tyws]:[A-Za-z0-9_-]{1,64})$/;
+const ID = /^(?:mood|weigh|yesterday|cards|chest|chest-y|welcome|left|light(?:-[xq])?|hard(?:-c)?|(?:emblem|perk):\d{1,4}|pick:\d{4}-\d{2}-\d{2}|[tyws]:[A-Za-z0-9_-]{1,64})$/;
 /** What the end offers and can put away: a first goal and a first place for AWAY_DAYS, the week to look back at until it closes. */
 const AWAYS = ["goal", "place", "review"] as const;
 export type Away = (typeof AWAYS)[number];
@@ -272,13 +277,84 @@ export function closesThree(three: readonly Pick<QuestView, "quest" | "done">[],
 /** Done in full: not the minimum, and paid by itself. A habit a logged walk ticked is not one of "any two tasks". */
 export const doneInFull = (rows: readonly Pick<BoardRow, "state" | "minimum" | "paid">[]): number => rows.filter((r) => r.state === "done" && !r.minimum && (r.paid?.xp ?? 0) > 0).length;
 
+/** The rows "any two tasks" is counted over. Yesterday's are another day's. */
+export const rowsOf = (b: Pick<Board, "must" | "todayRows" | "anytime">): BoardRow[] => [...b.must, ...b.todayRows, ...b.anytime];
+
+/**
+ * The day's three as this screen has them: `was` the rows as the page was read, `is` with what was tapped since. A tick and
+ * its Undo count at once. What only the server can tell (cards, minutes, a new card, a checkpoint) keeps its last word, and
+ * so does a task that has no row here any more. `tasksDone`: as closesThree counts them.
+ */
+export function threeNow<T extends Pick<QuestView, "quest" | "done">>(three: readonly T[], was: readonly BoardRow[], is: readonly BoardRow[], tasksDone: number): T[] {
+  const row = (rows: readonly BoardRow[], id: string) => rows.filter((r) => r.template.id === id);
+  const kept = (rows: readonly BoardRow[], id: string) => row(rows, id).some((r) => r.state === "done");
+  return three.map((v) => {
+    const { quest: q } = v;
+    let { done } = v;
+    if (q.kind === "TEMPLATE") done = kept(is, q.templateId) || (v.done && !(kept(was, q.templateId) && row(is, q.templateId).length > 0));
+    else if (q.kind === "ANY") {
+      // On a small day the goal's own practice is not also the one other task.
+      const full = (rows: readonly BoardRow[]) => doneInFull(rows.filter((r) => !q.not?.includes(r.template.id)));
+      const [before, now] = [full(was), full(is)];
+      done = (!q.not ? tasksDone : v.done ? now : now - before) >= q.count || (v.done && now >= before);
+    }
+    return done === v.done ? v : { ...v, done };
+  });
+}
+
+export interface ChestLineView {
+  state: "locked" | "ready" | "opened";
+  /** Of the `need` that open it, never more than that. */
+  done: number;
+  need: number;
+  /** What would bring it nearer; null when it is not locked, or what is done waits for its answer. */
+  next: string | null;
+}
+/** Before the name of what counts next; a narrow phone has the name alone. */
+export const CHEST_NEXT = "Next: ";
+/**
+ * The line under "3 left" at the top. `three`: as threeNow has them. `row`: the task on screen, `minimum` when its button is
+ * the small version; `cards`: the cards are. `can`: whether one of them has a way from here. Null while there is nothing to count.
+ */
+export function chestLineOf(h: { three: readonly Pick<QuestView, "quest" | "done">[]; chest: Pick<ChestView, "state" | "need"> | null; tasksDone: number; row: Pick<BoardRow, "template" | "lane"> | null; minimum?: boolean; cards: boolean; can?: (q: QuestView["quest"]) => boolean }): ChestLineView | null {
+  const { three, chest, tasksDone, row } = h;
+  if (!chest || three.length === 0) return null;
+  const count = three.filter((q) => q.done).length;
+  const at = { done: Math.min(count, chest.need), need: chest.need };
+  if (chest.state === "opened") return { ...at, state: "opened", next: null };
+  // One taken back on its way to the server: the chest is not there to be opened any more.
+  if (chest.state === "ready" && count >= chest.need) return { ...at, state: "ready", next: null };
+  const next = (): string | null => {
+    if (count >= chest.need) return null;
+    if (row && closesThree(three, row, tasksDone, h.minimum, count + 1)) return "This one counts";
+    if (h.cards && three.some((q) => !q.done && q.quest.kind === "REVIEWS")) return "These cards count";
+    const q = shortestOf(three.filter((q) => h.can?.(q.quest) ?? true), tasksDone);
+    return q && `${CHEST_NEXT}${"role" in q.quest && q.quest.role === "PRACTICE" ? "Practise" : threeName(q.quest, tasksDone)}`;
+  };
+  return { ...at, state: "locked", next: next() };
+}
+
+/** What one full tick of a practice counts as. */
+export const minutesOf = (row: Pick<BoardRow, "template">): number => practiceMinutesOf({ status: "DONE", minutes: null, estMinutes: row.template.estMinutes });
+/** The main goal's own rows done here that `instances`, the page as it was read, does not have: nothing is counted twice once it does. */
+export function goalAheadOf(rows: readonly BoardRow[], instances: BoardData["instances"], view: MainGoalView | null, today: DayKey): GoalAhead {
+  return rows.reduce((sum, r) => {
+    if (r.state !== "done" || instances.some((i) => i.templateId === r.template.id && i.day === r.day && isDoneStatus(i.status))) return sum;
+    const ref = goalTaskOf(r.template.captureKey);
+    if (ref?.kind === "t" && ref.goalId === view?.main?.id && ref.milestone === view.main.milestone?.key) return { ...sum, tested: true };
+    if (!mainPracticeOf(view, r.template.captureKey)) return sum;
+    const minutes = r.minimum ? MIN_PRACTICE : minutesOf(r);
+    return { ...sum, minutes: sum.minutes + minutes, today: sum.today + (r.day === today ? minutes : 0) };
+  }, NOTHING_AHEAD);
+}
+
 /** The first that is true. Never an amount: what it pays is said once it is paid. */
 export function doneLineOf(p: { test: boolean; chest: boolean; level: number; levelAfter: number }): string | null {
   return p.test ? "Then your test" : p.chest ? "Opens the chest" : p.levelAfter > p.level ? `Level ${p.levelAfter}` : null;
 }
 
 /** Two days or more missed, and nothing done yet today: the first screen says that nothing is gone. */
-export const WELCOME_AFTER = 2;
+export { WELCOME_AFTER };
 export const welcomeDays = (days: DaysView | null, put: Put): DayKey[] | null => (days && days.total > 0 && !days.todayDone && days.missedBefore.length >= WELCOME_AFTER && !put.skip.includes("welcome") ? days.missedBefore : null);
 
 export const SEALS_SHOWN = 3;
@@ -340,11 +416,15 @@ export function endOfferOf(h: { failed: boolean; cardsMore: number; /** Musts pu
   return h.goal ? "goal" : h.question ? "question" : h.three ? "three" : h.review ? "review" : h.learn ? "learn" : h.spare ? "spare" : null;
 }
 
+/** The shortest of those still open; null with none. */
+function shortestOf<T extends Pick<QuestView, "done" | "quest">>(three: readonly T[], tasksDone: number): T | null {
+  const long = ({ quest: q }: T): number => (q.kind === "IDEA" || q.kind === "ADD" ? 0 : q.kind === "ANY" ? (tasksDone + 1 >= q.count ? 1 : 4) : q.kind === "MOVE" ? 3 : 2);
+  return three.filter((q) => !q.done).sort((a, b) => long(a) - long(b))[0] ?? null;
+}
 /** The one thing between the day and its chest, the shortest of those that would do; null while two are still needed, or none. */
 export function threeLeft<T extends Pick<QuestView, "done" | "quest">>(three: readonly T[], need = three.length, tasksDone = 0): T | null {
   if (three.length < 2 || need - three.filter((q) => q.done).length !== 1) return null;
-  const long = ({ quest: q }: T): number => (q.kind === "IDEA" || q.kind === "ADD" ? 0 : q.kind === "ANY" ? (tasksDone + 1 >= q.count ? 1 : 4) : q.kind === "MOVE" ? 3 : 2);
-  return three.filter((q) => !q.done).sort((a, b) => long(a) - long(b))[0];
+  return shortestOf(three, tasksDone);
 }
 /** Said over it: that one more opens the chest only when one more does. `tasksDone`: as closesThree counts them. */
 export const threeLead = (q: QuestView["quest"], tasksDone: number): string => (q.kind === "ANY" && tasksDone + 1 < q.count ? `${q.count - tasksDone} more tasks open the chest` : "This opens the chest");
@@ -528,8 +608,7 @@ export function weekdayName(day: DayKey, today: DayKey): string {
   const date = dateOf(day, today);
   return LONG[date.slice(0, 3)] ?? date;
 }
-/** When a test you did not pass comes back: in three days, in four when it is the body's, which needs the rest. */
-export const notYetDay = (t: { track: string }, today: DayKey): DayKey => addDays(today, t.track === "BODY" ? 4 : 3);
+export { notYetDay } from "@/lib/goal-day";
 
 // ── Undo ──────────────────────────────────────────────────────────────────
 

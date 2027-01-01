@@ -27,6 +27,21 @@
   .nw-top p { display: flex; justify-content: space-between; gap: 16px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; }
   /* A full touch target on a line of text: it reaches over the space around the line. */
   .nw-top .nw-stop { position: relative; z-index: 1; flex: none; margin: -12px -14px -12px 0; font-size: 14px; white-space: nowrap; }
+  /* How near the chest is: what is next gives way to it, and is cut before it is. */
+  .nw-chest { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .nw-chest-n { flex: none; display: flex; align-items: center; gap: 4px; }
+  .nw-chest-n i { flex: none; width: 14px; height: 4px; border-radius: 2px; background: var(--tonal-hi); }
+  .nw-chest-n i:last-of-type { margin-right: 4px; }
+  .nw-chest-n i[data-on] { background: var(--kept); }
+  html[data-motion="full"] .nw-chest-n i { transition: background-color .3s var(--ease-out); }
+  .nw-chest-next { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nw-chest-w { white-space: pre; }
+  /* Its own space is in it: the row's gap would be a second one. */
+  .nw-chest-n > .nw-chest-w { margin-left: -4px; }
+  /* Too narrow for both in full: still read out, not drawn. */
+  @media (max-width: 399px) { .nw-chest-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  /* A full touch target, no wider than its words: "Stop for today" may stand just over its end. */
+  .nw-chest .nw-text { position: relative; z-index: 1; flex: none; margin: -12px 0; padding: 0; font-size: 14px; color: var(--ink-0); text-decoration: underline; text-underline-offset: 3px; }
 
   /* ── the thing ── */
   .nw-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; }
@@ -34,8 +49,8 @@
   .nw-item { margin: auto 0; padding: 12px 0; display: flex; flex-direction: column; gap: 14px; outline: 0; min-width: 0; }
   html[data-motion="full"] .nw-item { animation: nw-in .28s cubic-bezier(.16, 1, .3, 1) both; }
   @keyframes nw-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { html[data-motion="full"] .nw-item { animation: none; } .nw-glow i { transition: none; } }
-  @media (forced-colors: active) { .nw-glow { display: none; } }
+  @media (prefers-reduced-motion: reduce) { html[data-motion="full"] .nw-item { animation: none; } .nw-glow i, html[data-motion="full"] .nw-chest-n i { transition: none; } }
+  @media (forced-colors: active) { .nw-glow { display: none; } .nw-chest-n i { border: 1px solid CanvasText; } .nw-chest-n i[data-on] { forced-color-adjust: none; background: CanvasText; } }
   .nw-note { font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
   .nw-note[data-tone="late"], .nw-row-s[data-tone="late"], .nw-note[data-tone="must"], .nw-row-s[data-tone="must"], .nw-will[data-tone="must"] { color: var(--must); }
   .nw-note[data-tone="habit"], .nw-row-s[data-tone="habit"], .nw-will[data-tone="habit"] { color: var(--habit); }
@@ -90,7 +105,9 @@
   .nw-line .nw-text { position: relative; z-index: 1; flex: none; margin: -1px 0 -11px; padding: 0 0 0 8px; font-size: 14px; color: var(--ink-0); text-decoration: underline; text-underline-offset: 3px; }
   .nw-foot { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: 6px; }
   .nw-foot .nw-text { min-height: 56px; padding: 0; justify-content: flex-start; font-size: 16px; }
-  .nw-foot .nw-see { justify-content: flex-end; }
+  .nw-foot .nw-see { position: relative; justify-content: flex-end; }
+  /* Something to pick on You: a small dot over the end of the words, in the space beside them. */
+  .nw-see i { position: absolute; right: -10px; top: calc(50% - 13px); width: 8px; height: 8px; border-radius: 4px; background: var(--pts); }
   .nw-plus { position: relative; justify-self: center; width: 56px; height: 56px; border: 0; border-radius: 28px; background: var(--tonal); color: var(--ink-0); display: grid; place-items: center; cursor: pointer; }
   .nw-plus:hover { background: var(--tonal-hi); }
   .nw-plus i { position: absolute; right: 4px; top: 4px; width: 10px; height: 10px; border-radius: 5px; background: var(--pts); }
@@ -164,7 +181,7 @@
   .nw-seals { display: grid; gap: 4px; font: 400 16px/24px var(--font-ui); color: var(--ink-0); }
   .nw-seals [data-tone="plain"] { color: var(--ink-1); }
   /* What the chest held: its picture stands over the edge of the text, as the amount's own does. */
-  .nw-found { display: flex; align-items: center; gap: 14px; min-height: 72px; margin: -6px 0 -6px -8px; color: var(--ink-0); text-decoration: none; border-radius: 20px; }
+  .nw-found { display: flex; align-items: center; gap: 14px; min-height: 72px; margin: -6px 0; color: var(--ink-0); text-decoration: none; border-radius: 20px; }
   .nw-fresh { display: grid; gap: 14px; }
   .nw-fresh-art { width: 72px; height: 72px; padding: 4px; background-origin: content-box; }
   .nw-fresh-more { font: 400 14px/20px var(--font-ui); color: var(--ink-1); }
@@ -179,6 +196,8 @@
   .nw-end [data-won] > h1:not(.sr-only) { font: 400 20px/28px var(--font-ui); letter-spacing: 0; color: var(--ink-1); }
   .nw-won { display: flex; align-items: center; gap: 12px; margin: 6px 0 0 -6px !important; }
   .nw-won > .rw-solid { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .4)) drop-shadow(0 0 18px color-mix(in srgb, var(--xp) 34%, transparent)); }
+  .nw-won[data-small] { margin: 0 0 0 -4px !important; gap: 8px; }
+  .nw-won[data-small] > .rw-won { font-size: 40px; line-height: 44px; }
   .nw-earned { margin-top: 8px !important; font: 600 16px/24px var(--font-ui); color: var(--xp); }
   .nw-what[open] > summary { margin-bottom: 8px; }
   .nw-log { display: flex; flex-direction: column; gap: 10px; font: 400 16px/24px var(--font-ui); }
@@ -193,9 +212,10 @@
   .nw-log-to > a > svg.i { flex: none; margin-left: -8px; color: var(--ink-2); }
   .nw-log-to > a:hover > span:first-child { color: var(--ink-0); }
   .nw-next { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
-  /* A line of text with a full touch target, which reaches over the space around it. */
-  .nw-goal-end { min-height: 44px; margin: -12px 0; display: flex; align-items: center; text-decoration: none; }
-  .nw-goal-end:hover { color: var(--ink-0); }
+  /* The goal the day was for, read before what it paid. Today's piece of its bar is in the colour of the XP; on a hard day it stays quiet. */
+  .nw-goal-end { color: inherit; text-decoration: none; border-radius: 12px; }
+  .nw-goal-end > p:first-child { font: 400 20px/28px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+  .nw-goal-end:not([data-quiet]) .meter > i.gain { background: var(--xp); }
 
   .nw-quote { margin: 0; display: grid; gap: 6px; }
   .nw-quote blockquote { margin: 0; font: 400 17px/26px var(--font-ui); color: var(--ink-1); white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; }
@@ -324,6 +344,7 @@
   @media (max-height: 440px) {
     .nw-main { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
     .nw-top { gap: 4px; }
+    .nw-chest-next { display: none; }
     .nw-item { padding: 6px 0; gap: 8px; }
     .nw-item h1:not(.sr-only), .nw-card .rv-q h2:not([data-quiet]) { font-size: 22px; line-height: 29px; }
     :is(.nw-end, .nw-big) h1:not(.sr-only) { font-size: 26px; line-height: 32px; }
@@ -344,4 +365,15 @@
     .nw-figure { font-size: 40px; line-height: 48px; }
     .nw-step button { width: 48px; height: 48px; }
   }
+
+  /* ── a lighter day, and what was left over ── */
+  .nw-keeps { display: grid; gap: 12px; }
+  .nw-keeps b, .nw-left b { display: block; font: 400 17px/24px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+  .nw-keeps span, .nw-left span { display: block; font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
+  .nw-left { display: grid; gap: 22px; margin-top: 6px !important; }
+  .nw-left div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .nw-left button { min-height: 44px; padding: 4px 8px; border: 0; border-radius: 22px; background: var(--tonal); color: var(--ink-0); font: 400 15px/20px var(--font-ui); cursor: pointer; }
+  @media (hover: hover) { .nw-left button:not([aria-pressed="true"]):hover { background: var(--tonal-hi); } }
+  .nw-left button[aria-pressed="true"] { background: var(--ink-0); color: var(--page); }
+  .nw-left-all { display: flex; flex-wrap: wrap; margin: -6px -14px; }
 }

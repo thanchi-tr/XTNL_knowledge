@@ -9,13 +9,14 @@
  *   chestLines(receipt)     what an opened chest held, a line each (chestHero: the one that rises out of it); giftWords() what the first one holds, said before
  *   chestOddsWords(chest, finds)   the odds, a line each: the amount's, then what there is to keep
  *   chestFind(receipt, show)   where a find is shown: `now`, it is what rises out of the chest; `then`, after a rare thing, on a step of its own; `pick`, one of two is still to be picked
+ *   giftTitle(level)        "A gift for level 5"
  *   findLines(show)         a find's words, a line each, as they are read out; thenTitle(receipt, find) the heading of its own step
  *
  * Nothing here counts days in a row, and a missed day has no word of its own.
  */
 import type { ChestView } from "@/lib/momentum-server";
 import type { ChestShow, Find, FindKind, FindOdds, FindShow } from "@/lib/collection-types";
-import { FIRST_CHEST, MOMENTUM, cosmeticById, type ChestReceipt } from "@/lib/momentum";
+import { FIRST_CHEST, MOMENTUM, WARM_MINUTES, cosmeticById, type ChestReceipt } from "@/lib/momentum";
 import type { DaysView, LevelView, Medal } from "@/lib/reward-types";
 import { xpToGo } from "@/lib/level";
 import { addDays, daysBetween, weekStartKeyOf, type DayKey } from "@/lib/life-day";
@@ -65,6 +66,11 @@ export function weekWords(d: DaysView): string {
   return `This week: ${said.join(", ") || "nothing yet"}`;
 }
 
+// ── A level's gift ─────────────────────────────────────────────────────────
+
+export const PICK_FAILED = "Couldn't reach the server. It keeps until you try again.";
+export const giftTitle = (level?: number): string => (level ? `A gift for level ${level}` : "A gift for your level");
+
 // ── The chest ─────────────────────────────────────────────────────────────
 
 /** `n` is the amount alone, for the one set large; `why` says what it stands in for; `id` is a look's own. */
@@ -98,7 +104,7 @@ export function chestHero(lines: readonly ChestLine[]): { hero: ChestLine | null
 export const giftWords = (): string => `${cosmeticById(FIRST_CHEST.flame)?.name ?? "Ember"} flame, ${FIRST_CHEST.xp} XP and ${FIRST_CHEST.mp} MP inside`;
 
 const pct = (n: number) => `${Math.round(n * 10) / 10}%`;
-export function chestOddsWords({ odds, pityIn, gift }: Pick<ChestView, "odds" | "pityIn" | "gift">, finds: FindOdds | null = null): string[] {
+export function chestOddsWords({ odds, pityIn, gift, moved }: Pick<ChestView, "odds" | "pityIn" | "gift" | "moved">, finds: FindOdds | null = null): string[] {
   const C = MOMENTUM.CHEST;
   if (gift === "first") return [`This one is not luck: ${giftWords()}. The next ones are drawn.`, ...findOddsWords(finds)];
   return [
@@ -107,7 +113,7 @@ export function chestOddsWords({ odds, pityIn, gift }: Pick<ChestView, "odds" | 
     `${pct(odds.uncommon)}: ${C.UNCOMMON.mp} MP`,
     `${pct(odds.rare)}, rare: ${C.HOARD.xp} XP with ${C.HOARD.mp} MP (${pct(odds.hoard)}), a rest day (${pct(odds.freeze)}) or a new look (${pct(odds.cosmetic)})`,
     pityIn <= 1 ? "The next one drawn is rare for sure." : `A rare one within ${pityIn} chests, for sure.`,
-    ...findOddsWords(finds),
+    ...findOddsWords(finds, moved),
   ];
 }
 
@@ -119,13 +125,17 @@ const FIND_WORDS: Record<FindKind, string> = { object: "an object", line: "a quo
 /** The topics named in the odds; the rest are one figure. */
 const TOPICS_NAMED = 3;
 
-function findOddsWords(finds: FindOdds | null): string[] {
+/** With Warm-up, in place of the line on rare ones: whether the ten minutes are in. */
+const twoWords = (moved: boolean | undefined): string =>
+  moved === undefined ? "In a rare one you pick one of two." : moved ? "You moved today, so it holds two and you pick one." : `In a rare one you pick one of two. Move ${WARM_MINUTES} minutes before you open it, and any one holds two.`;
+
+function findOddsWords(finds: FindOdds | null, moved?: boolean): string[] {
   if (!finds || finds.kinds.length === 0) return [];
   if (finds.first) return ["And your first object, for sure."];
   const named = finds.topics.slice(0, TOPICS_NAMED);
   const others = finds.topics.slice(TOPICS_NAMED).reduce((n, t) => n + t.p, 0);
   const from = [...named.map((t) => `${t.name} ${pct(t.p)}`), ...(others > 0 ? [`others ${pct(others)}`] : [])].join(", ");
-  return ["And something to keep:", ...finds.kinds.map((x) => `${pct(x.p)}: ${FIND_WORDS[x.k]}${x.k === "object" && from ? `. ${from}` : ""}`), "In a rare one you pick one of two."];
+  return ["And something to keep:", ...finds.kinds.map((x) => `${pct(x.p)}: ${FIND_WORDS[x.k]}${x.k === "object" && from ? `. ${from}` : ""}`), twoWords(moved)];
 }
 
 /** A quote's own words. */

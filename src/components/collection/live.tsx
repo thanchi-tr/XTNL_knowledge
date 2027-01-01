@@ -7,7 +7,7 @@
  *   <LiveCollection view/>   You › Collection
  *   <LiveTopicRow row/>      "Shelf: Music" on a goal's and a field's page
  */
-import { addTreat, pickFind, removeTreat, setTopic, tookTreat, wearChest } from "@/app/actions/collection";
+import { addTreat, pickFind, removeTreat, setTopic, setWish, tookTreat, wearChest } from "@/app/actions/collection";
 import { markQuote } from "@/app/actions/quotes";
 import type { CollectionView, TopicRowView } from "@/lib/collection-types";
 import { reach } from "@/lib/reach";
@@ -22,6 +22,7 @@ const ACTIONS: CollectionActions = {
   addTreat: (id, title) => reach(() => addTreat(id, title, AGAIN), SAVE_FAILED),
   removeTreat: (id) => reach(() => removeTreat(id, AGAIN), SAVE_FAILED),
   tookTreat: (day, on) => reach(() => tookTreat(day, on, AGAIN), SAVE_FAILED),
+  setWish: (topic) => reach(() => setWish(topic, AGAIN), SAVE_FAILED),
   keepLine: (key) => reach(() => markQuote(key, "keep"), SAVE_FAILED),
 };
 const saveTopic: SetTopic = (target, topic) => reach(() => setTopic(target, topic, AGAIN), SAVE_FAILED);

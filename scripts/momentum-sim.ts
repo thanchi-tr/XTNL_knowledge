@@ -135,9 +135,9 @@ export const MOMENTUM = {
   PR_PACE_MIN_KM: 2,
   PR_PER_SESSION: 2,
   // Roadmap (§A.8)
-  MILESTONE_XP: 120,
+  MILESTONE_XP: 250,
   MILESTONE_MP: 50,
-  CHECKPOINT_XP: 40,
+  CHECKPOINT_XP: 80,
   CHECKPOINT_MP: 12,
   PLAN_WEEK_XP: 30,
   PLAN_WEEK_MP: 10,
@@ -252,13 +252,13 @@ export interface ChestDrop {
  * The chest's contents (pure). `sinceRare` = chests opened since the last RARE (or since launch);
  * `rareBonus` moves that many weight points from COMMON to RARE (the Fair winds perk).
  */
-export function chestDrop(u1: number, u2: number, ctx: { sinceRare: number; freezeBankFull: boolean; owned: ReadonlySet<number>; rareBonus?: number }): ChestDrop {
+export function chestDrop(u1: number, u2: number, ctx: { sinceRare: number; freezeBankFull: boolean; owned: ReadonlySet<number>; rareBonus?: number; pityAfter?: number }): ChestDrop {
   const C = MOMENTUM.CHEST;
   const bonus = Math.max(0, ctx.rareBonus ?? 0);
   const wCommon = C.COMMON.weight - bonus;
   const wUncommon = C.UNCOMMON.weight;
   const total = wCommon + wUncommon + C.RARE.weight + bonus;
-  const pity = ctx.sinceRare >= C.PITY_AFTER - 1;
+  const pity = ctx.sinceRare >= (ctx.pityAfter ?? C.PITY_AFTER) - 1;
   const x = u1 * total;
   const tier: ChestTier = pity ? "RARE" : x < wCommon ? "COMMON" : x < wCommon + wUncommon ? "UNCOMMON" : "RARE";
   if (tier === "COMMON") return { tier, item: null, xp: C.COMMON.xp, mp: 0, freeze: false, cosmetic: null, pity: false };
@@ -303,6 +303,8 @@ export interface Perk {
 }
 /** Tier gates: points already spent in the branch before a perk of this tier may be learned. */
 export const TIER_GATE: Record<1 | 2 | 3 | 4, number> = { 1: 0, 2: 2, 3: 6, 4: 12 };
+export const STEADY_FREEZE_EVERY = 7;
+export const WINDS_PITY_AFTER = 7;
 export const PERKS: readonly Perk[] = [
   { code: "D_STEADY", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Steady hand" },
   { code: "D_LINK", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Quick link" },
@@ -313,9 +315,9 @@ export const PERKS: readonly Perk[] = [
   { code: "D_FROG", branch: "DISCIPLINE", tier: 3, cost: 3, name: "Frog eater" },
   { code: "D_DEEP", branch: "DISCIPLINE", tier: 3, cost: 3, name: "Deep work" },
   { code: "D_MASS", branch: "DISCIPLINE", tier: 4, cost: 5, name: "Critical mass" },
+  { code: "P_SCOUT", branch: "PATHFINDER", tier: 1, cost: 1, name: "Scout" },
   { code: "P_PRACTICE", branch: "PATHFINDER", tier: 1, cost: 1, name: "Practice makes" },
   { code: "P_WAYMARK", branch: "PATHFINDER", tier: 1, cost: 1, name: "Waymarker" },
-  { code: "P_SCOUT", branch: "PATHFINDER", tier: 1, cost: 1, name: "Scout" },
   { code: "P_SURVEY", branch: "PATHFINDER", tier: 2, cost: 2, name: "Surveyor" },
   { code: "P_RATIONS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Trail rations" },
   { code: "P_WINDS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Fair winds" },
@@ -342,7 +344,9 @@ export interface LifeMods {
   chainCap: number;
   taskSwaps: number;
   planSwaps: number;
+  shelfWish: boolean;
   freezeMax: number;
+  freezeEvery: number;
   critP: number;
   critMult: number;
   practiceMult: number;
@@ -350,10 +354,12 @@ export interface LifeMods {
   planWeekXp: number;
   planWeekMp: number;
   windsRareBonus: number;
+  pityAfter: number;
   planKeepShare: number;
   milestoneXp: number;
   summitChest: boolean;
   lightWeight: number;
+  moveTwo: boolean;
   exerciseMult: number;
   prXp: number;
   exerciseH: number;
@@ -374,18 +380,22 @@ export function lifeModsOf(owned: ReadonlySet<string>): LifeMods {
     chainCap: has("D_CHAIN") ? 7 : MOMENTUM.CHAIN_CAP,
     taskSwaps: has("D_SWAP") ? 2 : 1,
     planSwaps: has("P_SCOUT") ? 1 : 0,
+    shelfWish: has("P_SCOUT"),
     freezeMax: has("D_SPARE") ? 3 : MOMENTUM.FREEZE_MAX,
+    freezeEvery: has("D_STEADY") ? STEADY_FREEZE_EVERY : MOMENTUM.FREEZE_EVERY,
     critP: has("D_LUCK") ? 0.1 : MOMENTUM.CRIT_P,
     critMult: has("D_MASS") ? 2.5 : MOMENTUM.CRIT_MULT,
     practiceMult: has("P_PRACTICE") ? 1.06 : 1,
-    checkpointXp: has("P_WAYMARK") ? 60 : MOMENTUM.CHECKPOINT_XP,
+    checkpointXp: has("P_WAYMARK") ? 120 : MOMENTUM.CHECKPOINT_XP,
     planWeekXp: has("P_SURVEY") ? 37.5 : MOMENTUM.PLAN_WEEK_XP,
     planWeekMp: has("P_RATIONS") ? MOMENTUM.PLAN_WEEK_MP + 2 : MOMENTUM.PLAN_WEEK_MP,
     windsRareBonus: has("P_WINDS") ? 4 : 0,
+    pityAfter: has("P_WINDS") ? WINDS_PITY_AFTER : MOMENTUM.CHEST.PITY_AFTER,
     planKeepShare: has("P_CAMP") ? 0.8 : 1,
-    milestoneXp: has("P_SUMMIT") ? 150 : MOMENTUM.MILESTONE_XP,
+    milestoneXp: has("P_SUMMIT") ? 325 : MOMENTUM.MILESTONE_XP,
     summitChest: has("P_CHEST"),
     lightWeight: has("V_WARM") ? 0.75 : MOMENTUM.EX_PAY_WEIGHT.LIGHT,
+    moveTwo: has("V_WARM"),
     exerciseMult: has("V_STRIDE") ? 1.05 : 1,
     prXp: has("V_PACER") ? 22 : MOMENTUM.PR_XP,
     exerciseH: has("V_BREATH") ? 60 : MOMENTUM.EX_H,
@@ -407,7 +417,7 @@ export function rawWorstCaseMomentum(rawWorst: number): number {
  * `active(d)`: the day has a momentum action. `earnedExtra(d)`: freezes a chest or Recovery added that day.
  * A day before `today` with no action spends a banked freeze (held) or breaks the run; today never breaks.
  */
-export function foldMomentum(days: readonly DayKey[], today: DayKey, active: (d: DayKey) => boolean, earnedExtra: (d: DayKey) => number, freezeMax: (d: DayKey) => number): { current: number; bank: number; used: number; earned: number; longest: number; heldInRun: number; breaks: number } {
+export function foldMomentum(days: readonly DayKey[], today: DayKey, active: (d: DayKey) => boolean, earnedExtra: (d: DayKey) => number, freezeMax: (d: DayKey) => number, every: (d: DayKey) => number = () => MOMENTUM.FREEZE_EVERY): { current: number; bank: number; used: number; earned: number; longest: number; heldInRun: number; breaks: number } {
   let current = 0;
   let bank = 0;
   let since = 0;
@@ -422,7 +432,7 @@ export function foldMomentum(days: readonly DayKey[], today: DayKey, active: (d:
     if (active(d)) {
       current += 1;
       since += 1;
-      if (since >= MOMENTUM.FREEZE_EVERY) {
+      if (since >= every(d)) {
         since = 0;
         if (bank < max) {
           bank += 1;
@@ -926,7 +936,7 @@ function simulateUser(seed: number): UserResult {
     const openChest = (rareOnly: boolean) => {
       const u1 = rareOnly ? 0.999999 : roll(SECRET, chestKey(userId, day, 1));
       const u2 = roll(SECRET, chestKey(userId, day, 2) + (rareOnly ? "|summit" : ""));
-      const drop = chestDrop(u1, u2, { sinceRare: rareOnly ? 0 : sinceRare, freezeBankFull: freezeBankForChest >= mods.freezeMax, owned: cosmetics, rareBonus: planQuestDone ? mods.windsRareBonus : 0 });
+      const drop = chestDrop(u1, u2, { sinceRare: rareOnly ? 0 : sinceRare, freezeBankFull: freezeBankForChest >= mods.freezeMax, owned: cosmetics, rareBonus: planQuestDone ? mods.windsRareBonus : 0, pityAfter: mods.pityAfter });
       chests += 1;
       if (drop.tier === "RARE") {
         chestRare += 1;
@@ -1071,7 +1081,7 @@ function simulateUser(seed: number): UserResult {
     const fold = foldMomentum(records.map((r) => r.day), day, (d) => byDay.get(d)!.active, (d) => {
       const r = byDay.get(d)!;
       return r.chestFreeze + r.recoverFreeze;
-    }, () => mods.freezeMax);
+    }, () => mods.freezeMax, () => mods.freezeEvery);
     freezeBankForChest = fold.bank;
     // The streak multiplier (P29, the override only): a freeze the fold spent (on yesterday, the day before today) holds it.
     if (STREAK_ON) {
@@ -1092,7 +1102,7 @@ function simulateUser(seed: number): UserResult {
   const streak = foldMomentum(records.map((r) => r.day), addDays(START, DAYS - 1), (d) => byDay.get(d)!.active, (d) => {
     const r = byDay.get(d)!;
     return r.chestFreeze + r.recoverFreeze;
-  }, () => mods.freezeMax);
+  }, () => mods.freezeMax, () => mods.freezeEvery);
   const weeks = lifeMpByWeek.length;
   const keptShare = ZERO_TRACKS();
   for (const t of TRACKS) keptShare[t] = keptWeeks[t] / weeks;

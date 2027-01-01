@@ -368,13 +368,13 @@ tick, an answer or a log from the phone is exactly the same deed as one from the
   failed. The app shows it as "Body 81% · 13 days idle".
 - `work`: the open scheduled tasks across the open work tabs that are overdue or due today, in the Agenda's order
   (Overdue first, then Today; soonest first, an all-day task before the timed ones of its day), at most 30.
-- `level` (your one level, as the top bar shows it: level n starts at 5n² XP, from everything done, cards counting half
-  and at most 60 a day) and `streak` (the daily streak) are null when they couldn't be
+- `level` (your one level, as the top bar shows it: level n starts at 5n² XP, from everything done; a card adds a set
+  1 to 4 XP, and all cards at most 60 a day) and `streak` (the daily streak) are null when they couldn't be
   read; so is `work` an empty list. The board, the Field tree or today's review count failing fails the whole check
   (500).
   - `restTokens` (blueprint 3.2c, P21; decision D19): the one Rest Token bank, the web's "Rest days 2" chip on Today's
     Daily quests and on Character. It is the momentum freezes, under one name: 1 to start, one more every 10 momentum
-    days (a chest's rare freeze and a kept Body week with Recovery add one too), at most 2 banked (3 with the Spare flame
+    days, 7 with the Steady hand perk (a chest's rare freeze and a kept Body week with Recovery add one too), at most 2 banked (3 with the Spare flame
     perk). A day spends at most one: a past day with nothing that keeps the momentum run, while a run is alive, spends
     one by itself; once Duty is live (`DUTY_LAUNCH_DAY`, null until the user's go) a settled day with a must still open
     spends one too and it excuses that day's missed musts. A rest, sick or vacation day spends none. Null while the bank

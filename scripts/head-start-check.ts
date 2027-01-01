@@ -103,9 +103,9 @@ check("with none, or unread, the goal is as it was", withHead(plain, null) === p
 
 // ── What a reached goal says ──
 const done = withHead(view({ "0.0": { passedAt: "2027-01-01" }, "0.1": { passedAt: "2027-01-19" } }), null);
-const moment = (early: boolean, helps = true) => goalMomentOf(done, "0.1", 360, { xp: early ? 0 : 120, mp: early ? 0 : 50, early }, helps)!;
+const moment = (early: boolean, helps = true) => goalMomentOf(done, "0.1", 360, { xp: early ? 0 : 250, mp: early ? 0 : 50, early }, helps)!;
 check("a goal reached says what it does for the next one; its pay stays the last line", moment(false).facts.lines!.includes(HEAD_NEXT) && paidIn([{ dedupeKey: "goal-step:h:0.1", facts: moment(false).facts } as never]) !== null);
-check("one passed too early to count does not, nor does a step", !moment(true).facts.lines!.includes(HEAD_NEXT) && !goalMomentOf(view({ "0.0": { passedAt: "2027-01-01" } }), "0.0", 360, { xp: 40, mp: 12, early: false }, true)!.facts.lines!.includes(HEAD_NEXT));
+check("one passed too early to count does not, nor does a step", !moment(true).facts.lines!.includes(HEAD_NEXT) && !goalMomentOf(view({ "0.0": { passedAt: "2027-01-01" } }), "0.0", 360, { xp: 80, mp: 12, early: false }, true)!.facts.lines!.includes(HEAD_NEXT));
 check("…nor a goal of no known topic: nothing is close to it", !moment(false, false).facts.lines!.includes(HEAD_NEXT));
 
 console.log(`\nhead-start-check: ${passed} passed, ${failed} failed`);

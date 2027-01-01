@@ -18,6 +18,8 @@ export const LIFE_TZ: string = process.env.NEXT_PUBLIC_USER_TIMEZONE || "Austral
 
 /** The local hour a life day starts. */
 export const DAY_START_HOUR = 4;
+/** Two things on one card this close together are one sitting, even when the day turned in between. */
+export const SAME_SITTING_MS = 6 * 3_600_000;
 
 /** 'YYYY-MM-DD': a life day. */
 export type DayKey = string;

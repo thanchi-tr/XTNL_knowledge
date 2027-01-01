@@ -13,7 +13,10 @@ import { DayLine, WeekDots } from "@/components/reward/WeekDots";
 import { LevelBar } from "@/components/reward/LevelBar";
 import { quoteOf } from "@/components/reward/reward-words";
 import { Icon } from "@/components/ui/Icon";
+import { Meter } from "@/components/ui/Meter";
 import type { FindShow, FreshView } from "@/lib/collection-types";
+import type { EndGoalShow } from "@/lib/goal-end";
+import { goalHref } from "@/lib/goal-view";
 import { many } from "@/lib/now-box";
 import type { DaysView, LevelView } from "@/lib/reward-types";
 
@@ -82,16 +85,30 @@ export interface DayReward {
   lastWeek: string | null;
 }
 
-/** "+46 XP", as large as the day deserves, with the thing itself beside it. */
-export function DayWon({ words }: { words: string }) {
+/** "+46 XP", as large as the day deserves, with the thing itself beside it. `small`: the goal stands over it, and is read first. */
+export function DayWon({ words, small = false }: { words: string; small?: boolean }) {
   const [amount, unit] = words.split(" ");
   return (
-    <p className="nw-won">
-      <PrizeArt kind="xp" size={58} />
+    <p className="nw-won" data-small={small ? "" : undefined}>
+      <PrizeArt kind="xp" size={small ? 40 : 58} />
       <span className="rw-won">
         {amount} <small>{unit}</small>
       </span>
     </p>
+  );
+}
+
+/** The goal the day was for, over what it paid: its name, its step, the bar with today's piece, one line. `quiet`: a hard day, with no colour and no movement. */
+export function EndGoal({ show, quiet }: { show: EndGoalShow; quiet: boolean }) {
+  const { bar } = show;
+  return (
+    <Link className="nw-far nw-goal-end" href={goalHref(show.id)} prefetch={false} data-quiet={quiet ? "" : undefined}>
+      <p className="nw-far-g">{show.name}</p>
+      {show.step && <p className="nw-note nw-far-g">{show.step}</p>}
+      {/* The line under it says the same in words. */}
+      {bar && <div aria-hidden="true"><Meter value={bar.before} gain={bar.now > bar.before ? { value: bar.now, from: quiet ? null : bar.before, kind: "xp" } : undefined} thin label="Practised" valueText={show.line} /></div>}
+      <p className="nw-note nw-far-g">{show.line}</p>
+    </Link>
   );
 }
 

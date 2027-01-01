@@ -176,7 +176,7 @@ import { traitsConditionLineOf } from "../src/lib/skill-decay";
 import { CharacterHero, YouPurse } from "../src/components/home/CharacterHero";
 import { YouDays } from "../src/components/home/YouDays";
 import { YouOffers } from "../src/components/home/YouOffers";
-import { EMBLEMS, PERK_OFFERS, daysOf } from "../src/app/dev/style/reward/fixtures";
+import { GIFTS, PERK_OFFERS, daysOf } from "../src/app/dev/style/reward/fixtures";
 import { LegacyCapitalLine, legacyCapitalLineOf } from "../src/components/home/LegacyCapital";
 import { fixtures as celebrateFixtures, fixtureMoments } from "../src/app/dev/style/celebrate/fixtures";
 import { GoalLadder, ladderRows, goalRowCopy, measuredLabel, roadmapEntryOf, roadmapRowCopy, rungsLine } from "../src/components/home/GoalLadder";
@@ -1337,10 +1337,10 @@ function literalText(body: string): string {
     check("main goal: with no milestone under way it says why, and draws no meter", [of({ ...still, standing: "Stage 2 of 3 is ready to plan" }), of({ ...still, standing: "Being planned" }), of({ ...still, standing: "Done", finished: true })].every((h, i) => h.includes(["Stage 2 of 3 is ready to plan", "Being planned", "Goal reached. Choose the next one."][i]) && !h.includes('role="meter"')));
     check("main goal: none is, but one could be; none at all; and a failed read says nothing", now({ main: null, ready: 1, any: true }).includes("Pick one and its practice joins your day.") && now({ main: null, ready: 0, any: false }).includes("<b>No goal yet</b><span>Set one and its practice joins your day.</span>") && !now({ main: null, ready: 0, any: true }).includes("No goal yet") && now(null) === "");
     const page = codeOf(read("src/app/you/page.tsx"));
-    const road = of({ milestone: { key: "0.1", name: "Hang", n: 2, of: 3 }, near: { before: "Grip", after: "Pull" }, pays: { xp: 40, mp: 12, after: 0 } });
+    const road = of({ milestone: { key: "0.1", name: "Hang", n: 2, of: 3 }, near: { before: "Grip", after: "Pull" }, pays: { xp: 80, mp: 12, after: 0 } });
     check(
       "main goal: the road just around it (before, here, next) under the link, and what passing pays; neither on a finished goal",
-      (road.match(/class="gl-stop"/g) ?? []).length === 3 && road.indexOf("gl-road") > road.indexOf("</a>") && ["Grip", "You are here", "Pull"].every((w) => road.includes(w)) && road.includes('<p class="you-pays">Passing pays 40 XP and 12 MP.</p>') && !/gl-road|you-pays/.test(of({ ...still, finished: true, near: { before: "Grip", after: null }, pays: { xp: 40, mp: 12, after: 0 } }))
+      (road.match(/class="gl-stop"/g) ?? []).length === 3 && road.indexOf("gl-road") > road.indexOf("</a>") && ["Grip", "You are here", "Pull"].every((w) => road.includes(w)) && road.includes('<p class="you-pays">Passing pays 80 XP and 12 MP.</p>') && !/gl-road|you-pays/.test(of({ ...still, finished: true, near: { before: "Grip", after: null }, pays: { xp: 80, mp: 12, after: 0 } }))
     );
     const css = read("src/components/home/you.css");
     check("main goal: large (28 px), a 44 px target with its focus seen", /\.you-goal > b \{ font: 300 28px\/34px/.test(css) && /\.you-goal \{[^}]*min-height: 44px/.test(css) && /\.you-goal:focus-visible \{ outline: 2px solid var\(--focus\)/.test(css));
@@ -1372,12 +1372,12 @@ function literalText(body: string): string {
     );
 
     const inert = { learnPerk: async () => ({ ok: true as const }), pickFreeEmblem: async () => ({ ok: true as const }) };
-    const offers = (p: number, e: number) => renderToStaticMarkup(createElement(YouOffers, { points: p, perks: p > 0 ? PERK_OFFERS : [], picks: e, emblems: e > 0 ? EMBLEMS : [], ...inert }));
-    check("offers: only when there is one to take, counted in plain words, each a 56 px button that opens a sheet", offers(0, 0).indexOf("you-offer") < 0 && offers(1, 1).includes("1 skill point: pick a perk") && offers(1, 1).includes("A free emblem: pick one") && offers(3, 2).includes("3 skill points: pick a perk") && offers(3, 2).includes("2 free emblems: pick one") && (offers(1, 1).match(/<button type="button" class="you-offer" aria-haspopup="dialog"/g) ?? []).length === 2 && /\.you-offer \{[^}]*min-height: 56px/.test(css));
+    const offers = (p: number, e: number) => renderToStaticMarkup(createElement(YouOffers, { points: p, perks: p > 0 ? PERK_OFFERS : [], picks: e, emblems: e > 0 ? GIFTS : [], gift: 5, ...inert }));
+    check("offers: only when there is one to take, counted in plain words, each a 56 px button that opens a sheet", offers(0, 0).indexOf("you-offer") < 0 && offers(1, 1).includes("1 skill point: pick a perk") && offers(1, 1).includes("A gift for level 5: pick one") && offers(3, 2).includes("3 skill points: pick a perk") && offers(3, 2).includes("2 gifts: pick one") && (offers(1, 1).match(/<button type="button" class="you-offer" aria-haspopup="dialog"/g) ?? []).length === 2 && /\.you-offer \{[^}]*min-height: 56px/.test(css));
     check("offers: points with nothing to buy offer nothing", !renderToStaticMarkup(createElement(YouOffers, { points: 2, perks: [], picks: 0, emblems: [], ...inert })).includes("you-offer"));
     const offersSrc = codeOf(read("src/components/home/YouOffers.tsx"));
-    check("offers: the choice is PickStage, writing through learnPerk and pickFreeEmblem with a refresh; what it offers holds still while it is open", /<PickStage key=\{up\.kind\} \{\.\.\.up\}/.test(offersSrc) && /pickFreeEmblem\(code, REFRESH\) : learnPerk\(code, REFRESH\)/.test(offersSrc) && /REFRESH = \{ refresh: true \}/.test(offersSrc));
-    check("offers: they come from loadMomentum's own days, points and offer, and loadEmblemPicks at the one level", /<YouOffers points=\{live\?\.points\.left \?\? 0\} perks=\{live\?\.perkOffer \?\? \[\]\} picks=\{picks\?\.left \?\? 0\} emblems=\{picks\?\.offer \?\? \[\]\} \{\.\.\.OFFER_ACTIONS\} \/>/.test(page) && /loadMomentum\(userId, today, \{ now, collect: true \}\)\.catch\(\(\) => null\)/.test(page) && /loadLevel\(userId\)\s*\.then\(\(l\) => loadEmblemPicks\(userId, l\.level\)\)/.test(page));
+    check("offers: the choice is PickStage, writing through learnPerk and pickFreeEmblem with a refresh; what it offers holds still while it is open", /<PickStage key=\{up\.kind\} \{\.\.\.\(up\.kind === "emblem" && stale && emblems\.length > 0 \? \{ \.\.\.up, level: gift, offers: emblems \} : up\)\}/.test(offersSrc) && /pickFreeEmblem\(code, REFRESH\)\.then\(gone\) : learnPerk\(code, REFRESH\)/.test(offersSrc) && /REFRESH = \{ refresh: true \}/.test(offersSrc));
+    check("offers: they come from loadMomentum's own days, points and offer, and loadEmblemPicks at the one level", /<YouOffers points=\{live\?\.points\.left \?\? 0\} perks=\{live\?\.perkOffer \?\? \[\]\} picks=\{picks\?\.left \?\? 0\} emblems=\{picks\?\.offer \?\? \[\]\} gift=\{picks\?\.level\} seen=\{offersSeen\} \{\.\.\.OFFER_ACTIONS\} \/>/.test(page) && /loadMomentum\(userId, today, \{ now, collect: true \}\)\.catch\(\(\) => null\)/.test(page) && /loadLevel\(userId\)\s*\.then\(\(l\) => loadEmblemPicks\(userId, l\.level\)\)/.test(page));
 
     const counts = { lines: [{ key: "tasks", text: "9 tasks done", last: null }], note: null } as never;
     const days = (d: Parameters<typeof YouDays>[0]["days"], g: Parameters<typeof YouDays>[0]["growth"] = null) => renderToStaticMarkup(createElement(YouDays, { days: d, growth: g })).replace(/<!-- -->/g, "");

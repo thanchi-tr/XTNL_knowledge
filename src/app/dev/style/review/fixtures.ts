@@ -13,6 +13,7 @@ import type { BossResolution, BossState } from "@/lib/bosses";
 import { BOSS_UNLOCK_LEVEL, bossBatchSize, bossFor, bossMasteryReward, bossNeedCorrect, bossRequiredAccuracy, boonClaimUntil } from "@/lib/bosses";
 import { BOON_KINDS, BOON_META } from "@/lib/boon-meta";
 import type { CelebrationEvent } from "@/lib/celebration-types";
+import { CARD_XP } from "@/lib/level";
 import { addDays, type DayKey } from "@/lib/life-day";
 import { medallionMaterial } from "@/lib/materials";
 import { IDEA_MASTERY_POINTS, comboMasteryBonus, reviewMasteryFraction } from "@/lib/mastery";
@@ -193,6 +194,7 @@ function pass(card: RunCard, combo: number, hist: HistoryRow[], opts: { domainLe
       domainLeveledUp: domainAfter > levelBefore,
       newDomainLevel: domainAfter,
       pointsAwarded: payout.total,
+      levelXp: relearn ? CARD_XP.again : CARD_XP.kept,
       pointsRefunded: 0,
       payout,
       mastered,

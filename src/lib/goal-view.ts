@@ -11,7 +11,7 @@
  *                              called steps, and with none written the goal itself is its one step (isOneStep)
  *   MainGoalView, GoalTick     the main goal on the other pages, and what one tick did for it
  */
-import type { DayKey } from "./life-day";
+import { dayKeyOf, type DayKey } from "./life-day";
 import type { GoalPays } from "./goal-day";
 import type { GoalPay } from "./reward-types";
 import { paceOf, timeOf, weeksOf, type GoalFamily, type GoalTheme, type LadderReply, type MilestoneDraft, type Outline, type SizeReply, type StageDraft, type TimeLine } from "./goal-plan";
@@ -168,6 +168,13 @@ export interface GoalView {
   head?: HeadStart;
 }
 
+/** A milestone passed today: its place in its stage, and its name. */
+export interface PassedToday {
+  n: number;
+  of: number;
+  stage: { n: number; of: number };
+  name: string;
+}
 /** Where the main goal stands, for the pages that show it outside its own page (goal-day-server.ts loadMainGoal; the words: goal-words.ts). */
 export interface MainGoal {
   id: string;
@@ -197,10 +204,18 @@ export interface MainGoal {
   test: DayKey | null;
   /** The practice was done today. */
   practisedToday: boolean;
+  /** Minutes of one practice. Absent with none under way. */
+  each?: number;
+  /** Of `practised`, those done today. */
+  todayMinutes?: number;
+  /** The last one passed today by its test (passedTodayOf); absent: none. */
+  passedToday?: PassedToday;
   /** The test is earned and does not stand on Today (its last card was learned in a review), and was not put away by hand: the page syncs after its response. */
   testOwed: boolean;
   /** What passing the milestone under way pays (goal-words.ts payBeforeLine). Absent or null: nothing more, or it is not known. */
   pays?: GoalPays | null;
+  /** What trying its test pays today when it is not passed. Absent: nothing, or the test is not due. */
+  tryXp?: number;
   /** The names just before and just after the milestone under way, for a short road (components/goals/GoalRoad.tsx). */
   near?: { before: string | null; after: string | null };
   /** Already taken off `needed`; `fewer` is of the milestone under way. */
@@ -275,6 +290,15 @@ export function placeOf(g: Pick<GoalView, "stages">, key?: string): { m: Milesto
     if (i >= 0) return { m: list[i], n: i + 1, of: list.length, stage: { n: s + 1, of: g.stages.length } };
   }
   return null;
+}
+
+/** The last milestone passed on `today` by its test, for the day's end; one marked as already known is none. */
+export function passedTodayOf(g: Pick<GoalView, "stages">, marks: Marks, today: DayKey): PassedToday | null {
+  const [last] = Object.entries(marks)
+    .filter(([, m]) => m.passedAt !== undefined && !m.skipped && dayKeyOf(new Date(m.passedAt)) === today)
+    .sort(([, a], [, b]) => b.passedAt!.localeCompare(a.passedAt!));
+  const at = last && placeOf(g, last[0]);
+  return at ? { n: at.n, of: at.of, stage: at.stage, name: at.m.name } : null;
 }
 
 /** A goal that can be the main one: planned, not finished, not put away. */

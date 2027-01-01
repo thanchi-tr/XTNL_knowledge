@@ -4,7 +4,7 @@
  * day, balance EARN − USE) is retired, and every reader of a freeze balance reads this fold instead.
  *
  *   - The bank is momentum's fold (momentum.ts foldMomentum, §A.3): 1 to start on MOMENTUM_LAUNCH_DAY, +1 every
- *     MOMENTUM.FREEZE_EVERY momentum days, +1 from a chest's rare freeze or a kept Body week with Recovery, at most
+ *     MOMENTUM.FREEZE_EVERY momentum days (STEADY_FREEZE_EVERY with Steady hand), +1 from a chest's rare freeze or a kept Body week with Recovery, at most
  *     MOMENTUM.FREEZE_MAX (3 with Spare flame). The earned history is the fold's own and does not change: no Duty
  *     earn is ever added to it.
  *   - One owner for every spend: the fold. A past day with no momentum action, while a run is alive, spends a token
@@ -63,7 +63,7 @@ export interface RestTokenRows {
   units: ReadonlyMap<DayKey, number>;
   /** CHEST rows (a receipt with `freeze` adds one). */
   chests: readonly { day: DayKey; receipt: unknown }[];
-  /** PERK and RESPEC rows (Spare flame and Recovery, as owned on each day). */
+  /** PERK and RESPEC rows (Spare flame, Steady hand and Recovery, as owned on each day). */
   perkRows: readonly { source: string; detail: string | null; occurredAt: Date }[];
   /** Sundays of kept Body weeks (WEEK rows 'week:BODY:…' with qty > 0). */
   bodyKept: ReadonlySet<DayKey>;
@@ -82,6 +82,8 @@ export interface RestTokenInputs {
   extra: ReadonlyMap<DayKey, number>;
   /** The days whose bank holds more than MOMENTUM.FREEZE_MAX (Spare flame owned that day). */
   max: ReadonlyMap<DayKey, number>;
+  /** The days whose earn takes another number than MOMENTUM.FREEZE_EVERY (Steady hand owned that day). Absent: none. */
+  every?: ReadonlyMap<DayKey, number>;
   /** FREEZE_USE days: each is that day's one token. */
   spent: ReadonlySet<DayKey>;
   /** Rest, sick and vacation days: held with no token. */
@@ -91,7 +93,7 @@ export interface RestTokenInputs {
 /** The last instant of a life day: a perk bought then is owned that day (momentum-server's rule). */
 const lastInstantOf = (day: DayKey): Date => new Date(dayEndOf(day).getTime() - 1);
 
-/** The fold's inputs from its rows: momentum-server runOf's own reading of them (chest freezes, Recovery, Spare flame per day). */
+/** The fold's inputs from its rows: momentum-server runOf's own reading of them (chest freezes, Recovery, Spare flame and Steady hand per day). */
 export function restTokenInputsOf(r: RestTokenRows): RestTokenInputs {
   const memo = new Map<DayKey, LifeMods>();
   const modsOn = (d: DayKey): LifeMods => {
@@ -108,13 +110,15 @@ export function restTokenInputsOf(r: RestTokenRows): RestTokenInputs {
   for (const c of r.chests) if (isChestReceipt(c.receipt) && c.receipt.freeze) extra.set(c.day, (extra.get(c.day) ?? 0) + 1);
   for (const d of r.bodyKept) if (modsOn(d).bodyKeptFreeze) extra.set(d, (extra.get(d) ?? 0) + 1);
   const max = new Map<DayKey, number>();
+  const every = new Map<DayKey, number>();
   if (r.perkRows.length > 0) {
     for (const d of momentumDays(r.through, r.launch)) {
-      const m = modsOn(d).freezeMax;
-      if (m !== MOMENTUM.FREEZE_MAX) max.set(d, m);
+      const m = modsOn(d);
+      if (m.freezeMax !== MOMENTUM.FREEZE_MAX) max.set(d, m.freezeMax);
+      if (m.freezeEvery !== MOMENTUM.FREEZE_EVERY) every.set(d, m.freezeEvery);
     }
   }
-  return { launch: r.launch, active, extra, max, spent: new Set(r.spent ?? []), rest: new Set(r.rest ?? []) };
+  return { launch: r.launch, active, extra, max, ...(every.size > 0 ? { every } : {}), spent: new Set(r.spent ?? []), rest: new Set(r.rest ?? []) };
 }
 
 /** The most the bank holds on `day`: 2, or 3 with Spare flame owned that day. */
@@ -134,6 +138,7 @@ function foldOver(t: RestTokenInputs, days: readonly DayKey[], today: DayKey): M
       // Absent while no row asks for them, so a ledger with no FREEZE_USE and no rest day folds exactly as before P21.
       ...(t.spent.size > 0 ? { spent: (d: DayKey) => t.spent.has(d) } : {}),
       ...(t.rest.size > 0 ? { rest: (d: DayKey) => t.rest.has(d) } : {}),
+      ...(t.every?.size ? { every: (d: DayKey) => t.every?.get(d) ?? MOMENTUM.FREEZE_EVERY } : {}),
     }
   );
 }

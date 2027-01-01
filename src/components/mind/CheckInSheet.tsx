@@ -66,9 +66,11 @@ import {
   WORD_MAX,
   cellWordsOf,
   feelingWordsOf,
+  isHard,
   type CheckVia,
 } from "@/lib/mind";
 import { GOAL_LEVELS, GOAL_QUESTION, HEADING_QUESTION, LIFE_LEVELS, LIFE_QUESTION } from "@/lib/quotes";
+import { markHardCheck } from "@/lib/hard-day";
 import { needsPeople } from "@/lib/mind-support";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
@@ -358,6 +360,7 @@ export function CheckInForm({
           setError(res.error);
           return;
         }
+        if (res.value.answer?.kind === "support" || isHard({ valence: cell.valence, stress: stressNow, life })) markHardCheck(res.value.id);
         clientIdRef.current = null;
         onTyped?.(null);
         onLogged(res.value);

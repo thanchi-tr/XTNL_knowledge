@@ -11,6 +11,7 @@ import type { Attribute } from "@prisma/client";
 import { pickFreeEmblem } from "@/app/actions/skills";
 import { attributeSlug } from "@/lib/attribute-themes";
 import { freeLevelsOf } from "@/lib/free-emblems";
+import { readGifts } from "@/lib/level-gift-server";
 import { loadLevel } from "@/lib/level-server";
 import { addDays, todayKey } from "@/lib/life-day";
 import { getMasteryBalance, loadNextDecayDay, masteryDecayNotice } from "@/lib/mastery";
@@ -36,7 +37,12 @@ const DECAY_NEAR_DAYS = 7;
 
 export async function loadSkillsContext() {
   const userId = getCurrentUserId();
-  const [progression, balance] = await Promise.all([loadProgression(userId), getMasteryBalance(userId)]);
+  const [progression, balance, gifts] = await Promise.all([
+    loadProgression(userId),
+    getMasteryBalance(userId),
+    // The gifts that were an object: they say which level each free emblem was for. Unread, the emblems count alone.
+    readGifts(userId).catch(() => []),
+  ]);
   const ctx: LadderContext = {
     scores: progression.scores,
     ownedCodes: progression.ownedCodes,
@@ -48,31 +54,31 @@ export async function loadSkillsContext() {
     // Blueprint P28 (D24b): the frozen emblems, only when there are any (never while condition decay is off).
     ...(Object.keys(progression.frozen).length > 0 ? { frozen: progression.frozen } : {}),
     ...(progression.activeSkills.length > 0 ? { active: progression.activeSkills.map((e) => e.code) } : {}),
-    ...(progression.freeCodes.length > 0 ? { free: freeLevelsOf(progression.freeCodes) } : {}),
+    ...(progression.freeCodes.length > 0 ? { free: freeLevelsOf(progression.freeCodes, gifts.map((g) => g.level)) } : {}),
   };
   const equippedByCode: Record<string, number> = {};
   for (const e of progression.loadout) if (e) equippedByCode[e.skill.code] = e.slot;
-  return { userId, progression, ctx, equippedByCode };
+  return { userId, progression, ctx, equippedByCode, taken: progression.freeCodes.length + gifts.length };
 }
 
 async function loadNext(userId: string, taken: number): Promise<NextPart | null> {
   try {
     const { level } = await loadLevel(userId);
-    const { left, offer } = await loadEmblemPicks(userId, level);
-    return { left, offer, nextAt: nextPickLevel(level, taken) };
+    const picks = await loadEmblemPicks(userId, level);
+    return { left: picks.left, offer: picks.offer, level: picks.level, nextAt: nextPickLevel(level, taken) };
   } catch (err) {
-    console.error("[emblems] the next free one unavailable", err);
+    console.error("[emblems] the next gift unavailable", err);
     return null;
   }
 }
 
 export async function SkillsScreen({ attribute: requested, view, open = false }: { attribute: Attribute | null; view: "ladder" | "graph"; /** The address asks for the pool to be open (an emblem named, or all of them). */ open?: boolean }) {
-  const { userId, progression, ctx, equippedByCode } = await loadSkillsContext();
+  const { userId, progression, ctx, equippedByCode, taken } = await loadSkillsContext();
   const summary = pathSummary(ctx);
   const attribute = requested ?? defaultPath(ctx, summary);
   const near = withinReach(ctx);
   const [next, rates, decayDay] = await Promise.all([
-    loadNext(userId, progression.freeCodes.length),
+    loadNext(userId, taken),
     view === "graph" ? loadProgressRates(userId) : null,
     // Idle MP erodes only while an emblem could be bought (mastery.ts decayStaleMastery): then the page says when.
     near.some((r) => r.ready) ? loadNextDecayDay(userId) : null,

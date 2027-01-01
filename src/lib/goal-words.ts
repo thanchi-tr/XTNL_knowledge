@@ -1,6 +1,6 @@
 /**
  * The words for how far the main goal is, said the same on Now, Today, Character and the goal's own page. Pure and
- * client-importable (scripts/goal-day-check.ts runs them).
+ * client-importable (scripts/goal-day-check.ts runs them). What the day's end says of it is goal-end.ts.
  *
  *   spanOf(minutes)            "1 h 20 min"
  *   practisedWords(f)          "1 h 20 min of 6 h practised"; null once the hours are in, or with none to do
@@ -10,10 +10,11 @@
  *   comesNext(g, minutes)      what comes next for it and the way there, for the goals page
  *   goalTickWords(t, paid)     what a practice just ticked did, with its XP: "Practised, 1 h 40 min of 6 h, +8 XP"
  *   goalTickLine(t, paid)      the same on one line of a phone, for Now
- *   goalTodayWords(g)          the finished day's line, when it was practised today: "Your goal: 1 h 40 min of 6 h practised"
  *   passedWords(t)             a passed test: what is done, what it paid, what comes next, and the way there
- *   payLine(pay)               "+40 XP, +12 MP", or that it was passed early
- *   payBeforeLine(pays)        the same said beforehand: "Passing pays 40 XP and 12 MP."
+ *   triedWords(t)              a test tried and not passed yet: what the try paid, and when the test comes back
+ *   tryBeforeLine(xp)          the same said beforehand: "Trying pays 15 XP, even if you don't pass yet."
+ *   payLine(pay)               "+80 XP, +12 MP", or that it was passed early
+ *   payBeforeLine(pays)        the same said beforehand: "Passing pays 80 XP and 12 MP."
  *   paidIn(events)             the pay line of the moment a passed test just brought
  *   passedCountWords(g)        "1 of 3 milestones passed. 1 already known."
  *   goalMomentOf(view, …)      the moment a passed test plays and You › Moments keeps, as a draft
@@ -101,9 +102,6 @@ export function comesNext(g: MainGoal, minutes: number | null): NextWords | null
   return { text: `${g.practisedToday ? "Practised today. " : ""}${later}${cards}`, link: open };
 }
 
-/** Null unless it was practised today, and for a milestone that asks for no practice. */
-export const goalTodayWords = (g: Hours & Pick<MainGoal, "practisedToday">): string | null => (g.practisedToday && g.needed > 0 ? `Your goal: ${practisedWords(g) ?? "hours done"}` : null);
-
 /** "8 of 12 cards learned"; null with no cards added. */
 export const cardsLearnedWords = (f: Pick<MainGoal, "cards">): string | null => (f.cards.added > 0 ? `${f.cards.learned} of ${plural(f.cards.added, "card")} learned` : null);
 
@@ -141,7 +139,10 @@ export function payLine(pay: GoalPay | null | undefined): string | null {
   return [pay.xp > 0 && `+${xpWords(pay.xp)}`, pay.mp > 0 && `+${pay.mp} MP`].filter(Boolean).join(", ") || null;
 }
 
-/** "Passing pays 40 XP and 12 MP.", with the practice it still waits for: "…, after 1 h of practice." */
+/** Null when a try pays nothing today. */
+export const tryBeforeLine = (xp: number | undefined): string | null => (xp ? `Trying pays ${xpWords(xp)}, even if you don't pass yet.` : null);
+
+/** "Passing pays 80 XP and 12 MP.", with the practice it still waits for: "…, after 1 h of practice." */
 export function payBeforeLine(pays: GoalPays | null | undefined): string | null {
   if (!pays || pays.xp <= 0) return null;
   return `Passing pays ${xpWords(pays.xp)}${pays.mp > 0 ? ` and ${pays.mp} MP` : ""}${pays.after > 0 ? `, after ${spanOf(pays.after)} of practice` : ""}.`;
@@ -153,6 +154,27 @@ export interface PassedWords {
   link: { label: string; href: string };
   /** What the milestone paid, on top of the tick (payLine says it); absent when nothing is said of it. */
   pay?: GoalPay;
+  /** What a try paid: "+15 XP for trying". Absent when it paid nothing. Left out on a hard day, as the object of `pay` is. */
+  earned?: string;
+}
+
+/** A test that was tried and did not pass yet (goal-try-server.ts). */
+export interface Tried {
+  goalId: string;
+  /** The day the test comes back. */
+  day: DayKey;
+  today: DayKey;
+  /** What the try paid, 0 when it paid nothing. */
+  xp: number;
+}
+/** "The test comes back on Tuesday. Practise until then.": the same whether it paid or not. */
+export function triedWords(t: Tried): PassedWords {
+  return {
+    title: "Not yet, and that is fine",
+    lines: [`The test ${comesWords(t.day, t.today).replace(/^comes/, "comes back")}. Practise until then.`],
+    link: { label: "Open the goal", href: goalHref(t.goalId) },
+    ...(t.xp > 0 ? { earned: `+${xpWords(t.xp)} for trying` } : {}),
+  };
 }
 
 const startsWords = (day: DayKey, today: DayKey): string => comesWords(day, today).replace(/^is on Today$/, "starts today").replace(/^comes/, "starts");
@@ -188,7 +210,8 @@ export const HEAD_NEXT = "A goal related to it now gets a head start.";
 
 /**
  * The Ascension a passed test plays: the milestone by name, or the goal itself when it was the last one. It states what
- * was practised and learned, then what the milestone paid (`pay`), never the tick's own XP. `helps`: a next goal close to it gets a head start from it. Null when that milestone is
+ * was practised and learned, then what the milestone paid (`pay`), never the tick's own XP. The object it gave is not in it: a
+ * moment plays on a hard day too, and there no object is said. `helps`: a next goal close to it gets a head start from it. Null when that milestone is
  * not passed.
  */
 export function goalMomentOf(g: GoalView, key: string, practised: number, pay: GoalPay | null = null, helps = false): CelebrationDraft | null {

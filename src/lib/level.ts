@@ -1,8 +1,10 @@
 /**
  * The one level: how much you have done, in total. Pure and client-importable; level-server.ts reads the rows.
  *
- *   dayXp(track, cards)        one life day's XP: what your deeds paid, and half of what your cards paid (at most
- *                              CARD_DAY_MAX), so making cards fast never outruns doing. A day never counts below 0.
+ *   CARD_XP · recallXpOf(…)    what a card adds: a set amount for writing it and for each right answer, kept on its row
+ *   cardPaid(levelXp)          that amount as the row stores it, so a later change of price never re-prices a past day
+ *   dayXp(track, old, …)       one life day's XP: what your deeds paid, and what your cards add (at most CARD_DAY_MAX), so
+ *                              making cards fast never outruns doing. A day never counts below 0.
  *   totalXp(rows)              the days added up
  *   levelStart(n)              the XP level n starts at: 5n²
  *   levelOf(xp, today?)        LevelView: the level, how far to the next one, both ends in XP, and the day's part when known
@@ -16,32 +18,74 @@
  * Nothing here falls for a missed day: only an undo or a reset, which take rows away, can lower it.
  */
 import type { CardResult } from "@/components/workspace/review-model";
+import { SAME_SITTING_MS, dayKeyOf, daysBetween, todayKey, type DayKey } from "./life-day";
+import type { Receipt } from "./life-types";
 import type { LevelView } from "./reward-types";
 import { SKY_LADDER } from "./sky";
 
 /** Level n starts at LEVEL_XP × n². */
 export const LEVEL_XP = 5;
-/** The share of a card's points that counts toward the level. */
-export const CARD_SHARE = 0.5;
-/** The most XP cards can add in one life day. */
+/**
+ * What a card adds to the level, whatever its type, its level, the run it was answered in or today's focus: those move its
+ * review points, which are another count. Remembering on a later day pays more than writing, and most after a month.
+ */
+export const CARD_XP = {
+  /** A new card, and the most that writing adds in one life day. */
+  write: 2,
+  writeDayMax: 20,
+  /** Right on the day it was written: nothing was kept yet. */
+  sameDay: 1,
+  /** Right on a later day, and right after `longDays` or more without seeing it. */
+  kept: 3,
+  keptLong: 4,
+  longDays: 30,
+  /** Right after a miss, until the card is steady again. The miss itself adds nothing. */
+  again: 1,
+} as const;
+/** The share of a card's review points that counts on a row from before CARD_XP: those days keep the XP they had. */
+export const OLD_CARD_SHARE = 0.5;
+/** The most XP cards can add in one life day, written and remembered together. */
 export const CARD_DAY_MAX = 60;
 /** Every this many levels: a free emblem to pick, and a new sky. */
 export const LEVELS_PER_PICK = 5;
 
 const real = (n: number) => (Number.isFinite(n) ? n : 0);
 
-/** One life day of the ledger: its TRACK XP and its card points (REVIEW and IDEA_CREATE; never FORGET). */
+/**
+ * One life day of the ledger: its TRACK XP, and its cards (REVIEW and IDEA_CREATE; never FORGET). `cards` is the review
+ * points of the rows with no price of their own; `written` and `recalled` are the prices on the others.
+ */
 export interface LevelDay {
   track: number;
   cards: number;
+  written?: number;
+  recalled?: number;
 }
 
-export function dayXp(track: number, cards: number): number {
-  return Math.max(0, real(track)) + Math.min(CARD_DAY_MAX, Math.max(0, real(cards)) * CARD_SHARE);
+export function dayXp(track: number, oldPoints: number, written = 0, recalled = 0): number {
+  const cards = Math.max(0, real(oldPoints)) * OLD_CARD_SHARE + Math.min(CARD_XP.writeDayMax, Math.max(0, real(written))) + Math.max(0, real(recalled));
+  return Math.max(0, real(track)) + Math.min(CARD_DAY_MAX, cards);
+}
+
+/** A card row's own price, as its receipt keeps it (level-server.ts sums it). */
+export const cardPaid = (levelXp: number): { receipt: Receipt } => ({ receipt: { v: "card-pay/1", levelXp } as unknown as Receipt });
+
+/**
+ * What a right answer given at `now` adds. `share`: what it earns of its review points (xp.ts payShareOf), under 1 while
+ * the card recovers from a miss. `lastDay`: the last life day before this one it was answered on, null when it never was,
+ * and undefined when that was not read: then the month is not claimed.
+ */
+export function recallXpOf({ share, writtenAt, lastDay, now }: { share: number; writtenAt: Date; lastDay: DayKey | null | undefined; now: Date }): number {
+  if (share < 1) return CARD_XP.again;
+  const today = todayKey(now);
+  const written = dayKeyOf(writtenAt);
+  // Written at 03:50 and asked at 04:10 is one sitting, not a memory kept overnight.
+  if (written >= today || now.getTime() - writtenAt.getTime() < SAME_SITTING_MS) return CARD_XP.sameDay;
+  return lastDay !== undefined && daysBetween(lastDay ?? written, today) >= CARD_XP.longDays ? CARD_XP.keptLong : CARD_XP.kept;
 }
 
 export function totalXp(days: readonly LevelDay[]): number {
-  return days.reduce((sum, d) => sum + dayXp(d.track, d.cards), 0);
+  return days.reduce((sum, d) => sum + dayXp(d.track, d.cards, d.written, d.recalled), 0);
 }
 
 export function levelStart(level: number): number {
@@ -79,9 +123,9 @@ export function skyStrengthOf(level: number, progress: number): number {
   return 0.15 + 0.4 * Math.max(0, Math.min(1, into));
 }
 
-/** What these answers added to the level: a right answer after a miss was paid about a third, in the same session too, and a miss nothing. */
+/** What these answers added to the level, at the price the server stored with each: a miss adds nothing. */
 export function cardXpOf(results: readonly CardResult[]): number {
-  return results.reduce((sum, { result: { correct, outcome } }) => sum + (correct && outcome.outcome === "advanced" ? outcome.pointsAwarded * CARD_SHARE : 0), 0);
+  return results.reduce((sum, { result: { correct, outcome } }) => sum + (correct && outcome.outcome === "advanced" ? outcome.levelXp : 0), 0);
 }
 
 /** How much more cards can add today: `track` is what else the day's level XP is made of. */

@@ -56,6 +56,7 @@ import { contentOfAddState, plainNumberProblem } from "@/lib/idea-edit";
 import { reach } from "@/lib/reach";
 import { keepFocus } from "@/components/library/focus";
 import { useDayTurn } from "@/components/ui/useDayTurn";
+import { CARD_XP } from "@/lib/level";
 import { XP_BASE } from "@/lib/xp";
 import { announce, chime, mark, signedFigure } from "@/lib/celebrate";
 import { needsPeople } from "@/lib/mind-support";
@@ -1088,7 +1089,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
           <div className="cf-choice">
             <button type="button" className={buttonClass(v.suggest === "link" ? "primary" : "secondary", "lg", false)} disabled={isPending} onClick={() => handleLink(result.matchedIdeaId)}>
               Keep both
-              <span>Linked, earns points</span>
+              <span>Linked, up to {CARD_XP.write} XP</span>
             </button>
             <button
               type="button"
@@ -1501,7 +1502,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
               ))}
             </div>
             <p className="t-meta">
-              {TYPE_META[questionType].hint} · {XP_BASE[questionType]} points
+              {TYPE_META[questionType].hint} · {CARD_XP.write} XP, at most {CARD_XP.writeDayMax} a day · {XP_BASE[questionType]} review points
             </p>
           </div>
 
@@ -1569,7 +1570,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
                   )}
                 </>
               ) : focus ? (
-                `Today's focus, ${focus.fieldName}, pays ×${formatNumber(focus.multiplier, 2)}.`
+                `Today's focus, ${focus.fieldName}, pays ×${formatNumber(focus.multiplier, 2)} review points.`
               ) : (
                 "Left alone, both are found when it's filed."
               )}
@@ -1683,7 +1684,7 @@ export function AddIdeaForm({ fields, vocabulary, initialQuestion = "", initialA
                       : "Create will count it toward that card"}
                   {preview.action !== "MERGE_EXACT" && (
                     <>
-                      {" · "}
+                      {` · up to ${CARD_XP.write} XP, `}
                       <span className="cur">
                         <CurrencyGlyph kind="pts" />
                         {approx(preview.projectedPoints)} review pts

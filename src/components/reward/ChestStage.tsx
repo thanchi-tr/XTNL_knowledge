@@ -38,7 +38,7 @@ import { chestFind, chestHero, chestLines, chestOddsWords, chestTier, findLines,
 export type OpenChest = () => Promise<{ ok: true; value: { receipt: ChestReceipt; duplicate: boolean; show?: ChestShow | null; celebrations?: CelebrationEvent[] } } | { ok: false; error: string }>;
 
 export interface ChestStageProps extends StageProps {
-  chest: Pick<ChestView, "gift" | "odds" | "pityIn">;
+  chest: Pick<ChestView, "gift" | "odds" | "pityIn" | "moved">;
   /** The chest's look: a COSMETICS trim id, null for the plain one. */
   trim: string | null;
   open: OpenChest;

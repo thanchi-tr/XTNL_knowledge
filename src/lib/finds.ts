@@ -5,13 +5,15 @@
  *   findOdds(s)          the kinds that can come now, each with its weight
  *   topicPool(s)         where an object can come from now, each topic with its weight
  *   nextOf(s, topic)     the objects of one topic that can come, all in one finish
+ *   stepFind(s, topic)   what a paid step of a goal gives: no luck in it
  *   drawFind · drawOther the find, and the other one of a rare chest's two
  *   oddsView(s)          the same in percent, for "What can be inside"
  *
  * An object is of a topic really done: one of that day first, by how much and the main goal's most, then of the last 14 days,
  * then of any day. Inside a topic its five chest objects come first, then what is there comes again in stone, then in gold,
  * so a topic lasts for 21 finds. A topic never done comes only when nothing else is left, or, from the 15th chest on, in at
- * most 8 of 100 objects, and then it is a neighbour of one that was done.
+ * most 8 of 100 objects, and then it is a neighbour of one that was done. A shelf the user picked for the next object (the
+ * Scout perk) goes before all of it; how often an object comes stays as it is.
  */
 import type { Find, FindKind, FindOdds, Finish, ObjectId, Tally, TopicId } from "./collection-types";
 import type { DayKey } from "./life-day";
@@ -59,6 +61,8 @@ export interface FindState {
   /** One waits to be paid. */
   boostOpen: boolean;
   sinceBoost: number;
+  /** The shelf picked for the next object. Absent: none. */
+  wish?: TopicId | null;
 }
 
 export function nextOf(s: Pick<FindState, "have" | "reserved">, topic: TopicId): { f: Finish; ids: readonly ObjectId[] } | null {
@@ -68,6 +72,22 @@ export function nextOf(s: Pick<FindState, "have" | "reserved">, topic: TopicId):
   for (const f of [2, 3] as const) {
     const ids = free.filter((o) => s.have.get(o.id) === f - 1).map((o) => o.id);
     if (ids.length > 0) return { f, ids };
+  }
+  return null;
+}
+
+/**
+ * What a paid step of a goal gives, for sure and the same whoever asks: the next of the topic's five chest objects in wood,
+ * then one that is there again in stone, then in gold, and with all five in gold the same of the nearest topics. Never one
+ * that is won by doing, nor one that an open choice holds. Null: nothing is left to give.
+ */
+export function stepFind(s: Pick<FindState, "have" | "reserved">, topic: TopicId): { id: ObjectId; f: Finish } | null {
+  for (const at of [topic, ...NEAR[topic]]) {
+    const free = objectsOf(at).filter((o) => o.how === "chest" && !s.reserved.has(o.id));
+    for (const f of [1, 2, 3] as const) {
+      const o = free.find((x) => (s.have.get(x.id) ?? 0) === f - 1);
+      if (o) return { id: o.id, f };
+    }
   }
   return null;
 }
@@ -84,9 +104,11 @@ const done = (s: FindState, id: TopicId): boolean => (s.tally.deeds[id] ?? 0) > 
 
 /**
  * The first step with anything left is the pool. Never the topic of the last object while another topic the user has done has
- * something: two of one shelf in a row are felt as the same reward. `not`: the topic of the choice's first one.
+ * something: two of one shelf in a row are felt as the same reward. `not`: the topic of the choice's first one. A wished topic is the
+ * whole pool, also twice in a row: that is what was asked for.
  */
 export function topicPool(s: FindState, not: TopicId | null = null): PoolTopic[] {
+  if (s.wish && s.wish !== not && done(s, s.wish) && nextOf(s, s.wish) !== null) return [{ id: s.wish, w: 1, fresh: false }];
   const open = (step: Weighed): Weighed => step.filter((x) => x.id !== not && nextOf(s, x.id) !== null);
   const steps = [weighed(s.tally.on(s.day), (id, n) => Math.min(TOPIC_CAP, n) * (id === s.tally.main ? MAIN_WEIGHT : 1)), weighed(s.tally.recent(s.day)), weighed(s.tally.deeds)];
   const near = open([...new Set<TopicId>(["path", ...TOPIC_IDS.filter((t) => done(s, t)).flatMap((t) => NEAR[t])])].filter((id) => !done(s, id)).map((id) => ({ id, w: 1 })));

@@ -88,10 +88,16 @@ export function PickFind({ choice, onPick, onKeep, onDone = onKeep, onKeepLine, 
       stage={at}
       heading={heading}
       className="rw-pickfind"
-      note="From a rare chest"
+      note="From your chest"
       title={PICK_FIND_TITLE}
       acts={
         <>
+          {/* With the buttons, which stay in view in a sheet: below the fold it would be said to no one. */}
+          {error && (
+            <p className="rw-err" role="alert">
+              {error}
+            </p>
+          )}
           {/* There from the start, so nothing moves under the finger that picks. */}
           <button type="button" className="rw-act yes" onClick={() => void take()} aria-disabled={chosen === null || busy || undefined}>
             {busy ? "Taking it" : "Take it"}
@@ -120,11 +126,6 @@ export function PickFind({ choice, onPick, onKeep, onDone = onKeep, onKeepLine, 
       <div className="rw-two-say" role="status">
         {chosen === null ? <p className="rw-fact">The other one can still come later.</p> : <p className={choice.two[chosen].k === "line" ? "rw-quote" : "rw-fact"}>{choice.two[chosen].text ?? choice.two[chosen].title}</p>}
       </div>
-      {error && (
-        <p className="rw-err" role="alert">
-          {error}
-        </p>
-      )}
     </Stage>
   );
 }

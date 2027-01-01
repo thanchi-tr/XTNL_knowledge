@@ -81,6 +81,7 @@ import {
   type HealthIdea,
 } from "../src/components/library/field-model";
 import { DESIGN_DECAY, daysToForget, ideaOutlook, intervalOf, levelsLossPoints, stabilityOf, type IdeaOutlook } from "../src/lib/forgetting";
+import { CARD_XP } from "../src/lib/level";
 import { addDays, todayKey } from "../src/lib/life-day";
 import { ideaPoints, movedPoints, repoint } from "../src/lib/topic-moves";
 import { GRACE_FLOOR_DAYS, MASTERY_LEVEL, MAX_LEVEL, domainLevel, graceDays } from "../src/lib/xp";
@@ -1085,12 +1086,12 @@ async function rendered() {
     check("review: with no card at all it is the same invitation, and nothing else", empty.trim() === "Remember one thing Write one sentence, and it comes back just before you'd forget it. Write your first card", empty);
     const one = { fields: [{ id: "f", name: "Finance", cards: [due] }], totalDue: 1 };
     const cards = review({ ...one, bosses: asleep });
-    check("review: what is ready leads, then what a right answer is worth", inOrder(cards, ["1 ready", "Start", "Each right answer earns points, and that card waits longer before it comes back."]), cards);
+    check("review: what is ready leads, then what a right answer is worth", inOrder(cards, ["1 ready", "Start", `Each card you remember adds up to ${CARD_XP.keptLong} XP, and waits longer before it comes back.`]), cards);
     // The day number lives on the recap; the hub counts no days in a row, whatever the day has.
     check("review: the hub says nothing of days in a row", !/streak|keeps your/.test(cards));
     check("review: encounters that can't be met yet are not named; one that can is", !/encounter/i.test(cards) && inOrder(review({ ...one, bosses: [...asleep, boss("near", "ready")] }), ["Encounters", "The near one", "Face it"]) && !review({ ...one, bosses: [...asleep, boss("near", "ready")] }).includes("not ready yet"), cards);
     const rested = review({ scheduledCount: 3, upcoming: { days: 1, count: 3 } });
-    check("review: with nothing due it says when the next cards come, and promises no pay", rested.includes("Next: 3 tomorrow") && !rested.includes("Each right answer") && !rested.includes("Remember one thing"), rested);
+    check("review: with nothing due it says when the next cards come, and promises no pay", rested.includes("Next: 3 tomorrow") && !rested.includes("Each card you remember") && !rested.includes("Remember one thing"), rested);
     check("review: with no goal, no quest and no encounter ready the lead says nothing", R(createElement(IdeasLead, { quests: null, aimLine: null, bossesReady: [] })) === "");
   }
 

@@ -14,7 +14,8 @@ import { elementOf, elementWhere, mountHooks } from "./_hooks";
 import { canBeGoal, canBeMood, kindOf, readBox, TRIES, type BoxContext, type BoxKind } from "../src/lib/now-box";
 import { LOW_CARD_TITLE, areaOf } from "../src/lib/mind";
 import { addDays } from "../src/lib/life-day";
-import { holdQuiet, markedHard, quietDay, saysHard } from "../src/lib/hard-day";
+import { MOMENTUM } from "../src/lib/momentum";
+import { holdQuiet, markHardCheck, markHardDay, markedHard, quietDay, saysHard, unmarkHardCheck } from "../src/lib/hard-day";
 import { chime, clearLog, getLog, mark } from "../src/lib/celebrate";
 import { reviewedWeek } from "../src/lib/rituals";
 import { PEOPLE_TITLE, feelingIn, needsPeople } from "../src/lib/mind-support";
@@ -28,8 +29,10 @@ import {
   cardRoomOf,
   cardXpOf,
   cardsDoneLine,
+  chestLineOf,
   chestReady,
   closesThree,
+  threeNow,
   doneInFull,
   doneLineOf,
   HARD_CHECK,
@@ -86,10 +89,12 @@ import { NO_DRAFT, asksForPeople, closed, gaveBack, isLookUp, landed, openedWith
 import { bestPassOf } from "../src/lib/brain-search";
 import type { CardResult } from "../src/components/workspace/review-model";
 import type { NowData } from "../src/components/now/NowScreen";
+import type { MainGoal } from "../src/lib/goal-view";
 import { fixtureBoardData } from "../src/app/dev/style/today/fixtures";
 import type { BoardRow } from "../src/lib/today-board";
-import { CHOICES, EMBLEMS, FINDS, FIND_ODDS, PERK_OFFERS, RECEIPTS, THREE, chestOf, daysOf, receiptOf, showOne } from "../src/app/dev/style/reward/fixtures";
+import { CHOICES, FINDS, FIND_ODDS, PERK_OFFERS, RECEIPTS, THREE, chestOf, daysOf, receiptOf, showOne } from "../src/app/dev/style/reward/fixtures";
 import { levelOf, levelStart } from "../src/lib/level";
+import { PICKS_COOKIE, picksKeyOf, picksNew } from "../src/lib/picks-seen";
 import { barWords, chestHero, chestFind, chestLines, chestOddsWords, chestDayWords, findLines, dayWords, giftWords, paidXp, toGoWords, weekWords } from "../src/components/reward/reward-words";
 
 let passed = 0;
@@ -432,6 +437,8 @@ const row = (r: RowIn): BoardRow =>
     heldToday: r.held,
     side: r.side,
   }) as unknown as BoardRow;
+/** The same under a name of its own, for the screen's checks. */
+const rowFor = row;
 const board = (must: BoardRow[], todayRows: BoardRow[]) => ({ today, must, todayRows }) as never;
 const base = { askMood: true, askWeigh: true, cards: 3, work: [], picked: [], nowMs: Date.parse("2026-12-29T01:00:00Z") };
 const items = itemsOf({ ...base, board: board([row({ id: "must", must: true })], [row({ id: "plan" }), row({ id: "late", late: true }), row({ id: "habit", habit: true })]) });
@@ -634,7 +641,7 @@ same("when it was asked", ["2026-12-29", "2026-12-28", "2026-12-27", "2026-12-22
 
 // What the cards rated here did to their levels.
 const outcomeOf = (id: string, from: number, to: number, label: string | null = null, outcome = to > from ? "advanced" : "strike"): CardResult =>
-  ({ card: { id, level: from, questionType: "SHORT", question: "q", preview: `Q ${id}`, prompt: null, domainName: "D", fieldName: "F", lastSeenDay: null, overdue: false, label }, result: { correct: to > from, outcome: { outcome, previousLevel: from, newLevel: to, level: from, failedAttempts: 1, strikeLimit: 3, pointsAwarded: 6 }, nextDueDay: "2027-01-04" }, answer: "" }) as unknown as CardResult;
+  ({ card: { id, level: from, questionType: "SHORT", question: "q", preview: `Q ${id}`, prompt: null, domainName: "D", fieldName: "F", lastSeenDay: null, overdue: false, label }, result: { correct: to > from, outcome: { outcome, previousLevel: from, newLevel: to, level: from, failedAttempts: 1, strikeLimit: 3, pointsAwarded: 6, levelXp: 3 }, nextDueDay: "2027-01-04" }, answer: "" }) as unknown as CardResult;
 same("a level gained is named by its card, or as that card when the name is long or missing", [roseLine(outcomeOf("a", 3, 4, "Yield curve")), roseLine(outcomeOf("a", 3, 4, "A label that runs well past the line")), roseLine(outcomeOf("a", 3, 4)), roseLine(outcomeOf("a", 3, 3))], ["Yield curve: level 3 to 4", "That card went from level 3 to 4", "That card went from level 3 to 4", null]);
 check("that line fits a phone", [roseLine(outcomeOf("a", 11, 12, "x".repeat(26))), roseLine(outcomeOf("a", 11, 12))].every((l) => l !== null && l.length <= 44));
 const upTwo = [outcomeOf("a", 3, 4), outcomeOf("b", 1, 2)];
@@ -671,8 +678,8 @@ same("words an Undo gives back wait while the box is open, and are in it once it
 check("a line that asks for people is known by its words or by a card's answer", asksForPeople(words("I want to die")) && asksForPeople(words("what is wrong with me", { a: "i want to die" })) && !asksForPeople(words("die hard is a film")));
 
 // §6c What cards add to the level, and what "any two tasks" counts.
-const paidAt = (points: number, over: object = {}): CardResult => { const r = outcomeOf("p", 3, 4); return { ...r, card: { ...r.card, ...over }, result: { ...r.result, outcome: { ...r.result.outcome, pointsAwarded: points } } } as CardResult; };
-same("a card adds half of what it was paid, one got right after a miss in the same session too, a miss nothing", [cardXpOf([paidAt(6)]), cardXpOf([paidAt(0.6)]), cardXpOf([paidAt(6, { retry: true }), outcomeOf("m", 3, 3)])], [3, 0.3, 3]);
+const paidAt = (levelXp: number, over: object = {}): CardResult => { const r = outcomeOf("p", 3, 4); return { ...r, card: { ...r.card, ...over }, result: { ...r.result, outcome: { ...r.result.outcome, levelXp } } } as CardResult; };
+same("a card adds the price the server kept with it, one got right after a miss in the same session too, a miss nothing, and never its review points", [cardXpOf([paidAt(4)]), cardXpOf([paidAt(1, { retry: true }), outcomeOf("m", 3, 3)]), cardXpOf([paidAt(3), paidAt(1)])], [4, 1, 4]);
 same("...and no more than the day has room for", [cardRoomOf({}, 0), cardRoomOf({ today: 70 }, 20), cardRoomOf({ today: 80 }, 20), cardRoomOf({ today: 12 }, -4)], [60, 10, 0, 48]);
 same("only a task done in full is one of any two", doneInFull([{ state: "done", minimum: false, paid: { xp: 5 } }, { state: "done", minimum: true, paid: { xp: 1 } }, { state: "done", minimum: false, paid: { xp: 0 } }, { state: "done", minimum: false, paid: null }, { state: "open", minimum: false, paid: null }] as never), 1);
 same("a hard day is one short mark in the cookie", [parsePut(putText(today, skipped(NOTHING_PUT, HARD_DAY)), today).skip, putText(today, skipped(NOTHING_PUT, HARD_DAY)).length < 20], [["hard"], true]);
@@ -688,6 +695,18 @@ check("...wherever people are shown it is set", /export function People\(\) \{\s
   same("the cookie says a day is hard by a typed line or a check-up, and only that day", [saysHard(markedHard(null, today), today), saysHard(`${today}||hard-c`, today), saysHard(`${today}||mood`, today), saysHard(markedHard(null, today), addDays(today, 1)), saysHard(null, today)], [true, true, false, false, false]);
   const g = globalThis as Record<string, unknown>;
   const had = { window: g.window, document: g.document, HTMLElement: g.HTMLElement };
+  {
+    // A check-up on Body or Today sets the mark, and taken back there it is gone with it: the last of them, and never a typed line's.
+    const jar = { cookie: "" };
+    g.document = jar;
+    const quiet = (...steps: (() => void)[]) => { jar.cookie = ""; return steps.map((s) => { s(); jar.cookie = jar.cookie.split(";")[0]; return quietDay(); }); };
+    same("a hard check-up taken back takes its mark with it, the last of them, and leaves a typed line's", [
+      quiet(() => markHardCheck("a"), () => unmarkHardCheck("other"), () => unmarkHardCheck("a")),
+      quiet(() => markHardCheck("a"), () => markHardCheck("b"), () => unmarkHardCheck("a"), () => unmarkHardCheck("b")),
+      quiet(() => markHardDay(), () => markHardCheck("a"), () => unmarkHardCheck("a")),
+    ], [[true, true, false], [true, true, true, false], [true, true, true]]);
+    g.document = had.document;
+  }
   const box = { getItem: () => null, setItem() {}, removeItem() {} };
   const el = () => ({ setAttribute() {}, style: {}, isConnected: true, appendChild() {} });
   Object.assign(g, { HTMLElement: class {}, window: { sessionStorage: box, localStorage: box, setTimeout, clearTimeout, matchMedia: () => ({ matches: false }) }, document: { cookie: "", createElement: el, body: el(), querySelector: () => null, querySelectorAll: () => [], documentElement: { dataset: {} } } });
@@ -711,7 +730,7 @@ check("...wherever people are shown it is set", /export function People\(\) \{\s
 
 // §7 The guards: no model on this path, and the app opens here.
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-const FILES = ["src/lib/now-box.ts", "src/lib/now-server.ts", "src/app/actions/now.ts", "src/components/now/NowBox.tsx", "src/components/now/NowScreen.tsx", "src/components/now/NowEnd.tsx", "src/components/now/pieces.tsx", "src/components/now/now-model.ts", "src/components/now/now-draft.ts", "src/components/now/now-saves.ts"];
+const FILES = ["src/lib/now-box.ts", "src/lib/now-server.ts", "src/app/actions/now.ts", "src/components/now/NowBox.tsx", "src/components/now/NowScreen.tsx", "src/components/now/NowEnd.tsx", "src/components/now/pieces.tsx", "src/components/now/now-model.ts", "src/components/now/now-draft.ts", "src/components/now/now-saves.ts", "src/components/now/now-lighter.ts", "src/components/now/NowLighter.tsx", "src/lib/lighter.ts", "src/lib/sort-day-server.ts"];
 check("the box asks no language model", FILES.every((f) => !/lib\/gemini|google.*genai|embedText|autoClassify/i.test(read(f))), FILES.filter((f) => /lib\/gemini|google.*genai|embedText|autoClassify/i.test(read(f))));
 const cards = read("src/lib/now-server.ts");
 check("a card goes to the page without its answer", !/answer:\s*(?:true|i\.|idea\.)/.test(cards));
@@ -729,7 +748,8 @@ const page = read("src/app/now/page.tsx");
 check("the week's review and a waiting question can be reached from See all, before the day is finished", /title: "Needs you",\s*rows: \[\s*\.\.\.\(weekTo \?[^\n]*href: weekTo/.test(screen) && /id: "question"[^\n]*"Needs your answer", href: questionHref/.test(screen));
 check("yesterday is no offer at the end any more, and its rows stay under See all", !/<Offer[^>]*yesterday/.test(screen) && /title: "Still open from yesterday"/.test(screen));
 check("\"Stop for today\" is on the top line in the evening, and in See all at any hour", /visible\.kind !== "cards" && closeDayProminent\(clock\) && \(/.test(screen) && /queue\.length > 0 \? \[\{ id: "stop"/.test(screen));
-check("a test has three answers, and Not yet is a move that Undo takes back", /no=\{retry !== null \? "Not yet" : "Later"\}/.test(screen) && /tasks\.move\(row, to, day, `Not yet is fine\. It comes back on \$\{day\}`\)/.test(screen));
+// Re-pinned 2027-01 (the honest try): Not yet is its own act on the server, so it can pay; its flow is played below.
+check("a test has three answers, and Not yet is an act of its own that Undo takes back", /no=\{retry !== null \? "Not yet" : "Later"\}/.test(screen) && /const id = tasks\.tried\(row\);/.test(screen) && /undoTriedTest\(ref\.goalId, ref\.milestone, undo\)/.test(read("src/components/now/use-now-tasks.ts")));
 // The week has to hold enough to look at (week-view-server weekWorthLooking), as well as wait for its review.
 check("a failed read of the review's marker offers nothing, nor does a week with too little in it", /return marker \|\| !worth \? null : \{ monday: week\.monday \};\s*\} catch \{\s*return null;/.test(page) && /weekWorthLooking\(userId, week\.monday\)/.test(page));
 check("a hard stretch goes by the pattern, not by whether its card was hidden, and a hard check-up today is one", /mind !== null && \(mind\.low\.holds \|\| mind\.month\.some\(\(d\) => d\.day === day && d\.hard\)\)/.test(page) && /const heavy = heavyOf\(mind, day\);/.test(page));
@@ -745,6 +765,8 @@ check("the box searches with the Brain's own search, and says how the results we
 
 // §8 The screen itself, with the server's answers made up.
 async function screenChecks() {
+  /** A week to look back at: something for the end to offer. */
+  const WEEK = { weekReview: { monday: "2026-12-28" } };
   const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
   type Answer = { ok: boolean; [k: string]: unknown };
   const replies: Record<string, (...a: never[]) => Answer | Promise<Answer>> = {};
@@ -782,7 +804,7 @@ async function screenChecks() {
   const plain = board.templates.find((t) => t.dueKind !== null && t.captureKey == null) ?? board.templates[0];
   const goalRow = (kind: "p" | "t") => ({ ...plain, id: `goal-${kind}`, title: kind === "p" ? "Hang from the bar" : "Test: hang for a minute", note: null, captureKey: `gl:${GOAL}:1-2:${kind}`, kind: "TODO" as const, recurrence: null, practiceDays: 0, dueDay: board.today, planDay: null, dueKind: "PLANNED" as const, startDay: board.today, archivedAt: null, completedAt: null });
   const card = (id: string) => ({ ...outcomeOf(id, 3, 4).card });
-  const dataOf = (over: { templates?: unknown[]; cards?: string[]; main?: Partial<typeof main>; more?: Partial<Record<keyof NowData, unknown>> } = {}): NowData =>
+  const dataOf = (over: { templates?: unknown[]; cards?: string[]; main?: Partial<MainGoal>; more?: Partial<Record<keyof NowData, unknown>> } = {}): NowData =>
     ({
       board: { ...board, templates: over.templates ?? [], instances: [], subtasks: {} },
       cards: { due: (over.cards ?? []).map(card), retries: [], dueTotal: over.cards?.length ?? 0, tomorrow: 0, total: 5, today: 1 },
@@ -806,8 +828,48 @@ async function screenChecks() {
   const practice = html(dataOf({ templates: [goalRow("p")] }));
   check("the practice says which goal, how far, and what is left", practice.includes("Ten strict pull-ups") && /role="(?:meter|progressbar)"/.test(practice) && /1 h 40 min of 6 h\. This adds \d+ min\./.test(practice) && practice.includes('class="gain"'), practice.slice(0, 2500));
   check("any other task says nothing of it", !html(dataOf({ templates: [{ ...goalRow("p"), captureKey: null }] })).includes("nw-far"));
-  const ended = html(dataOf({ main: { practisedToday: true } }));
-  check("the finished day has one line for the goal, a way to it, only when it was practised today", ended.includes(`href="/library/goals/${GOAL}"`) && ended.includes("Your goal: 1 h 40 min of 6 h practised") && !html(dataOf()).includes("Your goal:"), ended.slice(0, 1500));
+  // Changed 2027-01: the goal stands over the XP, every day it is under way, in place of a grey line near the bottom.
+  const won = { level: { ...levelOf(176), today: 7.5 } };
+  const ended = html(dataOf({ main: { practisedToday: true, each: 20, todayMinutes: 20 }, more: won }));
+  const inOrder = (h: string, ...w: string[]) => w.map((x) => h.indexOf(x)).every((n, i, all) => n >= 0 && (i === 0 || n > all[i - 1]));
+  check("the finished day has the goal first, a way to it, then what it paid, then the level", inOrder(ended, "That&#x27;s today.", `class="nw-far nw-goal-end" href="/library/goals/${GOAL}"`, "Ten strict pull-ups", "Milestone 2 of 3: Hang", 'class="gain"', ">5 of 18 practices done. Then the test.", 'class="nw-won" data-small=""', 'class="nw-reward"') && !ended.includes("Your goal:"), ended.slice(0, 2500));
+  const rested = html(dataOf({ main: { each: 20 }, more: won }));
+  check("...on a day without practice where it stands, with no piece of today and no word of it", rested.includes("nw-goal-end") && rested.includes("5 of 18 practices done.") && !/class="gain"|missed|not today/i.test(rested));
+  const noGoal = html(dataOf({ more: { ...won, mainGoal: { main: null, ready: 0, any: true } } }));
+  check("...and with no main goal the end is as it was: the title and the amount in one, at its full size", /<div data-won=""><h1>That&#x27;s today\.<\/h1><p class="nw-won">/.test(noGoal) && !/nw-goal-end|data-small/.test(noGoal) && (noGoal.match(/role="meter"/g) ?? []).length === 1);
+  const hardGoal = html(dataOf({ main: { practisedToday: true, each: 20, todayMinutes: 5, practised: 105 }, more: { ...won, heavy: true } }));
+  check("...on a hard day quiet, and only what was done; without practice nothing of it", /nw-goal-end"[^>]*data-quiet=""/.test(hardGoal) && hardGoal.includes("5 min today. 5 of 18 practices done.<") && !/Then the test|data-small|nw-won/.test(hardGoal) && !html(dataOf({ main: { each: 20 }, more: { heavy: true } })).includes("nw-goal-end"), hardGoal.slice(0, 2500));
+  check("...passed and reached today are said, and the next goal is still offered", html(dataOf({ main: { passedToday: { n: 1, of: 3, stage: { n: 1, of: 1 }, name: "Grip" } } })).includes("Passed today. Next: Hang.") && ((h) => h.includes("You reached it today.") && h.includes("<b>Set your next goal</b>"))(html(dataOf({ main: { finished: true, milestone: null, passedToday: { n: 3, of: 3, stage: { n: 1, of: 1 }, name: "Pull" } } }))));
+  check("...and a goal read on another day has no piece of today", !html(dataOf({ main: { today: addDays(board.today, -1), practisedToday: true, each: 20, todayMinutes: 20 } })).includes('class="gain"'));
+  {
+    // Ticked here, before the page has it: in the bar at once, once only, and gone when it was refused.
+    let answer: (a: Answer) => void = () => undefined;
+    replies.completeTask = () => new Promise<Answer>((r) => (answer = r));
+    const goalAt = (s: ReturnType<typeof open>) => (propsIn(s, "NowEnd")?.goal as unknown as { bar: { before: number; now: number } | null } | null | undefined)?.bar?.now ?? null;
+    const near = (n: number | null) => n && Math.round(n * 360);
+    const p = { ...goalRow("p"), estMinutes: 20 };
+    const walk = async (reply: Answer, after?: () => NowData) => {
+      (g.document as { cookie: string }).cookie = "";
+      const s = open(dataOf({ templates: [p], main: { each: 20 } }));
+      await tick(400);
+      (propsIn(s, "Task") as unknown as { onDone: () => void }).onDone();
+      await tick(1000);
+      const at = near(goalAt(s));
+      answer(reply);
+      await tick(5);
+      if (after) s.render(propsOf(after()));
+      await tick(20);
+      const out = [at, near(goalAt(s)), propsIn(s, "Task") !== undefined];
+      s.unmount();
+      return out;
+    };
+    const inPage = () => {
+      const d = dataOf({ templates: [{ ...p, completedAt: nowIso }], main: { each: 20, practised: 120, todayMinutes: 20, practisedToday: true } });
+      return { ...d, board: { ...d.board, instances: [{ id: "i1", templateId: p.id, day: board.today, slot: 0, status: "DONE", source: "manual", xpPaid: 5 }] } } as unknown as NowData;
+    };
+    same("a practice ticked here is in the end's bar before its answer, not twice once the page has it, and gone when refused", [await walk({ ok: true, value: { instanceId: "i1", receipt: { xp: 5 }, celebrations: [], goal: null } }, inPage), await walk({ ok: false, error: "Not saved" })], [[120, 120, false], [120, null, true]]);
+    delete replies.completeTask;
+  }
 
   // The card just fixed comes up first, before anything else.
   const fixed = open(dataOf({ templates: [goalRow("p")], cards: ["a", "b", "z"] }), "z");
@@ -892,6 +954,60 @@ async function screenChecks() {
   const left = await run(good, true);
   check("left before its answer, nothing comes up later", left.waited && !left.shown && left.line === "Test passed, +20 XP", JSON.stringify(left));
 
+  // The step's object is on that screen with its picture and the way to its shelf; a hard day has the pay and no object.
+  const gaveFind = { k: "object", id: "music-tuning-fork", title: "Tuning fork", sub: "For your Music shelf, 1 of 8", art: "/chest/v2/music-tuning-fork.webp", text: null, material: null, crest: null };
+  const contexts = (el: ReactElement) => renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router as never }, el));
+  const passedScreen = async (heavy: boolean) => {
+    const s = open(dataOf({ templates: [goalRow("t")], more: { heavy } }));
+    await tick(400);
+    (propsIn(s, "Task") as unknown as { onDone: () => void }).onDone();
+    await tick(5);
+    land({ ok: true, value: { instanceId: "i1", receipt: { xp: 20 }, celebrations: [], goal: { ...goalTick, passed: { ...goalTick.passed, pay: { xp: 80, mp: 12, early: false, find: gaveFind } } } } });
+    await tick(30);
+    const el = elementOf(s.tree(), "Passed");
+    const out = el ? contexts(el as ReactElement) : "";
+    s.unmount();
+    return out;
+  };
+  const withFind = await passedScreen(false);
+  check("what the step gave is on it, after the pay, with its picture and its shelf", ["+80 XP, +12 MP", 'href="/you/collection"', "/chest/v2/music-tuning-fork.webp", "Tuning fork", "For your Music shelf, 1 of 8"].every((w, i, all) => withFind.includes(w) && (i === 0 || withFind.indexOf(w) > withFind.indexOf(all[i - 1]))), withFind.slice(0, 2500));
+  const quietFind = await passedScreen(true);
+  check("...and on a hard day the object is not named", quietFind.includes("+80 XP, +12 MP") && !/Tuning fork|\/you\/collection/.test(quietFind), quietFind.slice(0, 1500));
+
+  // Tried and not passed: its own small screen, and Undo brings the test back.
+  const back3 = addDays(board.today, 3);
+  const undoOfTry = { was: { dueDay: board.today, dueKind: "PLANNED", planDay: null }, to: back3, paidOn: board.today };
+  const triedWith: unknown[] = [];
+  const tryRun = async (reply: Answer, heavy = false) => {
+    replies.triedTest = (...a: never[]) => (triedWith.push(a), reply);
+    replies.undoTriedTest = (...a: never[]) => (triedWith.push(a), { ok: true, value: null });
+    const s = open(dataOf({ templates: [goalRow("t")], more: { heavy } }));
+    await tick(400);
+    (propsIn(s, "Task") as unknown as { onNotYet: () => void }).onNotYet();
+    const wait = propsIn(s, "Passed") as { words?: unknown } | undefined;
+    await tick(30);
+    const el = elementOf(s.tree(), "Passed");
+    const at1 = { waited: wait !== undefined && wait.words === null, shown: el ? contexts(el as ReactElement) : "", task: propsIn(s, "Task") !== undefined, line: line(s) };
+    const button = elementWhere(s.tree(), (e) => e.type === "button" && String(e.props["aria-label"] ?? "").startsWith("Undo"))?.props as { "aria-label": string; onClick: () => void };
+    button.onClick();
+    await tick(30);
+    const out = { ...at1, undo: button["aria-label"], after: [propsIn(s, "Passed") === undefined, propsIn(s, "Task") !== undefined] };
+    s.unmount();
+    return out;
+  };
+  const tried = { ok: true, value: { goalId: GOAL, day: back3, today: board.today, xp: MOMENTUM.TRY_XP, undo: undoOfTry, celebrations: [] } };
+  const tryNow = await tryRun(tried);
+  check("a test that was not passed yet has a small screen of its own: no shame, what it paid, when it comes back", tryNow.waited && !tryNow.task && ["Not yet, and that is fine", `+${MOMENTUM.TRY_XP} XP for trying`, `The test comes back on ${weekdayName(back3, board.today)}. Practise until then.`, "Open the goal"].every((w) => tryNow.shown.includes(w)) && tryNow.line === `Moved to ${weekdayName(back3, board.today)}`, JSON.stringify(tryNow));
+  same("...and Undo names it, tells the server what it answered, and the test is back", [tryNow.undo.startsWith("Undo ") && tryNow.undo.endsWith(", not yet"), tryNow.after, triedWith], [true, [true, true], [[GOAL, "1.2"], [GOAL, "1.2", undoOfTry]]]);
+  const tryHard = await tryRun(tried, true);
+  const tryNone = await tryRun({ ...tried, value: { ...tried.value, xp: 0, undo: { ...undoOfTry, paidOn: null } } });
+  check("...with no figure on a hard day, nor when it paid nothing", [tryHard, tryNone].every((x) => x.shown.includes("Not yet, and that is fine") && !/XP/.test(x.shown)), JSON.stringify([tryHard, tryNone]));
+  const tryLost = await tryRun({ ok: false, error: "Couldn't save that. Try again." });
+  check("...and one that wasn't saved says so, with the test back", tryLost.waited && tryLost.shown === "" && tryLost.task && tryLost.line === "Couldn't save that. Try again.", JSON.stringify(tryLost));
+  const testWith = (more: Partial<Record<keyof NowData, unknown>> = {}, tryXp: number | undefined = MOMENTUM.TRY_XP) => html(dataOf({ templates: [goalRow("t")], main: { milestone: { key: "1.2", name: "Hang", n: 2, of: 3 }, ...(tryXp ? { tryXp } : {}) } as never, more }));
+  const tryLine = `Trying pays ${MOMENTUM.TRY_XP} XP, even if you don&#x27;t pass yet.`;
+  check("the test says beforehand that trying pays, only when it would, and not on a hard day", testWith().includes(tryLine) && !testWith({}, 0).includes("Trying pays") && !testWith({ heavy: true }).includes("Trying pays") && !html(dataOf({ templates: [goalRow("p")], main: { tryXp: MOMENTUM.TRY_XP } as never })).includes("Trying pays"), testWith().slice(0, 1800));
+
   // The start of an account.
   const none0 = { main: null, ready: 0, any: false };
   const cards0 = { due: [], retries: [], dueTotal: 0, tomorrow: 0, total: 0, today: 0 };
@@ -900,6 +1016,22 @@ async function screenChecks() {
   const first = html(fresh({ quote: said }));
   // Changed 2027-01: the goal is a field and a button here, not a link, and the first habits are one tap in, without "Practise".
   const order = ["Begin anywhere.", "Someone", "What do you want to be able to do?", 'placeholder="Run 5 km"', "20 min, every day", "Change", "Start today", "Or start smaller", "One small habit", "Write down one thing you learned", "Save a place you like"].map((w) => first.indexOf(w));
+  const afterTry = { mainGoal: { ...none0, main, any: true }, days: daysOf("o......", { total: 1, todayDone: true }) };
+  check("a day whose one deed was an honest try ends as a day with something done, not as an account's start", !html(fresh(afterTry)).includes("Start with one small thing") && html(fresh({ ...afterTry, days: daysOf("o......", { total: 0 }) })).includes("Start with one small thing"));
+  {
+    // The second try without practice in between pays nothing and leaves no row: what was tapped here is enough.
+    const withTest = dataOf({ templates: [goalRow("t")], more: { level: levelOf(0), days: daysOf("o......", { total: 1 }), mainGoal: { ...none0, main, any: true }, cards: cards0, visited: false, mood: { ask: false, done: true, goal: null } } });
+    replies.triedTest = () => ({ ...tried, value: { ...tried.value, xp: 0, undo: { ...undoOfTry, paidOn: null } } });
+    const s = open(withTest);
+    await tick(400);
+    (propsIn(s, "Task") as unknown as { onNotYet: () => void }).onNotYet();
+    await tick(450);
+    (propsIn(s, "Passed") as unknown as { onNext: () => void }).onNext();
+    await tick(30);
+    const starts = (propsIn(s, "NowEnd") as unknown as { starts: string[] } | undefined)?.starts;
+    s.unmount();
+    same("...and one that paid nothing does too", starts, []);
+  }
   check("an account with nothing in it starts: the quote, the question with its field and button, then the smaller rows in order", order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), JSON.stringify(order));
   check("...with nothing else asked of it: no zeros, no level, no week, no offer, nothing left", !/rw-week|rw-day|nw-reward|role="meter"|class="nw-offer"|That&#x27;s today| left/.test(first) && first.includes('class="rw-lv" data-size="bar" data-none=""') && first.includes("Nothing due"));
   check("...and none of them is \"Practise\", nor is a habit open before it is asked for", !/Practise|Stretch</.test(first) && /aria-expanded="false"[^>]*><span class="nw-row-w"><span class="nw-row-t">One small habit/.test(first));
@@ -1144,11 +1276,13 @@ async function screenChecks() {
   same("nor does a practice with no small form", (await stuck(1, null))[1], false);
 
   // The day's three are done: their chest is the one thing offered.
-  const waiting = { chest: chestOf(), emblemOffer: EMBLEMS, perkOffer: PERK_OFFERS };
+  const waiting = { chest: chestOf(), ...WEEK, perkWaits: true, emblemWaits: true };
   const later = (more: Partial<Record<keyof NowData, unknown>>, skip: string[] = ["chest"]) =>
     renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router as never }, createElement(SearchParamsContext.Provider, { value: new URLSearchParams() as never }, createElement(StreakProvider, null, createElement(NowScreen, { ...propsOf(dataOf({ more })), put: { later: [], skip } } as never))))).replace(/<!-- -->|<svg.*?<\/svg>/g, "");
   const offersIn = (h: string) => [...h.matchAll(/class="nw-offer"[^>]*><span>.*?<\/span><b>(.*?)<\/b>/g)].map((m) => m[1].replace("&#x27;", "'"));
-  same("the finished screen offers two things at most: the chest, then a choice, then what it offered before", [offersIn(later(waiting)), offersIn(later({ chest: chestOf() })).length <= 2, offersIn(later({ emblemOffer: EMBLEMS }, []))[0], offersIn(later({ perkOffer: PERK_OFFERS, points: { total: 5, spent: 3, left: 2 } }, []))[0], offersIn(later({ perkOffer: PERK_OFFERS }, ["perk:5"])).includes("Pick a perk")], [["Open today's chest", "Pick an emblem"], true, "Pick an emblem", "Pick a perk", false]);
+  // Changed 2027-01: a perk and a gift are picked on You. Their place here is for the goal, the question, the review or the cards.
+  same("the finished screen offers two things at most: the chest, then what helps next; never a perk or an emblem", [offersIn(later(waiting)), offersIn(later({ chest: chestOf() })).length <= 2, offersIn(later({ perkWaits: true, emblemWaits: true }, [])).some((x) => /perk|emblem|gift/i.test(x))], [["Open today's chest", "Look back at your week"], true, false]);
+  check("...and nothing of this screen can pick one", !/PickStage|learnPerk|pickFreeEmblem/.test(screen + page));
   await rewardChecks();
   check("a day with no card written asks what was learned", html(dataOf({ templates: [{ ...plain, captureKey: null, kind: "HABIT", recurrence: "DAILY", dueDay: null, planDay: null, dueKind: null, startDay: "2099-01-01", archivedAt: null, completedAt: null }], more: { cards: { ...cards0, total: 5 } } })).includes("<b>What did you learn today?</b>"));
 
@@ -1175,12 +1309,12 @@ async function screenChecks() {
       sealLines([["character-level", "Level 5"], ["habit-rung", "Read is Established"], ["plan-week", "Every plan quest done"], ["perk", "Steady hand"]].map(([kind, title]) => ({ kind, facts: { title } })) as never, ["Agarwood"]).length,
     ], [["Level 5"], ["New: Olive wood"], 3]);
 
-    same("a pick that waits is offered at the end, after the emblem or perk, never beside today's own chest, and not once it was kept for later", [
+    same("a pick that waits is offered at the end, before the week's review, never beside today's own chest, and not once it was kept for later", [
       offered({ collect: collectOf({ choice: CHOICES.two }) })[0],
-      offered({ emblemOffer: EMBLEMS, collect: collectOf({ choice: CHOICES.two }) }),
+      offered({ ...WEEK, collect: collectOf({ choice: CHOICES.two }) }),
       offersIn(later({ chest: chestOf(), collect: collectOf({ choice: CHOICES.two }) })).includes("Pick one of two"),
       offersIn(later({ collect: collectOf({ choice: CHOICES.two }) }, [`pick:${CHOICES.two.day}`])).includes("Pick one of two"),
-    ], ["Pick one of two", ["Pick an emblem", "Pick one of two"], false, false]);
+    ], ["Pick one of two", ["Pick one of two", "Look back at your week"], false, false]);
 
     // A rare chest: opened, then its two, then the day.
     clean();
@@ -1364,6 +1498,7 @@ async function screenChecks() {
     same("a find as it is read out", [FINDS.stone, FINDS.quote, FINDS.treat].map((x) => findLines(x)[0]), ["Metronome, now in blue agate", "A quote", "Ten minutes in the sun"]);
     check("a full shelf shows its crest", kept(FINDS.full).includes("crest-music.webp") && kept(FINDS.full).includes("Music is full"));
     same("the odds of what there is to keep, after the amount's own", [chestOddsWords(chestOf(), FIND_ODDS).slice(4), chestOddsWords(chestOf({ gift: "first" }), { ...FIND_ODDS, first: true }).at(-1), chestOddsWords(chestOf(), null).length], [["And something to keep:", "60%: an object. Music 48%, Running and walking 27%, Home 16%, others 9%", "14%: a quote worth keeping", "10%: a small treat", "8%: a look back", "8%: a boost, 15 XP more on another day", "In a rare one you pick one of two."], "And your first object, for sure.", 4]);
+    same("with Warm-up the last line says whether it holds two", [true, false].map((moved) => chestOddsWords(chestOf({ moved }), FIND_ODDS).at(-1)), ["You moved today, so it holds two and you pick one.", "In a rare one you pick one of two. Move 10 minutes before you open it, and any one holds two."]);
     const errs: string[] = [];
     const wasError = console.error;
     console.error = (...a: unknown[]) => void errs.push(a.join(" "));
@@ -1380,7 +1515,7 @@ async function screenChecks() {
     const { CollectionPage } = await import("../src/components/collection/CollectionPage");
     const { COLLECTION_VIEWS } = await import("../src/app/dev/style/collection/fixtures");
     const no = async () => ({ ok: false as const, error: "" });
-    const page = (v: keyof typeof COLLECTION_VIEWS) => renderToStaticMarkup(createElement(CollectionPage, { view: COLLECTION_VIEWS[v], actions: { pickFind: no, wearChest: no, addTreat: no, removeTreat: no, tookTreat: no, keepLine: no } })).replace(/<!-- -->/g, "");
+    const page = (v: keyof typeof COLLECTION_VIEWS) => renderToStaticMarkup(createElement(CollectionPage, { view: COLLECTION_VIEWS[v], actions: { pickFind: no, wearChest: no, addTreat: no, removeTreat: no, tookTreat: no, setWish: no, keepLine: no } })).replace(/<!-- -->/g, "");
     const pages = { full: page("months-in"), partial: page("partial"), empty: page("empty") };
     check("a shelf draws each piece from its own finish's sheet, and one still to come as a shape", ["background-image:url(/chest/v2/shelf-music.webp)", "background-image:url(/chest/v2/shelf-music-s.webp)", "mask-image:url(/chest/v2/shelf-music.webp)", 'aria-label="Tuning fork, from Music. Polished stone. Found 5 October 2026."', 'aria-label="Concert harp, from Music. Not here yet. Won by doing."'].every((w) => pages.full.includes(w)));
     check("the counts unread: what is won, no rank and no count of deeds", pages.partial.includes("The counts didn&#x27;t load.") && !/Soloist|Now 58|Next at/.test(pages.partial) && /Soloist/.test(pages.full));
@@ -1395,11 +1530,24 @@ async function screenChecks() {
     // The end of the day.
     (g.document as { cookie: string }).cookie = "";
     const end1 = html(dataOf({ more: { lastWeekMp: 36 } }));
-    check("the day's end is its reward: the bar, the week, the day", ["That&#x27;s today.", 'aria-label="Level 5"', "This week: Monday, Tuesday and Thursday done, Wednesday rest", "Day 12.", "Bronze week. One more day makes silver.", "Last week paid 36 MP"].every((w) => end1.includes(w)) && (end1.match(/role="meter"/g) ?? []).length === 1, end1.slice(0, 3000));
+    check("the day's end is its reward: the bar, the week, the day", ["That&#x27;s today.", 'aria-label="Level 5"', "This week: Monday, Tuesday and Thursday done, Wednesday rest", "Day 12.", "Bronze week. One more day makes silver.", "Last week paid 36 MP"].every((w) => end1.includes(w)) && (end1.match(/role="meter"/g) ?? []).length === 2 && end1.includes('role="meter" aria-label="Practised"'), end1.slice(0, 3000));
     const hard = html(dataOf({ more: { heavy: true, lastWeekMp: 36 } }));
     check("...on a hard day its number alone: no medal, nothing more asked for", hard.includes("Day 12") && !/week\.|makes silver|paid 36/.test(hard));
-    const toPick = { points: { total: 5, spent: 4, left: 1 }, perkOffer: PERK_OFFERS };
-    check("...and no perk to pick is put in front of them", html(dataOf({ more: toPick })).includes("1 point to spend") && !html(dataOf({ more: { ...toPick, heavy: true } })).includes("to spend"));
+    // What there is to pick, on You: a line in its row, and a dot on See all until You was opened.
+    const youOf = (more: Partial<Record<keyof NowData, unknown>>) => { const h = html(dataOf({ more })); return [/<span class="nw-row-t">You<\/span><span class="nw-row-s"[^>]*>([^<]*)</.exec(h)?.[1], /See all<span class="sr-only">, something to pick on You<\/span><i aria-hidden="true"><\/i><\/button>/.test(h)]; };
+    const both = { perkWaits: true, emblemWaits: true, picksNew: "5:5" };
+    same("a perk and a gift to pick are said on the row of You, with a dot until it was opened; on a hard day neither", [youOf({ perkWaits: true, picksNew: "5:0" }), youOf({ emblemWaits: true, picksNew: "0:5" }), youOf(both), youOf({ ...both, picksNew: null }), youOf({ picksNew: null }), youOf({ ...both, heavy: true })], [["1 perk to pick", true], ["A gift to pick", true], ["A perk and a gift to pick", true], ["A perk and a gift to pick", false], ["Level, skills and settings", false], ["Level, skills and settings", false]]);
+    const at = (perks: boolean, gifts: boolean, level: number) => picksKeyOf({ perks, points: level, gifts, level });
+    same("...the dot: new until it was seen, back once with the next level, and not when a level is taken back", [picksNew(at(true, true, 5), null), picksNew(at(true, true, 5), "5:5"), picksNew(at(true, true, 6), "5:5"), picksNew(at(true, true, 4), "5:5"), picksNew(at(false, false, 6), "5:5"), picksNew(at(false, true, 7), "5:5"), picksNew(at(true, true, 10), "9:5"), picksNew(at(true, false, 5), "nonsense"), at(true, true, 12)], [true, false, true, false, false, false, true, true, "12:10"]);
+    (g.document as { cookie: string }).cookie = `${PICKS_COOKIE}=5:5`;
+    const seen = open(dataOf({ more: both }));
+    const dots = () => elementWhere(seen.tree(), (e) => String(e.props.className ?? "") === "sr-only" && /to pick on You/.test(String(e.props.children))) != null;
+    const gone0 = dots();
+    (g.document as { cookie: string }).cookie = "";
+    seen.again();
+    same("...and a page that Back brings up as it was goes by the cookie", [gone0, dots()], [false, true]);
+    seen.unmount();
+    check("...You writes it, for what it has on offer, and Now only reads it", /useEffect\(\(\) => \{\s*if \(seen !== undefined\) writePicks\(seen\);\s*\}, \[seen\]\);/.test(read("src/components/home/YouOffers.tsx")) && !/writePicks/.test(screen) && /picksNew\(picks, jar\.get\(PICKS_COOKIE\)\?\.value\) \? picks : null/.test(read("src/app/now/page.tsx")));
     check("a week not begun, and one with too few free days, name no medal", dayWords(daysOf("o......"))?.week === null && dayWords(daysOf("ddd....", { need: null, medal: null }))?.week === null && dayWords(daysOf("o......", { total: 0 })) === null);
     same("only a medal still in reach is named, and a missed day never is", [dayWords(daysOf("mmdd..."))?.week, dayWords(daysOf("mmmmddo"))?.week, dayWords(daysOf("mmmmmmd"))?.week, dayWords(daysOf("ddddddd"))?.week, weekWords(daysOf("dmaro.."))], ["One more day makes bronze.", "One more day makes bronze.", null, "Gold week.", "This week: Monday done, Thursday rest, Wednesday away, today still open"]);
 
@@ -1454,12 +1602,13 @@ async function screenChecks() {
     check("...and Next goes on to the tasks", propsIn(s5, "CardsDone") === undefined && propsIn(s5, "Task") !== undefined);
     releaseGrades();
     await tick(30);
-    check("cards move the bar once they are saved, by the half of their points that counts", bar(s5) === 179, bar(s5));
+    check("cards move the bar once they are saved, by what the server said each adds", bar(s5) === 179, bar(s5));
     s5.unmount();
   }
 
   await boxChecks();
   await hardAndLateChecks();
+  await lighterChecks();
 
   // A goal from the start screen, from the box, and offered at the day's end; the day's three; a hard check-up.
   async function goalChecks() {
@@ -1712,7 +1861,7 @@ async function screenChecks() {
 
     // A check-up that says the day is hard.
     clean();
-    const h = open(dataOf({ more: { mood: { ask: true, done: false, goal: null }, emblemOffer: EMBLEMS, weekReview: { monday: "2026-12-28" } } }));
+    const h = open(dataOf({ more: { mood: { ask: true, done: false, goal: null }, ...WEEK, collect: { odds: FIND_ODDS, lastFind: null, choice: CHOICES.two, boost: null, fresh: [], objects: 14, topics: 5 } } }));
     await tick(400);
     replies.checkUp = () => ({ ok: true, value: { id: "c1", answer: { kind: "quotes", quotes: [{ key: "q1", text: "Begin anywhere.", author: "Someone", why: "", kept: false }] } } });
     replies.deleteCheck = () => ({ ok: true });
@@ -1905,6 +2054,230 @@ async function screenChecks() {
     check("...and brings no moment either", /if \(!quiet\) \{\s*xp = res\.xp;[\s\S]{0,120}presentAll\(res\.celebrations\);\s*playSmall\(res\.celebrations\);/.test(read("src/components/now/now-saves.ts")));
   }
 
+  // A lighter day, and what was left over after days away: one tap, one write, one Undo, over a reload too.
+  async function lighterChecks() {
+    type Screen = ReturnType<typeof open>;
+    const doc = g.document as { cookie: string };
+    const cookie = () => decodeURIComponent(doc.cookie);
+    const marked = (id: string) => new RegExp(`[|,]${id}(?:[|,;]|$)`).test(cookie());
+    const clean = () => {
+      doc.cookie = "";
+      store.clear();
+    };
+    const sorts: { moves: { id: string; to: string }[]; skips: string[]; drops: string[]; work: string[] }[] = [];
+    const undos: unknown[] = [];
+    const save = () => {
+      replies.sortDay = (i: never) => {
+        const sent = i as (typeof sorts)[number];
+        sorts.push(sent);
+        return { ok: true, value: { moved: sent.moves.map((m) => m.id), skipped: sent.skips, dropped: sent.drops.map((id) => ({ id, decisionId: `d-${id}` })), work: [], failed: [] } };
+      };
+      replies.undoSortDay = (i: never) => {
+        undos.push(i);
+        const sent = i as { moves: { id: string }[]; skips: string[]; drops: { id: string }[] };
+        return { ok: true, value: { back: [...sent.moves.map((m) => m.id), ...sent.skips, ...sent.drops.map((d) => d.id)], failed: [] } };
+      };
+    };
+    save();
+    const one = (id: string, more: object = {}) => ({ ...plain, id, title: `Task ${id}`, captureKey: null, recurrence: null, compulsory: false, kind: "TODO", mvv: null, dueDay: board.today, planDay: null, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null, ...more });
+    const list = [one("a", { estMinutes: 30, machineMinutes: 30 }), one("b", { estMinutes: 10, machineMinutes: 10 }), one("c", { estMinutes: 20, machineMinutes: 20 }), { ...goalRow("p"), mvv: "Hang once" }];
+    const LOCKED = chestOf({ state: "locked", done: 0 });
+    const light = (s: Screen) => propsIn(s, "LighterDay") as unknown as { plan: { keep: { id: string }[]; rest: { id: string }[] }; onKeep: () => void; onLighter: () => void } | undefined;
+    const over = (s: Screen) => propsIn(s, "LeftOver") as unknown as { things: { id: string }[]; days: number | null; onPick: (p: object) => void; onLater: () => void; onSave: () => void } | undefined;
+    const up = (s: Screen) => (propsIn(s, "Task") as unknown as { item: { id: string }; small: boolean } | undefined) ?? null;
+    const undo = async (s: Screen) => {
+      (elementWhere(s.tree(), (x) => /^Undo/.test(String(x.props["aria-label"] ?? "")))?.props.onClick as (() => void) | undefined)?.();
+      await tick(15);
+    };
+    const rowsOf = (s: Screen) => (propsIn(s, "NowAll") as unknown as { sections: { rows: { id: string; name: string; go?: () => void; act?: { go: () => void } }[] }[] }).sections.flatMap((x) => x.rows);
+    const names = (s: Screen) => rowsOf(s).map((r) => r.id).filter((id) => /^t:/.test(id)).sort();
+    const answer = { kind: "quotes", quotes: [{ key: "q1", text: "Begin anywhere.", author: "Someone", why: "", kept: false }] };
+    replies.checkUp = () => ({ ok: true, value: { id: "c1", answer } });
+    replies.deleteCheck = () => ({ ok: true });
+    const checkUpHard = async (s: Screen, goal: number | null = null, life = 0) => {
+      const mood = () => elementOf(s.tree(), "Mood")?.props as unknown as { onCell: (c: { valence: number; energy: number }) => void; onSave: (t: unknown, ms: number | null) => void };
+      mood().onCell({ valence: 1, energy: 1 });
+      await tick(5);
+      mood().onSave({ stress: 1, life, goal }, null);
+      await tick(20);
+    };
+    const next = async (s: Screen) => {
+      (propsIn(s, "Reply") as unknown as { onNext: (q: unknown) => void }).onNext(answer.quotes[0]);
+      await tick(5);
+    };
+    const asks = { mood: { ask: true, done: false, goal: main.goal }, chest: LOCKED };
+
+    // After a hard check-up.
+    clean();
+    const s1 = open(dataOf({ templates: list, more: asks }));
+    await tick(400);
+    await checkUpHard(s1);
+    const over1 = [propsIn(s1, "Reply") !== undefined, light(s1) === undefined];
+    await tick(400);
+    await next(s1);
+    same("a hard check-up is answered first, and then a lighter day is asked about: two stay, the rest would go", [over1, light(s1)?.plan.keep.map((i) => i.id), light(s1)?.plan.rest.map((i) => i.id).sort(), marked("light-q")], [[true, true], ["t:goal-p", "t:b"], ["t:a", "t:c"], true]);
+    s1.unmount();
+    const s2 = open(dataOf({ templates: list, more: { ...asks, mood: { ask: false, done: true, goal: main.goal }, heavy: true, hardToday: true } }));
+    await tick(400);
+    check("a reload before the answer asks it again", light(s2) !== undefined);
+    light(s2)!.onLighter();
+    await tick(15);
+    same("one tap: one write, each to tomorrow, and what stays is what is asked", [sorts.length, sorts[0]?.moves.map((m) => m.id).sort(), sorts[0]?.moves.every((m) => m.to === addDays(board.today, 1)), sorts[0]?.drops, names(s2), line(s2), marked("light")], [1, ["a", "c"], true, [], ["t:b", "t:goal-p"], "A lighter day. 2 left", true]);
+    const smallUp = async (s: Screen) => {
+      await tick(400);
+      rowsOf(s).find((r) => r.id === "t:goal-p")!.go!();
+      await tick(5);
+      return [up(s)?.item.id, up(s)?.small];
+    };
+    same("the practice that stays is asked in its small form", await smallUp(s2), ["t:goal-p", true]);
+    await undo(s2);
+    same("its one Undo brings all of it back in one write, and doesn't ask again", [undos.length, (undos[0] as { moves: unknown[] }).moves.length, names(s2), line(s2), light(s2) === undefined, marked("light"), marked("light-x")], [1, 2, ["t:a", "t:b", "t:c", "t:goal-p"], "Back to your full list", true, false, true]);
+    s2.unmount();
+
+    // A reload in the middle of a lighter day: the moved ones are gone from what the page reads.
+    doc.cookie = "";
+    const s3 = open(dataOf({ templates: list, more: { chest: LOCKED, hardToday: true } }));
+    await tick(400);
+    light(s3)!.onLighter();
+    await tick(15);
+    s3.unmount();
+    const s4 = open(dataOf({ templates: [list[1], list[3]], more: { chest: LOCKED, hardToday: true } }));
+    await tick(400);
+    same("after a reload it is still on: not asked again, and the practice still small", [light(s4) === undefined, await smallUp(s4)], [true, ["t:goal-p", true]]);
+    s4.unmount();
+
+    // "Keep my list", with the goal felt far: its small practice comes up, as it does without the question.
+    clean();
+    const s5 = open(dataOf({ templates: list, more: asks }));
+    await tick(400);
+    await checkUpHard(s5, 0);
+    await tick(400);
+    await next(s5);
+    await tick(400);
+    const asked5 = light(s5) !== undefined;
+    light(s5)?.onKeep();
+    await tick(5);
+    same("\"Keep my list\" keeps it, writes nothing, and the goal that felt far comes up small", [asked5, light(s5) === undefined, sorts.length, names(s5).length, up(s5)?.item.id, up(s5)?.small, marked("light-x")], [true, true, 2, 4, "t:goal-p", true, true]);
+    s5.unmount();
+
+    // A check-up taken back, one that wasn't saved, one that isn't hard, and a short list.
+    clean();
+    const s6 = open(dataOf({ templates: list, more: asks }));
+    await tick(400);
+    await checkUpHard(s6);
+    await tick(400);
+    await next(s6);
+    const was6 = light(s6) !== undefined;
+    await undo(s6);
+    const back6 = [was6, light(s6) === undefined, marked("light-q"), elementOf(s6.tree(), "Mood") !== null];
+    replies.checkUp = () => ({ ok: false, error: "Not saved" });
+    await checkUpHard(s6);
+    const lost6 = [light(s6) === undefined, elementOf(s6.tree(), "Mood") !== null];
+    replies.checkUp = () => ({ ok: true, value: { id: "c2", answer } });
+    await checkUpHard(s6, null, 3);
+    await tick(400);
+    await next(s6);
+    same("the check-up's Undo takes its question back; one not saved and one that isn't hard ask nothing", [back6, lost6, light(s6) === undefined], [[true, true, false, true], [true, true], true]);
+    s6.unmount();
+    clean();
+    const s7 = open(dataOf({ templates: list.slice(0, 2), more: { chest: LOCKED, hardToday: true } }));
+    await tick(400);
+    const short7 = light(s7) === undefined;
+    s7.unmount();
+    same("with a short list it isn't asked, and See all has no row for it", [short7, html(dataOf({ templates: list.slice(0, 2), more: { chest: LOCKED, hardToday: true } })).includes("A lighter day")], [true, false]);
+
+    // By hand, and a write that never lands.
+    clean();
+    const s8 = open(dataOf({ templates: list, more: { chest: LOCKED } }));
+    await tick(400);
+    const none8 = light(s8) === undefined;
+    rowsOf(s8).find((r) => r.id === "light")!.go!();
+    await tick(400);
+    const hand8 = light(s8) !== undefined;
+    replies.sortDay = () => ({ ok: false, error: "No connection. Try again." });
+    light(s8)!.onLighter();
+    await tick(15);
+    same("from See all on any day; a write that is lost puts the list and the question back, and says so", [none8, hand8, names(s8).length, light(s8) !== undefined, line(s8), marked("light"), marked("light-x")], [true, true, 4, true, "No connection. Try again.", false, false]);
+    replies.sortDay = (i: never) => ({ ok: true, value: { moved: (i as (typeof sorts)[number]).moves.slice(1).map((m) => m.id), skipped: [], dropped: [], work: [], failed: [{ id: (i as (typeof sorts)[number]).moves[0].id, error: "x" }] } });
+    await tick(400);
+    light(s8)!.onLighter();
+    await tick(15);
+    same("one that is refused is back on the list, and is said", [names(s8).length, line(s8)], [3, "1 thing couldn't be moved"]);
+    await undo(s8);
+    same("...and the Undo sends only what moved", (undos.at(-1) as { moves: unknown[] }).moves.length, 1);
+    s8.unmount();
+    save();
+
+    // Back after days away.
+    clean();
+    const old = (id: string, n: number) => one(id, { dueDay: addDays(board.today, -n), startDay: addDays(board.today, -n) });
+    const left = [old("x", 1), old("y", 2), old("z", 3), one("w")];
+    const gone = { days: daysOf("mmo....", { missedBefore: [addDays(board.today, -2), addDays(board.today, -1)] }), chest: chestOf() };
+    const s9 = open(dataOf({ templates: left, more: gone }));
+    await tick(400);
+    const first9 = [propsIn(s9, "Welcome") !== undefined, over(s9) === undefined];
+    (propsIn(s9, "Welcome") as unknown as { onStart: () => void }).onStart();
+    await tick(5);
+    same("Start, after days away: what was left over is sorted first, before the chest", [first9, over(s9)?.days, over(s9)?.things.map((t) => t.id), propsIn(s9, "ChestStage") === undefined], [[true, true], 2, ["t:x", "t:y", "t:z"], true]);
+    s9.unmount();
+    const s10 = open(dataOf({ templates: left, more: gone }));
+    await tick(400);
+    const again10 = [propsIn(s10, "Welcome") === undefined, over(s10)?.days];
+    const n10 = sorts.length;
+    over(s10)!.onPick({ "t:x": "keep", "t:y": "drop", "t:z": "move" });
+    await tick(5);
+    over(s10)!.onSave();
+    await tick(15);
+    same("a reload in the middle brings it back, and Save is one write", [again10, sorts.length - n10, sorts.at(-1)?.drops, sorts.at(-1)?.moves, line(s10), over(s10) === undefined, marked("left"), names(s10)], [[true, 2], 1, ["y"], [{ id: "z", to: addDays(board.today, 1) }], "1 kept, 1 moved, 1 dropped", true, true, ["t:w", "t:x"]]);
+    await undo(s10);
+    same("its one Undo brings both back", [line(s10), names(s10), (undos.at(-1) as { drops: unknown[] }).drops], ["All back where they were", ["t:w", "t:x", "t:y", "t:z"], [{ id: "y", decisionId: "d-y" }]]);
+    s10.unmount();
+    const s11 = open(dataOf({ templates: left, more: gone }));
+    await tick(400);
+    const once11 = over(s11) === undefined;
+    rowsOf(s11).find((r) => r.id === "left")!.go!();
+    await tick(400);
+    const hand11 = over(s11)?.days;
+    over(s11)!.onLater();
+    await tick(5);
+    same("sorted once it isn't asked again, and See all has it", [once11, hand11, over(s11) === undefined], [true, null, true]);
+    s11.unmount();
+    clean();
+    const s12 = open(dataOf({ templates: left, more: { ...gone, heavy: true } }));
+    await tick(400);
+    (propsIn(s12, "Welcome") as unknown as { onStart: () => void }).onStart();
+    await tick(5);
+    same("on a hard day it isn't asked, and See all still has it", [over(s12) === undefined, rowsOf(s12).some((r) => r.id === "left")], [true, true]);
+    s12.unmount();
+
+    // Going to one thing from See all leaves the question behind.
+    clean();
+    const s13 = open(dataOf({ templates: list, more: { chest: LOCKED, hardToday: true } }));
+    await tick(400);
+    rowsOf(s13).find((r) => r.id === "t:c")!.go!();
+    await tick(5);
+    same("one thing picked from See all is what comes up, and the question is not asked again", [up(s13)?.item.id, light(s13) === undefined, marked("light-x")], ["t:c", true, true]);
+    s13.unmount();
+
+    // A dropped one, found again.
+    clean();
+    const s14 = open(dataOf({ templates: list, more: { dropped: [{ id: "gone1", title: "Old plan", day: board.today }] } }));
+    replies.unarchiveTask = () => ({ ok: true, value: {} });
+    const n14 = calls.filter((c) => c === "unarchiveTask").length;
+    rowsOf(s14).find((r) => r.id === "dropped:gone1")!.act!.go();
+    await tick(15);
+    same("a dropped task is in See all, and comes back with one tap", [calls.filter((c) => c === "unarchiveTask").length - n14, line(s14)], [1, "Back on your list"]);
+    s14.unmount();
+
+    // The screens as drawn.
+    const drawn = html(dataOf({ templates: list, more: { chest: LOCKED, hardToday: true } }));
+    check("the question as drawn: what stays and why, what becomes of the rest, and its two answers", ["Keep two things for today?", "Hang from the bar", "5 min of it is enough", "Keep my list", "Make it lighter"].every((w) => drawn.includes(w)), drawn.slice(0, 3000));
+    const css = read("src/components/now/now.css");
+    check("its buttons are 44 px or taller, three across the narrowest phone", /\.nw-left button \{ min-height: 44px;/.test(css) && /\.nw-left div \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/.test(css));
+    clean();
+    for (const k of ["sortDay", "undoSortDay", "checkUp", "deleteCheck", "unarchiveTask"]) delete replies[k];
+  }
+
   // A hard day makes no noise; an older chest is kept until it is opened; what is promised is what comes.
   async function hardAndLateChecks() {
     const clean = () => {
@@ -1929,9 +2302,9 @@ async function screenChecks() {
 
     // Typed and closed again: a mark for the day, none of the words.
     clean();
-    const s1 = open(dataOf({ more: { emblemOffer: EMBLEMS } }));
+    const s1 = open(dataOf({ more: WEEK }));
     await tick(5);
-    const before = [plainEnd(s1), offersOf(s1).some((o) => o.name === "Pick an emblem")];
+    const before = [plainEnd(s1), offersOf(s1).some((o) => o.name === "Look back at your week")];
     (elementWhere(s1.tree(), (e) => e.props.className === "nw-plus")?.props.onClick as () => void)();
     const box1 = () => propsIn(s1, "NowBox") as unknown as Box;
     box1().onDraft({ ...NO_DRAFT, text: "I want to die" });
@@ -1940,17 +2313,17 @@ async function screenChecks() {
     box1().onClose();
     await tick(5);
     const cookie = decodeURIComponent((g.document as { cookie: string }).cookie);
-    same("a line that asks for people makes the day a quiet one once its box closes", [before, typing, plainEnd(s1), offersOf(s1).some((o) => o.name === "Pick an emblem")], [[false, true], false, true, false]);
+    same("a line that asks for people makes the day a quiet one once its box closes", [before, typing, plainEnd(s1), offersOf(s1).some((o) => o.name === "Look back at your week")], [[false, true], false, true, false]);
     check("...by a mark in the cookie that holds none of the words", cookie.includes("|hard;") && !/want|die/.test(cookie), cookie);
     s1.unmount();
 
     // A line typed on another page, met when Back brings this one up as it was: the chest that was on screen goes.
     clean();
-    const b1 = open(dataOf({ more: { chest: chestOf(), emblemOffer: EMBLEMS } }));
+    const b1 = open(dataOf({ more: { chest: chestOf(), ...WEEK } }));
     const up0 = propsIn(b1, "ChestStage") !== undefined;
     b1.unmount();
     (g.document as { cookie: string }).cookie = `xtnl_put=${encodeURIComponent(markedHard(null, board.today))}`;
-    const b2 = open(dataOf({ more: { chest: chestOf(), emblemOffer: EMBLEMS } }));
+    const b2 = open(dataOf({ more: { chest: chestOf(), ...WEEK } }));
     await tick(10);
     same("a line that asked for people on another page keeps the chest and every offer away here", [up0, propsIn(b2, "ChestStage") !== undefined, offersOf(b2).length, plainEnd(b2)], [true, false, 0, true]);
     b2.unmount();
@@ -1962,7 +2335,7 @@ async function screenChecks() {
     };
     const quietAt = async (mark: string, unmark: boolean) => {
       marked(mark);
-      const s = open(dataOf({ more: { emblemOffer: EMBLEMS, unmark } }));
+      const s = open(dataOf({ more: { ...WEEK, unmark } }));
       await tick(10);
       const is = [plainEnd(s), decodeURIComponent((g.document as { cookie: string }).cookie).includes("|hard")];
       s.unmount();
@@ -1970,10 +2343,10 @@ async function screenChecks() {
     };
     same("a hard check-up that was deleted leaves no quiet day behind, and a line that was typed still does", [await quietAt(HARD_CHECK, false), await quietAt(HARD_CHECK, true), await quietAt(HARD_DAY, true)], [[true, true], [false, false], [true, true]]);
     marked(HARD_CHECK);
-    const b3 = open(dataOf({ more: { emblemOffer: EMBLEMS, unmark: false } }));
+    const b3 = open(dataOf({ more: { ...WEEK, unmark: false } }));
     await tick(10);
     const still3 = plainEnd(b3);
-    b3.render(propsOf(dataOf({ more: { emblemOffer: EMBLEMS, unmark: true } })));
+    b3.render(propsOf(dataOf({ more: { ...WEEK, unmark: true } })));
     await tick(10);
     same("...the same when the page is read again while it is open", [still3, plainEnd(b3)], [true, false]);
     b3.unmount();
@@ -2050,18 +2423,18 @@ async function screenChecks() {
 
     // Something taken for good: Undo stops there, and an undo that brings a task back shows it.
     clean();
-    replies.pickFreeEmblem = () => ({ ok: true, value: {} });
+    replies.pickFind = () => ({ ok: true, value: { find: FINDS.fork, which: 0, duplicate: false } });
     let nth = 0;
     replies.completeTask = () => ({ ok: true, value: { instanceId: `n${++nth}`, receipt: { xp: 5 }, celebrations: [], goal: null } });
     replies.undoCompletion = () => ({ ok: true });
-    const s6 = open(dataOf({ templates: [row1("one")], more: { emblemOffer: EMBLEMS } }));
+    const s6 = open(dataOf({ templates: [row1("one")], more: { collect: { odds: FIND_ODDS, lastFind: null, choice: CHOICES.two, boost: null, fresh: [], objects: 14, topics: 5 } } }));
     await tick(400);
     (propsIn(s6, "Task") as unknown as { onDone: () => void }).onDone();
     await tick(400);
     const undo6 = () => elementWhere(s6.tree(), (e) => e.type === "button" && String(e.props["aria-label"] ?? "").startsWith("Undo"))?.props as { "aria-label": string; onClick: () => void };
-    offersOf(s6).find((o) => o.name === "Pick an emblem")!.onClick!();
+    offersOf(s6).find((o) => o.name === "Pick one of two")!.onClick!();
     await tick(5);
-    const pick6 = () => propsIn(s6, "PickStage") as unknown as { onPick: (c: string) => Promise<unknown> } | undefined;
+    const pick6 = () => propsIn(s6, "PickFind") as unknown as { onPick: (day: string, which: 0 | 1) => Promise<unknown> } | undefined;
     const label6 = undo6()["aria-label"];
     undo6().onClick();
     await tick(20);
@@ -2069,11 +2442,11 @@ async function screenChecks() {
     await tick(400);
     (propsIn(s6, "Task") as unknown as { onDone: () => void }).onDone();
     await tick(400);
-    offersOf(s6).find((o) => o.name === "Pick an emblem")!.onClick!();
+    offersOf(s6).find((o) => o.name === "Pick one of two")!.onClick!();
     await tick(5);
-    await pick6()!.onPick(EMBLEMS[0].code);
+    await pick6()!.onPick(CHOICES.two.day, 0);
     await tick(5);
-    same("Undo on the way to an emblem shows the task again; once one is taken, Undo is off", [label6, shown6, undo6()["aria-label"]], ["Undo Task one", [true, true], "Undo, nothing to take back"]);
+    same("Undo on the way to a pick shows the task again; once one is taken, Undo is off", [label6, shown6, undo6()["aria-label"]], ["Undo Task one", [true, true], "Undo, nothing to take back"]);
     s6.unmount();
 
     // The bar: a corrected amount moves the moment of a new level, and never drops it.
@@ -2109,6 +2482,121 @@ async function screenChecks() {
     same("a level gained plays once: as it is, when the answer corrects the amount, when only its last digits differ", [await barOf(176, [[top + 14, 900]]), await barOf(176, [[top + 14, 150], [top + 14.4, 900]]), await barOf(176, [[top + 14, 150], [top + 14 + 3e-14, 900]])], [[1, "6"], [1, "6"], [1, "6"]]);
     same("...not at all when the save was refused, and not again when more comes later", [await barOf(176, [[top + 14, 150], [176, 900]]), await barOf(176, [[top + 14, 900], [top + 20, 900]])], [[0, "5"], [1, "6"]]);
   }
+
+  // How near the chest is, under what is left.
+  async function chestLineChecks() {
+    const clean = () => {
+      (g.document as { cookie: string }).cookie = "";
+      store.clear();
+    };
+    const rowIn = (id: string, done = false, over: object = {}) => ({ ...rowFor({ id, state: done ? "done" : "open" }), day: board.today, minimum: false, paid: done ? { xp: 5 } : null, ...over }) as unknown as BoardRow;
+    const q = (kind: string, done: boolean, more: object = {}) => ({ slot: "TASK", done, quest: { slot: "TASK", kind, title: kind, ...more } }) as never;
+    const now = (three: never[], was: BoardRow[], is: BoardRow[], tasksDone = 0) => (threeNow(three, was, is, tasksDone) as { done: boolean }[]).map((v) => v.done);
+    const mine = (done: boolean) => q("TEMPLATE", done, { templateId: "a" });
+    same("the three here: a tick closes its task, its Undo reopens one the server had as done, and one with no row keeps the server's word", [now([mine(false)], [rowIn("a")], [rowIn("a", true)]), now([mine(true)], [rowIn("a", true)], [rowIn("a")]), now([mine(true)], [], []), now([mine(true)], [rowIn("a", true)], []), now([mine(true)], [rowIn("a")], [rowIn("a")]), now([mine(false)], [], [])], [[true], [false], [true], [true], [true], [false]]);
+    const any2 = (done: boolean) => q("ANY", done, { count: 2 });
+    const mini = rowIn("b", true, { minimum: true });
+    same("...any two: on the second full task, never on a minimum, and open again on its Undo", [now([any2(false)], [], [], 1), now([any2(false)], [], [], 2), doneInFull([rowIn("a", true), mini]), now([any2(true)], [rowIn("a", true), rowIn("b", true)], [rowIn("a", true), rowIn("b")], 1), now([any2(true)], [rowIn("a", true)], [rowIn("a", true)], 1)], [[false], [true], 1, [false], [true]]);
+    const other = (done: boolean) => q("ANY", done, { count: 1, not: ["p"] });
+    same("...on a small day the goal's practice is not also the other task", [now([other(false)], [rowIn("p"), rowIn("a")], [rowIn("p", true), rowIn("a")], 1), now([other(false)], [rowIn("p"), rowIn("a")], [rowIn("p", true), rowIn("a", true)], 2), now([other(true)], [rowIn("p", true), rowIn("a", true)], [rowIn("p", true), rowIn("a")], 1)], [[false], [true], [false]]);
+    same("...cards, minutes, a new card and a checkpoint only by the server's answer", ["REVIEWS", "MOVE", "IDEA", "ADD", "CHECKPOINT"].map((k) => [now([q(k, false, { count: 1, minutes: 1 })], [rowIn("a")], [rowIn("a", true)], 9)[0], now([q(k, true)], [rowIn("a", true)], [rowIn("a")], 0)[0]]), Array.from({ length: 5 }, () => [false, true]));
+
+    const lineOf = (done: number, chest: object, more: object = {}) => chestLineOf({ three: [0, 1, 2].map((i) => q(["IDEA", "REVIEWS", "MOVE"][i], i < done)), chest: chestOf({ state: "locked", ...chest }), tasksDone: 0, row: null, cards: false, ...more } as never);
+    same("the line counts up to what the chest needs, and reads that from it", [0, 1, 2, 3].map((n) => lineOf(n, {})).concat(lineOf(3, { need: 3 })).map((v) => v && [v.state, v.done, v.need]), [["locked", 0, 2], ["locked", 1, 2], ["locked", 2, 2], ["locked", 2, 2], ["locked", 3, 3]]);
+    same("...ready only while it is, opened whatever came after, and with nothing to count no line", [lineOf(1, { state: "ready" })?.state, lineOf(2, { state: "ready" })?.state, lineOf(1, { state: "opened" })?.state, chestLineOf({ three: [], chest: chestOf(), tasksDone: 0, row: null, cards: false }), chestLineOf({ three: THREE, chest: null, tasksDone: 0, row: null, cards: false })], ["locked", "ready", "opened", null, null]);
+    const own = [mine(false), q("REVIEWS", false, { count: 5 }), q("MOVE", false, { minutes: 10 })];
+    const nextOf = (more: object) => chestLineOf({ three: own, chest: chestOf({ state: "locked" }), tasksDone: 0, row: null, cards: false, ...more } as never)?.next;
+    same("...what counts is said: this task, these cards, else the shortest that has a way; nothing once it is enough", [nextOf({ row: rowIn("a") }), nextOf({ row: rowIn("z") }), nextOf({ cards: true }), nextOf({ can: (x: { kind: string }) => x.kind === "MOVE" }), lineOf(2, {})?.next, lineOf(0, {})?.next], ["This one counts", "Next: TEMPLATE", "These cards count", "Next: MOVE", null, "Next: Write down one thing"]);
+
+    same("...the goal's practice by what it is: its name has no room there", [nextOf({ three: [{ quest: { kind: "TEMPLATE", role: "PRACTICE", templateId: "p", title: "Practise: Learn to play the piano" }, done: false }] })], ["Next: Practise"]);
+
+    // On the screen.
+    const one = (id: string, more: object = {}) => ({ ...plain, id, title: `Task ${id}`, captureKey: null, recurrence: null, kind: "TODO", mvv: null, dueDay: board.today, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null, ...more });
+    const three = (a: boolean, b: boolean) => [q("TEMPLATE", a, { templateId: "one", title: "Task one" }), q("TEMPLATE", b, { templateId: "two", title: "Task two" }), q("MOVE", false, { minutes: 10, title: "Move 10 min" })];
+    const locked = { three: three(false, false), chest: chestOf({ state: "locked", done: 0 }) };
+    const lineAt = (s: ReturnType<typeof open>) => propsIn(s, "ChestLine") as unknown as { line: { state: string; done: number; next: string | null }; still: boolean; onOpen: () => void; kept: string | null } | undefined;
+    const figures = (s: ReturnType<typeof open>) => lineAt(s) && [lineAt(s)!.line.done, lineAt(s)!.line.next];
+    const doneNow = (s: ReturnType<typeof open>) => (propsIn(s, "Task") as unknown as { onDone: () => void }).onDone();
+    clean();
+    let answer: (a: Answer) => void = () => undefined;
+    replies.completeTask = () => new Promise<Answer>((r) => (answer = r));
+    const s1 = open(dataOf({ templates: [one("one"), one("two")], more: locked }));
+    await tick(400);
+    const at0 = figures(s1);
+    doneNow(s1);
+    await tick(400);
+    const at1 = figures(s1);
+    answer({ ok: false, error: "Not saved" });
+    await tick(30);
+    same("a tick moves it before the answer, and a refused save puts it back", [at0, at1, figures(s1)], [[0, "This one counts"], [1, "This one counts"], [0, "This one counts"]]);
+    await tick(400);
+    doneNow(s1);
+    await tick(400);
+    same("two quick ticks: the second one says what it opens", (propsIn(s1, "Task") as unknown as { yesLine: string | null }).yesLine, "Opens the chest");
+    s1.unmount();
+
+    // A page that comes while a tick is still on its way.
+    clean();
+    const loose = { three: [q("ANY", false, { count: 2, title: "Finish any 2 tasks" }), q("MOVE", false, { minutes: 10, title: "Move 10 min" })], chest: chestOf({ state: "locked", done: 0 }), fullTasks: 0 };
+    const s2 = open(dataOf({ templates: [one("one"), one("two"), one("x")], more: loose }));
+    await tick(400);
+    doneNow(s2);
+    await tick(400);
+    s2.render(propsOf(dataOf({ templates: [one("one"), one("two"), one("x")], more: loose })));
+    await tick(5);
+    doneNow(s2);
+    await tick(5);
+    same("a tick still on its way when the page is read again is counted", figures(s2)?.[0], 1);
+    s2.unmount();
+
+    // Ready and put off: one tap away from then on, but not past the day's end.
+    clean();
+    const ready = { three: three(true, true), chest: chestOf() };
+    const s3 = open(dataOf({ templates: [one("x")], more: ready }));
+    await tick(400);
+    const over = lineAt(s3)?.still;
+    (propsIn(s3, "ChestStage") as unknown as { onLater: () => void }).onLater();
+    await tick(400);
+    const off = [propsIn(s3, "ChestStage") === undefined, lineAt(s3)?.line.state, lineAt(s3)?.still];
+    const realNow = Date.now;
+    Date.now = () => realNow() + 86_400_000 * 2;
+    lineAt(s3)!.onOpen();
+    await tick(5);
+    const late = [propsIn(s3, "ChestStage") === undefined, line(s3)];
+    Date.now = realNow;
+    lineAt(s3)!.onOpen();
+    await tick(5);
+    same("a chest put off is one tap away in the line; past the day's end that tap reads the new day instead; and with the chest up the line is words alone", [over, off, late, propsIn(s3, "ChestStage") !== undefined, lineAt(s3)?.still], [true, [true, "ready", false], [true, "A new day has started. Loading it"], true, true]);
+    s3.unmount();
+    clean();
+
+    // A lighter day has the practice in its small form, and names nothing it put away.
+    const lightPut = { ...NOTHING_PUT, day: board.today, skip: ["light", "mood"] };
+    const lineOn = (put: object, more: object) => {
+      const s4 = mountHooks(NowScreen as unknown as (p: ReturnType<typeof propsOf>) => unknown, { ...propsOf(dataOf({ templates: [{ ...goalRow("p"), mvv: "Hang once" }], more })), put } as never, contextOf as never) as ReturnType<typeof open>;
+      const v = lineAt(s4)?.line.next ?? null;
+      s4.unmount();
+      clean();
+      return v;
+    };
+    const anyTwo = { three: [q("IDEA", true), q("ANY", false, { count: 1, title: "Finish any 1 task" }), q("REVIEWS", false, { count: 5, title: "Review 5 cards" })], chest: chestOf({ state: "locked", done: 1 }) };
+    same("on a lighter day the small practice is not said to count where it does not, nor are cards named that were put away", [lineOn({ ...NOTHING_PUT, day: board.today, skip: ["mood"] }, anyTwo), lineOn(lightPut, anyTwo)], ["This one counts", "Next: Finish any 1 task"]);
+
+    // As it is drawn.
+    const drawn = (more: Partial<Record<keyof NowData, unknown>>, templates: unknown[] = [one("x")], put: object = { later: [], skip: ["chest"] }) =>
+      renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router as never }, createElement(SearchParamsContext.Provider, { value: new URLSearchParams() as never }, createElement(StreakProvider, null, createElement(NowScreen, { ...propsOf(dataOf({ templates, more })), put } as never))))).replace(/<!-- -->|<svg.*?<\/svg>/g, "");
+    const lineIn = (h: string) => /<div class="nw-chest".*?<\/div>/.exec(h)?.[0] ?? null;
+    const find = (lastFind: unknown) => ({ collect: { odds: FIND_ODDS, lastFind, choice: null, boost: null, fresh: [], objects: 1, topics: 1 } });
+    const opened = { ...ready, chest: chestOf({ state: "opened", receipt: RECEIPTS.common }) };
+    check("locked it is words, ready a button, opened the way to what it held, or words when it held nothing to keep", /^<div class="nw-chest" data-state="locked"><span class="nw-chest-n"><i aria-hidden="true"><\/i><i aria-hidden="true"><\/i>Chest: 0 of 2<span class="nw-chest-w"> done<\/span><\/span><span class="nw-chest-next"><span>Next: <\/span>Move 10 min<\/span><\/div>$/.test(lineIn(drawn({ ...locked, three: [q("MOVE", false, { minutes: 10, title: "Move 10 min" })] })) ?? "") && lineIn(drawn(ready))!.includes(">Chest ready. Open it</button>") && /<a class="nw-text" href="\/you\/collection">Chest opened\. See it<\/a>/.test(lineIn(drawn({ ...opened, ...find(FINDS.fork) }))!) && /<span>Chest opened<\/span>/.test(lineIn(drawn({ ...opened, ...find(null) }))!) && /<span>Chest opened<\/span>/.test(lineIn(drawn(opened))!), lineIn(drawn(ready)) ?? "");
+    same("no line on a hard day, however it came, nor with no three, no chest, or at an account's start", [drawn({ ...locked, heavy: true }), ...[HARD_DAY, HARD_CHECK].map((m) => drawn(locked, [one("x")], { later: [], skip: [m] })), drawn({ ...locked, three: [] }), drawn({ ...locked, chest: null }), html(fresh(locked))].map((h) => h.includes("nw-chest")), [false, false, false, false, false, false]);
+    same("the finished screen has it while the chest is closed, without what the offer names; not once it is ready or opened", [locked, ready, opened].map((m) => { const h = drawn(m, []); return [lineIn(h)?.includes("nw-chest-next") ?? null, (h.match(/class="nw-chest"/g) ?? []).length]; }), [[false, 1], [null, 0], [null, 0]]);
+    const css = read("src/components/now/now.css");
+    check("its way out is a full touch target, and its bars move only under Full and never with reduced motion", /\.nw-chest \.nw-text \{[^}]*margin: -12px 0;/.test(css) && /html\[data-motion="full"\] \.nw-chest-n i \{ transition/.test(css) && (css.match(/\.nw-chest-n i[^{]*\{[^}]*transition/g) ?? []).length === 2 && /prefers-reduced-motion: reduce\)[^\n]*\.nw-chest-n i \{ transition: none; \}/.test(css));
+    check("the chest is never opened past the day's end from any of its buttons", !/showChest\("today"\)/.test(screen.replace(/if \(!stale\(\)\) showChest\("today"\);/, "")) && /if \(!stale\(\)\) showChest\("today"\);/.test(screen));
+    delete replies.completeTask;
+  }
+  await chestLineChecks();
 
   // The last card of a batch, with a task still to come.
   // What an earlier screen here put off is not this one's.

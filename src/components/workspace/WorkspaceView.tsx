@@ -43,6 +43,7 @@ import { BOON_KINDS, BOON_META, type BoonKind } from "@/lib/boon-meta";
 import { autoAdvances, type CelebrationEvent } from "@/lib/celebration-types";
 import { announce, closeRun, enqueue, mark, openRun } from "@/lib/celebrate";
 import { LEAD_PARAM, fixScopeOf, leadCardOf, withoutLead } from "@/lib/fix-card";
+import { CARD_XP } from "@/lib/level";
 import { addDays, todayKey, type DayKey } from "@/lib/life-day";
 import { UNREACHABLE, reach } from "@/lib/reach";
 import { formatExpiry } from "@/lib/format-date";
@@ -1110,7 +1111,7 @@ export function WorkspaceView(props: Props) {
         )}
         {hubDue > 0 && (
           <p className="rv-pays">
-            Each right answer earns points, and that card waits longer before it comes back.
+            Each card you remember adds up to {CARD_XP.keptLong} XP, and waits longer before it comes back.
           </p>
         )}
       </div>

@@ -8,6 +8,7 @@
  *   pickFindCore · wearChestCore             which of a rare chest's two; the chest look in use
  *   addTreatCore · removeTreatCore · tookTreatCore   the user's own treats, and a treat taken
  *   setTopicCore                             the topic of a goal or a field, when its words got it wrong
+ *   setWishCore                              the shelf the next object comes from, once a week (the Scout perk)
  *
  * Every save is one COLLECT row by its key: no XP, no MP, no day. A pick is written once and for good; the others are the
  * user's settings, so they are written over or deleted, as a week's note is (actions/rituals.ts). Each core answers
@@ -16,15 +17,15 @@
 import { Prisma } from "@prisma/client";
 import { headsByTopic } from "./head-start";
 import { activityData, invalidateActivity, isDuplicateActivity } from "./activity";
-import { NO_TALLY, chestShow, collectionView, lookOf, wonOf } from "./collection";
-import type { CollectFacts, CollectResult, CollectionView, PickFindValue, SetTopicValue, TookTreatValue, TopicId, TopicRowView, TopicTarget, TreatValue, WearChestValue } from "./collection-types";
+import { NO_TALLY, chestShow, collectionView, lookOf, wishAt, wishTopics, wonOf } from "./collection";
+import type { CollectFacts, CollectResult, CollectionView, PickFindValue, SetTopicValue, SetWishValue, TookTreatValue, TopicId, TopicRowView, TopicTarget, TreatValue, WearChestValue } from "./collection-types";
 import { readGoalFacts } from "./collect-server";
 import { weekOf } from "./days";
-import { todayKey, type DayKey } from "./life-day";
+import { addDays, todayKey, weekStartKeyOf, type DayKey } from "./life-day";
 import type { ActivityInput } from "./life-types";
 import { needsPeople } from "./mind-support";
-import { WEAR_KEY, chestRowKey, isChestReceipt, momentumLive, pickKey, tookKey, topicKey, treatKey } from "./momentum";
-import { MOMENTUM_NOT_LIVE, MOMENTUM_STALE, countedOf, ctxOf, daysInputOf, prismaMomentumStore, readCounts, readLedger, runOf, wonIn, type Ctx, type LedgerRow, type MomentumDeps, type MomentumStore } from "./momentum-server";
+import { WEAR_KEY, chestRowKey, isChestReceipt, momentumLive, pickKey, tookKey, topicKey, treatKey, wishKey } from "./momentum";
+import { MOMENTUM_NOT_LIVE, MOMENTUM_STALE, countedOf, ctxOf, daysInputOf, perksAt, prismaMomentumStore, readCounts, readLedger, runOf, wonIn, type Ctx, type LedgerRow, type MomentumDeps, type MomentumStore } from "./momentum-server";
 import { prisma } from "./prisma";
 import { fieldTopicRow, goalTopicRow, isTopicId, topicName } from "./topics";
 
@@ -71,7 +72,7 @@ export async function loadCollection(userId: string, now: Date = new Date(), dep
   const [L, facts] = await Promise.all([readLedger(ctx, userId, ctx.launch, today), readCounts(ctx, userId, today)]);
   const w = wonIn(L);
   const counted = countedOf(facts ?? null, w, today)!;
-  return collectionView({ today, w, t: counted.facts ? counted.tally : null, f: counted.facts, total: weekOf(daysInputOf(L, today, runOf(L, today))).total, boosts: L.boosts ?? [], heads: counted.facts ? headsByTopic(counted.facts, counted.tally, L.paid.map((r) => r.dedupeKey), w.topics) : {} });
+  return collectionView({ today, w, t: counted.facts ? counted.tally : null, f: counted.facts, total: weekOf(daysInputOf(L, today, runOf(L, today))).total, boosts: L.boosts ?? [], heads: counted.facts ? headsByTopic(counted.facts, counted.tally, L.paid.map((r) => r.dedupeKey), w.topics) : {}, scout: perksAt(L.perkRows, ctx.now).has("P_SCOUT") });
 }
 
 /** `name`: the field's. */
@@ -175,6 +176,31 @@ export async function setTopicCore(userId: string, target: TopicTarget, topic: T
   if ((target.of !== "goal" && target.of !== "field") || !ROW_ID.test(target.id) || !isTopicId(topic)) return fail("Pick a topic.");
   await store.put(userId, collectRow(topicKey(target), today, ctx.now, { detail: topic }));
   return ok({ of: target.of, id: target.id, topic, name: topicName(topic) });
+}
+
+/**
+ * One a week: until an object of it has come the pick can change, and after that the next one is made on Monday. The day it
+ * is made never counts (collection.ts wishAt), so it can't be made to fit a chest that waits. Asked again for the one that
+ * already waits, nothing is written and nothing starts later.
+ */
+export async function setWishCore(userId: string, topic: TopicId, deps: CollectDeps = {}): Promise<CollectResult<SetWishValue>> {
+  const { ctx, store, today, live } = begin(deps);
+  if (!live || !ctx.launch) return fail(MOMENTUM_NOT_LIVE);
+  if (!isTopicId(topic)) return fail("Pick a shelf.");
+  const [L, facts] = await Promise.all([readLedger(ctx, userId, ctx.launch, today), readCounts(ctx, userId, today)]);
+  if (!perksAt(L.perkRows, ctx.now).has("P_SCOUT")) return fail("Learn Scout first.");
+  const w = wonIn(L);
+  const counted = countedOf(facts ?? null, w, today)!;
+  if (!counted.facts) return fail("Your shelves didn't load. Try again in a moment.");
+  const from = wishTopics(w, counted.tally);
+  if (from.length < 2 || !from.includes(topic)) return fail("Nothing can come from that shelf now.");
+  const key = wishKey(weekStartKeyOf(today));
+  if (w.wishes.some((x) => wishKey(x.monday) === key && x.came !== null)) return fail("You picked this week's. The next pick comes on Monday.");
+  // Changed in its week: a chest that waits, today's or yesterday's, still follows the one it takes the place of.
+  const was = w.wishes.find((x) => wishKey(x.monday) === key);
+  const before = was && (was.day < today ? was : was.before);
+  if (wishAt(w, addDays(today, 1)) !== topic) await store.put(userId, collectRow(key, today, ctx.now, { detail: before ? `${topic}|${before.topic}|${before.day}` : topic }));
+  return ok({ topic, name: topicName(topic) });
 }
 
 // ── The Prisma store ──

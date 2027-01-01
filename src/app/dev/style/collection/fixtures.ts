@@ -7,7 +7,7 @@ import type { CollectionView, Finish, MarkId, ShelfView, TopicId, TopicRowView, 
 import { addDays, type DayKey } from "@/lib/life-day";
 import { CHOICES, FINDS } from "../reward/fixtures";
 
-export const COLLECTION_FIXTURE_STATES = ["months-in", "first-days", "full-shelf", "to-pick", "partial", "empty", "loading", "no-answer", "topic-row", "topic-row-no-answer"] as const;
+export const COLLECTION_FIXTURE_STATES = ["months-in", "first-days", "full-shelf", "to-pick", "pick-shelf", "shelf-picked", "shelf-came", "partial", "empty", "loading", "no-answer", "topic-row", "topic-row-no-answer"] as const;
 export type CollectionFixtureState = (typeof COLLECTION_FIXTURE_STATES)[number];
 export const isCollectionFixtureState = (v: unknown): v is CollectionFixtureState => (COLLECTION_FIXTURE_STATES as readonly unknown[]).includes(v);
 
@@ -201,15 +201,21 @@ const base: CollectionView = {
   own: [{ id: "own-1", title: "An hour with a novel by the window" }],
   choices: [],
   boost: { on: "practice", xp: 15 },
+  wish: null,
 };
+/** With Scout: the shelf of the next object. */
+const WISH = { topic: null, tomorrow: false, came: null, topics: MET.map((s) => ({ id: s.id, name: s.name })) };
 const FEW = [shelf("home", 2, "01000000"), shelf("path", 1, "00000000")];
-const none = { looks: looksOf([], "plain"), marks: marksOf({}), months: monthsOf({}), lines: [], backs: [], treats: [], own: [], boost: null };
+const none = { looks: looksOf([], "plain"), marks: marksOf({}), months: monthsOf({}), lines: [], backs: [], treats: [], own: [], boost: null, wish: null };
 
 export const COLLECTION_VIEWS: Readonly<Record<Exclude<CollectionFixtureState, "loading" | "topic-row" | "topic-row-no-answer">, CollectionView>> = {
   "months-in": base,
   "first-days": { ...base, ...none, shelves: FEW, others: othersOf(FEW), marks: marksOf({ practice: 1, cards: 4 }) },
   "full-shelf": { ...base, shelves: FULL, looks: looksOf([...WOODS.map(([id]) => id)], "wood-agar") },
   "to-pick": { ...base, choices: [CHOICES.two] },
+  "pick-shelf": { ...base, wish: WISH },
+  "shelf-picked": { ...base, wish: { ...WISH, topic: WISH.topics[0], tomorrow: true } },
+  "shelf-came": { ...base, wish: { ...WISH, came: WISH.topics[0] } },
   partial: { ...base, partial: true, boost: null },
   empty: { ...base, ...none, shelves: [], others: othersOf([]) },
   "no-answer": base,

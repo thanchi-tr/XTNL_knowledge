@@ -33,11 +33,13 @@ import { loadGoalsBegun, loadNowCards, loadVisited } from "@/lib/now-server";
 import { lastShownOf } from "@/lib/quotes";
 import { loadQuotes } from "@/lib/quotes-server";
 import { loadOwnMovements } from "@/lib/training-server";
+import { loadDropped } from "@/lib/sort-day-server";
 import { asksFromNotices } from "@/components/shell/shell-types";
 import { loadMainGoal, syncGoalDaySafely } from "@/lib/goal-day-server";
 import { LEAD_PARAM, leadCardOf } from "@/lib/fix-card";
 import { FocusMode } from "@/components/shell/FocusMode";
 import { weighInDueOf } from "@/components/today/due-elsewhere";
+import { PICKS_COOKIE, picksKeyOf, picksNew } from "@/lib/picks-seen";
 import { HARD_CHECK, PUT_COOKIE, askedAgain, openQuestionOf, parsePut, sinceLine } from "@/components/now/now-model";
 import { NowScreen, type NowData } from "@/components/now/NowScreen";
 
@@ -91,11 +93,11 @@ async function loadLastWeekMp(userId: string, day: DayKey): Promise<number | nul
   }
 }
 
-/** The level, and the emblems it may pick from: nothing is read for those while there is none to pick. */
+/** The level, and whether it has a gift to pick on You: nothing is read for that while there is none. */
 async function loadLevelAndPicks(userId: string) {
   const level = await loadLevel(userId).catch(() => levelOf(0));
   const { offer } = await loadEmblemPicks(userId, level.level).catch(() => ({ offer: [] }));
-  return { level, emblemOffer: offer };
+  return { level, emblemWaits: offer.length > 0 };
 }
 
 /** A hard stretch, its card hidden or not, or a check-up today that says the day is hard. */
@@ -130,7 +132,7 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   const settled = await settleMomentum(userId, day, { now, collect: true });
   await settleForStreak(userId, now);
 
-  const [board, cards, { level, emblemOffer }, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes, visited, goals, quotes, momentum, lastWeekMp, goalStands] = await Promise.all([
+  const [board, cards, { level, emblemWaits }, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes, visited, goals, quotes, momentum, lastWeekMp, goalStands, dropped] = await Promise.all([
     loadTodayBoard(userId, day, now),
     // No cards is better than no day: the rest of the screen still works, and says so.
     loadNowCards(userId, now).catch(() => null),
@@ -153,6 +155,7 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     loadMomentum(userId, day, { now, collect: true }).catch(() => null),
     loadLastWeekMp(userId, day),
     loadGoalStands(userId),
+    loadDropped(userId, day).catch(() => []),
   ]);
 
   const needsDayOpen = board.ledger.today.dayOpenQty === null;
@@ -177,6 +180,9 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   const unmark = !heavy && kept.skip.includes(HARD_CHECK) && (await loadUnmarked(userId, day, now));
 
   const reward = momentum?.live ? momentum : null;
+  // A perk and a gift are picked on You: here they are a dot on See all, until You was opened with them on it.
+  const perkWaits = (reward?.perkOffer.length ?? 0) > 0;
+  const picks = picksKeyOf({ perks: perkWaits, points: reward?.points.total ?? 0, gifts: emblemWaits, level: level.level });
   const mindOpen = mind != null && mind.live && mind.ready && !mind.paused;
   const data: NowData = {
     board,
@@ -207,11 +213,13 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     chest: reward?.chest ?? null,
     trim: reward?.trim ?? null,
     collect: reward?.collect ?? null,
-    points: reward?.points ?? { total: 0, spent: 0, left: 0 },
-    perkOffer: reward?.perkOffer ?? [],
-    emblemOffer,
+    perkWaits,
+    emblemWaits,
+    picksNew: picksNew(picks, jar.get(PICKS_COOKIE)?.value) ? picks : null,
     lastWeekMp,
     heavy,
+    hardToday: mind !== null && mind.month.some((d) => d.day === day && d.hard),
+    dropped,
     unmark,
     since: mind && sinceLine(mind.month, day, areaOf),
   };

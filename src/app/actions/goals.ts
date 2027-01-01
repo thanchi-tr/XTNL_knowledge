@@ -9,6 +9,7 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
 import type { GoalPay } from "@/lib/reward-types";
 import { changeOwnStepsCore, claimMainGoal, goalStepMoments, passMilestone, passStep, setMainGoalCore, startOwnGoal, syncGoalDaySafely, untickTest } from "@/lib/goal-day-server";
 import { archiveGoalCore, confirmGoalCore, createGoalCore, markMilestoneCore, openStageCore, pickGoalCore, reviseGoalCore, type GoalResult } from "@/lib/goal-plan-server";
+import { triedTestCore, undoTriedTestCore, type TriedTest, type TriedUndo } from "@/lib/goal-try-server";
 import { getCurrentUserId } from "@/lib/user";
 
 const shown = <T>(r: GoalResult<T>): GoalResult<T> => {
@@ -72,6 +73,20 @@ export async function markMilestone(id: string, key: string, what: "passed" | "k
   await syncGoalDaySafely(userId, { restore: true });
   if (mark === "passed") return shown({ ok: true, value: await passStep(userId, id, key) });
   return shown({ ok: true, value: { celebrations: mark === "undo" ? await goalStepMoments(userId, id, key, false) : [] } });
+}
+/** "Not yet": a step's test was tried and did not pass. It comes back in a few days, and the try pays a little (goal-pay.ts tryPays). */
+export async function triedTest(id: string, key: string): Promise<GoalResult<TriedTest>> {
+  return shown(await triedTestCore(getCurrentUserId(), String(id), String(key)));
+}
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+/** `undo`: as triedTest answered it. */
+export async function undoTriedTest(id: string, key: string, undo: TriedUndo): Promise<GoalResult> {
+  const dayOf = (x: unknown) => (typeof x === "string" && DAY_KEY.test(x) ? x : null);
+  const to = dayOf(undo?.to);
+  if (!undo?.was || to === null) return { ok: false, error: "Nothing to undo." };
+  const { was } = undo;
+  const stood = { dueDay: dayOf(was.dueDay), dueKind: was.dueKind === "DEADLINE" || was.dueKind === "PLANNED" ? was.dueKind : null, planDay: dayOf(was.planDay) };
+  return shown(await undoTriedTestCore(getCurrentUserId(), String(id), String(key), { was: stood, to, paidOn: dayOf(undo.paidOn) }));
 }
 /** The one goal whose practice is on Today, or no longer that. */
 export async function setMainGoal(id: string, on: boolean): Promise<GoalResult> {

@@ -19,6 +19,7 @@ import type { LifeTrackRow } from "@/lib/life-tracks";
 import type { KnowledgeRow } from "@/components/home/sheet-math";
 import { statusPanelOf } from "@/lib/status-panel";
 import { levelOf } from "@/lib/level";
+import { MOMENTUM } from "@/lib/momentum";
 import type { MainGoalView } from "@/lib/goal-view";
 import { daysOf } from "../../reward/fixtures";
 import type { Horizon, Track } from "@/lib/life-types";
@@ -132,7 +133,7 @@ const GOAL_FIXTURE: MainGoalView = {
   main: {
     id: "fixture-goal", goal: "Speak in front of people without notes", standing: "Milestone 2 of 3: Hold a two minute talk", milestone: { key: "1.2", name: "Hold a two minute talk", n: 2, of: 3 }, stage: { n: 1, of: 1 },
     passed: 1, known: 0, planned: 3, practised: 200, needed: 360, cards: { added: 12, learned: 8, planned: 12 }, earned: false, practice: TODAY, test: null, practisedToday: false, testOwed: false,
-    pays: { xp: 40, mp: 12, after: 0 }, near: { before: "Say one line to a mirror", after: "Speak to five people" }, today: TODAY, finished: false,
+    pays: { xp: MOMENTUM.CHECKPOINT_XP, mp: MOMENTUM.CHECKPOINT_MP, after: 0 }, near: { before: "Say one line to a mirror", after: "Speak to five people" }, today: TODAY, finished: false,
   },
   ready: 0,
   any: true,

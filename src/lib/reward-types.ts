@@ -3,6 +3,7 @@
  * server parts (level-server.ts, momentum-server.ts, free-emblems.ts, goal-pay.ts) and the screens (components/reward)
  * meet here. A missed day never takes any of it away.
  */
+import type { FindShow } from "./collection-types";
 import type { DayKey } from "./life-day";
 import type { PerkCode } from "./momentum";
 
@@ -64,6 +65,8 @@ export interface EmblemOffer {
   says: string;
   /** The lower tier it takes the place of. */
   replaces: string | null;
+  /** An object in place of an emblem (level-gift.ts): `code` is its id, and this is how it is drawn. */
+  show?: FindShow;
 }
 /** Fixed in advance, not rolled: the first chest ever, and the first one after a gold week. */
 export interface ChestGift {
@@ -74,4 +77,6 @@ export interface GoalPay {
   xp: number;
   mp: number;
   early: boolean;
+  /** The object it gave, ready to draw. Absent: nothing is left to give, or it comes with the next settlement. */
+  find?: FindShow;
 }

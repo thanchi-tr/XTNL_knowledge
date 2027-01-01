@@ -11,14 +11,20 @@ import {
   type UnlockBlocker,
 } from "@/lib/skill-effects";
 import { getMasteryBalanceFresh, submitAttestation, type AttestationResult } from "@/lib/mastery";
-import { isDuplicateActivity } from "@/lib/activity";
+import { activityData, invalidateActivity, isDuplicateActivity } from "@/lib/activity";
 import { invalidate } from "@/lib/cache";
 import { ATTRIBUTE_META } from "@/lib/attributes";
 import { formatExpiry } from "@/lib/format-date";
 import { SKILL_POOL } from "@/lib/skill-pool";
-import { SLOTS_FULL, planPick } from "@/lib/free-emblems";
+import { SLOTS_FULL, freeCodesOf, planPick } from "@/lib/free-emblems";
 import { levelOf } from "@/lib/level";
 import { readLevelXp } from "@/lib/level-server";
+import { isGiftObject, planGift } from "@/lib/level-gift";
+import { giftGround } from "@/lib/level-gift-server";
+import { readCollectFacts } from "@/lib/collect-server";
+import type { FindShow } from "@/lib/collection-types";
+import { todayKey } from "@/lib/life-day";
+import { giftKey } from "@/lib/momentum";
 import { captureSnapshot, detectCelebrations } from "@/lib/celebrations";
 import type { CelebrationEvent, ProgressSnapshot } from "@/lib/celebration-types";
 import { opensAfter, requirementsOf } from "@/components/skills/ladder";
@@ -178,17 +184,24 @@ export interface FreeEmblemPick {
   left: number;
   /** Taken before (a double tap, the other tab): nothing to play. */
   duplicate: boolean;
+  /** The object, when it was one. */
+  show?: FindShow;
 }
 
 /**
- * Takes one of the free emblems on offer (free-emblems.ts) and puts it on. Picks and offer are decided again from the
- * rows read under the player's life lock (tasks.ts lifeLockOp's key), so two devices never take two for one level.
+ * Takes a level's gift (level-gift.ts): an emblem by its code, which is put on, or an object by its id, which goes to the
+ * collection. Picks and offer are decided again from the rows read under the player's life lock (tasks.ts lifeLockOp's key),
+ * so two devices never take two for one level. What was done is read before it: it only says which objects are on offer.
  */
 export async function pickFreeEmblem(code: string, opts?: { refresh?: boolean }): Promise<SkillActionResult<FreeEmblemPick>> {
-  if (typeof code !== "string" || !getSkill(code)) return { ok: false, error: "That emblem does not exist." };
+  const object = typeof code === "string" && isGiftObject(code);
+  if (typeof code !== "string" || (!object && !getSkill(code))) return { ok: false, error: "That gift does not exist." };
   const userId = getCurrentUserId();
+  const now = new Date();
+  const today = todayKey(now);
   try {
     const { level } = levelOf(await readLevelXp(userId));
+    const facts = object ? await readCollectFacts(userId, today) : null;
     const plan = await prisma.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`life-complete:${userId}`}::text))`;
@@ -197,7 +210,13 @@ export async function pickFreeEmblem(code: string, opts?: { refresh?: boolean })
           select: { skillCode: true, equippedSlot: true, masteryPaid: true },
           orderBy: { unlockedAt: "asc" },
         });
-        const p = planPick(code, level, rows);
+        const ground = await giftGround(tx, userId, today, facts, { ownedCodes: rows.map((r) => r.skillCode), freeCodes: freeCodesOf(rows) });
+        if (object) {
+          const g = planGift(code, level, ground);
+          if (g.ok && !g.duplicate) await tx.activityEvent.create({ data: activityData(userId, { source: "COLLECT", sink: "NONE", day: today, occurredAt: now, xp: 0, countsForStreak: false, qty: g.finish, detail: code, dedupeKey: giftKey(g.level) }) });
+          return g;
+        }
+        const p = planPick(code, level, rows, ground.won.gifts.length);
         if (!p.ok || p.duplicate) return p;
         // The lower tier it takes the place of goes to the bench: a slot holds one.
         if (p.slot !== null) await tx.unlockedSkill.updateMany({ where: { userId, equippedSlot: p.slot }, data: { equippedSlot: null } });
@@ -206,7 +225,17 @@ export async function pickFreeEmblem(code: string, opts?: { refresh?: boolean })
       },
       { maxWait: 10_000, timeout: 15_000 }
     );
-    if (!plan.ok) return plan;
+    if (!plan.ok) {
+      // What was offered is not there any more: the new ones come with the answer.
+      if (opts?.refresh === true) refresh();
+      return plan;
+    }
+    if ("show" in plan) {
+      if (!plan.duplicate) invalidateActivity({ source: "COLLECT" });
+      if (opts?.refresh === true) refresh();
+      const { show, left, duplicate } = plan;
+      return { ok: true, value: { code, name: show.title, says: show.text ?? "", slot: null, note: null, left, duplicate, show } };
+    }
     if (!plan.duplicate) invalidate("progress");
     if (opts?.refresh === true) refresh();
     const { offer, slot, left, duplicate } = plan;

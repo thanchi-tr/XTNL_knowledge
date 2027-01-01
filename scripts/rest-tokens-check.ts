@@ -105,6 +105,15 @@ console.log("§1 the bank is momentum's fold");
     restTokenInputsOf({ launch: L, through: d(60), units: unitsOn(span(0, 60)), chests: [], perkRows: [{ source: "PERK", detail: "D_SPARE", occurredAt: lastInstant(d(1)) }, { source: "RESPEC", detail: null, occurredAt: lastInstant(d(50)) }], bodyKept: new Set() }),
     d(60)
   );
+  // Steady hand: 7 days from the day it is learned, 10 again from a respec; what was earned before stands.
+  const steadyOf = (through: number, ...rows: { source: string; detail: string | null; occurredAt: Date }[]) => restTokenFold(restTokenInputsOf({ launch: L, through: d(through), units: unitsOn(span(0, through)), chests: [], perkRows: rows, bodyKept: new Set() }), d(through));
+  const learn = (n: number) => ({ source: "PERK", detail: "D_STEADY", occurredAt: lastInstant(d(n)) });
+  const undo = (n: number) => ({ source: "RESPEC", detail: null, occurredAt: lastInstant(d(n)) });
+  const steady = [steadyOf(6), steadyOf(6, learn(0)), steadyOf(8, learn(8))].map((f) => [f.earned, f.since]);
+  check("Steady hand: a rest day after 7 days in place of 10; learned on the 9th, that day brings it", JSON.stringify(steady) === "[[0,7],[1,0],[1,0]]", JSON.stringify(steady));
+  const around = [steadyOf(8, learn(9)), steadyOf(15, learn(0), undo(7)), steadyOf(16, learn(0), undo(7))].map((f) => [f.earned, f.since]);
+  check("…nothing before it is learned changes; taken back, the one earned stays and the next takes 10 again", JSON.stringify(around) === "[[0,9],[1,9],[1,0]]", JSON.stringify(around));
+  check("no perk learned: the fold's input has no such part, and the fold is the one of before", !("every" in restTokenInputsOf({ launch: L, through: d(9), units: unitsOn(span(0, 9)), chests: [], perkRows: [], bodyKept: new Set() })) && !("every" in inputsOfLedger(L0, through)));
   check("3 with Spare flame owned (it holds a third token), back to 2 from a respec", withSpare.bank === 3 && respec.bank === 2, `${withSpare.bank} ${respec.bank}`);
 }
 
@@ -345,6 +354,7 @@ async function surfaces(): Promise<void> {
       /\{MOMENTUM\.FREEZE_EVERY\}/.test(card) &&
       /\{MOMENTUM\.FREEZE_MAX\}/.test(card) &&
       /withPerk\("D_SPARE"\)\.freezeMax/.test(card) &&
+      /\{withPerk\("D_STEADY"\)\.freezeEvery\} with Steady hand/.test(card) &&
       /\{REST_TOKENS_PER_DAY\}/.test(card) &&
       /duty\.live \?/.test(card) &&
       /The minimum version, make-ups and rest days work as before/.test(card) &&

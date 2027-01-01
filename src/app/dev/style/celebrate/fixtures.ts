@@ -63,7 +63,7 @@ export function fixtures(): Fixture[] {
     },
     {
       name: "character-level",
-      note: "112 → 131 XP: level 5, with a new sky and a free emblem to pick. The answer also took Ethics 3 → 4 and Philosophy 4 → 5: one Seal.",
+      note: "112 → 131 XP: level 5, with a new sky and a gift to pick. The answer also took Ethics 3 → 4 and Philosophy 4 → 5: one Seal.",
       ...character(
         [["f-econ", "Economics", 14], ["f-stats", "Statistics", 6], ["f-phil", "Philosophy", 4, [["d-eth", "Ethics", 3], ["d-log", "Logic", 2]]]],
         [["f-econ", "Economics", 14], ["f-stats", "Statistics", 6], ["f-phil", "Philosophy", 5, [["d-eth", "Ethics", 4], ["d-log", "Logic", 2]]]],

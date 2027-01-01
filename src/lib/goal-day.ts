@@ -9,6 +9,7 @@
  *   goalTaskKey(…)      the task's captureKey, 'gl:<goal>:<stage>-<milestone>:<p|t|n>'; goalTaskOf(key) reads it back
  *   practiceMinutesOf(…) the minutes one tick of a practice counts as, on every page that adds them up
  *   payAfter(…)         the minutes of practice after which passing a milestone pays (goal-pay.ts); lastOf(…) it is the goal's last
+ *   notYetDay(…)        the day a test comes back that was tried and not passed
  *   practiceNow(…)      a practice written week by week, cut to the week you are in: one that was practised, not only waited for
  */
 import { HOURS_DEFAULT, rhythmWords, type GoalView, type HeadStart, type MilestoneView, type OwnPlan } from "./goal-view";
@@ -142,6 +143,9 @@ export interface GoalTask {
   /** The same time pays the same for every goal that is not the body's, which has its own price. */
   priceAs?: string;
 }
+/** When a test you did not pass comes back: in three days, in four when it is the body's, which needs the rest. */
+export const notYetDay = (t: { track: string }, today: DayKey): DayKey => addDays(today, t.track === "BODY" ? 4 : 3);
+
 const SIZE_AS: Record<GoalFamily, string> = { KNOW: "study", LANGUAGE: "practise a language", PERFORM: "practise a skill", BUILD: "practise a skill" };
 const OWN_AS: Record<OwnPlan["as"], string> = { BODY: "workout", STUDY: "study", SKILL: "practise a skill" };
 const sizeAsOf = (g: Priced): string => (g.own ? OWN_AS[g.own.as] : g.size ? (isBody(g.size) ? "workout" : SIZE_AS[g.size.family]) : "study");
@@ -235,6 +239,8 @@ export interface GoalDay {
   testOwed: boolean;
   /** Null when passing it pays nothing more: it was paid before, or it could not be read. */
   pays: GoalPays | null;
+  /** What trying its test pays today when it is not passed (goal-pay.ts tryXpOf). Absent: nothing, or the test is not due. */
+  tryXp?: number;
   /** It was paid before (goal-pay.ts paidBefore), so passing it again pays nothing. */
   paidBefore?: true;
   today: DayKey;

@@ -600,7 +600,7 @@ const completion = (over: Partial<Completion> = {}): Completion & { celebrations
 const reviewResult = (over: Record<string, unknown> = {}): SubmitReviewResult =>
   ({
     correct: true,
-    outcome: { outcome: "advanced", previousLevel: 3, newLevel: 4, pointsAwarded: 4.2, nextCombo: 4, nextDue: "2026-10-29T00:00:00.000Z" },
+    outcome: { outcome: "advanced", previousLevel: 3, newLevel: 4, pointsAwarded: 4.2, levelXp: 3, nextCombo: 4, nextDue: "2026-10-29T00:00:00.000Z" },
     expected: "Acidic",
     explanation: "Below 7 is acidic.",
     judged: null,
@@ -4328,10 +4328,11 @@ function wiring() {
   );
   const reviewAction = code("src/app/actions/review.ts");
   check(
+    // Re-pinned 2027-01-01: the last day the card was seen rides along, for what the answer adds to the level.
     // Re-pinned 2026-12-27: the web keys every answer too (reviewCard), a rating replaces the verdict, and the forgotten levels ride along.
     "the review action hands input.answerKey to applyReviewResult; the web runner sends one through reviewCard; the override keys nothing",
-    /await applyReviewResult\(idea\.id, passed, now, paidCombo, \{ idea, progression, forgotten, runs \}, input\.answerKey\);/.test(reviewAction) &&
-      /applyReviewResult\(idea\.id, true, now, combo, \{ idea, progression, forgotten \}\);/.test(reviewAction) &&
+    /await applyReviewResult\(idea\.id, passed, now, paidCombo, \{ idea, progression, forgotten, runs, lastDay: lastSeenBefore\(historyRows, today\) \}, input\.answerKey\);/.test(reviewAction) &&
+      /applyReviewResult\(idea\.id, true, now, combo, \{ idea, progression, forgotten, lastDay: lastSeenBefore\(historyRows, today\) \}\);/.test(reviewAction) &&
       /reviewCard\(\{ ideaId: card\.id, answerKey: key, userAnswer, combo: streak \}\)/.test(code("src/components/workspace/WorkspaceView.tsx"))
   );
   const schema = read("prisma/schema.prisma");

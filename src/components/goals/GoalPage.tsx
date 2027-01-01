@@ -11,15 +11,21 @@
  *              Its words and steps can be changed until the last one is done
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { archiveGoal, changeOwnSteps, confirmGoal, markMilestone, openStage, pickGoal, reviseGoal, setMainGoal, writeOwnSteps } from "@/app/actions/goals";
+import { archiveGoal, changeOwnSteps, confirmGoal, markMilestone, openStage, pickGoal, reviseGoal, setMainGoal, triedTest, undoTriedTest, writeOwnSteps } from "@/app/actions/goals";
 import type { GoalResult } from "@/lib/goal-plan-server";
 import { GOALS_PATH, HOURS_MAX, STEP_WORDS, isOneStep, isRunning, kindLine, paceWords, type GoalPhase, type GoalView, type MilestoneView, type StageView, goalHref } from "@/lib/goal-view";
 import { ownFormOf, type OwnForm } from "@/lib/goal-own";
 import { comesWords, practiceMinutes, sessionOf, sessionWords, testEarned, type GoalDay } from "@/lib/goal-day";
-import { headWords, paidIn, payBeforeLine, payLine, practisedShare, practisedWords, spanOf } from "@/lib/goal-words";
+import { headWords, paidIn, payBeforeLine, payLine, practisedShare, practisedWords, spanOf, triedWords } from "@/lib/goal-words";
+import type { FindShow } from "@/lib/collection-types";
+import { quietDay } from "@/lib/hard-day";
 import type { CelebrationEvent } from "@/lib/celebration-types";
 import { presentAll } from "@/components/celebrate/stage";
+import { COLLECTION_PATH } from "@/components/shell/nav";
+import { announce } from "@/lib/celebrate";
+import { FindArt } from "@/components/reward/FindArt";
 import { playSmall } from "@/components/reward/moments";
 import { paidXp } from "@/components/reward/reward-words";
 import { BODY_HOURS_MAX, isBody } from "@/lib/goal-plan";
@@ -517,27 +523,47 @@ function Ready({ goal, runner, day, main, others }: { goal: GoalView; runner: Go
   // Its one step is the goal itself: a list of it would say the goal again.
   const single = isOneStep(goal);
   const only = single && goal.finished ? goal.stages[0].milestones![0] : null;
-  /** The milestone just passed here, and what it paid: its test's own tick, then the milestone. */
-  const [passed, setPassed] = useState<{ title: string; paid: string[] } | null>(null);
-  const taken = () => setPassed(null);
+  const [just, setJust] = useState<Just | null>(null);
+  const taken = () => setJust(null);
+  const focusNext = useFocusNext();
   return (
     <>
-      {passed && !goal.finished && (
-        <section aria-label="Just passed">
-          <p className="gl-text">{passed.title}</p>
-          <Paid lines={passed.paid} />
+      {just && !goal.finished && (
+        <section aria-label={just.undo ? "Your try" : "Just passed"} tabIndex={just.undo ? -1 : undefined} data-focus={just.undo ? "goal-tried" : undefined}>
+          <p className="gl-text">{just.title}</p>
+          <Paid lines={just.paid} />
+          {just.find && <Found show={just.find} />}
+          {just.undo && (
+            <>
+              <Err text={error} />
+              <div className="gl-acts">
+                <Button variant="quiet" disabled={saving} onClick={() => void save(just.undo!).then((ok) => {
+                  if (!ok) return;
+                  focusNext("goal-try");
+                  taken();
+                })}>
+                  Undo
+                </Button>
+              </div>
+            </>
+          )}
         </section>
       )}
       {goal.finished && (
         <section className="gl-card" aria-label="Done">
           <h2>Goal reached</h2>
-          {passed && <Paid lines={passed.paid} />}
+          {just && <Paid lines={just.paid} />}
+          {just?.find && <Found show={just.find} />}
           <p className="gl-text">{single ? "You did what you set out to do." : goal.own ? "Every step is done." : "Every milestone is passed."}{cardsLeft(goal) && " Its cards stay in your reviews."}</p>
           {others && <ChooseNext others={others} />}
           {only && <TakeBack goalId={goal.id} m={only} onTaken={taken} />}
         </section>
       )}
-      {now && <Current key={now.key} goal={goal} m={now} stage={many ? si : null} count={goal.stages[si].milestones!.length} runner={runner} day={day} main={main} onPassed={(title, paid) => setPassed(paid.length > 0 ? { title, paid } : null)} />}
+      {now && <Current key={now.key} goal={goal} m={now} stage={many ? si : null} count={goal.stages[si].milestones!.length} runner={runner} day={day} main={main} onJust={(j) => {
+        // The button that was tapped is gone, and what came of it stands above the card.
+        if (j.undo) focusNext("goal-tried");
+        setJust(j.paid.length > 0 || j.find ? j : null);
+      }} />}
       {goal.nextStage !== null && (
         <section className="gl-card" aria-label="Next stage">
           <p className="gl-h">
@@ -581,9 +607,33 @@ function Ready({ goal, runner, day, main, others }: { goal: GoalView; runner: Go
   );
 }
 
+/**
+ * What was just done here, until the page is left. A step passed: what it paid, its test's own tick and then the milestone, and
+ * the object it gave. Or its test tried and not passed: what that paid, when it comes back, and the way to take it back.
+ */
+interface Just {
+  title: string;
+  /** A line each. */
+  paid: string[];
+  find?: FindShow;
+  undo?: () => Promise<GoalResult>;
+}
+
+/** The object a step gave, with the way to its shelf. */
+const Found = ({ show }: { show: FindShow }) => (
+  <Link className="gl-find" href={COLLECTION_PATH} prefetch={false}>
+    <FindArt show={show} size={72} />
+    <span>
+      <span className="gl-find-t">{show.title}</span>
+      {show.sub && <span className="gl-meta">{show.sub}</span>}
+    </span>
+    <Icon name="chev" size={16} />
+  </Link>
+);
+
 const STATE_WORDS = { done: "Done", now: "You are here", later: "" } as const;
 
-/** "+40 XP" in its own colour, then the MP; any other line is quiet. */
+/** "+80 XP" in its own colour, then the MP; any other line is quiet. */
 const Paid = ({ lines }: { lines: readonly string[] }) =>
   lines.map((text) => {
     const [first, ...rest] = text.split(", ");
@@ -795,7 +845,7 @@ function InDay({ goal, m, day, main }: { goal: GoalView; m: MilestoneView } & In
   );
 }
 
-function Current({ goal, m, stage, count, runner, day, main, onPassed }: { goal: GoalView; m: MilestoneView; stage: number | null; count: number; runner: GoalRunner; /** Passed, and what it paid in words, a line each. */ onPassed: (title: string, paid: string[]) => void } & InDayProps) {
+function Current({ goal, m, stage, count, runner, day, main, onJust }: { goal: GoalView; m: MilestoneView; stage: number | null; count: number; runner: GoalRunner; onJust: (just: Just) => void } & InDayProps) {
   const { saving, error, save } = useSave();
   const [added, setAdded] = useState<number | null>(null);
   const n = Number(m.key.split(".")[1]) + 1;
@@ -804,15 +854,36 @@ function Current({ goal, m, stage, count, runner, day, main, onPassed }: { goal:
   const single = isOneStep(goal);
   const part = goal.own ? "step" : "milestone";
   const paysWords = payBeforeLine(day?.pays) ?? (day?.paidBefore ? `This ${part} was paid before, so passing it pays no extra.` : null);
+  // Its test stands in the day and is due: it can be tried and not passed.
+  const due = goal.main && day !== null && day.test !== null && day.test <= day.today;
+  async function tried() {
+    const was: { now?: Just } = {};
+    const ok = await save(async () => {
+      const r = await triedTest(goal.id, m.key);
+      if (!r.ok) return r;
+      presentAll(r.value.celebrations);
+      playSmall(r.value.celebrations);
+      const words = triedWords(r.value);
+      const { undo } = r.value;
+      was.now = { title: words.title, paid: [...(words.earned && !quietDay() ? [words.earned] : []), ...words.lines], undo: () => undoTriedTest(goal.id, m.key, undo) };
+      return r;
+    });
+    if (!ok || !was.now) return;
+    onJust(was.now);
+    // The button that was tapped is gone with it.
+    announce(`${was.now.title}. ${was.now.paid.join(". ")}`);
+  }
   async function pass() {
     let paid: string[] = [];
+    let find: FindShow | undefined;
     const ok = await save(async () => {
       const r = await marked(goal.id, m.key, "passed");
       // Its moment plays once ever, so a second pass that pays is told by the answer itself.
+      if (r.ok && !quietDay()) find = r.value.pay?.find;
       if (r.ok) paid = [r.value.tick ? `Test, ${paidXp(r.value.tick)}` : null, payLine(r.value.pay) ?? paidIn(r.value.celebrations)].filter((x) => x !== null);
       return r;
     });
-    if (ok) onPassed(goal.own ? `Step ${n} of ${count} done` : `Milestone ${n} of ${count} passed`, paid);
+    if (ok) onJust({ title: goal.own ? `Step ${n} of ${count} done` : `Milestone ${n} of ${count} passed`, paid, ...(find ? { find } : {}) });
   }
   return (
     <section className="gl-card" aria-labelledby="gl-now">
@@ -857,6 +928,11 @@ function Current({ goal, m, stage, count, runner, day, main, onPassed }: { goal:
         <Button variant={goal.own ? (day?.test ? "primary" : "secondary") : m.hasCards && m.learned >= m.added ? "primary" : "secondary"} disabled={busy} onClick={() => void pass()}>
           {goal.own ? "I can do this now" : "I passed the test"}
         </Button>
+        {due && (
+          <Button variant="quiet" data-focus="goal-try" disabled={busy} onClick={() => void tried()}>
+            I tried, not yet
+          </Button>
+        )}
         {!goal.own && !m.hasCards && (
           <Button variant="quiet" disabled={busy} onClick={() => void save(() => marked(goal.id, m.key, "known"))}>
             I know this already

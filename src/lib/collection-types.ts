@@ -9,7 +9,7 @@
  *   Drawn      FindShow · ChoiceShow · ChestShow · FindOdds · CollectView · CollectionView · TopicRowView
  *   Actions    CollectResult and one type for what each action gives back
  *
- * The ledger keys are momentum.ts gotKey, pickKey, tookKey, treatKey, WEAR_KEY, topicKey and boostRowKey.
+ * The ledger keys are momentum.ts gotKey, pickKey, tookKey, treatKey, WEAR_KEY, topicKey, wishKey, giftKey and boostRowKey.
  *
  * Pictures, all in /chest/v2 (.webp). A piece in wood has no ending, stone is -s, gold is -g:
  *   <topic>-<piece>[-s|-g] 400 px · shelf-<topic>[-s|-g] 4 x 2 cells of 176 px in `pieces` order · crest-<topic> 176 px
@@ -284,6 +284,17 @@ export interface CollectionView {
   own: readonly { id: string; title: string }[];
   choices: readonly ChoiceShow[];
   boost: CollectView["boost"];
+  /** The shelf the next object comes from (the Scout perk). Null: the perk is not owned, or the counts could not be read. */
+  wish: {
+    /** Picked, and nothing of it has come yet. */
+    topic: { id: TopicId; name: string } | null;
+    /** It was picked today, so it counts from tomorrow's chest. */
+    tomorrow: boolean;
+    /** This week's pick has come: the next one is made on Monday. */
+    came: { id: TopicId; name: string } | null;
+    /** What can be picked, the most done first. With fewer than two there is nothing to pick. */
+    topics: readonly { id: TopicId; name: string }[];
+  } | null;
 }
 
 /** The quiet row "Topic: Music" on a goal's and a field's page, with the list behind it (a client file has no names of its own). */
@@ -311,6 +322,10 @@ export interface WearChestValue {
 /** addTreat and removeTreat. */
 export interface TreatValue {
   id: string;
+}
+export interface SetWishValue {
+  topic: TopicId;
+  name: string;
 }
 export interface TookTreatValue {
   on: boolean;

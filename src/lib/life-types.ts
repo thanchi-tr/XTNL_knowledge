@@ -169,15 +169,18 @@ export type ActivitySource =
  *
  *   QUEST_SET   NONE            'quests:<day>' · 'quests:<day>:swap:<SLOT>:<n>' (receipt QuestSet / QuestSwap)
  *   CHEST       TRACK or NONE   'chest:<day>' · 'chest:ms:<lineageId>' (receipt ChestReceipt; rawXp NULL)
- *   MILESTONE   TRACK           'ms:<lineageId>' (120 XP, rawXp NULL, outside the knee)
- *   CHECKPOINT  TRACK           'cp:<itemLineageId>' (40 XP, rawXp NULL; countsForStreak true: it is an action)
+ *   MILESTONE   TRACK           'ms:<lineageId>' (250 XP, rawXp NULL, outside the knee)
+ *   CHECKPOINT  TRACK           'cp:<itemLineageId>' (80 XP, rawXp NULL; countsForStreak true: it is an action)
+ *   TRY         TRACK           'try:<day>' (15 XP, rawXp NULL; countsForStreak true): a goal's test was tried and did not
+ *                               pass yet (sourceId the goal, detail the step, qty the minutes practised on it until then)
  *   PLAN_WEEK   TRACK           'pw:<questWeekId>' (30 XP, rawXp NULL, dated the week's Sunday)
  *   PERK        NONE            'perk:<code>:<epoch>' (qty = cost, detail = code)
  *   RESPEC      NONE            'respec:<day>'
  *   NUDGE       NONE            'nudge:<day>' (the evening push's claim)
  *   COLLECT     NONE            the collection (collection-types.ts), xp 0: 'got:<id>' won by doing, once and for good ·
  *                               'pick:<day>' · 'took:<day>' · 'treat:<uuid>' · written over: 'wear:chest' ·
- *                               'topic:goal:<id>' · 'topic:field:<id>' (detail = the look or the topic)
+ *                               'topic:goal:<id>' · 'topic:field:<id>' (detail = the look or the topic) ·
+ *                               'step:<goalId>.<s>.<m>' what a paid step of a goal gave (detail = the object, qty = its finish)
  *   BOOST       TRACK           'boost:<chest day>' (15 XP, rawXp NULL, dated the day it was earned)
  *
  * Kept as its own union until activity.ts DEFAULT_SINK (a Record over
@@ -185,9 +188,9 @@ export type ActivitySource =
  * `CoreActivitySource | MomentumActivitySource` in one edit (the L0 report
  * names it). WORKOUT, PR and UNDO already exist.
  */
-export type MomentumActivitySource = "QUEST_SET" | "CHEST" | "MILESTONE" | "CHECKPOINT" | "PLAN_WEEK" | "PERK" | "RESPEC" | "NUDGE" | "COLLECT" | "BOOST";
+export type MomentumActivitySource = "QUEST_SET" | "CHEST" | "MILESTONE" | "CHECKPOINT" | "TRY" | "PLAN_WEEK" | "PERK" | "RESPEC" | "NUDGE" | "COLLECT" | "BOOST";
 export const MOMENTUM_ACTIVITY_SOURCES: readonly MomentumActivitySource[] = [
-  "QUEST_SET", "CHEST", "MILESTONE", "CHECKPOINT", "PLAN_WEEK", "PERK", "RESPEC", "NUDGE", "COLLECT", "BOOST",
+  "QUEST_SET", "CHEST", "MILESTONE", "CHECKPOINT", "TRY", "PLAN_WEEK", "PERK", "RESPEC", "NUDGE", "COLLECT", "BOOST",
 ];
 /** Any source a ledger row may carry, momentum's included (the streak lists are typed over this). */
 export type AnyActivitySource = ActivitySource | MomentumActivitySource;
@@ -202,6 +205,7 @@ export const MOMENTUM_DEFAULT_SINK: Readonly<Record<MomentumActivitySource, Sink
   CHEST: "TRACK",
   MILESTONE: "TRACK",
   CHECKPOINT: "TRACK",
+  TRY: "TRACK",
   PLAN_WEEK: "TRACK",
   PERK: "NONE",
   RESPEC: "NONE",

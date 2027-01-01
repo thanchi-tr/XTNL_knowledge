@@ -13,11 +13,11 @@ import { WOOD_LOOKS } from "../src/components/reward/ChestArt";
 import { honestyProblem } from "../src/lib/celebration-types";
 import type { CollectFacts, Find, Finish, TopicId } from "../src/lib/collection-types";
 import {
-  ALWAYS_SAID, CLAIM_ORDER, MARKS, NO_TALLY, TREATS, WOODS, boostDue, chestShow, claimable, collectView, collectionView, crestArt, findState, goldWeeksOf, keepsakeDraft, lookOf, markWords, objectArt, showOf, tallyOf, wonOf,
+  ALWAYS_SAID, CLAIM_ORDER, MARKS, NO_TALLY, TREATS, WOODS, boostDue, chestShow, claimable, collectView, collectionView, crestArt, findState, goldWeeksOf, keepsakeDraft, lookOf, markWords, objectArt, showOf, stepShow, stepsDue, tallyOf, wonOf, wishAt, wishTopics,
   type ClaimInput, type CollectRow,
 } from "../src/lib/collection";
 import type { DaysInput } from "../src/lib/days";
-import { FIND_WEIGHTS, drawFind, drawOther, findOdds, nextOf, oddsView, pickAt, topicPool, type FindState } from "../src/lib/finds";
+import { FIND_WEIGHTS, drawFind, drawOther, findOdds, nextOf, oddsView, pickAt, stepFind, topicPool, type FindState } from "../src/lib/finds";
 import { GOAL_THEMES } from "../src/lib/goal-plan";
 import { addDays, type DayKey } from "../src/lib/life-day";
 import type { ChestReceipt } from "../src/lib/momentum";
@@ -406,11 +406,73 @@ console.log("\n§5 what is there, and the next chest");
   check("a check-up answered with people to talk to has no quote, and the chest has none either", linesOn({ checks: [D] }).length === 0);
   check("one kept, hidden or won before does not come", ["b:tzu-1", "b:tzu-2", "b:aurelius-3"].every((k) => !linesOn({ quotes: [seen("b:tzu-1", { kept: true, seenDay: null }), seen("b:tzu-2", { hidden: true, seenDay: null })] }, wonOf([chest(day(-1), { find: { k: "line", key: "b:aurelius-3" } })], [])).some((l) => l.key === k)));
 
+  // Scout: the shelf picked for the next object.
+  const did = tally({ goals: [GOAL], tasks: [practice(6), task("Cook dinner", 2, day(-3))] });
+  const wish = (on: number, topic: string) => row(`wish:${day(on)}`, { day: day(on), detail: topic });
+  const at = (chestDay: number, collect: CollectRow[], opened: ReturnType<typeof chest>[] = [], scout = true) => findState(day(chestDay), wonOf(opened, collect), [], did, facts(), scout);
+  eq("a shelf picked counts from the day after it, with the perk alone", [at(0, [wish(0, "cooking")]).wish, at(1, [wish(0, "cooking")]).wish, at(1, [wish(0, "cooking")], [], false).wish], [null, "cooking", null]);
+  eq("the object is then of that shelf, also twice in a row, and the odds say so", [topicPool(at(1, [wish(0, "cooking")])), oddsView({ ...at(1, [wish(0, "cooking")]), lastTopics: new Set<TopicId>(["cooking"]) }).topics], [[{ id: "cooking", w: 1, fresh: false }], [{ id: "cooking", name: "Cooking and food", p: 100 }]]);
+  check("how often an object comes stays as it is, and the other of two is of another shelf", JSON.stringify(findOdds(at(1, [wish(0, "cooking")]))) === JSON.stringify(findOdds(at(1, []))) && topicPool(at(1, [wish(0, "cooking")]), "cooking").every((x) => x.id !== "cooking"));
+  const spoon = obj("cooking-whisk");
+  eq("it waits until an object of it comes, in a find or as either side of a choice, whichever was taken", [
+    wishAt(wonOf([chest(day(1), { find: obj("music-metronome") })], [wish(0, "cooking")]), day(9)),
+    wishAt(wonOf([chest(D, { find: spoon })], [wish(0, "cooking")]), day(9)),
+    wishAt(wonOf([chest(day(1), { find: spoon })], [wish(0, "cooking")]), day(9)),
+    wishAt(wonOf([chest(day(1), { choice: [spoon, obj("music-metronome")] })], [wish(0, "cooking"), row(`pick:${day(1)}`, { day: day(1), qty: 1 })]), day(9)),
+  ], ["cooking", "cooking", null, null]);
+  eq("the newest pick is the one that counts; the day it is made the one before it still does", [wishAt(wonOf([], [wish(-7, "music"), wish(0, "cooking")]), day(1)), wishAt(wonOf([], [wish(-7, "music"), wish(0, "cooking")]), D)], ["cooking", "music"]);
+  const changed = (extra: Parameters<typeof wonOf>[0] = []) => wonOf(extra, [wish(-7, "music"), row(`wish:${day(0)}`, { day: day(3), detail: `cooking|film|${day(1)}` })]);
+  eq("changed in its week: a chest that waits, that day's or the one before, follows the one it replaced, and the days after it the new one; what waited since before both, the older", [1, 2, 3, 4].map((n) => wishAt(changed(), day(n))), ["music", "film", "film", "cooking"]);
+  eq("…and an object for the replaced one spends the week's pick", [2, 3].map((n) => changed([chest(day(n), { find: obj("film-clapperboard") })])).map((w) => [wishAt(w, day(4)), w.wishes.at(-1)?.came]), [[null, "film"], [null, "film"]]);
+  eq("…but not one that came before it was picked", ((w) => [wishAt(w, day(4)), w.wishes.at(-1)?.came])(changed([chest(day(1), { find: obj("film-clapperboard") })])), ["cooking", null]);
+  check("a shelf with nothing done for it, or nothing left on it, falls back to the usual draw", JSON.stringify(topicPool(at(1, [wish(0, "film")]))) === JSON.stringify(topicPool(at(1, []))) && JSON.stringify(wishTopics(NONE, did)) === '["music","cooking"]');
+  check("a row with a topic or a level this build does not know is harmless", ((x) => x.wishes.length === 0 && x.gifts.length === 0 && x.objects.size === 0)(wonOf([], [row("wish:2027-01-18", { detail: "chess" }), row("gift:5", { detail: "music-kazoo" }), row("gift:x", { detail: "music-harp" }), row("later:1")])));
+  const given = wonOf([], [row("gift:5", { detail: "music-metronome", qty: 2 }), row("gift:10", { detail: "cooking-whisk", qty: 1 })]);
+  check("a level's gift is on its shelf in its finish, and nothing of it is won by doing or said as new", given.objects.get("music-metronome")?.finish === 2 && given.objects.get("cooking-whisk")?.finish === 1 && given.got.size === 0 && given.claims.length === 0 && given.gifts.map((g) => g.level).join() === "5,10" && given.chests === 0);
+
   const blind = findState(D, w, [], NO_TALLY, null);
   check("the counts could not be read: the chest still holds something, and it is no quote", Array.from({ length: 40 }, (_, i) => drawFind(blind, i / 40, 0.3)).every((x) => x !== null && x.k !== "line" && (x.k !== "object" || objectById(x.id)!.topic === "path")));
   const past = findState(day(-1), NONE, [], tally({ tasks: [task("Cook dinner", 2, day(-1)), task("Learn guitar", 2, D)] }), facts());
   eq("a chest opened late holds what its own day was", topicPool(past).map((x) => x.id), ["cooking"]);
   check("a receipt holds ids and numbers, never a place's name or an address", JSON.stringify(Array.from({ length: 200 }, (_, i) => drawFind({ ...s, lastKinds: new Set() }, i / 200, (i * 7) % 1))).search(/Harbour|http|photo|guitar"/) < 0);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+console.log("\n§5b the object of a step");
+// ════════════════════════════════════════════════════════════════════════════
+{
+  const five = ofTopic("music", "chest");
+  const at = (have: Iterable<readonly [string, Finish]> = [], reserved: string[] = []) => stepFind(state({ reserved: new Set(reserved) }, have), "music");
+  eq("the first of the topic's five that is not there, in wood; the next one after it", [at(), at(wood(five.slice(0, 1))), at(wood(five.slice(1)))], [{ id: five[0], f: 1 }, { id: five[1], f: 1 }, { id: five[0], f: 1 }]);
+  eq("all five there: one in stone, and those in stone already in gold only when none is left in wood", [at(wood(five)), at([...wood(five.slice(0, 1), 2), ...wood(five.slice(1))]), at(wood(five, 2)), at([...wood(five.slice(0, 4), 3), ...wood(five.slice(4), 2)])], [{ id: five[0], f: 2 }, { id: five[1], f: 2 }, { id: five[0], f: 3 }, { id: five[4], f: 3 }]);
+  const beside = ofTopic(NEAR.music[0], "chest");
+  eq("all five in gold: the nearest topic; and with those in gold too, nothing", [at(wood(five, 3)), at(wood([...five, ...NEAR.music.flatMap((t) => ofTopic(t, "chest"))], 3))], [{ id: beside[0], f: 1 }, null]);
+  eq("never one that an open choice holds", at([], [five[0]]), { id: five[1], f: 1 });
+  check("never one that is won by doing, in any topic, until nothing is left", TOPIC_IDS.every((t) => {
+    const have = new Map<string, Finish>();
+    for (let f = stepFind(state({}, have), t); f; f = stepFind(state({}, have), t)) {
+      if (objectById(f.id)!.how !== "chest" || (have.get(f.id) ?? 0) !== f.f - 1) return false;
+      have.set(f.id, f.f);
+    }
+    return have.size === 5 * (1 + NEAR[t].length);
+  }));
+
+  const g2 = { ...GOAL, id: "g2", goal: "Run 5 km", field: null, fieldId: null, main: false };
+  const due = (paid: string[], w = NONE, goals = [GOAL, g2]) => stepsDue(paid, w, goals).map((x) => `${x.step} ${x.id} ${x.f}`);
+  eq("one for each paid step, each another object; a goal's last step too; a roadmap's milestone and a goal that is gone give none", due(["cp:goal.g1.0.0", "cp:C1", "ms:goal.g1.0.1", "cp:goal.g2.0.0", "ms:L1", "cp:goal.g9.0.0"]), [`g1.0.0 ${five[0]} 1`, `g1.0.1 ${five[1]} 1`, `g2.0.0 ${ofTopic("running", "chest")[0]} 1`]);
+  const at20 = new Date("2027-01-20T02:00:00Z");
+  const one = wonOf([], [row("step:g1.0.0", { qty: 1, detail: five[0], occurredAt: at20 })]);
+  eq("a step that gave its object gives no second one", due(["cp:goal.g1.0.0", "cp:goal.g1.0.1"], one), [`g1.0.1 ${five[1]} 1`]);
+  check("its row counts on the shelf as an object does", one.objects.get(five[0])?.finish === 1 && one.objects.size === 1);
+  eq("and a row that names no object, or one that is not in the topics any more, counts nothing", wonOf([], [row("step:g1.0.0", { qty: 1, detail: "nothing" }), row("step:g1.0.1", { qty: 1 })]).objects.size, 0);
+  const show = stepShow(one, "g1.0.0")!;
+  eq("as the screens say it: its name, whose shelf, how many are there, its picture", [show.title, show.sub, show.art, show.material], ["Tuning fork", "For your Music shelf, 1 of 8", "/chest/v2/music-tuning-fork.webp", "Fragrant rosewood"]);
+  check("your own path is not called a shelf of that name; a step with no row shows nothing", stepShow(wonOf([], [row("step:g1.0.0", { qty: 1, detail: "path-map" })]), "g1.0.0")?.sub === "For your own path, 1 of 8" && stepShow(one, "g1.0.1") === null);
+  const again = stepShow(wonOf([chest(day(-1), { find: obj(five[0]) })], [row("step:g1.0.0", { qty: 2, detail: five[0] })]), "g1.0.0")!;
+  check("in stone it is said as a chest says it", again.title === "Tuning fork, now in blue agate" && again.finish === 2 && again.sub === "Music, 1 of 8 in blue agate", again);
+  const v = collectView({ today: D, w: wonOf([], [row("step:g1.0.0", { qty: 1, detail: five[0], occurredAt: at20 }), row("got:mark-cards-200", { detail: "200 cards", occurredAt: at20 }), row("got:wood-olive", { detail: "Olive wood", occurredAt: at20 })]), t: NO_TALLY, f: facts(), boosts: [] });
+  eq("what is new today has it, after a wood and before a coin", v.fresh.map((x) => `${x.title}, ${x.sub}, ${x.art}`), ["Olive wood, A new chest · Day 3, /chest/v2/wood-olive-s.webp", "Tuning fork, For a step of a goal · Music, 1 of 8, /chest/v2/music-tuning-fork.webp", "200 cards, A silver coin, /chest/v2/mark-cards-silver.webp"]);
+  check("and on another day it is not new", collectView({ today: day(1), w: one, t: NO_TALLY, f: facts(), boosts: [] }).fresh.length === 0);
 }
 
 // ════════════════════════════════════════════════════════════════════════════

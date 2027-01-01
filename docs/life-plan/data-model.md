@@ -669,8 +669,8 @@ MOMENTUM (docs/life-plan/momentum.md §D; contracts in src/lib/momentum.ts, life
 - New ledger sources (life-types MomentumActivitySource, joining ActivitySource when activity.ts DEFAULT_SINK spreads MOMENTUM_DEFAULT_SINK). Each is an append-only decision row:
   - QUEST_SET → NONE, xp 0. 'quests:<day>' (receipt QuestSet {v 'quests-1', day, quests: PLAN, BODY, TASK}); a swap 'quests:<day>:swap:<SLOT>:<n>' (receipt QuestSwap, the replacement; the latest n of a slot wins). The first writer of the day wins (P2002 swallowed). Completion is derived on read, never stored.
   - CHEST → TRACK when it pays XP (track = the TASK quest's track, CRAFT for 'any 2'), else NONE; rawXp NULL (outside the knee). 'chest:<day>' and a Summit chest 'chest:ms:<lineageId>'. Receipt ChestReceipt {v 'chest-1', u1, u2, tier, item, xp, mp, freeze, cosmetic (a COSMETICS id), pity, sinceRare, overflowMp?, auto?, summit?}. A past day's ready chest is opened by the next settleMomentum with auto true and dated that day.
-  - MILESTONE → TRACK (Roadmap.track), 120 XP (150 Summit fire), rawXp NULL, dated reachedDay, countsForStreak false. 'ms:<lineageId>'.
-  - CHECKPOINT → TRACK, 40 XP (60 Waymarker), rawXp NULL, dated the log's day, countsForStreak TRUE (STREAK_SOURCES). 'cp:<itemLineageId>'.
+  - MILESTONE → TRACK (Roadmap.track), 250 XP (325 Summit fire), rawXp NULL, dated reachedDay, countsForStreak false. 'ms:<lineageId>'.
+  - CHECKPOINT → TRACK, 80 XP (120 Waymarker), rawXp NULL, dated the log's day, countsForStreak TRUE (STREAK_SOURCES). 'cp:<itemLineageId>'.
   - PLAN_WEEK → TRACK, 30 XP (37.5 Surveyor), rawXp NULL, dated the week's Sunday, written by the week judge in the run that writes DUTY, after it. 'pw:<questWeekId>'.
   - PERK → NONE, qty = cost, detail = the perk code. 'perk:<code>:<epoch>', epoch = the number of RESPEC rows. Owned perks = PERK rows after the latest RESPEC (ownedPerksOf).
   - RESPEC → NONE. 'respec:<day>', at most once per 30 life days.

@@ -183,6 +183,7 @@ import {
   type RowMotion,
 } from "./board-ui";
 import { addDays, type DayKey } from "@/lib/life-day";
+import { quietDay } from "@/lib/hard-day";
 import { serverAnswers } from "@/lib/reach";
 import { dayLabel, declaredAheadOf, fullWeekday, restBannerOf, settledNoticeOf, type DeclaredDay, type DutyBoard, type OwedCard } from "@/lib/duty-view";
 import {
@@ -1397,7 +1398,8 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     if (!goal) return;
     const passed = passedWords(goal);
     const pay = payLine(goal.passed?.pay);
-    setNotice(passed ? [`${passed.title}.`, ...passed.lines, pay && (/[.!?]$/.test(pay) ? pay : `${pay}.`)].filter(Boolean).join(" ") : `${goalTickWords(goal, paidXp(xp) || null)}.`);
+    const find = quietDay() ? undefined : goal.passed?.pay?.find;
+    setNotice(passed ? [`${passed.title}.`, ...passed.lines, pay && (/[.!?]$/.test(pay) ? pay : `${pay}.`), find && `${find.title}: ${find.sub}.`].filter(Boolean).join(" ") : `${goalTickWords(goal, paidXp(xp) || null)}.`);
   }
 
   // ── Writes ──────────────────────────────────────────────────────────────

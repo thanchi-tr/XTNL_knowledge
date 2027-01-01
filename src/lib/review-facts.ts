@@ -106,6 +106,11 @@ export function historyOf(rows: readonly HistoryRow[], addedDay: DayKey | null):
     .map(({ e }) => e);
 }
 
+/** The last life day before `today` the card was answered on, right or not; null when it never was. */
+export function lastSeenBefore(rows: readonly HistoryRow[], today: DayKey): DayKey | null {
+  return rows.reduce<DayKey | null>((last, r) => (r.source === "REVIEW" && r.day < today && (last === null || r.day > last) ? r.day : last), null);
+}
+
 /** Gaps (in life days) between consecutive events, oldest first: added → first review → … */
 export function gapsOf(history: readonly HistoryEntry[]): number[] {
   const out: number[] = [];

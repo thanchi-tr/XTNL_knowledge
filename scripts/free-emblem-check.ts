@@ -1,8 +1,9 @@
 /**
- * The free emblems (reward plan §3.3), the first emblem that needs no trait, and the perk page's one pool (§4.10).
+ * A level's gift and the free emblems it can be (reward plan §3.3), the first emblem that needs no trait, and the perk page's one pool (§4.10).
  *
  *   §1 the offer: its order, the upgrade line, no kind twice, the top
  *   §2 a pick: the picks left, the slot, a double tap, two devices
+ *   §2a the gift: which objects, when a guard, one for a level, the same twice
  *   §2b what one emblem says it does, in the loadout it is in
  *   §3 what one does on its own: each of the first codes, every tier's whole number, no trait asked
  *   §4 the trait gate: only Pure tier I is open
@@ -19,7 +20,11 @@ import Module from "node:module";
 import { readFileSync } from "node:fs";
 import { ATTRIBUTES, type AttributeScores } from "../src/lib/attributes";
 import { FREE_KINDS, NOT_ON_OFFER, NO_PICK_LEFT, emblemOffer, freeCodesOf, freeLevelsOf, picksLeft, planPick, saysOf, type HeldRow } from "../src/lib/free-emblems";
+import { NO_TALLY, wonOf, type CollectRow } from "../src/lib/collection";
+import type { CollectFacts, Tally, TopicId } from "../src/lib/collection-types";
+import { GIFT_UNREAD, giftLevel, giftOffer, giftsLeft, planGift, type GiftGround } from "../src/lib/level-gift";
 import { LOADOUT_SLOTS } from "../src/lib/loadout";
+import { objectById, objectsOf } from "../src/lib/topics";
 import { resolveResonance } from "../src/lib/loadout-sets";
 import { emblemGrantOf, emblemTruthOf, fullStrengthWords, inLoadoutWords, outdoneBy } from "../src/lib/modifier-display";
 import { NEUTRAL_MODIFIERS, foldEffects, meetsRequirements, needsTrait, runKept, unlockBlockers, type ActiveModifiers } from "../src/lib/skill-gates";
@@ -112,6 +117,42 @@ const rowOf = (skillCode: string, equippedSlot: number | null, masteryPaid: numb
   const again = planPick(WARD, 5, [rowOf(WARD, 0)]);
   check("the same one twice is the first one's result: nothing new", again.ok && again.duplicate && again.slot === 0 && again.left === 0, JSON.stringify(again));
   eq("two devices, two different picks for one level: the second is refused", planPick(CLEMENCY, 5, [rowOf(WARD, 0)]), { ok: false, error: NO_PICK_LEFT });
+}
+
+console.log("— §2a the gift —");
+{
+  const FACTS = { tasks: [], cards: [], sessions: [], goals: [], places: { n: 0, deeds: 0, days: null }, backs: [], checks: [], quotes: [] } as unknown as CollectFacts;
+  const D = "2027-01-20";
+  const row = (dedupeKey: string, detail: string, qty = 1): CollectRow => ({ dedupeKey, day: D, qty, detail });
+  const giftRow = (level: number, id: string, qty = 1) => row(`gift:${level}`, id, qty);
+  const did = (deeds: Partial<Record<TopicId, number>>): Tally => ({ ...NO_TALLY, deeds });
+  const g = (o: Partial<Omit<GiftGround, "won">> & { rows?: CollectRow[] } = {}): GiftGround => ({ today: D, won: wonOf([], o.rows ?? []), facts: FACTS, tally: did({ music: 30, cooking: 9, home: 2 }), ownedCodes: [], freeCodes: [], cards: true, ...o });
+  const topics = (x: GiftGround) => giftOffer(x).map((o) => objectById(o.code)?.topic ?? o.code);
+  eq("two objects, of the two shelves most was done for, and one guard", topics(g()), ["music", "cooking", WARD]);
+  eq("with no card that can lose a level there is no guard: three objects", topics(g({ cards: false })), ["music", "cooking", "home"]);
+  eq("one shelf alone: two of it, and different ones", ((o) => [o.length, o.every((x) => objectById(x.code)?.topic === "music"), o[0].code !== o[1].code])(giftOffer(g({ tally: did({ music: 3 }) })).slice(0, 2)), [2, true, true]);
+  eq("nothing done, or the counts not read: nothing is offered, and the gift waits", [giftOffer(g({ tally: did({}), cards: false })), giftOffer(g({ facts: null })), giftsLeft(5, g({ facts: null }))], [[], [], 1]);
+  const all = (f: number) => objectsOf("music").filter((o) => o.how === "chest").map((o) => row(`got:${o.id}`, o.name, f));
+  const stone = giftOffer(g({ rows: all(1), tally: did({ music: 3 }), cards: false }));
+  check("a shelf with its five chest objects there gives one in stone, drawn as such", stone.length === 3 && stone.every((o) => o.show?.finish === 2 && / now in blue agate$/.test(o.name) && o.show.art?.endsWith("-s.webp")), JSON.stringify(stone[0]));
+  const spent = objectsOf("music").map((o, i) => giftRow((i + 1) * 5, o.id, 3));
+  eq("a shelf with everything in gold gives nothing more: the guard alone", topics(g({ rows: spent, tally: did({ music: 3 }) })), [WARD]);
+  check("every offer has a name, a picture and its words", [...giftOffer(g()), ...stone].every((o) => o.name.length > 2 && o.says.length > 10 && (o.show ? (o.show.art ?? "").startsWith("/chest/v2/") && o.show.sub !== null : o.code === WARD)));
+
+  const first = giftOffer(g())[0].code;
+  const plan = planGift(first, 5, g());
+  check("taken: its level, its finish, none left", plan.ok && !plan.duplicate && plan.level === 5 && plan.finish === 1 && plan.left === 0 && plan.show.id === first, JSON.stringify(plan));
+  const after = g({ rows: [giftRow(5, first)] });
+  const twice = planGift(first, 5, after);
+  check("the same one twice is the first one's result, also with another gift left", twice.ok && twice.duplicate && twice.level === 5 && ((p) => p.ok && p.duplicate && p.left === 1)(planGift(first, 10, after)) && !giftOffer(after).some((o) => o.code === first), JSON.stringify(twice));
+  eq("two devices, two different things for one level: the second is refused, an emblem too", [planGift(giftOffer(g())[1].code, 5, after), planPick(WARD, 5, [], 1)], Array(2).fill({ ok: false, error: NO_PICK_LEFT }));
+  eq("what is not on offer, and what can't be judged, is refused", [planGift("film-film-reel", 5, g()), planGift(first, 5, g({ facts: null })), planGift(first, 4, g())], [{ ok: false, error: NOT_ON_OFFER }, { ok: false, error: GIFT_UNREAD }, { ok: false, error: NO_PICK_LEFT }]);
+
+  const old = g({ freeCodes: [WARD], ownedCodes: [WARD] });
+  eq("a free emblem of before is its level's gift: at 5 none waits, at 10 the one for 10, with the next guard", [giftsLeft(5, old), giftsLeft(10, old), giftLevel(old), giftOffer(old).at(-1)?.code], [0, 1, 10, CLEMENCY]);
+  const mixed = { freeCodes: [WARD, CLEMENCY], won: wonOf([], [giftRow(10, first)]) };
+  eq("emblems and objects share the levels: each keeps its own, and the next is for the first one free", [freeLevelsOf(mixed.freeCodes, [10]), giftLevel(mixed), giftsLeft(20, mixed), giftLevel({ freeCodes: [], won: wonOf([], [giftRow(5, first), giftRow(10, "cooking-whisk")]) })], [{ [WARD]: 5, [CLEMENCY]: 15 }, 20, 1, 15]);
+  eq("a level taken back: what was given stays, and none waits", [giftsLeft(4, after), after.won.objects.has(first)], [0, true]);
 }
 
 const progressionOf = (owned: HeldRow[]) => {
@@ -224,9 +265,10 @@ console.log("— §5 the wiring —");
   check(
     "pickFreeEmblem: the level read fresh, then the life lock, the rows, the decision and both writes in one transaction",
     /levelOf\(await readLevelXp\(userId\)\)/.test(pick) &&
-      ["prisma.$transaction(", "life-complete:", "tx.unlockedSkill.findMany", "planPick(code, level, rows)", "tx.unlockedSkill.updateMany", "tx.unlockedSkill.create"].every((s, i, all) => pick.indexOf(s) > (i ? pick.indexOf(all[i - 1]) : -1))
+      ["prisma.$transaction(", "life-complete:", "tx.unlockedSkill.findMany", "giftGround(tx, userId", "planGift(code, level, ground)", "tx.activityEvent.create", "planPick(code, level, rows, ground.won.gifts.length)", "tx.unlockedSkill.updateMany", "tx.unlockedSkill.create"].every((s, i, all) => pick.indexOf(s) > (i ? pick.indexOf(all[i - 1]) : -1))
   );
-  check("it writes a cost of 0 and no ledger row; the paid way always writes the cost", /masteryPaid: 0, equippedSlot: p\.slot/.test(pick) && !/masteryLedgerEntry/.test(pick) && /masteryPaid: skill\.masteryCost \}/.test(actions) && SKILL_POOL.every((s) => s.masteryCost >= 1));
+  check("an object is one COLLECT row by its level that pays nothing; what was done is read before the lock", /source: "COLLECT", sink: "NONE", day: today, occurredAt: now, xp: 0, countsForStreak: false, qty: g\.finish, detail: code, dedupeKey: giftKey\(g\.level\)/.test(pick) && pick.indexOf("readCollectFacts(") > 0 && pick.indexOf("readCollectFacts(") < pick.indexOf("prisma.$transaction("));
+  check("an emblem writes a cost of 0 and no MP row; the paid way always writes the cost", /masteryPaid: 0, equippedSlot: p\.slot/.test(pick) && !/masteryLedgerEntry/.test(pick) && /masteryPaid: skill\.masteryCost \}/.test(actions) && SKILL_POOL.every((s) => s.masteryCost >= 1));
   check("the lock is the one the ticks take", /pg_advisory_xact_lock\(hashtext\(\$\{`life-complete:\$\{userId\}`\}::text\)\)/.test(read("src/lib/tasks.ts")));
   check("the rules hold no Prisma, no clock and no randomness", !/from "\.\/prisma"|new Date\(|Date\.now|Math\.random/.test(read("src/lib/free-emblems.ts")));
   const detail = read("src/components/skills/EmblemDetail.tsx");
@@ -249,18 +291,20 @@ async function emblemsPage() {
   const pick = async () => ({ ok: true as const });
   const ctxOf = (over: object = {}) => ({ scores: zero, ownedCodes: [] as string[], balance: 0, modifiers: { ...NEUTRAL_MODIFIERS }, ...over });
   const reachRows = (ctx: ReturnType<typeof ctxOf>) => withinReach(ctx).map((r) => ({ code: r.skill.code, words: r.words, state: r.ready ? ("ready" as const) : ("locked" as const) }));
-  const draw = (p: { yours?: ReturnType<typeof yoursRows>; ctx?: ReturnType<typeof ctxOf>; next?: { left: number; offer: ReturnType<typeof emblemOffer>; nextAt: number }; open?: boolean }) => {
+  const draw = (p: { yours?: ReturnType<typeof yoursRows>; ctx?: ReturnType<typeof ctxOf>; next?: { left: number; offer: ReturnType<typeof emblemOffer>; level?: number; nextAt: number }; open?: boolean }) => {
     const ctx = p.ctx ?? ctxOf();
     const fold = h(AllEmblems, { count: SKILL_POOL.length, open: p.open ?? false, children: h("p", null, "the ladder") });
     return renderToStaticMarkup(h(EmblemsPage, { yours: p.yours ?? [], next: p.next ?? { left: 0, offer: [], nextAt: 5 }, reach: reachRows(ctx), decay: null, ctx, equippedByCode: {}, pick, children: fold })).replace(/<!-- -->/g, "");
   };
 
-  eq("the next free one: the next fifth level not used yet", [nextPickLevel(0, 0), nextPickLevel(4, 0), nextPickLevel(5, 1), nextPickLevel(12, 2), nextPickLevel(4, 1)], [5, 5, 10, 15, 10]);
+  eq("the next gift: the next fifth level not used yet", [nextPickLevel(0, 0), nextPickLevel(4, 0), nextPickLevel(5, 1), nextPickLevel(12, 2), nextPickLevel(4, 1)], [5, 5, 10, 15, 10]);
   const empty = draw({});
-  check("an empty account: one line and one button, no 0%, no list, no path", empty.includes("Your next free emblem comes at level 5.") && empty.includes("All 749 emblems") && SKILL_POOL.length === 749 && !/0%|<li|the ladder|Yours|Within reach/.test(empty) && (empty.match(/<button/g) ?? []).length === 1 && /aria-expanded="false"/.test(empty), empty);
+  check("an empty account: one line and one button, no 0%, no list, no path", empty.includes("Your next gift comes at level 5.") && empty.includes("All 749 emblems") && SKILL_POOL.length === 749 && !/0%|<li|the ladder|Yours|Within reach/.test(empty) && (empty.match(/<button/g) ?? []).length === 1 && /aria-expanded="false"/.test(empty), empty);
   check("open on arrival: the pool is there", /aria-expanded="true"/.test(draw({ open: true })) && draw({ open: true }).includes("the ladder"));
-  const one = draw({ next: { left: 1, offer: emblemOffer({ ownedCodes: [] }), nextAt: 10 } });
-  check("one waiting: said, with the button that opens the pick", one.includes("You have one to pick.") && /<button aria-haspopup="dialog"[^>]*class="btn btn-primary lg">Pick an emblem<\/button>/.test(one), one);
+  const one = draw({ next: { left: 1, offer: emblemOffer({ ownedCodes: [] }), level: 5, nextAt: 10 } });
+  check("one waiting: said, with the button that opens the pick", one.includes("A gift for level 5 is waiting.") && /<button aria-haspopup="dialog"[^>]*class="btn btn-primary lg">Pick a gift<\/button>/.test(one), one);
+  const none = draw({ next: { left: 1, offer: [], level: 5, nextAt: 10 } });
+  check("one waiting with nothing to choose from yet: said, and no button to an empty list", none.includes("A gift for level 5 waits until there is something to choose.") && !none.includes("Pick a gift") && draw({ next: { left: 2, offer: emblemOffer({ ownedCodes: [] }), level: 5, nextAt: 15 } }).includes("2 gifts are waiting."), none);
 
   eq("nothing done yet: nothing is within reach", withinReach(ctxOf()), []);
   const mp = withinReach(ctxOf({ balance: 1.5 }));
@@ -281,7 +325,7 @@ async function emblemsPage() {
     JSON.stringify([wards(null, 0), wards(1, 0)])
   );
   const full = draw({ yours });
-  check("with some owned: they come first, then the way to arrange them, then what is next", full.indexOf(">Yours<") > 0 && full.indexOf(">Yours<") < full.indexOf("Arrange them") && full.indexOf("Arrange them") < full.indexOf("Your next free emblem") && /href="\/you\/loadout"/.test(full) && (full.match(/class="em-row"/g) ?? []).length === 2, full);
+  check("with some owned: they come first, then the way to arrange them, then what is next", full.indexOf(">Yours<") > 0 && full.indexOf(">Yours<") < full.indexOf("Arrange them") && full.indexOf("Arrange them") < full.indexOf("Your next gift") && /href="\/you\/loadout"/.test(full) && (full.match(/class="em-row"/g) ?? []).length === 2, full);
   const grid = read("src/components/skills/LoadoutGrid.tsx");
   check("Loadout's two ways to the paths open the pool: 'See the paths' at the paths, 'Unlock more' from the top", /href="\/skills\?all=1#all"[^>]*>\s*See the paths/.test(grid) && /href="\/skills\?all=1">\s*Unlock more/.test(grid) && !/href="\/skills"/.test(grid));
   const css = read("src/components/skills/skills.css");
@@ -305,8 +349,8 @@ async function perkPage() {
   const one = PERKS.filter((p) => p.cost === 1).slice(0, 2).map((p) => p.code);
   const says = (code: string) => PERKS.find((p) => p.code === code)?.effect;
   eq("the milestone perks say which milestones they pay for", ["P_WAYMARK", "P_SUMMIT", "P_CHEST"].map(says), [
-    "A goal's milestone, or a checkpoint, pays 60 XP instead of 40",
-    "Finishing a goal, or a roadmap milestone, pays 150 XP instead of 120",
+    "A goal's milestone, or a checkpoint, pays 120 XP instead of 80",
+    "Finishing a goal, or a roadmap milestone, pays 325 XP instead of 250",
     "Finishing a goal, or a roadmap milestone, also opens a rare chest",
   ]);
   eq("Frog eater says it needs a named task", says("D_FROG"), "When one task is named in today's three, it pays 15% more");

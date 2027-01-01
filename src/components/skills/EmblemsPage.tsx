@@ -2,7 +2,7 @@
  * The Emblems page above its fold, from what was read (SkillsScreen reads it; the fold is its child):
  *
  *   yoursRows(progression)       the owned ones as rows, each with what it does now
- *   nextPickLevel(level, taken)  the level the next free emblem comes at
+ *   nextPickLevel(level, taken)  the level the next gift comes at
  *   <EmblemsPage/>               Yours · Next · Within reach, each only with something in it (Next always has its line)
  */
 import type { ReactNode } from "react";
@@ -37,7 +37,7 @@ export function yoursRows(p: Pick<ProgressionState, "loadout" | "benchedSkills" 
   ];
 }
 
-/** The level the next free emblem comes at: the first one not reached yet, past those already taken. */
+/** The level the next gift comes at: the first one not reached yet, past those already taken. */
 export const nextPickLevel = (level: number, taken: number): number => (Math.max(picksOf(level), taken) + 1) * LEVELS_PER_PICK;
 
 export type NextPart = Omit<EmblemNextProps, "pick">;

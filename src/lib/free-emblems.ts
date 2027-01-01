@@ -1,9 +1,9 @@
 /**
- * The free emblem: every fifth level gives one, chosen out of three (reward plan §3.3). Pure, for the server and the
- * screens.
+ * The free emblem (reward plan §3.3): every fifth level gives a gift (level-gift.ts), and a guard for the cards is one of the
+ * things it can be. Pure, for the server and the screens.
  *
- *   emblemOffer(held)          the three on offer, fewer near the top of the lines, none at it
- *   picksLeft(level, held)     how many are still to choose
+ *   emblemOffer(held)          the kinds there are, the one a gift offers first; fewer near the top of the lines, none at it
+ *   picksLeft(level, held)     how many gifts are still to choose
  *   saysOf(code)               what one does, in a sentence
  *   planPick(code, level, rows) what a pick writes, or why it can't: decided from the rows read under the lock
  *
@@ -32,6 +32,8 @@ export interface EmblemsHeld {
   ownedCodes: readonly string[];
   /** The ones a level gave, oldest first. */
   freeCodes: readonly string[];
+  /** The gifts that were an object (level-gift.ts): each took its level's pick. */
+  gifts?: number;
 }
 
 /** An UnlockedSkill row, as far as a pick reads it. */
@@ -52,8 +54,14 @@ export interface FreeLevels {
   free?: Readonly<Record<string, number>>;
 }
 
-/** Each free emblem's level: code → 5, 10, 15 in the order they were taken. */
-export const freeLevelsOf = (freeCodes: readonly string[]): Record<string, number> => Object.fromEntries(freeCodes.map((c, i) => [c, (i + 1) * LEVELS_PER_PICK]));
+/** The level of the nth gift (from 0) that is no object: 5, 10, 15, past the levels whose gift was one. */
+export function giftLevelAt(n: number, objects: readonly number[]): number {
+  let level = LEVELS_PER_PICK;
+  for (let left = n; left > 0 || objects.includes(level); level += LEVELS_PER_PICK) if (!objects.includes(level)) left -= 1;
+  return level;
+}
+/** Each free emblem's level: code → 5, 10, 15 in the order they were taken. `objects`: the levels whose gift was an object. */
+export const freeLevelsOf = (freeCodes: readonly string[], objects: readonly number[] = []): Record<string, number> => Object.fromEntries(freeCodes.map((c, i) => [c, giftLevelAt(i, objects)]));
 
 /** The kind's next emblem: the first tier not owned, along the line that is furthest (its first line when none is). */
 function nextOf({ kind, attribute }: (typeof FREE_KINDS)[number], owned: ReadonlySet<string>): { tier: number; next: Skill | null } {
@@ -79,7 +87,7 @@ export function emblemOffer(held: Pick<EmblemsHeld, "ownedCodes">): EmblemOffer[
 }
 
 /** Picks earned less picks taken. An undone level can put it below zero: what was taken stays, and the next one waits. */
-export const picksLeft = (level: number, held: Pick<EmblemsHeld, "freeCodes">): number => Math.max(0, picksOf(level) - held.freeCodes.length);
+export const picksLeft = (level: number, held: Pick<EmblemsHeld, "freeCodes" | "gifts">): number => Math.max(0, picksOf(level) - held.freeCodes.length - (held.gifts ?? 0));
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const word = (n: number) => WORDS[n] ?? String(n);
@@ -107,16 +115,16 @@ export function saysOf(code: string): string {
 }
 
 export const SLOTS_FULL = "Your ten slots are full";
-export const NO_PICK_LEFT = "There is no free emblem to pick now.";
-export const NOT_ON_OFFER = "That one is not on offer now. Pick from the new three.";
+export const NO_PICK_LEFT = "There is no gift to pick now.";
+export const NOT_ON_OFFER = "That one is not on offer now. Pick from the new ones.";
 
 export type PickPlan =
   | { ok: true; duplicate: boolean; slot: number | null; left: number; offer: EmblemOffer }
   | { ok: false; error: string };
 
-/** A pick against the rows as they are. The same one twice (a double tap, a second tab) is the first one's result. */
-export function planPick(code: string, level: number, rows: readonly HeldRow[]): PickPlan {
-  const held: EmblemsHeld = { ownedCodes: rows.map((r) => r.skillCode), freeCodes: freeCodesOf(rows) };
+/** A pick against the rows as they are, `gifts` of them objects. The same one twice (a double tap, a second tab) is the first one's result. */
+export function planPick(code: string, level: number, rows: readonly HeldRow[], gifts = 0): PickPlan {
+  const held: EmblemsHeld = { ownedCodes: rows.map((r) => r.skillCode), freeCodes: freeCodesOf(rows), gifts };
   const left = picksLeft(level, held);
   const skill = getSkill(code);
   if (skill && held.freeCodes.includes(code)) {

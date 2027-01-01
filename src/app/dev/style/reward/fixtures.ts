@@ -35,12 +35,17 @@ export const REWARD_FIXTURE_STATES = [
   "pick-find-quote",
   "pick-find-fails",
   "pick-find-before",
-  "pick-emblem",
+  "pick-gift",
+  "pick-gift-three",
   "pick-perk",
   "end",
   "end-full",
   "end-hard-day",
   "end-first-day",
+  "end-goal-passed",
+  "end-goal-reached",
+  "end-goal-long",
+  "chest-line",
   "start",
   "cards-done",
   "welcome",
@@ -124,6 +129,10 @@ export const THREE: QuestView[] = [
 ];
 
 export const EMBLEMS: EmblemOffer[] = emblemOffer({ ownedCodes: [] });
+/** A level's gift as level-gift.ts offers it: two objects and a guard for the cards, or three objects. */
+const giftOf = (show: FindShow): EmblemOffer => ({ code: show.id, name: show.title, says: show.text ?? "", replaces: null, show });
+export const GIFTS: EmblemOffer[] = [giftOf(FINDS.fork), giftOf(FINDS.boot), EMBLEMS[0]];
+export const GIFTS_THREE: EmblemOffer[] = [giftOf(FINDS.fork), giftOf(FINDS.boot), giftOf(FINDS.gold)];
 export const PERK_OFFERS: PerkOffer[] = ["D_LUCK", "P_PRACTICE", "V_STRIDE"].flatMap((c) => {
   const p = PERKS.find((x) => x.code === c);
   return p ? [{ code: p.code, name: p.name, effect: p.effect, cost: p.cost }] : [];

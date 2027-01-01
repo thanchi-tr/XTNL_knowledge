@@ -41,7 +41,7 @@ import { activityData, isDuplicateActivity } from "@/lib/activity";
 import { captureSnapshot, detectCelebrations } from "@/lib/celebrations";
 import { dataOf } from "@/lib/celebration-detect";
 import type { CelebrationEvent, ProgressSnapshot } from "@/lib/celebration-types";
-import { CARD_SHARE } from "@/lib/level";
+import { CARD_XP, cardPaid } from "@/lib/level";
 import { dayKeyOf } from "@/lib/life-day";
 import { COLLECTION_LABELS, type HistoryRow } from "@/components/library/library-model";
 import {
@@ -154,28 +154,29 @@ export type SubmitIdeaResult =
  * today). Keyed by the Idea, so it can only ever be recorded once. Written in
  * the Ideas' own transaction, so a saved card is always paid, and the page
  * asked for on the answer has it. Its sink is DOMAIN: the yield is credited to
- * the Domain and is never paid again as life XP.
+ * the Domain and is never paid again as life XP. What it adds to the level is
+ * the same for every card, and is kept on the row (level.ts CARD_XP.write).
  */
 async function recordIdeasCreated(tx: Prisma.TransactionClient, userId: string, ideas: readonly { ideaId: string; yieldPoints: number }[], at: Date, countsForStreak = true): Promise<void> {
   await tx.activityEvent.createMany({
     data: ideas.map(
       ({ ideaId, yieldPoints }) =>
-        activityData(userId, { source: "IDEA_CREATE", sink: "DOMAIN", xp: yieldPoints, sourceId: ideaId, occurredAt: at, countsForStreak, dedupeKey: `idea:${ideaId}` }) as Prisma.ActivityEventCreateManyInput
+        activityData(userId, { source: "IDEA_CREATE", sink: "DOMAIN", xp: yieldPoints, sourceId: ideaId, occurredAt: at, countsForStreak, dedupeKey: `idea:${ideaId}`, ...cardPaid(CARD_XP.write) }) as Prisma.ActivityEventCreateManyInput
     ),
     skipDuplicates: true,
   });
 }
 
 /**
- * What new cards brought: the XP they added to the level (cards count CARD_SHARE of their points, up to a day's most),
+ * What new cards brought: the XP they added to the level (CARD_XP.write each, up to a day's most),
  * and the moments of it, a new level first. `before` is read while the save is still being worked out and settled before
  * it is written; this runs after the write and its levels. Decoration: it never fails a card that is saved.
  */
-async function momentsOfCards(userId: string, before: ProgressSnapshot, points: number, now: Date): Promise<{ xp: number; celebrations: CelebrationEvent[] }> {
+async function momentsOfCards(userId: string, before: ProgressSnapshot, made: number, now: Date): Promise<{ xp: number; celebrations: CelebrationEvent[] }> {
   const after = await captureSnapshot(userId, { scope: "idea" });
   const [was, is] = [dataOf(before).levels?.total, dataOf(after).levels?.total];
   // Never more than the cards themselves: another deed can land in between.
-  const xp = was === undefined || is === undefined ? 0 : Math.round(Math.max(0, Math.min(points * CARD_SHARE, is - was)) * 100) / 100;
+  const xp = was === undefined || is === undefined ? 0 : Math.round(Math.max(0, Math.min(made * CARD_XP.write, is - was)) * 100) / 100;
   return { xp, celebrations: await detectCelebrations(before, after, { cause: "idea", now }) };
 }
 
@@ -545,7 +546,7 @@ async function submitIdeaCore(userId: string, input: SubmitIdeaInput): Promise<S
   });
   if (!node) refillNodeDataLater(idea.id, field.name, contentText, { questionType, question, answer });
   await levelAfterWrite(domain.id);
-  const brought = await momentsOfCards(userId, before, yieldPoints, idea.createdAt);
+  const brought = await momentsOfCards(userId, before, 1, idea.createdAt);
 
   // Other wordings of the question (fail soft: the idea stands without them, and the form says why).
   let variants: WordingsResult | undefined;
@@ -895,7 +896,7 @@ async function saveIdeaCardsCore(userId: string, input: SaveIdeaCardsInput): Pro
   await levelAfterWrite(domainId);
 
   return answer({
-    ...(await momentsOfCards(userId, levelBefore, points, now)),
+    ...(await momentsOfCards(userId, levelBefore, ids.length, now)),
     points: points + earlier.reduce((n, x) => n + x.yieldPoints, 0),
     focus: pays > 1 && focus ? { fieldName: focus.fieldName, multiplier: pays } : null,
     place: { fieldId: field.id, fieldName: field.name, domainId, domainName: domain.name, made },
@@ -1156,7 +1157,7 @@ export async function linkIdea(input: LinkIdeaInput): Promise<LinkIdeaResult | I
   });
   if (!node) refillNodeDataLater(idea.id, domain.field.name, contentText, { questionType, question, answer });
   await levelAfterWrite(existing.domainId);
-  const brought = await momentsOfCards(userId, snapshot, yieldPoints, idea.createdAt);
+  const brought = await momentsOfCards(userId, snapshot, 1, idea.createdAt);
 
   // Other wordings of the question, as submitIdeaCore saves them (fail soft: the card stands without them, and the form says why).
   let variants: LinkIdeaResult["variants"];

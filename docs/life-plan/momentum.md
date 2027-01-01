@@ -246,7 +246,7 @@ All roadmap pay is written by `momentum-server.ts` `settleMomentum` (milestones 
 | | Milestone reached | Checkpoint taken | Plan week kept |
 |---|---|---|---|
 | Trigger | `reachedDay` set (confirmed: roadmap-measures.ts `reachActionOf`, never cleared), `startedDay` not null and ≤ `reachedDay`, `reachedDay` ≥ launch. Milestones "held when you began" (reachedDay at accept, roadmap-server.ts:7280) never pay. | The first SELF log (`SELF\|CHECKPOINT\|i:<lineage>\|n:*`) of an item of a started milestone, logged on or after launch. Pays for **taking** it, never for the score, because the score is self-reported. | A `RoadmapQuestWeek` with `finalizedAt` set, ≥ 2 quests and every quest done (≥ 80% with Forward camp). At most 1 paying week per roadmap per life week. |
-| XP | **120** (150 with Summit fire) to `Roadmap.track`, outside the knee | **40** (60 with Waymarker) | **30** (37.5 with Surveyor) |
+| XP | **250** (325 with Summit fire) to `Roadmap.track`, outside the knee | **80** (120 with Waymarker) | **30** (37.5 with Surveyor) |
 | MP | **50**, `LIFE_MILESTONE`, at most 2 paying in any rolling 30 days; beyond that a decision row with 0 | **12**, `LIFE_CHECKPOINT`, at most 2 per rolling 30 days | **10** (12 with Trail rations), `LIFE_PLAN_WEEK`, in the judge pool after the kept tracks |
 | Once | `ms:<lineageId>` and `mp:LIFE_MILESTONE:<lineageId>`. The lineage is stable across re-plans and "Start again". | `cp:<itemLineageId>` and `mp:LIFE_CHECKPOINT:<itemLineageId>` | `pw:<questWeekId>` and `mp:LIFE_PLAN_WEEK:<questWeekId>` |
 | Row | `MILESTONE`: sink TRACK, `rawXp` NULL, dated `reachedDay`, `countsForStreak` false | `CHECKPOINT`: sink TRACK, dated the log's day, `countsForStreak` **true** (it is an action) | `PLAN_WEEK`: sink TRACK, dated the week's Sunday, written by the judge in the run that writes the WEEK rows |
@@ -261,7 +261,7 @@ The milestone's MID goal still closes and pays as it does today (6 or 0, statedF
 - title = the milestone title
 - epithet = the aim, verbatim
 - lines: "Stage 2 of 5 · 34 days", "Confirmed on your readings, 12 Oct"
-- grants: "+120 XP → Craft", "+50 MP", "Pathfinder · 412 of 600 to point 5"
+- grants: "+250 XP → Craft", "+50 MP", "Pathfinder · 412 of 600 to point 5"
 - primary "Done", secondary "See the roadmap"
 
 Exact amounts are always shown (celebration-types `honestyProblem`). It plays on the first render after the reach is written:
@@ -373,13 +373,13 @@ The default values reproduce the un-perked rules exactly (`lifeModsOf(∅)`).
 | Code | Name | Tier | Cost | Effect | Applied in |
 |---|---|---|---|---|---|
 | P_PRACTICE | Practice makes | I | 1 | Roadmap practice and step task raw ×1.06 | `priceTask` S |
-| P_WAYMARK | Waymarker | I | 1 | Checkpoint, or a goal's milestone, XP 40 → 60 | momentum-server `settleMomentum` |
+| P_WAYMARK | Waymarker | I | 1 | Checkpoint, or a goal's milestone, XP 80 → 120 | momentum-server `settleMomentum` |
 | P_SCOUT | Scout | I | 1 | The PLAN quest may be swapped once a day | `swapQuestCore` |
 | P_SURVEY | Surveyor | II | 2 | Plan-week XP ×1.25 (30 → 37.5) | life-weeks `planWeeks` |
 | P_RATIONS | Trail rations | II | 2 | Plan-week MP +2 (judge pool) | life-weeks `planWeeks` |
 | P_WINDS | Fair winds | II | 2 | On a day the PLAN quest is done, chest RARE weight +4 (from COMMON) | momentum.ts `chestDrop` |
 | P_CAMP | Forward camp | III | 3 | A plan week with ≥ 80% of its quests done counts as kept | life-weeks `planWeeks` |
-| P_SUMMIT | Summit fire | III | 3 | Goal finished, or a roadmap milestone, XP 120 → 150 | `settleMomentum` |
+| P_SUMMIT | Summit fire | III | 3 | Goal finished, or a roadmap milestone, XP 250 → 325 | `settleMomentum` |
 | P_CHEST | Summit chest | Cap | 5 | Finishing a goal, or a roadmap milestone, also opens a rare chest | `settleMomentum` |
 
 **Vitality**
@@ -537,8 +537,9 @@ Perk ownership, LSP, the freeze bank, the chest pity count and the cosmetics own
 | `WORKOUT` (exists) | TRACK / BODY | kneed, raw | minutes ≥ 10 | `workout:<sessionId>` | exercise-server |
 | `PR` (exists) | TRACK / BODY | 15, NULL | never | `pr:WALK:<metric>:<weekKey>` | exercise-server |
 | `UNDO` (exists) | as the row undone | −xp, −raw | −1 unit | `undo:<eventId>` | exercise-server (same-day delete) |
-| `MILESTONE` | TRACK / roadmap track | 120, NULL | never | `ms:<lineageId>` | momentum-server |
-| `CHECKPOINT` | TRACK / roadmap track | 40, NULL | **yes** | `cp:<itemLineageId>` | momentum-server |
+| `MILESTONE` | TRACK / roadmap track | 250, NULL | never | `ms:<lineageId>` | momentum-server |
+| `CHECKPOINT` | TRACK / roadmap track | 80, NULL | **yes** | `cp:<itemLineageId>` | momentum-server |
+| `TRY` | TRACK / the goal's track | 15, NULL | **yes** | `try:<day>` | goal-pay |
 | `PLAN_WEEK` | TRACK / roadmap track | 30, NULL | never | `pw:<questWeekId>` | the week judge |
 | `PERK` | NONE | 0, NULL, qty = cost | never | `perk:<code>:<epoch>` | momentum-server |
 | `RESPEC` | NONE | 0 | never | `respec:<day>` | momentum-server |
@@ -830,7 +831,7 @@ Every read of the two columns is fail-soft.
 
 2. Append to the line about "daily-board's tracks with max(1, …) floors, milestones paying +10 XP outside the cap…":
 
-   > Reinstated narrowly by momentum.md §A.8: a roadmap milestone (120 XP, once per lineage), a checkpoint taken (40 XP, once per item) and a kept plan week (30 XP) pay outside the daily knee, with MP limited to 2 per 30 days (milestones, checkpoints) or the weekly pool (plan weeks). None adds track depth.
+   > Reinstated narrowly by momentum.md §A.8: a roadmap milestone (250 XP, once per lineage), a checkpoint taken (80 XP, once per item) and a kept plan week (30 XP) pay outside the daily knee, with MP limited to 2 per 30 days (milestones, checkpoints) or the weekly pool (plan weeks). None adds track depth.
 
 3. Append to the line "Per-session saturating workout pay … Also workout XP outside the daily cap …":
 

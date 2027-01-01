@@ -47,6 +47,7 @@ import {
 import { undoMakeUpCore } from "@/lib/duty";
 import { MAKE_UP_UNDO_ELSEWHERE } from "@/lib/duty-plan";
 import { abortCore, deferCore, undoDecisionCore, type DecisionOutcome, type UndoneDecision } from "@/lib/task-decisions-server";
+import { SORT_DAY_OVER, cleanSortInput, cleanUndoInput, sortDayCore, undoSortDayCore, type SortDayInput, type SortDayOutcome, type UndoSortInput, type UndoSortOutcome } from "@/lib/sort-day-server";
 import { discardTimerCore, startTimerCore, stopTimerCore } from "@/lib/task-sessions-server";
 import { TIMER_CLIENT_ID, cleanTickProof, isSessionSource, type SessionSource, type TickProofInput, type TimerView } from "@/lib/proof";
 
@@ -434,6 +435,23 @@ export async function abortTask(templateId: string, input: DecisionInput & { sco
 export async function undoDecision(decisionId: string, opts?: TaskActionOptions): Promise<TaskActionResult<UndoneDecision>> {
   if (!isId(decisionId)) return { ok: false, error: "No decision given." };
   return run("undoDecision", opts, (userId) => undoDecisionCore(userId, decisionId));
+}
+
+/**
+ * Many things of today's list in one go (sort-day-server.ts): the opening screen's lighter day, and what was left over after
+ * days away. One that is refused stops no other. Its one Undo is undoSortDay.
+ */
+export async function sortDay(input: SortDayInput, opts?: TaskActionOptions): Promise<TaskActionResult<SortDayOutcome>> {
+  const clean = cleanSortInput(input);
+  if (!clean) return { ok: false, error: SORT_DAY_OVER };
+  return run("sortDay", opts, (userId) => sortDayCore(userId, clean));
+}
+
+/** The Undo of sortDay, on the same day: each thing back where it stood, or named with why it isn't. */
+export async function undoSortDay(input: UndoSortInput, opts?: TaskActionOptions): Promise<TaskActionResult<UndoSortOutcome>> {
+  const clean = cleanUndoInput(input);
+  if (!clean) return { ok: false, error: SORT_DAY_OVER };
+  return run("undoSortDay", opts, (userId) => undoSortDayCore(userId, clean));
 }
 
 /** Brings back an archived (or dropped) task, history and streak intact: the Undo for Archive and Drop. */

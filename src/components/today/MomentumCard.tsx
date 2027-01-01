@@ -27,7 +27,7 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
 import type { AwayResult, ChestOpenResult, ChestView, MomentumView, QuestView, RunMark, RunView, SwapResult } from "@/lib/momentum-server";
 import type { DaysView, LevelView } from "@/lib/reward-types";
 import type { CreditTags } from "@/lib/credits";
-import { COSMETICS, MOMENTUM, questLabelOf, type QuestSlot } from "@/lib/momentum";
+import { COSMETICS, questLabelOf, type QuestSlot } from "@/lib/momentum";
 import { kneePay, receiptCritOf, roundTo } from "@/lib/life-grade";
 import { levelOf } from "@/lib/level";
 import { refreshPending } from "@/components/celebrate/stage";
@@ -322,8 +322,8 @@ export function asideOf(days: Pick<DaysView, "canSetAside" | "awayToday">, sent:
 export const medalNeedWords = ({ need }: Pick<DaysView, "need">): string | null => need && `${need.bronze} ${need.bronze === 1 ? "day" : "days"} with something done is bronze, ${need.silver} silver, ${need.gold} gold.`;
 
 const COUNT = ["none", "one", "two", "three"];
-export const restWords = (run: Pick<RunView, "freezeMax">): string =>
-  `A rest day covers a missed day by itself, so your week still counts it. You get one for every ${MOMENTUM.FREEZE_EVERY} days, and hold ${COUNT[run.freezeMax] ?? run.freezeMax}.`;
+export const restWords = (run: Pick<RunView, "freezeMax" | "freezeEvery">): string =>
+  `A rest day covers a missed day by itself, so your week still counts it. You get one for every ${run.freezeEvery} days, and hold ${COUNT[run.freezeMax] ?? run.freezeMax}.`;
 
 /** The week and its medal, the last 35 days, the rest days, the flames, and the way to what was found and won. */
 export function DayBody({ view, days, busy, away = false, aside = [], onAway, onSkin }: { view: LiveMomentum; days: DaysView; busy?: boolean; away?: boolean; aside?: readonly DayKey[]; onAway?: () => void; onSkin?: (id: string | null) => void }) {

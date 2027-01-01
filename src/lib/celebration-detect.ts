@@ -639,7 +639,7 @@ function detectLevels(b: LevelsPart, a: LevelsPart, trackUps: readonly Celebrati
         { label: "XP", value: `${xpWords(cb.xp)} → ${xpWords(ca.xp)}` },
       ]
     : [];
-  // Every fifth level: a free emblem to pick, and a new sky while the ladder has one.
+  // Every fifth level: a gift to pick, and a new sky while the ladder has one.
   const pickUp = levelUp && picksOf(ca.level) > picksOf(cb.level);
   const newSky = pickUp && skyIndexOf(ca.level) > skyIndexOf(cb.level) ? SKY_LADDER[skyIndexOf(ca.level)].name : null;
 
@@ -655,7 +655,7 @@ function detectLevels(b: LevelsPart, a: LevelsPart, trackUps: readonly Celebrati
       transA && !transB ? "An Ultimate emblem is yours, so the level ladder no longer names you" : null,
       bandUp ? `Your crest is ${bandA} now, across the app` : null,
       newSky ? `New sky: ${newSky}` : null,
-      pickUp ? "A free emblem to pick" : null,
+      pickUp ? "A gift to pick" : null,
       nextBand ? `Next title: ${nextBand.name}, at level ${nextBand.min}` : null,
     ].filter((g): g is string => Boolean(g));
     const facts: CelebrationFacts = {
@@ -683,7 +683,7 @@ function detectLevels(b: LevelsPart, a: LevelsPart, trackUps: readonly Celebrati
     const nextBand = transA ? null : (TITLE_BANDS.find((t) => t.min > ca.level) ?? null);
     const lines = [
       newSky ? `New sky: ${newSky}.` : null,
-      pickUp ? "A free emblem to pick." : null,
+      pickUp ? "A gift to pick." : null,
       nextBand ? `${nextBand.name} at level ${nextBand.min}: ${plural(nextBand.min - ca.level, "level")} to go.` : null,
     ].filter((l): l is string => Boolean(l));
     main = draft(
@@ -1453,7 +1453,7 @@ function chestFacts(c: ChestRow, all: readonly ChestRow[]): { title: string; lin
     } else what.push({ label: "Rare", value: "Hoard" });
     if (r.gift === "first") lines.push("Your first chest: what was in it was set.");
     else if (r.gift === "gold") lines.push("After a gold week, the first chest is a rare one.");
-    else if (r.pity) lines.push("Ten chests without a rare: this one was sure to be.");
+    else if (r.pity) lines.push(`No rare one in the ${r.sinceRare} chests before: this one was sure to be.`);
   } else what.push({ label: "Chest", value: r.tier === "COMMON" ? "Common" : "Uncommon" });
   if ((r.overflowMp ?? 0) > 0) lines.push(`This week's chest MP is full, so ${fmtMp(r.overflowMp ?? 0)} MP came as ${fmtAuto(round2((r.overflowMp ?? 0) * 4))} XP.`);
   if (r.auto) lines.push(`Opened for you: ${weekdayWord(c.day)}'s chest was ready.`);

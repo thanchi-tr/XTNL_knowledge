@@ -27,6 +27,9 @@
   .co-choice b { display: block; font: 600 17px/24px var(--font-ui); }
   .co-choice small { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
 
+  /* ── the shelf of the next object: it stands close to the shelves ── */
+  .co-next { display: grid; margin-block: -24px; }
+
   /* ── a piece: its cell of the sheet, or its shape ── */
   .co-cell { display: block; flex: none; width: 100%; aspect-ratio: 1; background: var(--px) var(--py) / 400% 200% no-repeat; }
   .co-cell[data-gone] { mask: var(--px) var(--py) / 400% 200% no-repeat; }

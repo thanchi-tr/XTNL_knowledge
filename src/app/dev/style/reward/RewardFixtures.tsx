@@ -12,11 +12,13 @@ import { SkyBand } from "@/components/reward/SkyBand";
 import { DayLine, WeekDots } from "@/components/reward/WeekDots";
 import { NowEnd } from "@/components/now/NowEnd";
 import { CardsDone, Welcome, type DayReward } from "@/components/now/NowRewards";
-import { Offer } from "@/components/now/pieces";
+import { ChestLine, Offer } from "@/components/now/pieces";
+import type { ChestLineView } from "@/components/now/now-model";
+import type { EndGoalShow } from "@/lib/goal-end";
 import type { ChestShow, ChoiceShow } from "@/lib/collection-types";
 import type { ChestReceipt } from "@/lib/momentum";
 import type { ChestView } from "@/lib/momentum-server";
-import { CHOICES, EMBLEMS, FINDS, FIND_ODDS, PERK_OFFERS, RECEIPTS, REWARD_FIXTURE_STATES, chestOf, daysOf, showOne, type RewardFixtureState } from "./fixtures";
+import { CHOICES, FINDS, FIND_ODDS, GIFTS, GIFTS_THREE, PERK_OFFERS, RECEIPTS, REWARD_FIXTURE_STATES, chestOf, daysOf, showOne, type RewardFixtureState } from "./fixtures";
 
 const TITLES: Record<RewardFixtureState, string> = {
   bar: "The level bar: tap to add XP",
@@ -47,12 +49,17 @@ const TITLES: Record<RewardFixtureState, string> = {
   "pick-find-quote": "One of two, one a quote",
   "pick-find-fails": "One of two, no answer",
   "pick-find-before": "Picked before, on another device",
-  "pick-emblem": "A free emblem",
+  "pick-gift": "A level's gift: two objects, or a guard for the cards",
+  "pick-gift-three": "A level's gift with no card to guard: three objects",
   "pick-perk": "A perk",
   end: "The end of a day",
   "end-full": "The end of a big day",
   "end-hard-day": "The end of a hard day",
   "end-first-day": "The end of the first day",
+  "end-goal-passed": "The end, a milestone passed",
+  "end-goal-reached": "The end, the goal reached",
+  "end-goal-long": "The end, a goal with long names",
+  "chest-line": "How near the chest is, under what is left",
   start: "The start of an account",
   "cards-done": "A batch of cards behind you",
   welcome: "After days away",
@@ -158,6 +165,43 @@ function PickFindFixture({ choice, fails, before }: { choice: ChoiceShow; fails?
 
 const LOG = ["Practise: hold a talk", "Walk", "Read", "Call the bank", "Water the plants", "Stretch"].map((name, i) => ({ id: String(i), name, end: i === 1 ? "done" : `+${18 - i} XP` }));
 
+const GOALS: Partial<Record<RewardFixtureState, EndGoalShow>> = {
+  "end-hard-day": { id: "x", name: "Ten strict pull-ups", step: "Milestone 2 of 3: Hang for 30 s", bar: { before: 0.25, now: 0.29 }, line: "5 min today. 2 of 8 practices done." },
+  "end-goal-passed": { id: "x", name: "Ten strict pull-ups", step: "Milestone 1 of 3: Hang", bar: { before: 1, now: 1 }, line: "Passed today. Next: Hold for a minute." },
+  "end-goal-reached": { id: "x", name: "Ten strict pull-ups", step: null, bar: { before: 1, now: 1 }, line: "You reached it today." },
+  "end-goal-long": { id: "x", name: "Hold a relaxed conversation in Spanish about work, family and the news for half an hour", step: "Stage 2, milestone 3 of 5: Tell a friend what you did last week in the past tense, without notes", bar: { before: 0.6, now: 0.7 }, line: "All 12 practices done. 6 cards to learn, then the test." },
+};
+const GOAL: EndGoalShow = { id: "x", name: "Ten strict pull-ups", step: "Milestone 2 of 3: Hang for 30 s", bar: { before: 0.25, now: 0.375 }, line: "3 of 8 practices done. Then the test." };
+
+/** Every state of the line, each under the bar it stands under. */
+const CHEST_LINES: { line: ChestLineView; still?: boolean; stop?: boolean }[] = [
+  { line: { state: "locked", done: 0, need: 2, next: "This one counts" } },
+  { line: { state: "locked", done: 1, need: 2, next: "Next: Move 10 min" }, stop: true },
+  { line: { state: "locked", done: 1, need: 2, next: "Next: Practise the chords of a slow song" } },
+  { line: { state: "locked", done: 2, need: 2, next: null } },
+  { line: { state: "ready", done: 2, need: 2, next: null }, stop: true },
+  { line: { state: "ready", done: 2, need: 2, next: null }, still: true },
+  { line: { state: "opened", done: 2, need: 2, next: null }, stop: true },
+];
+const ChestLines = () => (
+  <div className="rwfx-list">
+    {CHEST_LINES.map(({ line, still, stop }, i) => (
+      <div key={i} className="nw-top">
+        <LevelBar view={VIEW} xp={VIEW.xp} />
+        <p>
+          <span>3 left, about 25 min</span>
+          {stop && (
+            <button type="button" className="nw-text nw-stop">
+              Stop for today
+            </button>
+          )}
+        </p>
+        <ChestLine line={line} still={still} onOpen={nothing} kept="/you/collection" armed={nothing} />
+      </div>
+    ))}
+  </div>
+);
+
 function End({ state }: { state: RewardFixtureState }) {
   const stage = useRef<HTMLDivElement | null>(null);
   const first = state === "end-first-day";
@@ -189,11 +233,14 @@ function End({ state }: { state: RewardFixtureState }) {
           staying={[]}
           onPick={nothing}
           log={start ? [] : LOG.slice(0, first ? 1 : big ? 6 : 3)}
-          goal={start || first ? null : { id: "x", line: "Your goal: 3 h 40 min of 6 h practised" }}
+          goal={start || first ? null : (GOALS[state] ?? GOAL)}
+          quiet={state === "end-hard-day"}
+          chest={state === "end" && <ChestLine line={{ state: "locked", done: 1, need: 2, next: null }} still />}
           nextDay={start ? "" : "12 cards and 2 tasks"}
         >
           {big && <Offer lead="You did enough for it" name="Open today's chest" onClick={again} />}
-          {(big || state === "end") && <Offer lead="Level 5 gives you one" name="Pick an emblem" onClick={again} />}
+          {(big || state === "end") && <Offer lead="Two minutes" name="Look back at your week" onClick={again} />}
+          {state === "end-goal-reached" && <Offer lead="You reached your goal" name="Set your next goal" onClick={again} />}
         </NowEnd>
       )}
     </Again>
@@ -296,10 +343,13 @@ function One({ state }: { state: RewardFixtureState }) {
       return <PickFindFixture choice={CHOICES.two} fails />;
     case "pick-find-before":
       return <PickFindFixture choice={CHOICES.two} before />;
-    case "pick-emblem":
-      return <Again>{(again) => <PickStage kind="emblem" level={5} offers={EMBLEMS} onPick={pick} onKeep={again} />}</Again>;
+    case "pick-gift":
+    case "pick-gift-three":
+      return <Again>{(again) => <PickStage kind="emblem" level={5} offers={state === "pick-gift" ? GIFTS : GIFTS_THREE} onPick={pick} onKeep={again} />}</Again>;
     case "pick-perk":
       return <Again>{(again) => <PickStage kind="perk" level={3} offers={PERK_OFFERS} onPick={pick} onKeep={again} />}</Again>;
+    case "chest-line":
+      return <ChestLines />;
     case "cards-done":
       return <Done />;
     case "welcome":

@@ -5,7 +5,8 @@
  * sent, and is held until a page that has it arrives. A write that fails puts its row back and says why.
  */
 import { startTransition, useMemo, useRef, useState } from "react";
-import { completeTask, rescheduleTask, skipTask, tickStep, undoCompletion, undoMoveTask, type TaskActionResult } from "@/app/actions/tasks";
+import { completeTask, rescheduleTask, skipTask, sortDay, tickStep, unarchiveTask, undoCompletion, undoMoveTask, undoSortDay, type TaskActionResult } from "@/app/actions/tasks";
+import { triedTest, undoTriedTest } from "@/app/actions/goals";
 import { doneScheduledTask, reopenScheduledTask, snoozeScheduledTask, unsnoozeScheduledTask } from "@/app/actions/scheduled-tasks";
 import { mark } from "@/lib/celebrate";
 import { addDays, type DayKey } from "@/lib/life-day";
@@ -13,16 +14,16 @@ import { goalTaskOf } from "@/lib/goal-day";
 import { UNDO_WINDOW_MS, applyOps, buildBoard, reflected, type Board, type BoardData, type BoardOp, type BoardRow } from "@/lib/today-board";
 import { receiptCritOf } from "@/lib/life-grade";
 import type { Receipt } from "@/lib/life-types";
-import { goalTickLine, passedWords, type PassedWords } from "@/lib/goal-words";
+import { goalTickLine, passedWords, triedWords, type PassedWords } from "@/lib/goal-words";
 import { DUR } from "@/lib/motion";
-import { spanOf } from "@/lib/now-box";
+import { many, spanOf } from "@/lib/now-box";
 import type { GoalTick } from "@/lib/goal-view";
 import { reach } from "@/lib/reach";
 import { presentAll } from "@/components/celebrate/stage";
 import { playSmall } from "@/components/reward/moments";
 import { paidXp } from "@/components/reward/reward-words";
 import { tellTasksChanged } from "@/components/work/tasks-changed";
-import { noUndo, taskId, type DueWork, type Undoable } from "./now-model";
+import { noUndo, taskId, weekdayName, type DueWork, type Undoable } from "./now-model";
 import { newKey } from "./use-now-cards";
 
 const REFRESH = { refresh: true } as const;
@@ -51,7 +52,7 @@ export interface TasksIn {
   say: (text: string) => void;
   addUndo: (u: Undoable) => void;
   serverNow: () => number;
-  /** A tick answered, by its id: the words for the test it passed, or null. `back`: it wasn't saved, and this is what is open again. */
+  /** A tick answered, by its id: the words for the test it passed or that was tried, or null. `back`: it wasn't saved, and this is what is open again. */
   onAnswered: (id: string, passed: PassedWords | null, back: string | null) => void;
 }
 
@@ -70,12 +71,29 @@ export interface NowTasks {
   stepsDone: (row: BoardRow) => ReadonlySet<string>;
   /** `said`: what the line says of it, in place of "Moved to …". */
   move: (row: BoardRow, to: DayKey, name: string, said?: string) => void;
+  /** A goal's test that was tried and did not pass: it comes back in a few days. Answered as a tick is, by the id this gives. */
+  tried: (row: BoardRow) => string | null;
   skip: (row: BoardRow) => void;
   /** One planned for a later day, brought to today. */
   today: (templateId: string, title: string) => void;
   workDone: (w: DueWork) => void;
   /** `said`: what the line says of it, in place of a list of its own. */
   workLater: (w: DueWork, preset: string, said: string) => void;
+  /**
+   * Many things in one go, in one write with one Undo, which is handed back and not listed. What is refused is back on the
+   * list, and said. `onLost`: none of it was saved.
+   */
+  sort: (s: Sorting, u: { what: string; undone: string; until: number; onLost: () => void }) => Undoable;
+  /** A dropped one-off, back where it was. */
+  bringBack: (templateId: string, title: string) => void;
+}
+
+/** Each row with where it goes: to another day, left out for today, off the list, or a job to tomorrow. */
+export interface Sorting {
+  moves: readonly { row: BoardRow; to: DayKey }[];
+  skips: readonly BoardRow[];
+  drops: readonly BoardRow[];
+  work: readonly DueWork[];
 }
 
 type Pending = { op: BoardOp; settled: boolean };
@@ -233,6 +251,41 @@ export function useNowTasks({ data, work, workDone: workDoneAtRead, clock, say, 
     });
   }
 
+  function tried(row: BoardRow): string | null {
+    const ref = goalTaskOf(row.template.captureKey);
+    if (!ref) return null;
+    const op: BoardOp = { id: opId(), kind: "hide", templateId: row.template.id };
+    add(op);
+    const done = send(() => triedTest(ref.goalId, ref.milestone)).then((res) => {
+      if (!res.ok) {
+        remove(op.id);
+        onAnswered(op.id, null, taskId(row));
+        say(res.error);
+        return null;
+      }
+      settle(op.id);
+      presentAll(res.value.celebrations);
+      playSmall(res.value.celebrations);
+      onAnswered(op.id, triedWords(res.value), null);
+      say(`Moved to ${weekdayName(res.value.day, res.value.today)}`);
+      return res.value.undo;
+    });
+    addUndo({
+      id: op.id,
+      what: `${row.template.title}, not yet`,
+      brings: taskId(row),
+      until: serverNow() + UNDO_WINDOW_MS,
+      run: async () => {
+        const undo = await done;
+        if (!undo) return "That wasn't saved, so there's nothing to undo.";
+        const res = await send(() => undoTriedTest(ref.goalId, ref.milestone, undo));
+        if (res.ok) remove(op.id);
+        return res.ok ? null : res.error;
+      },
+    });
+    return op.id;
+  }
+
   function skip(row: BoardRow) {
     const op: BoardOp = { id: opId(), kind: "skip", templateId: row.template.id, day: row.day };
     add(op);
@@ -321,6 +374,74 @@ export function useNowTasks({ data, work, workDone: workDoneAtRead, clock, say, 
       return rest;
     });
 
+  function sort(s: Sorting, u: { what: string; undone: string; until: number; onLost: () => void }): Undoable {
+    const ids = { day: data.today, moves: s.moves.map((m) => ({ id: m.row.template.id, to: m.to })), skips: s.skips.map((r) => r.template.id), drops: s.drops.map((r) => r.template.id), work: s.work.map((w) => w.id) };
+    const opOf = new Map<string, string>();
+    const held: BoardOp[] = [
+      ...[...s.moves.map((m) => m.row), ...s.drops].map((r): BoardOp => ({ id: opId(), kind: "hide", templateId: r.template.id })),
+      ...s.skips.map((r): BoardOp => ({ id: opId(), kind: "skip", templateId: r.template.id, day: r.day })),
+    ];
+    for (const op of held) if (op.kind === "hide" || op.kind === "skip") opOf.set(op.templateId, op.id);
+    const some = held.length + s.work.length > 0;
+    setPending((prev) => [...prev, ...held.map((op) => ({ op, settled: false }))]);
+    setAway((prev) => ({ ...prev, ...Object.fromEntries(ids.work.map((id) => [id, false])) }));
+    const release = (gone: readonly string[]) => {
+      const ops = new Set(gone.flatMap((id) => opOf.get(id) ?? []));
+      setPending((prev) => prev.filter((p) => !ops.has(p.op.id)));
+      for (const id of gone) if (ids.work.includes(id)) bringBack(id);
+    };
+    const landed = !some
+      ? Promise.resolve(null)
+      : send(() => sortDay(ids, REFRESH)).then((res) => {
+          if (!res.ok) {
+            release([...opOf.keys(), ...ids.work]);
+            u.onLost();
+            say(res.error);
+            return null;
+          }
+          const failed = res.value.failed.map((f) => f.id);
+          release(failed);
+          for (const op of held) if (!("templateId" in op && failed.includes(op.templateId))) settle(op.id);
+          setAway((prev) => ({ ...prev, ...Object.fromEntries(ids.work.filter((id) => !failed.includes(id)).map((id) => [id, true])) }));
+          if (ids.work.length > 0) tellTasksChanged();
+          if (failed.length > 0) say(`${many(failed.length, "thing")} couldn't be moved`);
+          return res.value;
+        });
+    let stuck = 0;
+    return {
+      id: opId(),
+      what: u.what,
+      undone: () => (stuck > 0 ? `${many(stuck, "thing")} couldn't be brought back` : u.undone),
+      until: u.until,
+      run: async () => {
+        if (!some) return null;
+        const v = await landed;
+        if (!v) return "That wasn't saved, so there's nothing to undo.";
+        // Only what this call changed: what was refused never moved, and what was skipped before stays so.
+        const back = {
+          day: data.today,
+          moves: s.moves.filter((m) => v.moved.includes(m.row.template.id)).map(({ row: { template: t }, to }) => ({ id: t.id, was: { dueDay: t.dueDay, dueKind: t.dueKind, planDay: t.planDay ?? null }, to })),
+          skips: v.skipped,
+          drops: v.dropped,
+          work: v.work.flatMap(({ id, from }) => s.work.filter((w) => w.id === id).map((w) => ({ id, from, dueAt: w.dueAt, allDay: w.allDay }))),
+        };
+        if (back.moves.length + back.skips.length + back.drops.length + back.work.length === 0) return null;
+        const res = await send(() => undoSortDay(back, REFRESH));
+        if (!res.ok) return res.error;
+        stuck = res.value.failed.length;
+        release(res.value.back);
+        if (back.work.length > 0) tellTasksChanged();
+        return null;
+      },
+    };
+  }
+
+  function bringDropped(templateId: string, title: string) {
+    addUndo(noUndo(newKey()));
+    say(`Bringing ${title} back`);
+    void send(() => unarchiveTask(templateId, REFRESH)).then((res) => say(res.ok ? "Back on your list" : res.error));
+  }
+
   const workKept = [...workDoneAtRead.filter((w) => kept[w.id]?.done !== false), ...Object.entries(kept).flatMap(([id, k]) => (k.done && !workDoneAtRead.some((w) => w.id === id) ? [{ id, title: k.title }] : []))];
-  return { board, workKept, work: work.filter((w) => !(w.id in away)), busy: flying > 0, tick, step, stepsDone, move, skip, today: bringToday, workDone, workLater };
+  return { board, workKept, work: work.filter((w) => !(w.id in away)), busy: flying > 0, tick, step, stepsDone, move, tried, skip, today: bringToday, workDone, workLater, sort, bringBack: bringDropped };
 }

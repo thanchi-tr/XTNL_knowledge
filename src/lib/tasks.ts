@@ -3225,6 +3225,19 @@ export async function skipCore(userId: string, templateId: string, now: Date = n
 }
 
 /**
+ * The Undo of a skip: that day's SKIPPED occurrence is open again, as undoing a decision leaves one (UNDONE). A day done
+ * since stays done, and one that isn't skipped stays as it is: safe to send twice.
+ */
+export async function unskipCore(userId: string, templateId: string, day: DayKey): Promise<LifeResult<null>> {
+  await prisma.taskInstance.updateMany({
+    where: { userId, templateId, day: dateColumn(day), slot: 0, status: "SKIPPED" },
+    data: { status: "UNDONE" },
+  });
+  invalidate("life", "activity");
+  return ok(null);
+}
+
+/**
  * A deadline's planDay when it is moved to `target`: the day it was put off to, or today when its own day is still too
  * far off to be on today's list by itself (placementOf reads both). Moved to today and near its day, it needs none.
  */

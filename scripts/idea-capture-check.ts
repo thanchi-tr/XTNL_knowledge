@@ -95,6 +95,7 @@ import {
   type OpenNote,
 } from "../src/lib/idea-filing";
 import { NOTE_FILING_LIVE, NOTE_FRONT_MAX, NOTE_MAX_CHARS, NOTE_SETTLE_MS, noteStateLine, noteTextOf, planNote, type NotePlan } from "../src/lib/note-card";
+import { CARD_XP } from "../src/lib/level";
 import { cardsOfNote } from "../src/lib/note-split";
 import { saysAlready } from "../src/lib/novelty";
 import { normTitleOf } from "../src/lib/life-lexicon";
@@ -296,7 +297,11 @@ async function filingWorld(): Promise<void> {
     // The level's days (level-server.ts), else neighbours, nearest first; the count of close ones reads as none.
     $queryRaw: async (sql: TemplateStringsArray) => {
       const q = sql.join("");
-      if (q.includes('AS "cards"')) return db.events.length ? [{ day: new Date(), track: 0, cards: db.events.reduce((n, e) => n + Number(e.xp), 0) }] : [];
+      if (q.includes('AS "cards"')) {
+        const priced = (e: Row) => (e.receipt as { levelXp?: number } | undefined)?.levelXp;
+        const sum = (of: (e: Row) => unknown) => db.events.reduce((n, e) => n + Number(of(e) ?? 0), 0);
+        return db.events.length ? [{ day: new Date(), track: 0, cards: sum((e) => (priced(e) === undefined ? e.xp : 0)), written: sum((e) => (e.source === "IDEA_CREATE" ? priced(e) : 0)), recalled: sum((e) => (e.source === "REVIEW" ? priced(e) : 0)) }] : [];
+      }
       return /COUNT/i.test(q) ? [{ n: 0 }] : near;
     },
     $executeRaw: async (sql: TemplateStringsArray, ...values: unknown[]) => {
@@ -579,14 +584,15 @@ async function filingWorld(): Promise<void> {
     const linked = await inRequest(() => linkIdea({ content: { type: "SHORT", question: "And why not wait?", answer: "Less time to grow" }, collectionLabel: "BOOK", existingIdeaId: db.ideas[0].id as string }));
     check("real filing: a linked card is answered as made when the levels fail after it", "ideaId" in linked && db.ideas.length === 2, JSON.stringify(linked));
 
-    // The first card of an empty account is its first win: told with the save, its row written with the card.
+    // The first card of an empty account is told with the save, its row written with the card. Level 1 takes two cards and
+    // one of them remembered, or a third card (2027-01-01: a new card adds a set 2 XP, not half of its points).
     world(0);
     const firstCard = { collectionLabel: "BOOK" as const, cards: [{ id: "first-card", content: { type: "SHORT", question: "What compounds?", answer: "Interest" } as IdeaContent }] };
     const first = await inRequest(() => saveIdeaCards(firstCard));
     const paid = db.events.filter((e) => e.source === "IDEA_CREATE").map((e) => [e.dedupeKey, e.sink]);
     check(
-      "first card: the answer says the XP it added and brings its level, before anything left for later has run",
-      first.status === "done" && Math.abs(first.xp - first.points / 2) < 0.01 && first.xp >= 5 && first.celebrations.some((e) => e.kind === "level-up" && e.facts.title === "Level 1") && eq(paid, [["idea:first-card", "DOMAIN"]]),
+      "first card: the answer says the XP it added, whatever its points, before anything left for later has run",
+      first.status === "done" && first.xp === CARD_XP.write && first.points !== first.xp && eq(db.events[0]?.receipt, { v: "card-pay/1", levelXp: CARD_XP.write }) && first.celebrations.length === 0 && eq(paid, [["idea:first-card", "DOMAIN"]]),
       JSON.stringify({ first, paid })
     );
     const resent = await inRequest(() => saveIdeaCards(firstCard));
@@ -600,7 +606,32 @@ async function filingWorld(): Promise<void> {
     check("undo of a new card: a second tap takes nothing more, and an old card is not undone", undoneAgain.ok && db.domains[0].totalPoints === 30 && !late.ok && db.ideas[0].isArchived === false && !(await inRequest(() => undoNewCard("no-such"))).ok, JSON.stringify({ undoneAgain, late }));
     world(0);
     const typedFirst = await inRequest(() => submitIdea({ content: { type: "SHORT", question: "Why start early?", answer: "Interest compounds" }, collectionLabel: "BOOK" }));
-    check("first card: typed step by step, the same", typedFirst.status === "created" && typedFirst.xp >= 5 && typedFirst.celebrations.some((e) => e.kind === "level-up") && db.events.length === 1, JSON.stringify(typedFirst));
+    check("first card: typed step by step, the same", typedFirst.status === "created" && typedFirst.xp === CARD_XP.write && typedFirst.celebrations.length === 0 && db.events.length === 1, JSON.stringify(typedFirst));
+    const cardOf = (id: string, content: IdeaContent) => ({ id, content });
+    const nth = (n: number) => cardOf(`many-${n}`, { type: "SHORT", question: `What is fact number ${n}?`, answer: `Answer ${n}` });
+    const save = (...cards: { id: string; content: IdeaContent }[]) => inRequest(() => saveIdeaCards({ collectionLabel: "BOOK", cards }));
+    const twoMore = await save(nth(1), nth(2));
+    check("first cards: the third brings Level 1, told with the save", twoMore.status === "done" && twoMore.xp === 2 * CARD_XP.write && twoMore.celebrations.some((e) => e.kind === "level-up" && e.facts.title === "Level 1"), JSON.stringify(twoMore));
+    const shapes: IdeaContent[] = [
+      { type: "SHORT", question: "What compounds?", answer: "Interest" },
+      { type: "FORMULA", question: "Force?", answer: "m*a" },
+      { type: "MULTI", options: ["Rates rise, bonds fall", "Rates rise, bonds rise"], correct: "Rates rise, bonds fall" },
+      { type: "CLOZE", text: "Rates up, {{bonds}} down" },
+      { type: "LIST", prompt: "Two primary colours?", items: ["red", "blue"] },
+      { type: "ORDER", prompt: "The order of planets?", items: ["Mercury", "Venus"] },
+      { type: "NUMERIC", prompt: "How tall is Everest?", value: 8849, tolerance: 0, unit: "m" },
+    ];
+    const added2: unknown[] = [];
+    for (const shape of shapes) {
+      world(0);
+      const r = await save(cardOf("one-shape", shape));
+      added2.push(r.status === "done" ? r.xp : r);
+    }
+    check("new cards: every kind adds the same 2", added2.every((x) => x === CARD_XP.write), JSON.stringify(added2));
+    world(0);
+    const dozen = await save(...Array.from({ length: 12 }, (_, i) => nth(i)));
+    const over12 = await save(nth(12));
+    check("new cards: twelve in a day add 20, not 24, and one more adds nothing and says so", dozen.status === "done" && dozen.xp === CARD_XP.writeDayMax && over12.status === "done" && over12.xp === 0 && db.events.length === 13, JSON.stringify({ dozen: dozen.status === "done" && dozen.xp, over12: over12.status === "done" && over12.xp, rows: db.events.length }));
 
     // Keep both, sent again because its answer never arrived.
     const pair = { id: "old", domainId: "d-old", questionType: "SHORT", question: "What compounds?", answer: "Interest", answerCaseSensitive: false, isArchived: false, endorsements: 0, tags: [], title: null };

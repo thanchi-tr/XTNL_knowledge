@@ -1,6 +1,6 @@
 import { Skeleton, SkeletonCard } from "@/components/ui/Tabs";
 
-/** The next free emblem, the fold's button and, open under it, the path chips, the header and the ladder; no shimmer. */
+/** The next gift, the fold's button and, open under it, the path chips, the header and the ladder; no shimmer. */
 export default function Loading() {
   return (
     <div className="em" aria-busy="true">

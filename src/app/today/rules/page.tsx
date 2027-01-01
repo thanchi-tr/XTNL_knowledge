@@ -71,9 +71,11 @@ import {
 import { keptWeekBonusPercent } from "@/lib/life-tracks";
 import { BREADTH_EXPONENT, DEPTH_FIRST_SHARE, EASE_DEFAULT, GRACE_FLOOR_DAYS, MAX_LEVEL, RELEARN_PAY_SHARE, fieldLevel, HELD_BY_IDEAS } from "@/lib/xp";
 import { DESIGN_DECAY, DESIGN_RETENTION, FORGET_BAND, stabilityOf } from "@/lib/forgetting";
-import { CARD_DAY_MAX, CARD_SHARE, LEVELS_PER_PICK, LEVEL_XP, levelStart } from "@/lib/level";
+import { CARD_DAY_MAX, CARD_XP, LEVELS_PER_PICK, LEVEL_XP, levelStart } from "@/lib/level";
 import { SKY_LADDER } from "@/lib/sky";
 import { AWAY_BACK_DAYS, needOf, smallStart } from "@/lib/days";
+import { MIN_PRACTICE } from "@/lib/goal-day";
+import { DROPPED_DAYS, LEFT_KEPT, LEFT_MIN, LEFT_PER_DAY, LIGHT_FROM, LIGHT_KEEP, WELCOME_AFTER } from "@/lib/lighter";
 import { BACK_AFTER, BOOST_GAP, BOOST_XP, FIND_WEIGHTS, MAIN_WEIGHT, NEAR_FROM, NEAR_SHARE, NEAR_SHARE_FULL, RECENT_DAYS, TREATS_OPEN } from "@/lib/finds";
 import { BOOSTS_A_WEEK, WOODS } from "@/lib/collection";
 import { HEAD_DEEDS, HEAD_MOST, headShare } from "@/lib/head-start";
@@ -163,6 +165,7 @@ import {
   RAW_WORST_CASE_MOMENTUM,
   RUN_MILESTONES,
   TIER_GATE,
+  WARM_MINUTES,
   chainMult,
   chestOdds,
   lifeModsOf,
@@ -847,7 +850,7 @@ const REWARD_LINES: readonly (readonly [name: string, line: string])[] = [
   ["MP", "MP buys emblems. It comes from chests, kept weeks, milestones and cards you master."],
   ["Goal progress", "Practise the hours, learn the cards, then take the test."],
   ["Day number", "The days with something done. It only goes up."],
-  ["Rest day", "A rest day covers a missed day by itself, so your week still counts it. You get one for every 10 days, and hold two."],
+  ["Rest day", "A rest day covers a missed day by itself, so your week still counts it. You get one for every 10 days (7 with Steady hand), and hold two."],
 ];
 const LEVEL_SAMPLES = [1, 2, 3, 5, 10, 20, 30];
 /** How many days with something done it takes until the day's three are full size: counted off the rule itself (days.ts). */
@@ -882,16 +885,21 @@ function RewardRules() {
         <Samples head={["level", "XP"]} rows={LEVEL_SAMPLES.map((n) => [String(n), levelStart(n).toLocaleString("en-GB")])} />
         <ul className="rules-bullets">
           <li>
-            Tasks, habits, practice, walks, milestones and chests add their XP in full. Cards add{" "}
-            {CARD_SHARE === 0.5 ? "half" : pct(CARD_SHARE)} of their points, at most {CARD_DAY_MAX} XP a day.
+            Tasks, habits, practice, walks, milestones and chests add their XP in full. A card you remember adds {CARD_XP.kept}{" "}
+            XP, or {CARD_XP.keptLong} when you had not seen it for {CARD_XP.longDays} days. A new card adds {CARD_XP.write}, at
+            most {CARD_XP.writeDayMax} a day. A card adds {CARD_XP.sameDay} on the day you wrote it, and {CARD_XP.again}{" "}
+            while it recovers from a miss. Cards add at most {CARD_DAY_MAX} XP a day.
           </li>
+          <li>XP from before this rule stays as it was.</li>
           <li>
             Each day is summed on its own and is never below zero, so a slipped card or a debt takes nothing from another
             day. Beyond that, your level goes down only when you undo something or reset your data.
           </li>
           <li>
-            Every {LEVELS_PER_PICK} levels bring a free emblem to pick, while there are any left to take, and a new sky, up to the last
-            one at level {(SKY_LADDER.length - 1) * LEVELS_PER_PICK}. Your title and your crest follow your level.
+            Every {LEVELS_PER_PICK} levels bring a gift, and a new sky, up to the last one at level{" "}
+            {(SKY_LADDER.length - 1) * LEVELS_PER_PICK}. Of a gift you pick one thing for good: an object of one of the two
+            shelves you did most for, or an emblem that guards your cards. With no card to guard yet, it is one of three
+            objects. It waits until there is something to choose. Your title and your crest follow your level.
           </li>
         </ul>
       </Card>
@@ -964,9 +972,9 @@ function RestTokenRules({ duty }: { duty: { live: boolean; launchDay: DayKey | n
     <Card id="rest-tokens" title={`${REST_TOKENS_WORD}: one bank`} sub="Each covers one missed day; the same number everywhere" wide>
       <ul className="rules-bullets">
         <li>
-          You start with {MOMENTUM_START_FREEZES} and earn one for every {MOMENTUM.FREEZE_EVERY}{" "}days with something done. A
-          rare chest, or a kept Body week with Recovery, adds one. You hold at most {MOMENTUM.FREEZE_MAX} ({spare} with Spare
-          flame). They are never bought.
+          You start with {MOMENTUM_START_FREEZES} and earn one for every {MOMENTUM.FREEZE_EVERY}{" "}days with something done
+          ({withPerk("D_STEADY").freezeEvery} with Steady hand). A rare chest, or a kept Body week with Recovery, adds one. You
+          hold at most {MOMENTUM.FREEZE_MAX} ({spare} with Spare flame). They are never bought.
         </li>
         <li>
           A missed day uses at most {REST_TOKENS_PER_DAY}, by itself, while your days in a row are alive: they hold, and the
@@ -1049,7 +1057,8 @@ function FindRules() {
           least {BOOST_GAP}{" "}chests after the last, and at most {BOOSTS_A_WEEK} are paid a week.
         </li>
         <li>
-          Your first find is an object, for sure. A rare chest holds two finds and you pick one, except your first chest. The
+          Your first find is an object, for sure. A rare chest holds two finds and you pick one, except your first chest. With
+          Warm-up, any chest after your first does too, when you moved {WARM_MINUTES}{" "}minutes that day before you opened it. The
           other can still come later.
         </li>
         <li>
@@ -1057,7 +1066,8 @@ function FindRules() {
           else of any you ever did. With none of its objects left to find, one you have comes again in polished stone, and after
           that in gold. From chest {NEAR_FROM} on, at most {pctOf(NEAR_SHARE)} of objects are of a topic close to
           yours, and {pctOf(NEAR_SHARE_FULL)} once your own have only finishes left. With only
-          topics left that you never did, an object weighs {objectNew}{" "}in place of {object}.
+          topics left that you never did, an object weighs {objectNew}{" "}in place of {object}. With Scout you pick the topic of your
+          next object once a week, in your collection: it counts from the next day&apos;s chest and until a chest has held one.
         </li>
         <li>
           {DOING_AT.length} objects of each topic are won by doing, at {DOING_AT.join(", ")} things done in it.{" "}
@@ -1193,7 +1203,8 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
           </li>
           <li>
             Any {CHEST_NEED}{" "}of them open the day&apos;s chest. Missing it costs nothing, and a chest left unopened opens by itself once the day
-            is over.
+            is over. The opening screen shows how many are done. A task counts as you tick it; cards, minutes and a new card
+            count once they are saved. On a hard day the line is not there.
           </li>
         </ul>
         <div className="rules-scroll">
@@ -1248,8 +1259,8 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             week is a rare one. Neither counts toward the line below.
           </li>
           <li>
-            A rare at least every {C.PITY_AFTER} chests. With Fair winds a rare is{" "}
-            {pctFig(winds.rare)} instead of {pctFig(odds.rare)} (the points come from Common).
+            A rare at least every {C.PITY_AFTER} chests. With Fair winds it is at least every{" "}
+            {withPerk("P_WINDS").pityAfter}, and a rare is {pctFig(winds.rare)} instead of {pctFig(odds.rare)} (the points come from Common).
           </li>
           <li>
             At most {MOMENTUM.CHEST_POOL_CAP} MP a life week come from chests; beyond that each MP pays{" "}
@@ -1260,6 +1271,26 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             Every chance here is a sealed roll: a keyed hash of your account, the day and the item, stored on the row it paid.
             Opening again, undoing and ticking again, or another device gives the same result.
           </li>
+        </ul>
+      </Card>
+
+      <Card title="A lighter day, and coming back" sub="Two screens on Now that make the list shorter" wide>
+        <ul className="rules-bullets">
+          <li>
+            A lighter day keeps what can&apos;t wait and {LIGHT_KEEP}{" "}things of your own, or fewer when the chest needs fewer: your
+            main goal&apos;s practice first, {MIN_PRACTICE}{" "}min of it, then the shortest. The rest goes where Tomorrow sends it. It is asked after a
+            hard check-up, and is under See all on any day with {LIGHT_FROM}{" "}things or more to take off.
+          </li>
+          <li>
+            A habit left out for the day is skipped, so its streak holds. The day still counts with one thing done. What it keeps
+            counts for the chest where it can, and may not be enough to open it.
+          </li>
+          <li>
+            After {WELCOME_AFTER}{" "}days or more away, {LEFT_MIN}{" "}or more things left over are sorted together: the first {LEFT_KEPT}{" "}are
+            set to stay and the others to move, {LEFT_PER_DAY}{" "}a day from tomorrow. Nothing is set to be dropped. A dropped one can be
+            brought back from See all for {DROPPED_DAYS}{" "}days.
+          </li>
+          <li>Each of the two has one Undo for all of it.</li>
         </ul>
       </Card>
 
@@ -1314,7 +1345,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
           </li>
           <li>
             A walk that counts as an exercise task completes it, and the task pays nothing on top (K: paid by the walk). A
-            personal best pays {MOMENTUM.PR_XP} XP ({withPerk("V_PACER").prXp} with Pacer), once a measure a life week, after{" "}
+            walking best pays {MOMENTUM.PR_XP} XP ({withPerk("V_PACER").prXp} with Pacer), once a measure a life week, after{" "}
             {MOMENTUM.PR_MIN_PRIOR_SESSIONS} paid walks.
           </li>
         </ul>
@@ -1347,6 +1378,11 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
                 </td>
               </tr>
               <tr>
+                <td className="b">A step&apos;s test tried, not passed yet</td>
+                <td className="num">+{MOMENTUM.TRY_XP} XP</td>
+                <td className="num">No MP</td>
+              </tr>
+              <tr>
                 <td className="b">Plan week kept</td>
                 <td className="num">+{MOMENTUM.PLAN_WEEK_XP} XP</td>
                 <td className="num">
@@ -1368,6 +1404,13 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
           <li>
             A goal&apos;s milestone pays once, and only after half the practice it asks for (at least an hour when it asks for
             more than that). Passed sooner, it is done and pays nothing extra.
+          </li>
+          <li>
+            Each step of a goal that pays also gives an object of the goal&apos;s topic: a new one while there is one to find,
+            then one you have in polished stone, then in gold.
+          </li>
+          <li>
+            You tried the test of a step and did not pass yet: {MOMENTUM.TRY_XP} XP, once a day, and again after more practice.
           </li>
           <li>
             A roadmap milestone held when you began never pays. A checkpoint pays for taking it, never for its score. A plan week is
@@ -2310,17 +2353,17 @@ export default async function RulesPage() {
               be undone for {UNDO_WINDOW_MINUTES} minutes on the same day, and the undo nets to zero, streak included.
             </li>
             <li>
-              Life XP and review points are two ledgers; only your level reads both. Reviews pay review points and no life
-              XP; a study task (&apos;review 20&apos;) is paid by the reviews, never twice.
+              Review points and XP are two counts. Review points raise the card&apos;s Topic. XP raises your level, and each
+              card adds a set amount of it. A study task (&apos;review 20&apos;) is paid by the reviews, never twice.
             </li>
             <li>
-              A card you rate yourself pays as a checked one does: Got it pays its level&apos;s full base at your yield and
-              moves its level and date the same. Only answers the app checks build the combo and earn its bonus; a rating
-              neither grows it nor breaks it. Not yet costs exactly what a checked miss costs, and leaves the combo alone.
+              A card you rate yourself pays as a checked one does: Got it pays its level&apos;s full base in review points, at your yield,
+              and moves its level and date the same. The XP is the same. Only answers the app checks build the combo and earn
+              its bonus of review points; a rating neither grows it nor breaks it. Not yet costs exactly what a checked miss costs, and leaves the combo alone.
             </li>
             <li>
               A missed card comes back much sooner: the next day at low levels, within about a month at the highest. Until its spacing has grown back it holds its
-              level, and each right answer pays {pct(RELEARN_PAY_SHARE)} of its price.
+              level, and each right answer pays {pct(RELEARN_PAY_SHARE)} of its review points, and {CARD_XP.again} XP.
             </li>
             {dutyLive ? (
               <>

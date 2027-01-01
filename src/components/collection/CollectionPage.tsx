@@ -20,6 +20,7 @@ import type { CollectionActions } from "./actions";
 import { ChestLooks } from "./ChestLooks";
 import { boostWords, countsOf, many } from "./collection-words";
 import { More } from "./More";
+import { NextShelf } from "./NextShelf";
 import { Shelf } from "./Shelf";
 import { Treats } from "./Treats";
 
@@ -113,7 +114,7 @@ function Memories({ backs }: { backs: readonly FindShow[] }) {
 }
 
 export function CollectionPage({ view, actions }: { view: CollectionView; actions: CollectionActions }) {
-  const { shelves, others, looks, marks, months, lines, backs, treats, own, choices, boost, partial } = view;
+  const { shelves, others, looks, marks, months, lines, backs, treats, own, choices, boost, wish, partial } = view;
   const { objects, topics } = countsOf(view);
   /** Told by hand; until then the first shelf is the open one. */
   const [told, setTold] = useState<Readonly<Record<string, boolean>>>({});
@@ -153,10 +154,12 @@ export function CollectionPage({ view, actions }: { view: CollectionView; action
           </span>
           <span>
             <b>{PICK_FIND_TITLE}</b>
-            <small>From a rare chest</small>
+            <small>From your chest</small>
           </span>
         </button>
       )}
+
+      {wish && <NextShelf wish={wish} setWish={actions.setWish} />}
 
       {shelves.length > 0 && (
         <div className="co-shelves">

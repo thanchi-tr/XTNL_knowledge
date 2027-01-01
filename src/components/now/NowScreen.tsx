@@ -20,8 +20,7 @@ import { deleteCheck, dismissLowPattern } from "@/app/actions/mind";
 import { checkUp, markQuote } from "@/app/actions/quotes";
 import { deleteWeight, logWeight } from "@/app/actions/weight";
 import { pickFind } from "@/app/actions/collection";
-import { markAway, learnPerk, openChest } from "@/app/actions/momentum";
-import { pickFreeEmblem } from "@/app/actions/skills";
+import { markAway, openChest } from "@/app/actions/momentum";
 import { announce, chime, closeRun, haptic, openRun, sound } from "@/lib/celebrate";
 import { autoAdvances, type CelebrationEvent } from "@/lib/celebration-types";
 import type { ChoiceShow, CollectView } from "@/lib/collection-types";
@@ -29,13 +28,12 @@ import { levelOf } from "@/lib/level";
 import { landsIn, motionLevel } from "@/lib/motion";
 import type { ChestView, QuestView } from "@/lib/momentum-server";
 import { questLabelOf } from "@/lib/momentum";
-import type { DaysView, EmblemOffer, LevelView, PerkOffer, PointsView } from "@/lib/reward-types";
+import type { DaysView, LevelView } from "@/lib/reward-types";
 import { fetchChest } from "@/components/reward/ChestArt";
 import { CHEST_FAILED, ChestStage } from "@/components/reward/ChestStage";
 import { LevelBar } from "@/components/reward/LevelBar";
 import type { KeepLine } from "@/components/reward/FindArt";
 import { PICK_FIND_TITLE, PickFind } from "@/components/reward/PickFind";
-import { PickStage, pickTitle } from "@/components/reward/PickStage";
 import { chestDayWords, medalName, medalRank, paidXp } from "@/components/reward/reward-words";
 import { ackShown } from "@/components/celebrate/stage";
 import { readRevealed, writeRevealed } from "@/components/reward/revealed";
@@ -49,11 +47,13 @@ import { MODAL_OPEN_SELECTOR, RECORD_YESTERDAY_HREF } from "@/lib/shortcuts";
 import type { NowCards } from "@/lib/now-server";
 import { dayOf, many, spanOf, type BoxContext, type OwnMovement, type Reading } from "@/lib/now-box";
 import { snoozePresetsOf } from "@/lib/scheduled-tasks";
-import { moveBlockOf, partDone, type BoardData, type BoardRow } from "@/lib/today-board";
+import { UNDO_WINDOW_MS, buildBoard, moveBlockOf, partDone, type BoardData, type BoardRow } from "@/lib/today-board";
+import { LEFT_MIN, type DroppedTask } from "@/lib/lighter";
 import { formatWeight, fromKg, toKg, type WeightUnit } from "@/lib/weight";
 import { reach } from "@/lib/reach";
 import { weekHref } from "@/lib/week-view";
 import { holdQuiet, readPut, writePut } from "@/lib/hard-day";
+import { picksNew, readPicks } from "@/lib/picks-seen";
 import { CAPTURE_EVENT, CAPTURE_MODE_START, type CaptureRequest } from "@/components/capture/events";
 import { refreshPending } from "@/components/celebrate/stage";
 import { MathText } from "@/components/math/MathText";
@@ -78,9 +78,10 @@ import { useLeadOnce } from "@/components/workspace/use-lead-once";
 import { LEAD_PARAM, leadCardOf } from "@/lib/fix-card";
 import { useRefresh, useStaleRefresh } from "@/components/workspace/use-refresh";
 import { FIX_LABEL, fixHref } from "@/lib/fix-card";
-import { MIN_PRACTICE, goalTaskOf, isGoalTaskKey, practiceMinutesOf, practiceNow } from "@/lib/goal-day";
+import { MIN_PRACTICE, goalTaskOf, isGoalTaskKey, practiceNow } from "@/lib/goal-day";
 import { goalHref, type MainGoal, type MainGoalView } from "@/lib/goal-view";
-import { fewerWords, goalTodayWords, mainPracticeOf, payLine, placeWords, practiceLine, practisedShare, practisedWords, type PassedWords } from "@/lib/goal-words";
+import { fewerWords, mainPracticeOf, payLine, placeWords, practiceLine, practisedShare, practisedWords, tryBeforeLine, type PassedWords } from "@/lib/goal-words";
+import { endGoalOf } from "@/lib/goal-end";
 import type { OwnGoalInput } from "@/app/actions/goals";
 import { OWN_KEY, OWN_START } from "@/components/goals/OwnGoalForm";
 import { readTyped, writeTyped } from "@/components/goals/useTyped";
@@ -88,9 +89,10 @@ import { NowAll, type AllRow, type AllSection } from "./NowAll";
 import { LEARN_TITLE, NowBox } from "./NowBox";
 import { FIND_START, NOTHING_HELD, NO_DRAFT, asksForPeople, closed as closedBox, gaveBack, heldHere, isBareStart, isOwn, landed, openedWith, unsent, type Draft, type Held } from "./now-draft";
 import { NowEnd, type EndQuote } from "./NowEnd";
-import { CardsDone, Welcome } from "./NowRewards";
+import { LeftOver, LighterDay } from "./NowLighter";
+import { CardsDone, EndFind, Welcome } from "./NowRewards";
 import { saveGoal, type Logged, type Saved, type SavedLink } from "./now-saves";
-import { Offer, Waits } from "./pieces";
+import { ChestLine, Offer, Waits } from "./pieces";
 import {
   AWAY_DAYS,
   HARD_CHECK,
@@ -104,6 +106,7 @@ import {
   broughtBack,
   cardRoomOf,
   cardsDoneLine,
+  chestLineOf,
   chestReady,
   closesThree,
   currentOf,
@@ -113,6 +116,7 @@ import {
   endOfferOf,
   frontOf,
   isHardDay,
+  goalAheadOf,
   goalFront,
   goalOfferOf,
   itemsOf,
@@ -121,6 +125,7 @@ import {
   leftOf,
   listBack,
   listName,
+  minutesOf,
   noUndo,
   notYetDay,
   parsePut,
@@ -129,6 +134,7 @@ import {
   putOff,
   putText,
   queueOf,
+  rowsOf,
   sealLines,
   shareOf,
   skipped,
@@ -138,6 +144,7 @@ import {
   threeLead,
   threeLeft,
   threeName,
+  threeNow,
   threeWay,
   tomorrowLine,
   tomorrowSaid,
@@ -145,7 +152,6 @@ import {
   undoOf,
   untilItsTime,
   weekOverOf,
-  weekdayName,
   welcomeDays,
   whenAsked,
   withUndo,
@@ -156,6 +162,7 @@ import {
   type ThreeWay,
   type Undoable,
 } from "./now-model";
+import { LEFT_ID, LIGHT, LIGHT_ASKS, LIGHT_NO, canLighten, droppedLine, isLight, leftDaysOf, leftPlanOf, leftSaid, leftoversOf, lightAsks, lightMay, lightUnasked, lighterBack, lighterOf, lighterSaid, smallPractice, type LeftPicks } from "./now-lighter";
 import { useNowCards, type NowCardsView } from "./use-now-cards";
 import { useNowTasks, type NowTasks } from "./use-now-tasks";
 
@@ -175,13 +182,19 @@ export interface NowData {
   trim: string | null;
   /** What the chest can hold to keep, what today's did, a pick that waits and what was won today; null when it could not be read. */
   collect: CollectView | null;
-  points: PointsView;
-  perkOffer: PerkOffer[];
-  emblemOffer: EmblemOffer[];
+  /** A perk to pick, and a gift of the level's: both are picked on You. */
+  perkWaits: boolean;
+  emblemWaits: boolean;
+  /** Something to pick came since You was last opened (picks-seen.ts): what it is, for the dot on See all; null for none. */
+  picksNew: string | null;
   /** What last week's kept areas paid, only on the day it is judged. */
   lastWeekMp: number | null;
   /** A hard stretch, its contacts hidden or not (mind.ts low.holds), or a check-up today that says the day is hard: no medal is named, nothing pays or chimes, and nothing is offered. */
   heavy: boolean;
+  /** A check-up today says the day is hard, wherever it was made: a lighter day is asked about. */
+  hardToday?: boolean;
+  /** One-offs dropped in the last days (sort-day-server loadDropped): "See all" can bring them back. */
+  dropped?: DroppedTask[];
   /** The check-up that marked the day hard is gone (deleted on the Mind page) or was changed: its mark goes too. */
   unmark: boolean;
   /** "Yesterday: low and tired. Today: calm." (now-model sinceLine) */
@@ -236,7 +249,6 @@ const pickId = (c: Pick<ChoiceShow, "day">) => `pick:${c.day}`;
 const doneBox = (): DOMRect | null => document.querySelector(".nw-acts .nw-act.yes")?.getBoundingClientRect() ?? null;
 
 type ChestUp = { of: "today" | "yesterday"; view: ChestView };
-type Choice = { level: number } & ({ kind: "emblem"; offers: EmblemOffer[] } | { kind: "perk"; offers: PerkOffer[] });
 
 const noSubscribe = () => () => undefined;
 const useMounted = () => useSyncExternalStore(noSubscribe, () => true, () => false);
@@ -267,6 +279,14 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     const missed = welcomeDays(data.days, putAtRead);
     return missed && { missed, total: data.days!.total, away: data.days!.awayToday, set: false, busy: false };
   });
+  /** A lighter day is asked about: a hard check-up did, or "See all" was tapped. */
+  const [askLight, setAskLight] = useState<"check" | "hand" | null>(() => ((data.hardToday && lightMay(putAtRead)) || lightAsks(putAtRead) ? "check" : null));
+  /** What was left over is being sorted: after so many days away, or by hand (null), with what each is set to so far. */
+  const [daysAtRead] = useState(data.heavy ? null : data.days);
+  const [leftUp, setLeftUp] = useState<{ days: number | null; picks: LeftPicks } | null>(() => {
+    const days = leftDaysOf(daysAtRead, putAtRead);
+    return days === null ? null : { days, picks: {} };
+  });
   const [chestUp, setChestUp] = useState<ChestUp | null>(() =>
     data.heavy || isHardDay(putAtRead) ? null : data.chest?.yesterday && !putAtRead.skip.includes("chest-y") ? { of: "yesterday", view: data.chest } : chestReady(data.chest) && !putAtRead.skip.includes("chest") ? { of: "today", view: data.chest! } : null
   );
@@ -292,8 +312,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const goalFeltLow = useRef(false);
   /** Everything put off was sent to tomorrow: the day is closed, and nothing new is started on it. */
   const [closed, setClosed] = useState(false);
-  /** A test's tick, on screen until Next: `words` null while it is being saved. */
-  const [passed, setPassed] = useState<{ id: string; words: PassedWords | null } | null>(null);
+  /** A test passed, or tried and not passed yet, on screen until Next: `words` null while it is being saved. */
+  const [passed, setPassed] = useState<{ id: string; words: PassedWords | null; /** Tried, and not passed yet: nothing bigger plays over it. */ tried?: true } | null>(null);
+  /** The tests tried on this screen, by the tap: one that pays nothing leaves no row, and is still something done. */
+  const [tries, setTries] = useState<string[]>([]);
   const [figure, setFigure] = useState(() => (data.weight.startKg === null ? "" : fromKg(data.weight.startKg, data.weight.unit).toFixed(1)));
   const [said, setSaid] = useState("");
   /** Where the line on screen leads, while it is that line. */
@@ -310,7 +332,6 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     keeper.here(true);
     return () => keeper.here(false);
   }, [keeper]);
-  const [choice, setChoice] = useState<Choice | null>(null);
   /** A rare chest's two, one of them to be picked: on screen until it is, or until it is kept for later. */
   const [two, setTwo] = useState<ChoiceShow | null>(null);
   /** The same, held by the chest that is up: it comes after it. */
@@ -318,7 +339,6 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   /** A chest or a choice that is up when people to talk to are: it goes. The chest can still be opened from See all. */
   const clearPrizes = useCallback(() => {
     setChestUp(null);
-    setChoice(null);
     setTwo(null);
     setHeldTwo(null);
   }, []);
@@ -336,11 +356,14 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const checkedUp = (said: { valence: number; stress: number | null; life?: number | null }, answer: CheckAnswer | null) => {
     if (answer?.kind === "support") setEndQuote(null);
     if (answer?.kind === "support" || isHard(said)) markHard(HARD_CHECK);
+    // Kept with the day, so a reload still asks it.
+    if (isHard(said)) setPut((p) => (p.skip.includes(LIGHT_ASKS) ? p : skipped(p, LIGHT_ASKS)));
   };
   /** ...and taken back, it takes its mark with it. */
   const uncheckedUp = () => {
     setEndQuote(undefined);
-    setPut((p) => askedAgain(p, [HARD_CHECK]));
+    setAskLight((was) => (was === "check" ? null : was));
+    setPut((p) => lightUnasked(askedAgain(p, [HARD_CHECK])));
   };
   const [open, setOpen] = useState<"box" | "all" | "day" | null>(null);
   /** Every way out of the box, and safe with none open: what was put by is in it again. */
@@ -369,8 +392,9 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     awaited.current = passed?.id ?? null;
   }, [passed]);
   const onAnswered = useCallback((id: string, words: PassedWords | null, back: string | null) => {
+    if (!words) setTries((t) => t.filter((x) => x !== id));
     if (awaited.current !== id) return;
-    setPassed(words && { id, words });
+    setPassed((was) => words && { ...was, id, words });
     if (back) setFront(back);
   }, []);
   const tasks = useNowTasks({ data: boardData, work: data.work, workDone: data.workDone, clock, say, addUndo, serverNow, onAnswered });
@@ -414,11 +438,15 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
       setPut(now);
       if (isHardDay(now)) clearPrizes();
       if (now.skip.includes("welcome")) setWelcome(null);
+      if (lightAsks(now)) setAskLight((was) => was ?? "check");
+      else if (!lightMay(now)) setAskLight(null);
+      const days = leftDaysOf(daysAtRead, now);
+      setLeftUp((was) => (now.skip.includes(LEFT_ID) ? null : (was ?? (days === null ? null : { days, picks: {} }))));
       setChestUp((was) => (was && now.skip.includes(was.of === "yesterday" ? "chest-y" : "chest") ? null : was));
       hold((h) => h);
     }, 0);
     return () => window.clearTimeout(t);
-  }, [today, hold, unmarkFirst, clearPrizes]);
+  }, [today, hold, unmarkFirst, clearPrizes, daysAtRead]);
   // The same, read again while this page is open.
   const { unmark } = data;
   useEffect(() => {
@@ -474,10 +502,13 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
 
   // ── What it earns ──────────────────────────────────────────────────────
   // The total as it is on this screen: what the page has, the ticks it has not, and the cards saved since it was read.
-  const inFull = doneInFull([...board.must, ...board.todayRows, ...board.anytime]);
-  const [read, setRead] = useState({ data, paid: 0, inFull });
-  if (read.data !== data) setRead({ data, paid: cards.paid, inFull });
-  const fresh = read.data === data ? read : { paid: cards.paid, inFull };
+  const rows = useMemo(() => rowsOf(board), [board]);
+  const inFull = doneInFull(rows);
+  // The rows as this page was read: a tick still on its way when the page came is not one of them.
+  const was = useMemo(() => rowsOf(buildBoard(boardData, [], readMs)), [boardData, readMs]);
+  const [read, setRead] = useState({ data, paid: 0 });
+  if (read.data !== data) setRead({ data, paid: cards.paid });
+  const fresh = read.data === data ? read : { paid: cards.paid };
   const byCards = Math.min(cardRoomOf(data.level, boardData.ledger.today.lifeXp), Math.max(0, cards.paid - fresh.paid));
   const xp = Math.max(0, data.level.xp + (board.lifeXpToday - boardData.ledger.today.lifeXp) + byCards);
   const level = xp === data.level.xp ? data.level : levelOf(xp);
@@ -490,8 +521,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     holdQuiet(heavy);
     return () => holdQuiet(false);
   }, [heavy]);
-  const tasksDone = data.fullTasks === undefined ? inFull : Math.max(0, data.fullTasks + inFull - fresh.inFull);
-  const closesLast = (row: BoardRow, minimum: boolean) => !heavy && data.chest?.state === "locked" && closesThree(data.three, row, tasksDone, minimum, data.chest.need);
+  const tasksDone = data.fullTasks === undefined ? inFull : Math.max(0, data.fullTasks + inFull - doneInFull(was));
+  /** The day's three with what was tapped here. */
+  const live = useMemo(() => threeNow(data.three, was, rows, tasksDone), [data.three, was, rows, tasksDone]);
+  const closesLast = (row: BoardRow, minimum: boolean) => !heavy && data.chest?.state === "locked" && closesThree(live, row, tasksDone, minimum, data.chest.need);
 
   /** The day of a chest the app opened by itself, until it has been seen on this device, here or on Today. */
   const oldChest = data.chest?.yesterday?.day ?? null;
@@ -516,8 +549,18 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   // screen since then has been seen, and needs none over it.
   const [met, setMet] = useState<readonly string[]>([]);
   const dueKey = (i: NowItem | null) => (i?.kind === "work" && new Date(i.work.dueAt).getTime() <= clock + CLOCK_MS ? `${i.work.id}@${i.work.dueAt}` : null);
+  const asked = [...queue, ...waiting];
+  // A list that got short by itself asks nothing, now or later: both are judged once nothing is over them.
+  const lighter = lighterOf(asked, today, data.chest, data.three);
+  const lightUp = askLight !== null && canLighten(lighter);
+  const leftovers = leftoversOf(board, tasks.work, today);
+  const leftShown = leftUp !== null && leftovers.length >= LEFT_MIN && !(heavy && leftUp.days !== null);
+  if (welcome === null && stay === null && passed === null && reply === null) {
+    if (askLight !== null && !lightUp) setAskLight(null);
+    if (leftUp !== null && !leftShown) setLeftUp(null);
+  }
   // A quote or a passed test over it: it is up next, not up.
-  const covered = welcome !== null || passed !== null || reply !== null || cardsDone !== null || two !== null || chestUp !== null || choice !== null || stay !== null;
+  const covered = welcome !== null || passed !== null || reply !== null || lightUp || leftShown || cardsDone !== null || two !== null || chestUp !== null || stay !== null;
   const visible = covered ? null : current;
   const onScreen = dueKey(visible);
   if (onScreen !== null && !met.includes(onScreen)) setMet([...met, onScreen]);
@@ -550,7 +593,6 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     } else if (chestOver === null) setChestOver(itemUp);
   } else if (chestUp?.of === "today" && data.chest?.state === "locked") setChestUp(null);
 
-  const asked = [...queue, ...waiting];
   const left = leftOf(asked, cardsLeft);
   // What was reviewed before a reload counts too, so the bar never goes back.
   const [reviewedBefore] = useState(boardData.ledger.today.reviews);
@@ -568,8 +610,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const clearOver = () => {
     setReply(null);
     setPassed(null);
+    leaveShort();
     setCardsDone(null);
-    setChoice(null);
     setTwo(null);
     setHeldTwo(null);
     setStay(null);
@@ -622,9 +664,9 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
       setFront(brings);
     }
     if (why === null) setPassed((was) => (was?.id === what.id ? null : was));
+    if (why === null) setTries((t) => t.filter((x) => x !== what.id));
     if (why === null) setStay(null);
     // What it brought back is under these.
-    if (why === null) setChoice(null);
     if (why === null) setTwo(null);
     if (why === null) setCardsDone(null);
     if (why === null) setUndos((prev) => prev.filter((u) => u.id !== what.id));
@@ -642,6 +684,9 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     const clientId = checkId.current;
     setMoodDone(true);
     setReply("wait");
+    // Now, not once it is saved: Next may be tapped before that, and then nothing may come up over what is on screen.
+    const asks = lightMay(put) && cell.valence !== null && isHard({ valence: cell.valence, stress, life });
+    if (asks) setAskLight("check");
     say(SAVING_CHECK);
     const landed = reach(() => checkUp({ ...cell, stress, life, goal, trigger: "self", via: "today", clientId, ...(tookMs === null ? {} : { tookMs }) }, REFRESH)).then((res) => {
       // Next may have been tapped already: then nothing comes up over what is on screen.
@@ -653,6 +698,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         setLogged((l) => [...l, { id: clientId, name: "Check-up", what: cellWordsOf(cell.valence, cell.energy), href: "/train/mind", check: true }]);
         return res.value.id;
       }
+      if (asks) setAskLight(null);
       setMoodDone(false);
       setCurrentId("mood");
       say(res.error);
@@ -691,7 +737,9 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     goalFeltLow.current = false;
     if (!practice) return;
     setSmall(practice.id);
-    bring(practice.id);
+    // A lighter day is asked about first: that answer brings it up.
+    if (lightUp) setCurrentId(practice.id);
+    else bring(practice.id);
   }
   function saveWeight(value: number) {
     if (stale()) return;
@@ -808,6 +856,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     setPut((p) => stopped(p, queue));
     setReply(null);
     setPassed(null);
+    leaveShort();
     setStay(null);
     setCurrentId(null);
     setFront(null);
@@ -817,12 +866,14 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
       setToStage((n) => n + 1);
     }
   };
+  // On a lighter day the practice that stays is asked in its small form, after a reload too.
+  const smallId = small ?? (isLight(put) ? smallPractice(items) : null);
   const tick = (row: BoardRow, opts?: { mvv?: boolean }) => {
     if (stale() || stay) return;
     const last = closesLast(row, opts?.mvv === true);
     const { id } = tasks.tick(row, { ...opts, from: doneBox() });
     if (goalTaskOf(row.template.captureKey)?.kind === "t") setPassed({ id, words: null });
-    else if (current?.kind === "task" && current.row === row && motionLevel() === "full" && (last || mainPracticeOf(data.mainGoal, row.template.captureKey))) setStay({ id, item: current, small: small === current.id, mvv: opts?.mvv ?? false });
+    else if (current?.kind === "task" && current.row === row && motionLevel() === "full" && (last || mainPracticeOf(data.mainGoal, row.template.captureKey))) setStay({ id, item: current, small: smallId === current.id, mvv: opts?.mvv ?? false });
     if (last) setChestSoon(true);
     setPicked((p) => p.filter((x) => x !== taskId(row)));
   };
@@ -874,6 +925,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     setToStage((n) => n + 1);
     say("");
   };
+  /** Not past the day's end: that would ask for the new day's chest. */
+  const openTodays = () => {
+    if (!stale()) showChest("today");
+  };
   const waitingTwo = data.collect?.choice ?? null;
   const showTwo = (c: ChoiceShow) => {
     clearOver();
@@ -892,6 +947,12 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     setWelcome(null);
     say("");
   }
+  /** "Start", after days away: what they left over is sorted first. Not on a hard day; "See all" has it. */
+  function startAfter() {
+    const days = welcome?.missed.length ?? null;
+    startAgain();
+    if (days !== null && !heavy) setLeftUp({ days, picks: {} });
+  }
   async function setDaysAside() {
     if (!welcome || welcome.busy || stale()) return;
     setWelcome({ ...welcome, busy: true });
@@ -899,23 +960,11 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     setWelcome((was) => was && { ...was, busy: false, set: res.ok });
     if (!res.ok) say(res.error);
   }
-  // One at a time, and only from the finished screen: an emblem for the level, then a perk for its point.
-  const emblemLevel = Math.floor(data.level.level / 5) * 5;
-  const next: Choice | null =
-    data.emblemOffer.length > 0 && !put.skip.includes(`emblem:${emblemLevel}`)
-      ? { kind: "emblem", level: emblemLevel, offers: data.emblemOffer }
-      : data.perkOffer.length > 0 && !put.skip.includes(`perk:${data.points.total}`)
-        ? { kind: "perk", level: data.level.level, offers: data.perkOffer }
-        : null;
-  const leaveChoice = (kept: boolean) => {
-    if (kept && choice) setAside(choice.kind === "emblem" ? `emblem:${choice.level}` : `perk:${data.points.total}`);
-    setChoice(null);
-  };
 
   // ── Moments ────────────────────────────────────────────────────────────
   // While things are asked, a seal waits and nothing covers them. A passed test's own moment does play at once.
   const [seals, setSeals] = useState<readonly CelebrationEvent[]>([]);
-  const inRun = !atEnd && !resting && passed === null;
+  const inRun = !atEnd && !resting && (passed === null || passed.tried === true);
   useEffect(() => {
     if (!inRun) return;
     openRun("now");
@@ -953,10 +1002,13 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     return () => window.clearTimeout(t);
   }, [medal, monday, heavy]);
   /** A test tried and not passed: it comes back in a few days, and its practice stays. */
-  const notYet = (row: BoardRow, to: DayKey) => {
+  const notYet = (row: BoardRow) => {
     if (stale()) return;
-    const day = weekdayName(to, today);
-    tasks.move(row, to, day, `Not yet is fine. It comes back on ${day}`);
+    const id = tasks.tried(row);
+    if (id === null) return;
+    say("");
+    setPassed({ id, words: null, tried: true });
+    setTries((t) => [...t, id]);
   };
   /** What Done is about to bring, under it. */
   const doneLine = (row: BoardRow, minimum: boolean): string | null => {
@@ -994,6 +1046,98 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     setCurrentId(null);
     setClosed(true);
     say(tomorrowSaid(waiting, today));
+  }
+
+  // ── A lighter day, and what was left over ──────────────────────────────
+  /** Neither of the two is asked again by itself today. */
+  function leaveShort() {
+    if (askLight === "check") setAside(LIGHT_NO);
+    if (leftUp && leftUp.days !== null) setAside(LEFT_ID);
+    setAskLight(null);
+    setLeftUp(null);
+  }
+  const openShort = (what: "light" | "left") => {
+    clearOver();
+    if (what === "light") setAskLight("hand");
+    else setLeftUp({ days: null, picks: {} });
+    closeBox();
+    setToStage((n) => n + 1);
+    say("");
+  };
+  function keepList() {
+    setAside(LIGHT_NO);
+    setAskLight(null);
+    // The goal felt stuck, or far: its practice comes up now, and small.
+    if (small !== null) {
+      setPut((p) => askedAgain(p, [small]));
+      setCurrentId(small);
+    }
+  }
+  /** Each thing that goes takes the way "Tomorrow" sends it (now-model tomorrowWay), all of them in one write. */
+  function makeLighter() {
+    if (stale()) return;
+    const { rest } = lighter;
+    const rows = (way: ReturnType<typeof tomorrowWay>) => rest.flatMap((i) => (i.kind === "task" && tomorrowWay(i, today) === way ? [i.row] : []));
+    const was = { put, picked, by: askLight };
+    const did = skipped(afterTomorrow(put, rest, today), LIGHT);
+    const back = () => {
+      setPut((p) => lighterBack(was.put, did, p));
+      setPicked((p) => [...new Set([...was.picked, ...p])]);
+      setCurrentId(null);
+    };
+    const u = tasks.sort(
+      { moves: rows("move").map((row) => ({ row, to: addDays(today, 1) })), skips: rows("skip"), drops: [], work: rest.flatMap((i) => (i.kind === "work" && tomorrowWay(i, today) === "move" ? [i.work] : [])) },
+      {
+        what: "a lighter day",
+        undone: "Back to your full list",
+        until: serverNow() + ALL_DAY,
+        onLost: () => {
+          back();
+          setPut((p) => askedAgain(p, [LIGHT_NO]));
+          setAskLight(was.by);
+          setUndos((prev) => prev.filter((x) => x.id !== u.id));
+        },
+      }
+    );
+    addUndo({
+      ...u,
+      run: async () => {
+        const why = await u.run();
+        if (why === null) back();
+        return why;
+      },
+    });
+    const gone = new Set(rest.filter((i) => tomorrowWay(i, today) === "back").map((i) => i.id));
+    setPicked((p) => p.filter((x) => !gone.has(x)));
+    setPut((p) => skipped(afterTomorrow(p, rest, today), LIGHT));
+    setAskLight(null);
+    setCurrentId(null);
+    setFront(null);
+    say(lighterSaid(asked.length - lighter.rest.length));
+  }
+  function saveLeft() {
+    if (!leftUp || stale()) return;
+    const was = leftUp;
+    const plan = leftPlanOf(leftovers, was.picks, today);
+    setAside(LEFT_ID);
+    setLeftUp(null);
+    setCurrentId(null);
+    say(leftSaid(plan));
+    if (plan.moves.length + plan.drops.length + plan.work.length === 0) return;
+    const u = tasks.sort(
+      { moves: plan.moves, skips: [], drops: plan.drops, work: plan.work },
+      {
+        what: "what was left over",
+        undone: "All back where they were",
+        until: serverNow() + (plan.drops.length > 0 ? UNDO_WINDOW_MS : ALL_DAY),
+        onLost: () => {
+          setPut((p) => askedAgain(p, [LEFT_ID]));
+          setLeftUp(was);
+          setUndos((prev) => prev.filter((x) => x.id !== u.id));
+        },
+      }
+    );
+    addUndo(u);
   }
 
   // ── The box ────────────────────────────────────────────────────────────
@@ -1072,6 +1216,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
       setMoodDone(true);
       goalFeltLow.current = false;
       checkedUp({ valence: reading.valence, stress: null }, saved.answer ?? null);
+      if (lightMay(put) && isHard({ valence: reading.valence, stress: null })) setAskLight("check");
       if (saved.answer) {
         // Its answer takes the screen, as the check-up's does, and the focus with it.
         setReply(saved.answer);
@@ -1165,7 +1310,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const lookBack = weekReview !== null && awayUntil(put, "review") === null;
   const questionHref = question && `/add?draft=${encodeURIComponent(question.id)}`;
   const goalWay = goalOfferOf(data.mainGoal, data.unplanned);
-  const did = doneRows.length > 0 || reviewedToday > 0 || tasks.workKept.length > 0 || data.cards.today > 0 || (data.chest !== null && data.chest.state !== "locked") || logged.some((l) => !l.check);
+  const did = doneRows.length > 0 || reviewedToday > 0 || tasks.workKept.length > 0 || data.cards.today > 0 || (data.chest !== null && data.chest.state !== "locked") || logged.some((l) => !l.check) || data.days?.todayDone === true || tries.length > 0;
   const goalAway = awayUntil(put, "goal") !== null;
   // None set at all: asked once something is done, on any such day, until there is one. Before that the screen itself asks.
   const goalOffer = goalWay?.first && (!did || goalAway) ? null : goalWay;
@@ -1174,7 +1319,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     did,
     // Only what was typed today leaves the question up: its People stand where the words are.
     noGoal: goalAway || data.heavy || endQuote === null || put.skip.includes(HARD_CHECK),
-    putAway: closed || [...board.must, ...board.todayRows].some((r) => r.state === "skipped"),
+    putAway: closed || isLight(put) || [...board.must, ...board.todayRows].some((r) => r.state === "skipped"),
     goals: data.mainGoal,
     repeats: boardData.templates.some((t) => t.recurrence !== null && t.completedAt === null && !isGoalTaskKey(t.captureKey)),
     cards: data.cards.total,
@@ -1188,13 +1333,14 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     else if ("pick" in way) pick(way.pick);
     else if ("open" in way) ({ cards: moreCards, learn: openLearn, box: () => openBox() })[way.open]();
   };
-  const last = data.chest?.state === "locked" ? threeLeft(data.three, data.chest.need, tasksDone) : null;
+  const last = data.chest?.state === "locked" ? threeLeft(live, data.chest.need, tasksDone) : null;
   const lastWay = last && wayOf(last.quest);
   // A first place is offered once in a week: on the day it was, it stays.
   const placeAway = awayUntil(put, "place");
   const place = data.visited === false && data.mainGoal?.any === true && (placeAway === null || placeAway === addDays(today, AWAY_DAYS));
-  const offer = endOfferOf({ failed: data.cardsFailed, cardsMore, open: staying.length, hard: heavy, review: lookBack, goal: goalOffer !== null, question: question !== null, three: lastWay !== null, learn: data.cards.today === 0, spare: place || spare !== null });
-  // Two things at most: the chest of a day well done, then a choice its level brought, then this. Beside a start only the
+  // On a lighter day nothing more is asked for: no extra card, no extra task.
+  const offer = endOfferOf({ failed: data.cardsFailed, cardsMore, open: staying.length, hard: heavy, review: lookBack, goal: goalOffer !== null, question: question !== null, three: lastWay !== null, learn: !isLight(put) && data.cards.today === 0, spare: !isLight(put) && (place || spare !== null) });
+  // Two things at most: the chest of a day well done, then this. Beside a start only the
   // week to look back at, and not under the question for a goal.
   const endOffer = !begin ? offer : lookBack && !heavy && !starts.includes("goal") ? "review" : null;
   const notNow = (what: "goal" | "review") => {
@@ -1216,28 +1362,15 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   // On a hard day they are under "See all" alone.
   const oldName = oldChest === null ? undefined : chestDayWords(oldChest, today);
   const oldOffer = !oldSeen && !heavy && oldName && <Offer lead="It waited for you" name={`Open ${oldName.replace(/^Y/, "y")}`} onClick={() => armed(() => showChest("yesterday"))} />;
-  const chestOffer = chestReady(data.chest) && !heavy && <Offer lead="You did enough for it" name="Open today's chest" onClick={() => armed(() => showChest("today"))} />;
-  const choiceOffer = next && !begin && !heavy && (
-    <Offer
-      lead={next.kind === "emblem" ? `Level ${next.level} gives you one` : `${data.points.left} ${data.points.left === 1 ? "point" : "points"} to spend`}
-      name={pickTitle(next.kind)}
-      onClick={() =>
-        armed(() => {
-          setChoice(next);
-          say("");
-        })
-      }
-    />
-  );
+  const chestOffer = chestReady(data.chest) && !heavy && <Offer lead="You did enough for it" name="Open today's chest" onClick={() => armed(openTodays)} />;
   // A pick that waits, once today's own chest is open: never the two of them together.
-  const twoOffer = waitingTwo && !begin && !heavy && !chestReady(data.chest) && !put.skip.includes(pickId(waitingTwo)) && <Offer lead="From a rare chest" name={PICK_FIND_TITLE} onClick={() => armed(() => showTwo(waitingTwo))} />;
+  const twoOffer = waitingTwo && !begin && !heavy && !chestReady(data.chest) && !put.skip.includes(pickId(waitingTwo)) && <Offer lead="From your chest" name={PICK_FIND_TITLE} onClick={() => armed(() => showTwo(waitingTwo))} />;
   const at = (id: string, offer: ReactNode) => (offer ? [<Fragment key={id}>{offer}</Fragment>] : []);
   const offers: ReactNode[] = [
     ...at("failed", data.cardsFailed && <Offer lead="Check the connection" name={loading ? "Loading" : "Try again"} onClick={refresh} />),
-    ...at("more", cardsMore > 0 && !heavy && <Offer lead={`${many(cardsMore, "more card")} to review`} name={loading ? "Loading" : "Keep going"} onClick={() => armed(moreCards)} />),
+    ...at("more", cardsMore > 0 && !heavy && !isLight(put) && <Offer lead={`${many(cardsMore, "more card")} to review`} name={loading ? "Loading" : "Keep going"} onClick={() => armed(moreCards)} />),
     ...at("chest-y", oldOffer),
     ...at("chest", chestOffer),
-    ...at("choice", choiceOffer),
     ...at("pick", twoOffer),
     ...at("goal", endOffer === "goal" && goalOffer && <Offer lead={goalOffer.lead} name={goalOffer.name} href={goalOffer.href} armed={armed} onAway={goalOffer.first && (() => armed(() => notNow("goal")))} />),
     ...at("question", endOffer === "question" && question && questionHref && <Offer lead={`You ${question.asks ? "asked" : "wrote"} this ${whenAsked(question.day, today)}`} name={question.text} href={questionHref} armed={armed} />),
@@ -1254,17 +1387,21 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     return () => window.clearTimeout(t);
   }, [placeUp, today]);
   const cardsRow: AllRow[] = cardsMore > 0 ? [{ id: "more", name: `${many(cardsMore, "more card")} to review`, sub: spanOf(cardsMore / 3), go: moreCards }] : [];
+  // A perk and a gift are picked on You: one quiet line here, and a dot on See all until You was opened. On a hard day neither.
+  const picksUp = useSyncExternalStore(noSubscribe, () => data.picksNew !== null && picksNew(data.picksNew, readPicks()), () => data.picksNew !== null);
+  const picksDot = picksUp && !heavy;
+  const picksWords = heavy ? null : data.perkWaits && data.emblemWaits ? "A perk and a gift to pick" : data.perkWaits ? "1 perk to pick" : data.emblemWaits ? "A gift to pick" : null;
   const sections: AllSection[] = [
     {
       title: "Two of these open the chest",
       rows: [
-        ...data.three.map(({ quest, done, slot }): AllRow => {
+        ...live.map(({ quest, done, slot }): AllRow => {
           const way = done ? null : wayOf(quest);
           return { id: `three:${slot}`, name: threeName(quest), sub: questLabelOf(quest), check: done, ...(way && ("href" in way ? way : { go: () => goWay(way) })) };
         }),
         ...(!oldSeen && oldName ? [{ id: "chest-y", name: oldName, sub: "Ready to open", go: () => showChest("yesterday") }] : []),
-        ...(data.three.length > 0 && chestReady(data.chest) ? [{ id: "chest", name: "Today's chest", sub: "Ready to open", go: () => showChest("today") }] : []),
-        ...(waitingTwo ? [{ id: "pick", name: PICK_FIND_TITLE, sub: "From a rare chest", go: () => showTwo(waitingTwo) }] : []),
+        ...(data.three.length > 0 && chestReady(data.chest) ? [{ id: "chest", name: "Today's chest", sub: "Ready to open", go: openTodays }] : []),
+        ...(waitingTwo ? [{ id: "pick", name: PICK_FIND_TITLE, sub: "From your chest", go: () => showTwo(waitingTwo) }] : []),
       ],
     },
     {
@@ -1280,6 +1417,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         })),
         ...cardsRow,
         ...(queue.length > 0 ? [{ id: "stop", name: "Stop for today", sub: "Puts off everything still to do", go: stopForToday }] : []),
+        ...(canLighten(lighter) ? [{ id: "light", name: "A lighter day", sub: "Keeps what fits today, the rest waits", go: () => openShort("light") }] : []),
+        ...(leftovers.length >= LEFT_MIN ? [{ id: "left", name: `${many(leftovers.length, "thing")} left over`, sub: "Keep, move or drop", go: () => openShort("left") }] : []),
       ],
     },
     { title: "Still open from yesterday", rows: yesterday.map((r) => ({ id: r.key, name: r.template.title, sub: "Did you do it?", tone: "late" as const, go: () => pick(r) })) },
@@ -1316,6 +1455,23 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
           : {}),
       })),
     },
+    {
+      title: "Dropped",
+      rows: (data.dropped ?? []).map((d) => ({
+        id: `dropped:${d.id}`,
+        name: d.title,
+        sub: droppedLine(d.day, today),
+        act: {
+          name: "Bring back",
+          say: `Bring ${d.title} back`,
+          go: () => {
+            if (stale()) return;
+            closeBox();
+            tasks.bringBack(d.id, d.title);
+          },
+        },
+      })),
+    },
     { title: "Anytime", rows: anytime.slice(0, 12).map((r) => ({ id: r.key, name: r.template.title, sub: spanOf(r.estMinutes), go: () => pick(r) })) },
     {
       title: "Look up",
@@ -1328,7 +1484,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         { id: "quotes", name: "Quotes", sub: "Kept, your own and all of them", href: "/train/mind/quotes" },
         { id: "places", name: "Places", sub: "Where you've been", href: "/places" },
         ...(data.collect && data.collect.objects > 0 ? [{ id: "collection", name: "Collection", sub: collectionWords(data.collect), href: COLLECTION_PATH }] : []),
-        { id: "you", name: "You", sub: "Level, skills and settings", href: "/you" },
+        { id: "you", name: "You", sub: picksWords ?? "Level, skills and settings", href: "/you" },
       ],
     },
     { title: "Done today", rows: log.map((l) => ({ ...l, id: `d:${l.id}` })) },
@@ -1336,7 +1492,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
 
   // ── Focus, and the double tap ──────────────────────────────────────────
   // In the order they are drawn: what is over the list, then the thing itself.
-  const shownKey = welcome ? `welcome:${welcome.set}` : stay ? stay.item.id : passed !== null ? (passed.words ? "passed" : "passed:wait") : reply !== null ? (reply === "wait" ? "reply:wait" : "reply") : cardsDone ? "cards:done" : two ? pickId(two) : chestUp ? `chest:${chestUp.of}` : choice ? `choice:${choice.kind}` : current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : resting ? "waiting" : "end";
+  const shownKey = welcome ? `welcome:${welcome.set}` : stay ? stay.item.id : passed !== null ? (passed.words ? "passed" : "passed:wait") : reply !== null ? (reply === "wait" ? "reply:wait" : "reply") : lightUp ? "light" : leftShown ? "left" : cardsDone ? "cards:done" : two ? pickId(two) : chestUp ? `chest:${chestUp.of}` : current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : resting ? "waiting" : "end";
   const stage = useRef<HTMLDivElement | null>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -1361,7 +1517,15 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   }, [toStage, open]);
   const lineLeft = left.n > 0 ? leftLine(left) : progress.done > 0 && !begin ? "All done" : "Nothing due";
   const main = data.mainGoal?.main ?? null;
-  const goalToday = main && goalTodayWords(main);
+  const endGoal = main && endGoalOf(main, { ahead: goalAheadOf([...rows, ...board.yesterdayRows], boardData.instances, data.mainGoal, today), hard: heavy, today });
+  // How near the chest is. Not on a hard day, nor before there is anything to do.
+  // What a lighter day put away is not named as next.
+  const reachable = (q: QuestView["quest"]) => {
+    const way = wayOf(q);
+    return way !== null && (!isLight(put) || "bring" in way);
+  };
+  const onTask = visible?.kind === "task" ? visible : null;
+  const chestLine = heavy || begin || welcome !== null || lightUp || leftShown ? null : chestLineOf({ three: live, chest: data.chest, tasksDone, row: onTask && onTask.row, minimum: onTask !== null && smallId === onTask.id, cards: visible?.kind === "cards", can: reachable });
   const nextDay = [cards_(data.cards.tomorrow), tasks_(coming.filter((c) => c.day === tomorrow).length)].filter(Boolean).join(" and ");
 
   const tomorrowWords = resting ? tomorrowLine(waiting, today) : "";
@@ -1395,17 +1559,23 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
                 </button>
               )}
             </p>
+            {/* With the chest itself up, or the pick it held, there is no way out of it up here; with nothing up, the offer below opens it. */}
+            {chestLine && <ChestLine line={chestLine} still={chestUp !== null || two !== null || (visible === null && !covered)} onOpen={() => armed(openTodays)} kept={data.collect?.lastFind ? COLLECTION_PATH : null} armed={armed} />}
           </header>
         )}
 
         {welcome ? (
-          <Welcome stage={stage} total={welcome.total} level={data.level.level || null} set={welcome.set} busy={welcome.busy} onAway={welcome.away ? null : () => armed(() => void setDaysAside())} onStart={() => armed(startAgain)} />
+          <Welcome stage={stage} total={welcome.total} level={data.level.level || null} set={welcome.set} busy={welcome.busy} onAway={welcome.away ? null : () => armed(() => void setDaysAside())} onStart={() => armed(startAfter)} />
         ) : stay ? (
           <Task key={stay.item.id} {...frame} item={stay.item} tasks={tasks} mainGoal={data.mainGoal} small={stay.small} done={stay.mvv ? "small" : "all"} yesLine={null} onDone={() => setStay(null)} today={today} />
         ) : passed !== null ? (
-          <Passed {...frame} words={passed.words} onNext={() => armed(() => setPassed(null))} />
+          <Passed {...frame} words={passed.words} quiet={heavy} onNext={() => armed(() => setPassed(null))} />
         ) : reply !== null ? (
           <Reply {...frame} reply={reply} onNext={(quote) => armed(() => afterReply(quote))} say={say} />
+        ) : lightUp ? (
+          <LighterDay stage={stage} plan={lighter} today={today} onKeep={() => armed(keepList)} onLighter={() => armed(makeLighter)} />
+        ) : leftShown ? (
+          <LeftOver stage={stage} things={leftovers} picks={leftUp.picks} days={leftUp.days} today={today} onPick={(picks) => setLeftUp({ ...leftUp, picks })} onLater={() => armed(leaveShort)} onSave={() => armed(saveLeft)} />
         ) : cardsDone !== null ? (
           <CardsDone stage={stage} right={cardsDone.right} of={cardsDone.of} onNext={() => armed(() => setCardsDone(null))} />
         ) : two !== null ? (
@@ -1445,20 +1615,6 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
             onNext={() => armed(leaveChest)}
             onLater={() => armed(leaveChest)}
           />
-        ) : choice !== null ? (
-          <PickStage
-            {...(choice.kind === "emblem" ? { kind: "emblem", offers: choice.offers } : { kind: "perk", offers: choice.offers })}
-            level={choice.level}
-            stage={stage}
-            onPick={async (code) => {
-              const res = await (choice.kind === "emblem" ? reach(() => pickFreeEmblem(code, REFRESH)) : reach(() => learnPerk(code, REFRESH)));
-              // For good: Undo must not reach past it.
-              if (res.ok) addUndo(noUndo(`pick:${code}`));
-              return res;
-            }}
-            onKeep={() => leaveChoice(true)}
-            onDone={() => leaveChoice(false)}
-          />
         ) : (
           <>
             {current?.kind === "mood" && <Mood key="mood" {...frame} cell={cell} onCell={setCell} told={told} onTold={setTold} goal={data.mood.goal} onSave={saveMood} onSkip={() => armed(() => skip(current))} armed={armed} />}
@@ -1478,7 +1634,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
               <Card key={shownKey} {...frame} cards={cards} today={today} answer={typed?.of === shownKey ? typed.text : null} onAnswer={(text) => setTyped({ of: shownKey, text })} onShow={clearCardLine} onRate={rate} onPick={pickOption} onNext={nextCard} onLater={() => armed(() => later(current))} armed={armed} onTyping={setTyping} sheetOpen={open !== null} />
             )}
             {(current?.kind === "task" || current?.kind === "ideas") && (
-              <Task key={current.id} {...frame} item={current} tasks={tasks} mainGoal={data.mainGoal} small={small === current.id} yesLine={doneLine(current.row, small === current.id)} onDone={(opts) => armed(() => tick(current.row, opts))} onStep={(id, on) => !stale() && tasks.step(current.row, id, on)} onLater={() => armed(() => later(current))} onDay={() => setOpen("day")} onNotYet={(to) => armed(() => notYet(current.row, to))} onSkip={() => armed(() => !stale() && tasks.skip(current.row))} onBox={() => openBox()} today={today} />
+              <Task key={current.id} {...frame} item={current} tasks={tasks} mainGoal={data.mainGoal} small={smallId === current.id} yesLine={doneLine(current.row, smallId === current.id)} onDone={(opts) => armed(() => tick(current.row, opts))} onStep={(id, on) => !stale() && tasks.step(current.row, id, on)} onLater={() => armed(() => later(current))} onDay={() => setOpen("day")} trying={!heavy} onNotYet={() => armed(() => notYet(current.row))} onSkip={() => armed(() => !stale() && tasks.skip(current.row))} onBox={() => openBox()} today={today} />
             )}
             {current?.kind === "work" && (
               <Item key={current.id} {...frame} note={current.note} tone={current.tone} title={current.title} extra={<TextButton onClick={() => setOpen("day")}>Another day</TextButton>}>
@@ -1539,7 +1695,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
                 staying={staying}
                 onPick={bring}
                 log={log}
-                goal={main && goalToday ? { id: main.id, line: goalToday } : null}
+                goal={endGoal}
+                quiet={heavy}
+                // Ready has its offer below, and what an opened one held is on this screen. The offer names what is next.
+                chest={finished && chestLine?.state === "locked" && <ChestLine line={{ ...chestLine, next: null }} still />}
                 nextDay={nextDay}
               >
                 {offers.slice(0, OFFERS_SHOWN)}
@@ -1570,6 +1729,12 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
           </button>
           <button type="button" className="nw-text nw-see" aria-haspopup="dialog" onClick={() => setOpen("all")}>
             See all
+            {picksDot && (
+              <>
+                <span className="sr-only">, something to pick on You</span>
+                <i aria-hidden="true" />
+              </>
+            )}
           </button>
         </nav>
       </section>
@@ -1847,8 +2012,12 @@ const NextButton = ({ onNext }: { onNext: () => void }) => (
   </button>
 );
 
-/** A test passed: what is done and what comes next. Nothing is claimed before the save has landed. Its moment plays over it, and the focus comes back here. */
-function Passed({ words, onNext, ...frame }: FrameProps & { words: PassedWords | null; onNext: () => void }) {
+/**
+ * A test passed: what is done, the object it gave and what comes next; or one that was tried and comes back. Nothing is claimed
+ * before the save has landed. Its moment plays over it, and the focus comes back here. `quiet`: a hard day, so no object and no
+ * pay for a try.
+ */
+function Passed({ words, quiet, onNext, ...frame }: FrameProps & { words: PassedWords | null; quiet: boolean; onNext: () => void }) {
   return (
     <Item
       {...frame}
@@ -1860,6 +2029,8 @@ function Passed({ words, onNext, ...frame }: FrameProps & { words: PassedWords |
         words && (
           <>
             {payLine(words.pay) && <p className={words.pay?.early ? "nw-sub" : "nw-earned"}>{payLine(words.pay)}</p>}
+            {words.earned && !quiet && <p className="nw-earned">{words.earned}</p>}
+            {words.pay?.find && !quiet && <EndFind show={words.pay.find} quoted />}
             {words.lines.map((l) => (
               <p key={l} className="nw-sub">
                 {l}
@@ -2034,9 +2205,6 @@ function Yesterday({ item, rows, onTick, onLater, onAll, ...frame }: FrameProps 
   );
 }
 
-/** What one full tick of a practice counts as. */
-const minutesOf = (row: BoardRow): number => practiceMinutesOf({ status: "DONE", minutes: null, estMinutes: row.template.estMinutes });
-
 /** How far the main goal is, under its practice: the goal, the hours so far, and what this adds. `done`: it has been added. */
 function HowFar({ g, adds, done, title }: { g: MainGoal; adds: number; done: boolean; title: string }) {
   const under = g.practised < g.needed;
@@ -2064,6 +2232,7 @@ function Task({
   small,
   done: after,
   yesLine,
+  trying = false,
   onDone,
   onStep = nothing,
   onLater = nothing,
@@ -2083,12 +2252,14 @@ function Task({
   done?: "all" | "small";
   /** Under Done: what it is about to bring. */
   yesLine: string | null;
+  /** What a try pays may be said: not on a hard day. */
+  trying?: boolean;
   onDone: (opts?: { mvv?: boolean }) => void;
   onStep?: (id: string, on: boolean) => void;
   onLater?: () => void;
   onDay?: () => void;
-  /** A test tried and not passed: the day it comes back. */
-  onNotYet?: (to: DayKey) => void;
+  /** A test tried and not passed: it comes back in a few days. */
+  onNotYet?: () => void;
   onSkip?: () => void;
   onBox?: () => void;
   today: string;
@@ -2114,6 +2285,7 @@ function Task({
   const retry = back !== null && moveBlockOf(t, back, today) === null ? back : null;
   const note = goal && t.note ? practiceNow(t.note, t.startDay, today, { days: t.practiceDays, recurrence: t.recurrence }) : t.note;
   const far = mainPracticeOf(mainGoal, t.captureKey);
+  const tryLine = trying && retry !== null && mainGoal?.main?.id === goal?.goalId ? tryBeforeLine(mainGoal?.main?.tryXp) : null;
   const minimum = t.mvv && row.lane !== "yesterday" && !elsewhere && !partDone(row);
   const openGoal = goal && goal.kind !== "n" && (
     <Link className="nw-text" href={goalHref(goal.goalId)} prefetch={false}>
@@ -2149,6 +2321,7 @@ function Task({
         <>
           {note && <p className="nw-sub">{note}</p>}
           {far && <HowFar g={far} adds={after === "small" ? MIN_PRACTICE : minutesOf(row)} done={after !== undefined} title={item.title} />}
+          {tryLine && <p className="nw-sub">{tryLine}</p>}
           {elsewhere && <p className="nw-sub">{elsewhere}</p>}
           {steps && <Ticks items={steps.map((s) => ({ id: s.id, title: s.title, done: done.has(s.id) }))} onTick={onStep} />}
         </>
@@ -2173,7 +2346,7 @@ function Task({
           </Link>
         </div>
       ) : (
-        <Pair no={retry !== null ? "Not yet" : "Later"} yes={goal?.kind === "t" ? "I passed" : "Done"} onNo={retry !== null ? () => onNotYet(retry) : onLater} onYes={() => onDone()} yesLine={after ? null : yesLine} done={after !== undefined} />
+        <Pair no={retry !== null ? "Not yet" : "Later"} yes={goal?.kind === "t" ? "I passed" : "Done"} onNo={retry !== null ? onNotYet : onLater} onYes={() => onDone()} yesLine={after ? null : yesLine} done={after !== undefined} />
       )}
     </Item>
   );

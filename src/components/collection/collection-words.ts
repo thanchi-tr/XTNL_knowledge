@@ -9,6 +9,7 @@
  *   foundWords(piece)         "Found 12 January 2027", "Won 3 March 2027"
  *   pieceSays(piece, shelf)   the cell for a screen reader
  *   boostWords(boost)         the boost that waits
+ *   wishLine(wish)            under "Next object from": when it counts, or when the next pick is
  */
 import type { CollectionView, Finish, PieceView, ShelfView, TopicId } from "@/lib/collection-types";
 import { sharePct } from "@/lib/goal-words";
@@ -28,6 +29,14 @@ export function countsOf(view: Pick<CollectionView, "shelves">): { objects: numb
 export const collectionWords = (c: { objects: number; topics: number }): string => `${many(c.objects, "object")} on ${many(c.topics, "shelf", "shelves")}`;
 export const countWords = (s: Pick<ShelfView, "have" | "pieces" | "full">): string => (s.full ? "Full" : `${s.have} of ${s.pieces.length}`);
 
+/** A pick never counts for a chest of the day it is made. */
+export const WISH_AFTER = "It counts from tomorrow's chest.";
+export function wishLine(wish: NonNullable<CollectionView["wish"]>): string | null {
+  if (wish.came) return `A chest held an object from ${wish.came.name}, as you picked. Pick again on Monday.`;
+  if (wish.topics.length < 2) return "Once two shelves have something done, you pick where your next object comes from.";
+  return wish.topic && wish.tomorrow ? WISH_AFTER : null;
+}
+
 export const FINISHES: readonly Finish[] = [1, 2, 3];
 export const FINISH_WORD: Readonly<Record<Finish, string>> = { 1: "Rare wood", 2: "Polished stone", 3: "Solid gold" };
 
@@ -42,13 +51,13 @@ const ALSO: Partial<Record<TopicId, string>> = { places: " A new place counts th
 export const deedWords = (topic: TopicId): string => `A task counts one for each 20 minutes, up to four. Ten minutes of practice or five cards count one.${ALSO[topic] ?? ""}`;
 
 export function pieceHow(p: Pick<PieceView, "how" | "at">, s: Pick<ShelfView, "id" | "name" | "deeds">, partial: boolean): string[] {
-  if (p.how === "chest" || p.at === null) return [`In a chest, most likely after a day with ${s.name} in it.`];
+  if (p.how === "chest" || p.at === null) return [`In a chest, most likely after a day with ${s.name} in it, or for a step of a goal ${s.id === "path" ? "on your own path" : `in ${s.name}`}.`];
   return [`At ${many(p.at, "thing")} done in ${s.name}.${partial ? "" : ` Now ${s.deeds}.`}`, deedWords(s.id)];
 }
 export const foundWords = (p: Pick<PieceView, "how" | "day">): string | null => (p.day === null ? null : `${p.how === "chest" ? "Found" : "Won"} ${dateWords(p.day)}`);
 
 export function pieceSays(p: PieceView, s: Pick<ShelfView, "name">): string {
-  if (!p.have) return `${p.name}, from ${s.name}. Not here yet. ${p.how === "chest" ? "Comes from a chest" : "Won by doing"}.`;
+  if (!p.have) return `${p.name}, from ${s.name}. Not here yet. ${p.how === "chest" ? "Comes from a chest, or for a step of a goal" : "Won by doing"}.`;
   return [`${p.name}, from ${s.name}`, p.finish ? FINISH_WORD[p.finish] : null, foundWords(p) ?? "Found"].filter(Boolean).join(". ") + ".";
 }
 

@@ -605,7 +605,7 @@ export function SplitIdea({ fields, vocabulary, noteText = "", draftId, keptId, 
               {fields.length === 0
                 ? "Your first cards go to a field called General. You can sort them later."
                 : focus
-                  ? `Today's focus, ${focus.fieldName}, pays ×${formatNumber(focus.multiplier, 2)}.`
+                  ? `Today's focus, ${focus.fieldName}, pays ×${formatNumber(focus.multiplier, 2)} review points.`
                   : "The cards of one idea stay together in one Topic."}
             </p>
           </div>

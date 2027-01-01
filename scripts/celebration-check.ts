@@ -193,7 +193,7 @@ for (const k of MOMENTUM_T1_KINDS) check(`coverage: momentum's T1 ${k} has a det
   check("merge: a field level folds its domain (claim + What-moved row)", field.claims.includes("domain:d-prob:7") && field.what[0]?.label === "Probability topic");
   const char = byName.get("character-level")!.drafts[0];
   check("merge: a fifth level folds field and domain", char.kind === "character-level" && char.tier === 2 && char.claims.includes("field:f-phil:5") && char.claims.includes("domain:d-eth:4"));
-  check("level 5: its sky, its free emblem and the next title", char.facts.title === "Level 5" && (char.facts.lines ?? []).join(" ") === "New sky: Datastream. A free emblem to pick. Student at level 6: 1 level to go.", (char.facts.lines ?? []).join(" "));
+  check("level 5: its sky, its free emblem and the next title", char.facts.title === "Level 5" && (char.facts.lines ?? []).join(" ") === "New sky: Datastream. A gift to pick. Student at level 6: 1 level to go.", (char.facts.lines ?? []).join(" "));
   check("level 5: What moved has the level and its XP, and names no cause", char.what.some((w) => w.label === "Level" && w.value === "4 → 5") && char.what.some((w) => w.label === "XP" && w.value === "112 → 131") && !/lifted/.test(JSON.stringify(char)), JSON.stringify(char.what));
   const small = byName.get("level-up")!.drafts[0];
   check("level 4: a chime (T1), keyed level:4", small.kind === "level-up" && small.tier === 1 && small.dedupeKey === "level:4" && small.facts.title === "Level 4");
@@ -203,7 +203,7 @@ for (const k of MOMENTUM_T1_KINDS) check(`coverage: momentum's T1 ${k} has a det
   check("band: the title-band line", band.facts.cost === "Title bands: Adept 10–14 → Practitioner 15–20", band.facts.cost ?? "");
   const title = byName.get("title")!.drafts[0];
   check("title: 9 → 10 is Adept, iron, claims level:10", title.kind === "title" && title.facts.title === "Adept" && title.facts.material === "iron" && title.claims.includes("level:10"));
-  check("title: level 10 is also a fifth: the new sky and the free emblem are grants", (title.facts.grants ?? []).join(" | ") === "New sky: Orbital | A free emblem to pick | Next title: Practitioner, at level 15", (title.facts.grants ?? []).join(" | "));
+  check("title: level 10 is also a fifth: the new sky and the free emblem are grants", (title.facts.grants ?? []).join(" | ") === "New sky: Orbital | A gift to pick | Next title: Practitioner, at level 15", (title.facts.grants ?? []).join(" | "));
   const ult = byName.get("first-ultimate")!.drafts;
   check("merge: the first Ultimate is ONE curtain", ult.length === 1 && ult[0].kind === "first-ultimate", keys(ult).join(", "));
   check(
@@ -236,7 +236,7 @@ for (const k of MOMENTUM_T1_KINDS) check(`coverage: momentum's T1 ${k} has a det
     `${keys(d).join(",")} | ${c.join(",")}`
   );
   const past = diffProgress(lv(71), lv(75))[0];
-  check("level 75: a fifth past the last sky still pays its emblem, and claims no new sky", past?.kind === "character-level" && (past.facts.lines ?? [])[0] === "A free emblem to pick.", JSON.stringify(past?.facts));
+  check("level 75: a fifth past the last sky still pays its emblem, and claims no new sky", past?.kind === "character-level" && (past.facts.lines ?? [])[0] === "A gift to pick.", JSON.stringify(past?.facts));
   const two = diffProgress(lv(6), lv(8));
   check("levels 6 → 8 in one go: one chime for 8, claiming 7", same(keys(two), ["level:8"]) && two[0].tier === 1 && two[0].claims.join() === "level:7", keys(two).join());
 }
@@ -1134,7 +1134,7 @@ function momentumFixtures(): MomentumFixture[] {
     ref: "lin-a2",
     day: "2026-10-12",
     track: "CRAFT",
-    xp: 120,
+    xp: 250,
     detail: "Read A2 texts",
     roadmapId: "rm1",
     mp: 50,
@@ -1164,7 +1164,7 @@ function momentumFixtures(): MomentumFixture[] {
     {
       name: "checkpoint",
       before: rows(),
-      after: rows({ checkpoints: [{ key: "cp:item-1", ref: "item-1", day: D, track: "CRAFT", xp: 40, detail: "Week 6 reading check", roadmapId: "rm1", mp: 12, mpWhy: null }] }),
+      after: rows({ checkpoints: [{ key: "cp:item-1", ref: "item-1", day: D, track: "CRAFT", xp: 80, detail: "Week 6 reading check", roadmapId: "rm1", mp: 12, mpWhy: null }] }),
       expect: ["checkpoint:item-1"],
     },
     {
@@ -1193,20 +1193,20 @@ function momentum() {
   check("ceremony: kicker 'Milestone reached', the milestone's title, the aim verbatim as the epithet", ms.kind === "milestone" && ms.tier === 3 && ms.facts.kicker === "Milestone reached" && ms.facts.title === "Read A2 texts" && ms.facts.epithet === "Read Spanish novels without a dictionary by June", JSON.stringify(ms.facts));
   check("ceremony: lines 'Stage 2 of 5 · 34 days' and 'Confirmed on your readings, 12 Oct'", (ms.facts.lines ?? []).join(" | ") === "Stage 2 of 5 · 34 days | Confirmed on your readings, 12 Oct", (ms.facts.lines ?? []).join(" | "));
   check(
-    "ceremony: grants '+120 XP → Craft', '+50 MP', then the Summit chest",
-    (ms.facts.grants ?? []).join(" | ") === "+120 XP → Craft | +50 MP | Summit chest · +40 XP → Craft · +12 MP",
+    "ceremony: grants '+250 XP → Craft', '+50 MP', then the Summit chest",
+    (ms.facts.grants ?? []).join(" | ") === "+250 XP → Craft | +50 MP | Summit chest · +40 XP → Craft · +12 MP",
     (ms.facts.grants ?? []).join(" | ")
   );
-  check("ceremony: the exact amounts are the row's 120 XP and the mint's 50 MP", JSON.stringify(ms.facts.amounts?.map((a) => [a.kind, a.value])) === JSON.stringify([["xp", 120], ["mp", 50]]), JSON.stringify(ms.facts.amounts));
+  check("ceremony: the exact amounts are the row's 250 XP and the mint's 50 MP", JSON.stringify(ms.facts.amounts?.map((a) => [a.kind, a.value])) === JSON.stringify([["xp", 250], ["mp", 50]]), JSON.stringify(ms.facts.amounts));
   check("ceremony: honest (honestyProblem null), and 'See the roadmap' has the goal's link", honestyProblem(draftToEvent(ms, "x")) === null && ms.facts.href === "/you/roadmap?goal=rm1");
   check("ceremony: the Summit chest is folded in and claimed (it never plays alone)", ms.claims.includes("chest:ms:lin-a2") && (fx.get("milestone (with a Summit chest)") ?? []).length === 1);
   const zero = diffProgress(
     { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [], checkpoints: [], planWeeks: [], perks: [] } },
-    { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [{ key: "ms:x", ref: "x", day: "2026-10-12", track: "BODY", xp: 150, detail: "Run 5 km", roadmapId: null, mp: 0, mpWhy: "2 milestones paid in the last 30 days" }], checkpoints: [], planWeeks: [], perks: [] } }
+    { parts: ["momentumRows"], momentumRows: { chests: [], milestones: [{ key: "ms:x", ref: "x", day: "2026-10-12", track: "BODY", xp: 325, detail: "Run 5 km", roadmapId: null, mp: 0, mpWhy: "2 milestones paid in the last 30 days" }], checkpoints: [], planWeeks: [], perks: [] } }
   )[0];
   check(
-    "ceremony: a milestone past the 30-day limit states '+0 MP · <why>' and pays only its XP (150 with Summit fire)",
-    (zero?.facts.grants ?? []).join(" | ") === "+150 XP → Body | +0 MP · 2 milestones paid in the last 30 days" && zero?.facts.amounts?.length === 1 && zero.facts.amounts[0].value === 150 && honestyProblem(draftToEvent(zero, "x")) === null && (zero.facts.lines ?? []).join() === "Confirmed on your readings, 12 Oct",
+    "ceremony: a milestone past the 30-day limit states '+0 MP · <why>' and pays only its XP (325 with Summit fire)",
+    (zero?.facts.grants ?? []).join(" | ") === "+325 XP → Body | +0 MP · 2 milestones paid in the last 30 days" && zero?.facts.amounts?.length === 1 && zero.facts.amounts[0].value === 325 && honestyProblem(draftToEvent(zero, "x")) === null && (zero.facts.lines ?? []).join() === "Confirmed on your readings, 12 Oct",
     JSON.stringify(zero?.facts)
   );
 
@@ -1285,11 +1285,11 @@ function momentum() {
 
   // Checkpoint, plan week, perk, capstone.
   const cp = one("checkpoint")!;
-  check("checkpoint: the label, '+40 XP' and '+12 MP', to the roadmap's checkpoint", cp.facts.title === "Week 6 reading check" && JSON.stringify(cp.facts.amounts?.map((a) => a.value)) === "[40,12]" && cp.facts.href === "/you/roadmap?goal=rm1#checkpoint");
+  check("checkpoint: the label, '+80 XP' and '+12 MP', to the roadmap's checkpoint", cp.facts.title === "Week 6 reading check" && JSON.stringify(cp.facts.amounts?.map((a) => a.value)) === "[80,12]" && cp.facts.href === "/you/roadmap?goal=rm1#checkpoint");
   const pw = one("plan-week")!;
   check("plan-week: the roadmap and '5 of 5 quests done the week of 12 October.', 30 XP and 10 MP", pw.facts.title === "Spanish" && (pw.facts.lines ?? [])[0] === "5 of 5 quests done the week of 12 October." && JSON.stringify(pw.facts.amounts?.map((a) => a.value)) === "[30,10]", JSON.stringify(pw.facts));
   const perk = one("perk")!;
-  check("perk: T2 'Steady hand', its effect, 'Spent 1 skill point · 2 left.'", perk.tier === 2 && perk.facts.title === "Steady hand" && (perk.facts.lines ?? []).join(" | ") === "Tasks done in full pay 4% more. | Spent 1 skill point · 2 left.", (perk.facts.lines ?? []).join(" | "));
+  check("perk: T2 'Steady hand', its effect, 'Spent 1 skill point · 2 left.'", perk.tier === 2 && perk.facts.title === "Steady hand" && (perk.facts.lines ?? []).join(" | ") === "A rest day for every 7 days, not 10. Tasks done in full pay 4% more. | Spent 1 skill point · 2 left.", (perk.facts.lines ?? []).join(" | "));
   const cap = one("capstone")!;
   check("capstone: T3 'Critical mass', claiming its perk key", cap.tier === 3 && cap.facts.title === "Critical mass" && cap.claims.includes("perk:D_MASS:0") && (cap.facts.grants ?? [])[0] === `${perkOf("D_MASS")?.effect}.`);
   const relearn = diffProgress(

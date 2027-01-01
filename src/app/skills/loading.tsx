@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/Tabs";
 
-/** The two lines every account has: the next free emblem, and the button for all of them; no shimmer. */
+/** The two lines every account has: the next gift, and the button for all of them; no shimmer. */
 export default function Loading() {
   return (
     <div className="em" aria-busy="true">

@@ -10,7 +10,7 @@ import { FIND_ODDS, THREE, chestOf, daysOf } from "../reward/fixtures";
 const nothing = async () => ({ ok: false as const, error: "Nothing is saved on this page." });
 const ACTIONS: MomentumCardActions = { openChest: nothing, swapQuest: nothing, setFlameSkin: nothing, markAway: nothing, pickFind: nothing, keepLine: nothing };
 const TODAY = "2026-12-31";
-const RUN: LiveMomentum["run"] = { current: 5, longest: 12, bank: 1, freezeMax: 2, nextFreezeIn: 4, earned: 2, used: 1, heldInRun: 1, heldYesterday: false, todayKept: true, atRisk: false, grid: [] };
+const RUN: LiveMomentum["run"] = { current: 5, longest: 12, bank: 1, freezeMax: 2, freezeEvery: 10, nextFreezeIn: 4, earned: 2, used: 1, heldInRun: 1, heldYesterday: false, todayKept: true, atRisk: false, grid: [] };
 
 const view = (over: Partial<LiveMomentum> = {}): LiveMomentum => ({
   live: true,

@@ -14,7 +14,8 @@ import type { LevelView } from "./reward-types";
 
 /**
  * TRACK rows are tasks, walks, chests, milestones and their undos. Of the DOMAIN rows only answers and new cards count:
- * a card you forgot (FORGET) costs its own level, never yours.
+ * a card you forgot (FORGET) costs its own level, never yours. A row written since level.ts CARD_XP carries its own price
+ * in its receipt; one from before has none, and is counted by its points for ever.
  */
 async function readXp(userId: string, now: Date): Promise<{ xp: number; today: number }> {
   const launch = lifeLaunchDay();
@@ -23,13 +24,15 @@ async function readXp(userId: string, now: Date): Promise<{ xp: number; today: n
   const days = await prisma.$queryRaw<(LevelDay & { day: Date })[]>`
     SELECT "day",
            COALESCE(SUM("xp") FILTER (WHERE "sink" = 'TRACK'), 0)::float8 AS "track",
-           COALESCE(SUM("xp") FILTER (WHERE "sink" = 'DOMAIN' AND "source" IN ('REVIEW', 'IDEA_CREATE')), 0)::float8 AS "cards"
+           COALESCE(SUM("xp") FILTER (WHERE "sink" = 'DOMAIN' AND "source" IN ('REVIEW', 'IDEA_CREATE') AND ("receipt"->>'levelXp') IS NULL), 0)::float8 AS "cards",
+           COALESCE(SUM(("receipt"->>'levelXp')::float8) FILTER (WHERE "sink" = 'DOMAIN' AND "source" = 'IDEA_CREATE'), 0)::float8 AS "written",
+           COALESCE(SUM(("receipt"->>'levelXp')::float8) FILTER (WHERE "sink" = 'DOMAIN' AND "source" = 'REVIEW'), 0)::float8 AS "recalled"
     FROM "ActivityEvent"
     WHERE "userId" = ${userId} AND "day" >= ${launch}::date AND "sink" IN ('TRACK', 'DOMAIN')
     GROUP BY "day"
   `;
   const own = days.find((d) => keyOfDateColumn(d.day) === today);
-  return { xp: totalXp(days), today: own ? dayXp(own.track, own.cards) : 0 };
+  return { xp: totalXp(days), today: own ? dayXp(own.track, own.cards, own.written, own.recalled) : 0 };
 }
 
 export async function readLevelXp(userId: string, now: Date = new Date()): Promise<number> {

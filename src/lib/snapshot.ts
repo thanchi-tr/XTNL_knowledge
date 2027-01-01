@@ -80,11 +80,11 @@ import {
 } from "./life-economy";
 import {
   GOAL_LINEAGE,
-  MOMENTUM,
   checkpointMintKey,
   checkpointRowKey,
   chestRowKey,
   isChestReceipt,
+  lifeModsOf,
   milestoneMintKey,
   milestoneRowKey,
   momentumLaunchDay,
@@ -394,7 +394,7 @@ async function readMomentum(userId: string, now: Date): Promise<MomentumPart | n
     today,
     run: fold.current,
     bank: fold.bank,
-    nextFreezeIn: Math.max(1, MOMENTUM.FREEZE_EVERY - fold.since),
+    nextFreezeIn: Math.max(1, lifeModsOf(m.perksAt(L.perkRows, now)).freezeEvery - fold.since),
     todayKept: (units.get(today) ?? 0) > 0,
     heldInRun: fold.heldInRun,
     held: fold.heldDays.filter((d) => d >= weekAgo),

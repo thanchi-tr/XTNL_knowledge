@@ -24,10 +24,10 @@ import { createOwnGoalCore, goalSaveFailed, GOAL_GONE, isMissingGoalTable, level
 import { captureSnapshot, detectCelebrations, hideMoment, keepMoments } from "./celebrations";
 import type { CelebrationDraft } from "./celebration-detect";
 import type { CelebrationEvent } from "./celebration-types";
-import { fieldNameOf, goalViewOf, isReady, placeOf, planOf, standingOf, type GoalPassed, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
+import { fieldNameOf, goalViewOf, isReady, marksOf, passedTodayOf, placeOf, planOf, standingOf, type GoalPassed, type GoalTick, type GoalView, type MainGoal, type MainGoalView, type Marks } from "./goal-view";
 import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf, milestoneNow, milestoneTasks, MIN_PRACTICE, practiceMinutes, practiceMinutesOf, rhythmStart, sessionOf, testEarned, wantedOf, withHead, type GoalDay, type GoalTask } from "./goal-day";
 import { changedOwn, cleanOwn, ownFormOf, sameOwn, type OwnForm } from "./goal-own";
-import { goalPaysOf, loadPayFacts, paidBefore, payMilestone } from "./goal-pay";
+import { goalPaysOf, loadPayFacts, paidBefore, payMilestone, tryXpOf } from "./goal-pay";
 import { goalMomentKey, goalMomentOf } from "./goal-words";
 import { momentsAround } from "./momentum-server";
 import { loadHeads } from "./head-start-server";
@@ -39,28 +39,35 @@ import { nextDue, parseRule } from "./recurrence";
 import { archiveCore, completeInstanceCore, createTemplateCore, sizePricedAs, unarchiveCore, undoCompletionCore } from "./tasks";
 import { isDoneStatus, withMoments } from "./today-board";
 
-const TASK = { id: true, captureKey: true, archivedAt: true, completedAt: true, estMinutes: true, recurrence: true, startDay: true, dueDay: true, planDay: true, deferUntil: true } as const;
+export const TASK = { id: true, captureKey: true, archivedAt: true, completedAt: true, estMinutes: true, recurrence: true, startDay: true, dueDay: true, planDay: true, deferUntil: true } as const;
 type TaskRow = { id: string; captureKey: string | null; archivedAt: Date | null; completedAt: Date | null; estMinutes: number; recurrence: string | null; startDay: Date; dueDay: Date | null; planDay: Date | null; deferUntil: Date | null };
 
 const tasksOf = (userId: string, prefix: string = GOAL_TASK_PREFIX): Promise<TaskRow[]> =>
   prisma.taskTemplate.findMany({ where: { userId, captureKey: { startsWith: prefix } }, select: TASK });
 
-/** `minutes` recorded on one practice, the `last` day it was done, and whether today was `skipped` (Skip, or a defer). */
+/** `minutes` recorded on one practice and, of those, `now`: today's; the `last` day it was done, and whether today was `skipped` (Skip, or a defer). */
 interface PractisedSoFar {
   minutes: number;
+  now: number;
   last: DayKey | null;
   skipped: boolean;
 }
-const NOT_PRACTISED: PractisedSoFar = { minutes: 0, last: null, skipped: false };
+const NOT_PRACTISED: PractisedSoFar = { minutes: 0, now: 0, last: null, skipped: false };
 
 /** What was practised on one practice (goal-day.ts practiceMinutesOf: what each tick counts as). */
-async function practisedOf(userId: string, task: TaskRow | undefined, now: Date): Promise<PractisedSoFar> {
+export async function practisedOf(userId: string, task: TaskRow | undefined, now: Date): Promise<PractisedSoFar> {
   if (!task) return NOT_PRACTISED;
   const today = todayKey(now);
   const all = await prisma.taskInstance.findMany({ where: { userId, templateId: task.id }, orderBy: { day: "asc" }, select: { status: true, minutes: true, day: true, slot: true } });
+  return practisedIn(all, task.estMinutes, today);
+}
+/** The same from its rows, oldest first. */
+export function practisedIn(all: readonly { status: string; minutes: number | null; day: Date; slot: number }[], estMinutes: number, today: DayKey): PractisedSoFar {
   const done = all.filter((i) => isDoneStatus(i.status));
+  const sum = (of: typeof done) => of.reduce((n, i) => n + practiceMinutesOf({ ...i, estMinutes }), 0);
   return {
-    minutes: done.reduce((n, i) => n + practiceMinutesOf({ ...i, estMinutes: task.estMinutes }), 0),
+    minutes: sum(done),
+    now: sum(done.filter((i) => keyOfDateColumn(i.day) === today)),
     last: done.length > 0 ? keyOfDateColumn(done[done.length - 1].day) : null,
     skipped: all.some((i) => i.slot === 0 && i.status === "SKIPPED" && keyOfDateColumn(i.day) === today),
   };
@@ -470,7 +477,7 @@ export async function untickTest(userId: string, goalId: string, key: string, no
 }
 
 /** How far a goal's practice is, and where its tasks stand. */
-async function readGoalDay(userId: string, g: GoalView, now: Date): Promise<{ day: GoalDay; last: DayKey | null }> {
+async function readGoalDay(userId: string, g: GoalView, now: Date): Promise<{ day: GoalDay; last: DayKey | null; now: number }> {
   const today = todayKey(now);
   const m = milestoneNow(g);
   const [rows, facts] = await Promise.all([tasksOf(userId, `${GOAL_TASK_PREFIX}${g.id}:`), loadPayFacts(userId, now)]);
@@ -487,7 +494,9 @@ async function readGoalDay(userId: string, g: GoalView, now: Date): Promise<{ da
   const its = test && of(test.key);
   // A ticked one is on its way to passing the milestone, and one put away by hand stays away: nothing is owed for them.
   const testOwed = g.main && test !== undefined && (!its || takenOffBySync(its));
-  return { day: { practised, session: m ? sessionOf(g, m) : null, practice: dayOf("p"), test: dayOf("t"), testOwed, pays: goalPaysOf(g, practised, facts), ...(paidBefore(g, facts) ? { paidBefore: true as const } : {}), today }, last };
+  const testDay = dayOf("t");
+  const tryXp = testDay !== null && testDay <= today ? tryXpOf(g, practised, facts, today) : 0;
+  return { day: { practised, session: m ? sessionOf(g, m) : null, practice: dayOf("p"), test: testDay, testOwed, pays: goalPaysOf(g, practised, facts), ...(tryXp > 0 ? { tryXp } : {}), ...(paidBefore(g, facts) ? { paidBefore: true as const } : {}), today }, last, now: p.now };
 }
 
 export async function loadGoalDay(userId: string, g: GoalView, now = new Date()): Promise<GoalDay> {
@@ -504,7 +513,7 @@ export async function loadMainGoal(userId: string, now = new Date()): Promise<Ma
   try {
     const [row, heads] = await Promise.all([prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null } }), loadHeads(userId, now)]);
     const view = row ? withHead(goalViewOf(row, await levelsOf([row]), now), heads?.starts.get(row.id)) : null;
-    const main = view ? await mainGoalOf(userId, view, now) : null;
+    const main = row && view ? await mainGoalOf(userId, view, now, marksOf(row)) : null;
     if (main && !main.finished) return { main, ready: 0, any: true };
     const rest = await prisma.goalPlan.findMany({ where: { userId, ...(row ? { id: { not: row.id } } : {}), OR: [{ archivedAt: null }, { phase: "READY" }, { stage: { gt: 0 } }] }, orderBy: { createdAt: "desc" }, take: 100 });
     const views = rest.map((r) => goalViewOf(r, new Map(), now));
@@ -521,8 +530,9 @@ function nearOf(all: readonly { key: string; name: string }[], key: string | und
   return i < 0 ? { before: null, after: null } : { before: all[i - 1]?.name ?? null, after: all[i + 1]?.name ?? null };
 }
 
-async function mainGoalOf(userId: string, g: GoalView, now: Date): Promise<MainGoal> {
-  const { day, last } = await readGoalDay(userId, g, now);
+async function mainGoalOf(userId: string, g: GoalView, now: Date, marks: Marks): Promise<MainGoal> {
+  const { day, last, now: todayMinutes } = await readGoalDay(userId, g, now);
+  const passedToday = passedTodayOf(g, marks, day.today);
   const at = placeOf(g);
   const all = g.stages.flatMap((s) => s.milestones ?? []);
   const known = all.filter((m) => m.skipped && m.state === "done").length;
@@ -544,8 +554,12 @@ async function mainGoalOf(userId: string, g: GoalView, now: Date): Promise<MainG
     practice: day.practice,
     test: day.test,
     practisedToday: last === day.today,
+    ...(day.session ? { each: day.session.minutes } : {}),
+    todayMinutes,
+    ...(passedToday ? { passedToday } : {}),
     testOwed: day.testOwed,
     pays: day.pays,
+    ...(day.tryXp ? { tryXp: day.tryXp } : {}),
     near: nearOf(all, at?.m.key),
     ...(g.head ? { head: { ...g.head, fewer: at?.m.less?.times ?? 0 } } : {}),
     today: day.today,

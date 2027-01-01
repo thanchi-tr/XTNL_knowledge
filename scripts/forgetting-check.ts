@@ -49,7 +49,7 @@ import { runLifeCron } from "../src/lib/settlement";
 import { applyDebuff, loadActiveDebuffs } from "../src/lib/debuffs";
 import { DOUBT_ON, doubtAllowed } from "../src/lib/field-streaks";
 import { getCurrentUserId } from "../src/lib/user";
-import { reviewCard, submitReview } from "../src/app/actions/review";
+import { overrideReview, reviewCard, submitReview } from "../src/app/actions/review";
 import { addDays, dateColumn, dayKeyOf, dayStartOf, weekStartKeyOf, weekStartOf } from "../src/lib/life-day";
 import { loadProgressionFresh } from "../src/lib/skill-effects";
 import { readReviewIdea } from "../src/lib/srs";
@@ -345,7 +345,7 @@ const after = (from: Date, days: number) => new Date(from.getTime() + days * DAY
 // ── The real job and the real review path, on an in-memory database ─────────
 const USER = getCurrentUserId();
 const idea = (id: string, level: number, dueDate: Date, over: Record<string, unknown> = {}) => ({
-  id, level, dueDate, domainId: "d", isArchived: false, ease: 1, cleanStreak: 0, cycleMissed: false, failedAttempts: 0, lapseDay: null, graceEndsAt: graceEndsAt(dueDate, level), ...over,
+  id, level, dueDate, domainId: "d", isArchived: false, ease: 1, cleanStreak: 0, cycleMissed: false, failedAttempts: 0, lapseDay: null, graceEndsAt: graceEndsAt(dueDate, level), createdAt: after(dueDate, -30), ...over,
 });
 const world = (ideas: ReturnType<typeof idea>[], totalPoints = 5000) =>
   resetDb({ ideas, domains: [{ id: "d", name: "D", fieldId: "f", attributes: [], level: 0, totalPoints, droppedFrom: null, droppedAt: null }], fields: [{ id: "f", name: "F", attributes: [], level: 0, droppedFrom: null, droppedAt: null }] });
@@ -596,6 +596,38 @@ async function live(): Promise<void> {
   const passedState = state();
   const passAgain = await got();
   check("one key: a pass sent again is 'recorded' as a pass, not 'not-due', and pays once", pass.ok && JSON.stringify(passAgain) === '{"ok":false,"code":"recorded","passed":true}' && state() === passedState, JSON.stringify(passAgain));
+
+  // What an answer adds to the level stands on its row, beside the points the Topic got (level.ts CARD_XP).
+  const levelXpOf = (e: Record<string, unknown> | undefined) => (e?.receipt as { levelXp?: number } | undefined)?.levelXp;
+  const gained = () => (db.domains[0].totalPoints as number) - 5000;
+  check("price: a pass keeps what it adds on its row, once: 4 for a card of 90 days ago never seen since; its points are the Topic's own", pass.ok && pass.value.outcome.outcome === "advanced" && pass.value.outcome.levelXp === 4 && rows().length === 1 && levelXpOf(rows()[0]) === 4 && near(rows()[0].xp as number, gained()) && rows()[0].xp !== 4, JSON.stringify(rows()));
+  const seenAt = (days: number) => db.events.push({ userId: USER, source: "REVIEW", sourceId: "c", day: dateColumn(dayKeyOf(after(real, -days))), occurredAt: after(real, -days), xp: 1, detail: "advanced · L5→6", dedupeKey: null });
+  await asked();
+  seenAt(10);
+  await got();
+  check("price: …and 3 when it was seen 10 days ago", levelXpOf(rows().at(-1)) === 3, JSON.stringify(rows()));
+  await asked({ createdAt: after(real, -0.01) });
+  await got();
+  check("price: …and 1 right after it was written", levelXpOf(rows().at(-1)) === 1, JSON.stringify(rows()));
+  await asked();
+  seenAt(10);
+  await notYet("key-p1");
+  const fixed = await request(() => reviewCard({ ideaId: "c", answerKey: "key-p2", self: "got" }));
+  check("price: a miss adds nothing, and getting it right after it adds 1", fixed.ok && rows().length === 3 && levelXpOf(rows()[1]) === undefined && rows()[1].xp === 0 && levelXpOf(rows()[2]) === 1 && near(rows()[2].xp as number, gained()), JSON.stringify({ fixed, rows: rows() }));
+  {
+    // "I was right" reads the card and its latest row, which the memory database leaves empty.
+    const mem = (globalThis as unknown as { prisma: Record<string, object> }).prisma;
+    const held = { idea: mem.idea, activityEvent: mem.activityEvent };
+    const also = (model: object, op: string, run: () => unknown) => new Proxy(model, { get: (t, name: string) => (name === op ? async () => run() : Reflect.get(t, name)) });
+    await asked();
+    seenAt(10);
+    mem.idea = also(held.idea, "findUnique", () => db.ideas[0]);
+    mem.activityEvent = also(held.activityEvent, "findFirst", () => db.events.filter((e) => e.source === "REVIEW").at(-1));
+    await notYet("key-p3");
+    const counted = await request(() => overrideReview({ ideaId: "c" }));
+    Object.assign(mem, held);
+    check("price: a miss counted as right adds 3, as the right answer would have, and the miss nothing", counted.ok && rows().length === 3 && levelXpOf(rows()[1]) === undefined && levelXpOf(rows()[2]) === 3, JSON.stringify({ counted, rows: rows() }));
+  }
 
   await asked();
   await notYet("key-5");

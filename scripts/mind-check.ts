@@ -967,7 +967,7 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
   eq("mind.ts imports only ./life-day and the words that ask for people (pure, client-safe)", specsOf(mindSrc).map((s) => s.spec), ["./life-day", "./mind-support"]);
   eq("mind-server.ts imports Prisma, the client, the cache, life-day and mind only", specsOf(serverSrc).map((s) => s.spec), ["@prisma/client", "./prisma", "./cache", "./life-day", "./mind"]);
   eq("the actions import refresh, the user, life-day, mind and mind-server only", specsOf(actionsSrc).map((s) => s.spec), ["next/cache", "@/lib/user", "@/lib/life-day", "@/lib/mind", "@/lib/mind-server"]);
-  const ALLOWED_SPECS = /^(react|next\/link|@\/lib\/mind(?:-support|-month)?|@\/lib\/quotes|@\/lib\/life-day|@\/lib\/use-hard-day|@\/lib\/reach|@\/components\/ui\/[\w-]+|\.\/[\w.-]+|@\/app\/actions\/(?:mind|quotes))$/;
+  const ALLOWED_SPECS = /^(react|next\/link|@\/lib\/mind(?:-support|-month)?|@\/lib\/quotes|@\/lib\/life-day|@\/lib\/(?:use-)?hard-day|@\/lib\/reach|@\/components\/ui\/[\w-]+|\.\/[\w.-]+|@\/app\/actions\/(?:mind|quotes))$/;
   const stray: string[] = [];
   for (const f of MIND_COMPONENTS.filter((n) => /\.tsx?$/.test(n))) {
     for (const s of specsOf(componentSrc(f))) {
@@ -1089,11 +1089,15 @@ check(`the economy list names real files (${ECONOMY.length}: the ledger, streaks
       /return \{ ok: true, value: loggedOf\(row, false\) \};/.test(known) &&
       /r\.valence === c\.valence && r\.energy === c\.energy && r\.stress === c\.stress && r\.life === c\.life && r\.goal === c\.goal && r\.word === c\.word && tags\.length === c\.tags\.length && tags\.every\(\(t, i\) => t === c\.tags\[i\]\)/.test(fnBody(serverSrc, "sameValues"))
   );
+  check(
+    "a check-up deleted outside Now, by Undo or from a list, takes the mark of a hard day with it",
+    [["CheckInStrip.tsx", "check.id"], ["MindCard.tsx", "check.id"], ["CheckDelete.tsx", "id"]].every(([f, id]) => code(componentSrc(f)).includes(`unmarkHardCheck(${id});`))
+  );
   check("the key is (userId, clientId)", /where: \{ userId_clientId: \{ userId, clientId \} \}/.test(fnBody(serverSrc, "findByClientId")));
   const sheet = code(componentSrc("CheckInSheet.tsx"));
   check(
     "the sheet makes one clientId per check-in at the first Save, sends it on every retry, and lets it go only once saved",
-    /const clientId = \(clientIdRef\.current \?\?= newClientId\(\)\);/.test(sheet) && /if \(!res\.ok\) \{\s*setError\(res\.error\);\s*return;\s*\}\s*clientIdRef\.current = null;\s*onTyped\?\.\(null\);\s*onLogged\(res\.value\);/.test(sheet) &&
+    /const clientId = \(clientIdRef\.current \?\?= newClientId\(\)\);/.test(sheet) && /if \(!res\.ok\) \{\s*setError\(res\.error\);\s*return;\s*\}\s*if \(res\.value\.answer\?\.kind === "support" \|\| isHard\(\{ valence: cell\.valence, stress: stressNow, life \}\)\) markHardCheck\(res\.value\.id\);\s*clientIdRef\.current = null;\s*onTyped\?\.\(null\);\s*onLogged\(res\.value\);/.test(sheet) &&
       (sheet.match(/clientIdRef\.current = null/g) ?? []).length === 1
   );
   check("each opening is a new check-in: the form mounts only while the sheet is open", /\{open && <CheckInForm \{\.\.\.form\} \/>\}/.test(sheet));

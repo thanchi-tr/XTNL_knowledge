@@ -55,6 +55,7 @@
   .rw-sub { font: 400 16px/24px var(--font-ui); color: var(--ink-1); text-wrap: pretty; overflow-wrap: anywhere; }
   .rw-err { font: 400 15px/22px var(--font-ui); color: var(--must); text-wrap: pretty; }
   .rw-acts { flex: none; padding-top: 8px; }
+  .rw-acts > .rw-err { margin: 0 0 8px; text-align: center; }
   .rw-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .rw-act {
     width: 100%; min-height: 64px; padding: 8px 16px; border: 0; border-radius: 32px; background: var(--tonal); color: var(--ink-0); cursor: pointer;
@@ -219,6 +220,20 @@
   .rw-two-say { min-height: 87px; max-width: 312px; margin-top: 20px; display: grid; align-content: start; justify-items: center; text-align: center; }
   .rw-yours { width: min(76%, 240px, 34vh); margin: 34px 0 34px; }
   .rw-pickfind .rw-acts > .rw-act + .rw-text { margin-top: 4px; }
+  /* A level's gift: two as above, and a third across under them, lying down. */
+  .rw-gifts[data-n="1"] > li, .rw-gifts > li:nth-child(3) { grid-column: 1 / -1; }
+  .rw-gift-t { display: grid; justify-items: center; }
+  .rw-gift-t > b { font: 400 18px/24px var(--font-ui); letter-spacing: -.008em; text-wrap: balance; overflow-wrap: anywhere; }
+  .rw-gift-t > small { margin-top: 2px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); text-wrap: balance; }
+  .rw-one > .rw-guard { margin: 16px 0 34px; }
+  .rw-gifts > li:nth-child(3) > .rw-one { flex-direction: row; justify-content: center; gap: 16px; min-height: 84px; padding: 8px 14px; text-align: left; }
+  .rw-gifts > li:nth-child(3) .rw-gift-t { justify-items: start; }
+  .rw-gifts > li:nth-child(3) .rw-find { width: 72px; margin: 0; }
+  .rw-gifts > li:nth-child(3) .rw-guard { margin: 0; }
+  .rw-yours > .rw-guard { margin: 0 auto; }
+  .rw-gift-end { margin-top: 16px; text-align: center; }
+  /* In the sheet they stay in view while it scrolls. */
+  .sheet .rw-pickfind:not(.rw-opened) > .rw-acts { position: sticky; z-index: 1; bottom: calc(-1 * var(--sheet-pad-b, 0px)); margin-bottom: calc(-1 * var(--sheet-pad-b, 0px)); padding-top: 8px; padding-bottom: var(--sheet-pad-b, 0px); background: var(--overlay); }
   .rw-took { align-self: flex-start; margin: 8px 0 4px; }
 
   /* ── the sky you stand under ── */
@@ -238,6 +253,7 @@
     .rw-two { margin-top: 16px !important; }
     .rw-one { padding-top: 8px; padding-bottom: 12px; }
     .rw-one > .rw-find { width: min(100%, 124px); margin-bottom: 12px; }
+    .rw-one > .rw-guard { margin: 6px 0 18px; }
     .rw-two-say { margin-top: 12px; }
   }
   /* A phone on its side. */

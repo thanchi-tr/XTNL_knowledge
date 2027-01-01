@@ -707,19 +707,19 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     "day: no day on the recap when the day already had a deed (a run can be one), when this session was not the first, or when it couldn't be read",
     dayAfterOf([withT1(0, [])], week({ todayDone: true })) === null && dayAfterOf([later], week()) === null && dayAfterOf([withT1(0, [])], null) === null
   );
-  // What a session pays: half of each first right answer, as far as the day still takes cards.
+  // What a session pays: the price the server kept with each right answer, as far as the day still takes cards.
   const won = fx.results.filter((r) => r.result.correct && r.result.outcome.outcome === "advanced");
-  const half = won.reduce((n, r) => n + (r.result.outcome.outcome === "advanced" ? r.result.outcome.pointsAwarded : 0) / 2, 0);
+  const paid = won.reduce((n, r) => n + (r.result.outcome.outcome === "advanced" ? r.result.outcome.levelXp : 0), 0);
   const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) < 1e-9;
   const pay = (cardsToday: number, results: readonly CardResult[] = fx.results) => sessionPayOf(results, { view: levelOf(210, 20 + cardsToday), track: 20 });
-  check("pay: half of the points of right answers, nothing for a miss", half > 0 && near(pay(0)?.xp, half) && pay(0)?.full === false && pay(0, [later].filter((r) => !r.result.correct))?.xp === 0, String(half));
-  check("pay: near the day's 60 it gives only the room left, at 60 nothing, and says so both times", near(pay(CARD_DAY_MAX - half / 2)?.xp, half / 2) && pay(CARD_DAY_MAX - half / 2)?.full === true && pay(CARD_DAY_MAX)?.xp === 0 && pay(CARD_DAY_MAX)?.full === true && sessionPayOf(fx.results, null) === null);
-  // As the server counts it: half of every REVIEW row, one got right after a miss in the same session included.
+  check("pay: the stored price of each right answer, not its review points, and nothing for a miss", paid > 0 && near(pay(0)?.xp, paid) && pay(0)?.full === false && pay(0, [later].filter((r) => !r.result.correct))?.xp === 0, String(paid));
+  check("pay: near the day's 60 it gives only the room left, at 60 nothing, and says so both times", near(pay(CARD_DAY_MAX - paid / 2)?.xp, paid / 2) && pay(CARD_DAY_MAX - paid / 2)?.full === true && pay(CARD_DAY_MAX)?.xp === 0 && pay(CARD_DAY_MAX)?.full === true && sessionPayOf(fx.results, null) === null);
+  // As the server counts it: the price on every REVIEW row, one got right after a miss in the same session included.
   const relearned = { ...fx.results.find((r) => r.result.correct && r.result.outcome.outcome === "advanced")! };
   relearned.card = { ...relearned.card, retry: true };
-  check("pay: a missed card got right at the end of the session, or in a session of retries alone, counts what it was paid", near(pay(0, [relearned])?.xp, (relearned.result.outcome.outcome === "advanced" ? relearned.result.outcome.pointsAwarded : 0) / 2) && (pay(0, [relearned])?.xp ?? 0) > 0);
+  check("pay: a missed card got right at the end of the session, or in a session of retries alone, counts what it was paid", near(pay(0, [relearned])?.xp, (relearned.result.outcome.outcome === "advanced" ? relearned.result.outcome.levelXp : 0)) && (pay(0, [relearned])?.xp ?? 0) > 0);
   const afterOne = levelAfter({ view: levelOf(210, 20), track: 20 }, fx.results);
-  check("pay: the next session on the same page starts where this one ended, with less room", near(afterOne?.view.xp, 210 + half) && near(afterOne?.view.today, 20 + half) && afterOne?.track === 20);
+  check("pay: the next session on the same page starts where this one ended, with less room", near(afterOne?.view.xp, 210 + paid) && near(afterOne?.view.today, 20 + paid) && afterOne?.track === 20);
 
   // The dock guard: a key aimed at a toast or a Seal in the shared dock never skips a result.
   const runner = code(read("src/components/workspace/ReviewRunner.tsx"));

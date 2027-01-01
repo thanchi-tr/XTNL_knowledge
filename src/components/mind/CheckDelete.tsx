@@ -8,6 +8,7 @@
  *   DeleteCheck({ of, id, when })                    its button; `when` is said, so each one has its own name
  */
 import { useState, useTransition } from "react";
+import { unmarkHardCheck } from "@/lib/hard-day";
 import { REFRESH, type MindActions } from "./types";
 
 export function useCheckDelete({ deleteCheck, onGone, focus }: { deleteCheck: MindActions["deleteCheck"]; onGone: (id: string) => void; /** The row takes the focus with it: put it somewhere near. */ focus: () => void }) {
@@ -30,6 +31,7 @@ export function useCheckDelete({ deleteCheck, onGone, focus }: { deleteCheck: Mi
           setError({ id, text: res.error });
           return;
         }
+        unmarkHardCheck(id);
         onGone(id);
         setSaid(`Deleted the check-up of ${when}.`);
         requestAnimationFrame(() => {

@@ -15,6 +15,7 @@
  * is sent without refresh: nothing on Today changes with a check-in.
  */
 import { useRef, useState, useTransition } from "react";
+import { unmarkHardCheck } from "@/lib/hard-day";
 import { UNDO_MS } from "@/lib/mind";
 import { Icon } from "@/components/ui/Icon";
 import { CheckInReceipt, CheckInSheet, clockOf, type CheckInDraft } from "./CheckInSheet";
@@ -65,6 +66,7 @@ export function CheckInStrip({
           setError(res.error);
           return;
         }
+        unmarkHardCheck(check.id);
         setLogged((l) => (l && l.id === check.id ? null : l));
         setSaid(res.value.deleted === 0 ? "Already deleted." : "Check-up taken back.");
         // A sheet opened since is a new check-in: it stays, with the focus where it is.

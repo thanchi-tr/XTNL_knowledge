@@ -49,10 +49,14 @@ import { STREAK_MULT_CAP, streakMult } from "../src/lib/life-grade";
 import { MOMENTUM_ACTIVITY_SOURCES, MOMENTUM_DEFAULT_SINK, TRACKS, type ActivitySource, type MomentumActivitySource } from "../src/lib/life-types";
 import { NEVER_STREAK_SOURCES, STREAK_SOURCES, countsForStreakOf } from "../src/lib/streak-curve";
 import { KIND_TIER, MOMENTUM_T0_KINDS, MOMENTUM_T1_KINDS, MOMENTUM_T2_KINDS, MOMENTUM_T3_KINDS, T0_KINDS, T1_KINDS, T2_KINDS, T3_KINDS } from "../src/lib/celebration-types";
-import { addDays } from "../src/lib/life-day";
+import { DAY_MINUTES } from "../src/lib/exercise";
+import { addDays, type DayKey } from "../src/lib/life-day";
 import { MOMENTUM_SEED_ENV, PUBLIC_SEED_SALT, momentumRoll, roll, seedSecretOf } from "../src/lib/momentum-roll";
 import {
   BRANCHES,
+  STEADY_FREEZE_EVERY,
+  WARM_MINUTES,
+  WINDS_PITY_AFTER,
   COSMETICS,
   DEFAULT_LIFE_MODS,
   MOMENTUM,
@@ -123,6 +127,8 @@ import {
   summitChestMintKey,
   summitChestRollKey,
   summitChestRowKey,
+  stepKey,
+  tryRowKey,
   tookKey,
   topicKey,
   treatKey,
@@ -375,17 +381,43 @@ console.log("\n§4 key formats");
 console.log("\n§5 perks");
 {
   eq("lifeModsOf(∅) is exactly the un-perked rules", lifeModsOf(new Set()), {
-    taskFullMult: 1, deepMult: 1, frogMult: 1, chainWindowMin: 45, chainCap: 5, taskSwaps: 1, planSwaps: 0, freezeMax: 2, critP: 0.08, critMult: 2,
-    practiceMult: 1, checkpointXp: 40, planWeekXp: 30, planWeekMp: 10, windsRareBonus: 0, planKeepShare: 1, milestoneXp: 120, summitChest: false,
-    lightWeight: 0.5, exerciseMult: 1, prXp: 15, exerciseH: 70, exerciseCrit: false, bodyKeptMp: 0, bodyKeptFreeze: false, exerciseA: 35, peakMult: 1,
+    taskFullMult: 1, deepMult: 1, frogMult: 1, chainWindowMin: 45, chainCap: 5, taskSwaps: 1, planSwaps: 0, shelfWish: false, freezeMax: 2, freezeEvery: 10, critP: 0.08, critMult: 2,
+    practiceMult: 1, checkpointXp: 80, planWeekXp: 30, planWeekMp: 10, windsRareBonus: 0, pityAfter: 10, planKeepShare: 1, milestoneXp: 250, summitChest: false,
+    lightWeight: 0.5, moveTwo: false, exerciseMult: 1, prXp: 15, exerciseH: 70, exerciseCrit: false, bodyKeptMp: 0, bodyKeptFreeze: false, exerciseA: 35, peakMult: 1,
   });
   check("DEFAULT_LIFE_MODS is lifeModsOf(∅)", JSON.stringify(DEFAULT_LIFE_MODS) === JSON.stringify(lifeModsOf(new Set())));
   const all = lifeModsOf(new Set(PERKS.map((p) => p.code)));
   eq("every perk owned: the §B.3 effect column", all, {
-    taskFullMult: 1.04, deepMult: 1.08, frogMult: 1.15, chainWindowMin: 60, chainCap: 7, taskSwaps: 2, planSwaps: 1, freezeMax: 3, critP: 0.1, critMult: 2.5,
-    practiceMult: 1.06, checkpointXp: 60, planWeekXp: 37.5, planWeekMp: 12, windsRareBonus: 4, planKeepShare: 0.8, milestoneXp: 150, summitChest: true,
-    lightWeight: 0.75, exerciseMult: 1.05, prXp: 22, exerciseH: 60, exerciseCrit: true, bodyKeptMp: 3, bodyKeptFreeze: true, exerciseA: 40, peakMult: 1.2,
+    taskFullMult: 1.04, deepMult: 1.08, frogMult: 1.15, chainWindowMin: 60, chainCap: 7, taskSwaps: 2, planSwaps: 1, shelfWish: true, freezeMax: 3, freezeEvery: 7, critP: 0.1, critMult: 2.5,
+    practiceMult: 1.06, checkpointXp: 120, planWeekXp: 37.5, planWeekMp: 12, windsRareBonus: 4, pityAfter: 7, planKeepShare: 0.8, milestoneXp: 325, summitChest: true,
+    lightWeight: 0.75, moveTwo: true, exerciseMult: 1.05, prXp: 22, exerciseH: 60, exerciseCrit: true, bodyKeptMp: 3, bodyKeptFreeze: true, exerciseA: 40, peakMult: 1.2,
   });
+  // The texts are typed as sentences, so each figure in them is held here to the one that counts.
+  const text = (code: string) => PERKS.find((p) => p.code === code)!.effect;
+  const odds = (bonus: number) => `${chestOdds(bonus).rare}%`;
+  eq("the texts of the new effects say the figures that count", [text("D_STEADY"), text("P_WINDS"), text("V_WARM"), text("V_PACER")], [
+    `A rest day for every ${STEADY_FREEZE_EVERY} days, not ${MOMENTUM.FREEZE_EVERY}. Tasks done in full pay ${Math.round((all.taskFullMult - 1) * 100)}% more`,
+    `A rare chest is ${odds(all.windsRareBonus)} instead of ${odds(0)}, and one comes within ${WINDS_PITY_AFTER} chests, not ${MOMENTUM.CHEST.PITY_AFTER}`,
+    `Move ${WARM_MINUTES} minutes before you open the chest: it holds two finds, and you pick one. Easy walks count three quarters, not half`,
+    `A walking best pays ${all.prXp} XP instead of ${MOMENTUM.PR_XP}`,
+  ]);
+  check("the minutes of Warm-up are the ones that make a day one moved", WARM_MINUTES === DAY_MINUTES && all.lightWeight === 0.75 && lifeModsOf(new Set()).lightWeight === 0.5);
+  const low = { freezeBankFull: false, owned: new Set<number>() };
+  const sureAt = (pityAfter?: number) => Array.from({ length: 12 }, (_, n) => n).find((n) => chestDrop(0, 0, { ...low, sinceRare: n, pityAfter }).tier === "RARE");
+  eq("the sure rare one: the 10th chest, the 7th with Fair winds", [sureAt(), sureAt(lifeModsOf(new Set(["P_WINDS"])).pityAfter)], [9, 6]);
+  const run = Array.from({ length: 13 }, (_, i) => addDays("2026-11-02", i));
+  const every = (e?: (d: DayKey) => number) => foldMomentum(run, run[12], () => true, () => 0, () => 2, e ? { every: e } : {});
+  eq("a rest day after 7 days with Steady hand, after 10 without; learned on the 8th day, that day brings it", [every(() => 7), every(), every((d) => (d >= run[7] ? 7 : 10))].map((f) => [f.earned, f.since]), [[1, 6], [1, 3], [1, 5]]);
+  // 2027-01: a step is paid once in its life, so it pays twice what it did; the sim has its own copy of the table.
+  const effect = (c: string) => PERKS.find((p) => p.code === c)?.effect;
+  eq("the two perks of a step say the figures they are made of", [effect("P_WAYMARK"), effect("P_SUMMIT")], [
+    `A goal's milestone, or a checkpoint, pays ${MOMENTUM.WAYMARK_XP} XP instead of ${MOMENTUM.CHECKPOINT_XP}`,
+    `Finishing a goal, or a roadmap milestone, pays ${MOMENTUM.SUMMIT_XP} XP instead of ${MOMENTUM.MILESTONE_XP}`,
+  ]);
+  const sim = read("scripts/momentum-sim.ts");
+  const inSim = (re: RegExp) => Number(re.exec(sim)?.[1]);
+  eq("momentum-sim pays a step what the app pays", [inSim(/\bCHECKPOINT_XP: (\d+)/), inSim(/\bMILESTONE_XP: (\d+)/), inSim(/"P_WAYMARK"\) \? (\d+)/), inSim(/"P_SUMMIT"\) \? (\d+)/), inSim(/\bCHECKPOINT_MP: (\d+)/), inSim(/\bMILESTONE_MP: (\d+)/)], [MOMENTUM.CHECKPOINT_XP, MOMENTUM.MILESTONE_XP, MOMENTUM.WAYMARK_XP, MOMENTUM.SUMMIT_XP, MOMENTUM.CHECKPOINT_MP, MOMENTUM.MILESTONE_MP]);
+  eq("the keys of a step's object and of a try", [stepKey("g1.0.2"), tryRowKey("2027-01-04")], ["step:g1.0.2", "try:2027-01-04"]);
   const c0 = critOf(0.079, 0);
   check("crit: u 0.079 < 0.08 crits ×2; 0.08 does not; a 4th roll under p is a miss (3 a day)", c0.crit && c0.X === 2 && !critOf(0.08, 0).crit && !critOf(0.01, 3).crit && critOf(0.01, 3).X === 1);
   check("crit: Lucky strike 10%, Critical mass ×2.5", critOf(0.09, 0, lifeModsOf(new Set(["D_LUCK"]))).crit && critOf(0.05, 0, lifeModsOf(new Set(["D_MASS"]))).X === 2.5);
@@ -461,14 +493,16 @@ console.log("\n§8 the vocabulary");
   // Re-pinned 2027-01: a goal's last milestone is a deed of its day, so the writer decides (planMilestone; a roadmap's never asks).
   check("MILESTONE is in neither list: it counts only when its writer asks", !NEVER_STREAK_SOURCES.has("MILESTONE") && !STREAK_SOURCES.has("MILESTONE") && countsForStreakOf("MILESTONE", true) && !countsForStreakOf("MILESTONE") && !countsForStreakOf("MILESTONE", false));
   // Re-pinned 2027-01 (the collection): COLLECT is a record, BOOST pays 15 XP to a track.
-  eq("MOMENTUM_DEFAULT_SINK is §D.2 and the collection's two", MOMENTUM_ACTIVITY_SOURCES.map((s) => `${s}:${MOMENTUM_DEFAULT_SINK[s]}`), ["QUEST_SET:NONE", "CHEST:TRACK", "MILESTONE:TRACK", "CHECKPOINT:TRACK", "PLAN_WEEK:TRACK", "PERK:NONE", "RESPEC:NONE", "NUDGE:NONE", "COLLECT:NONE", "BOOST:TRACK"]);
-  check("neither is a day of the run: a boost adds XP to a day, never the day itself", momentumUnitsOf({ source: "COLLECT", countsForStreak: true }) === 0 && momentumUnitsOf({ source: "BOOST", countsForStreak: true }) === 0);
+  // Re-pinned 2027-01 (the honest try): TRY pays 15 XP to the goal's track, and its day counts.
+  eq("MOMENTUM_DEFAULT_SINK is §D.2, the collection's two and TRY", MOMENTUM_ACTIVITY_SOURCES.map((s) => `${s}:${MOMENTUM_DEFAULT_SINK[s]}`), ["QUEST_SET:NONE", "CHEST:TRACK", "MILESTONE:TRACK", "CHECKPOINT:TRACK", "TRY:TRACK", "PLAN_WEEK:TRACK", "PERK:NONE", "RESPEC:NONE", "NUDGE:NONE", "COLLECT:NONE", "BOOST:TRACK"]);
+  check("a goal's test that was tried is a deed of its day, passed or not", STREAK_SOURCES.has("TRY") && !NEVER_STREAK_SOURCES.has("TRY") && countsForStreakOf("TRY") && momentumUnitsOf({ source: "TRY", countsForStreak: true }) === 1 && reversalSourceOf({ source: "TRY", countsForStreak: true }) === "UNDO");
+  check("neither of the collection's is a day of the run: a boost adds XP to a day, never the day itself", momentumUnitsOf({ source: "COLLECT", countsForStreak: true }) === 0 && momentumUnitsOf({ source: "BOOST", countsForStreak: true }) === 0);
   check("no momentum source collides with an existing one", MOMENTUM_ACTIVITY_SOURCES.every((s) => !(s in BEFORE)));
 
   check(
     // Re-pinned 2027-01 (the reward system, 3.5): a day of cards alone counts like any other.
-    "momentum units: +1 for a counting TASK, WORKOUT, CHECKPOINT, MILESTONE, REVIEW or IDEA_CREATE; −1 for an UNDO; a row that doesn't count, or a lapse, is 0",
-    momentumUnitsOf({ source: "TASK", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "WORKOUT", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "CHECKPOINT", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "UNDO", countsForStreak: false }) === -1 && momentumUnitsOf({ source: "REVIEW", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "IDEA_CREATE", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "IDEA_CREATE", countsForStreak: false }) === 0 && momentumUnitsOf({ source: "FORGET", countsForStreak: false }) === 0 && momentumUnitsOf({ source: "MILESTONE", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "MILESTONE", countsForStreak: false }) === 0 && MOMENTUM_STREAK_SOURCES.join() === "TASK,WORKOUT,CHECKPOINT,MILESTONE,REVIEW,IDEA_CREATE" && momentumUnitsOf({ source: "WORKOUT", countsForStreak: false }) === 0,
+    "momentum units: +1 for a counting TASK, WORKOUT, CHECKPOINT, MILESTONE, TRY, REVIEW or IDEA_CREATE; −1 for an UNDO; a row that doesn't count, or a lapse, is 0",
+    momentumUnitsOf({ source: "TASK", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "WORKOUT", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "CHECKPOINT", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "UNDO", countsForStreak: false }) === -1 && momentumUnitsOf({ source: "REVIEW", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "IDEA_CREATE", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "IDEA_CREATE", countsForStreak: false }) === 0 && momentumUnitsOf({ source: "FORGET", countsForStreak: false }) === 0 && momentumUnitsOf({ source: "MILESTONE", countsForStreak: true }) === 1 && momentumUnitsOf({ source: "MILESTONE", countsForStreak: false }) === 0 && MOMENTUM_STREAK_SOURCES.join() === "TASK,WORKOUT,CHECKPOINT,MILESTONE,TRY,REVIEW,IDEA_CREATE" && momentumUnitsOf({ source: "WORKOUT", countsForStreak: false }) === 0,
   );
   check("a reversal is an UNDO only for a row that counted; a PR or a short walk is reversed by its own source", reversalSourceOf({ source: "TASK", countsForStreak: true }) === "UNDO" && reversalSourceOf({ source: "PR", countsForStreak: false }) === "PR" && reversalSourceOf({ source: "WORKOUT", countsForStreak: false }) === "WORKOUT");
   check(

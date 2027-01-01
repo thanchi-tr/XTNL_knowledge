@@ -67,7 +67,7 @@ export const T2_KINDS = [
   "domain-level",
   "field-level",
   "track-level",
-  "character-level", // every fifth level: a new sky and a free emblem to pick
+  "character-level", // every fifth level: a new sky and a gift to pick
   "idea-mastered", // 2.2 s hold
   "habit-rung", // Forming → Established → Automatic
   "streak-milestone", // 7 / 30 / 100 / 365

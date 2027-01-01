@@ -13,7 +13,7 @@ import { displayAnswer } from "@/lib/idea-display";
 import { daysUntilDue, isDue } from "@/lib/due";
 import { dayKeyOf, todayKey, type DayKey } from "@/lib/life-day";
 import { EASE_DEFAULT, MASTERY_LEVEL, cleanRecallsTo, comboIsCapped, comboMultiplier, ideaIntervalDays } from "@/lib/xp";
-import { historyOf, questTargetOf, trueFactOf, type MissOutcome, type TrueFact } from "@/lib/review-facts";
+import { historyOf, lastSeenBefore, questTargetOf, trueFactOf, type MissOutcome, type TrueFact } from "@/lib/review-facts";
 import { captureSnapshot, detectCelebrations } from "@/lib/celebrations";
 import type { CelebrationEvent } from "@/lib/celebration-types";
 import { labelOf } from "@/lib/idea-label";
@@ -182,7 +182,7 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
   const passed = input.self ? input.self === "got" : correct;
   // A self-rated answer is paid at combo x1.00 and leaves the run's combo as it was sent.
   const paidCombo = input.self ? 0 : combo;
-  const outcome = await applyReviewResult(idea.id, passed, now, paidCombo, { idea, progression, forgotten, runs }, input.answerKey);
+  const outcome = await applyReviewResult(idea.id, passed, now, paidCombo, { idea, progression, forgotten, runs, lastDay: lastSeenBefore(historyRows, today) }, input.answerKey);
 
   // After the write (and its leveling), so the diff sees it. Never fails the answer: the points are already in.
   const celebrations: CelebrationEvent[] = before
@@ -282,7 +282,7 @@ export async function overrideReview(input: OverrideReviewInput): Promise<{ ok: 
       readForgotten(userId, input.ideaId),
       captureSnapshot(userId, { scope: "review" }).catch(() => null),
     ]);
-    const outcome = await applyReviewResult(idea.id, true, now, combo, { idea, progression, forgotten });
+    const outcome = await applyReviewResult(idea.id, true, now, combo, { idea, progression, forgotten, lastDay: lastSeenBefore(historyRows, today) });
     const celebrations: CelebrationEvent[] = before
       ? await captureSnapshot(userId, { scope: "review" })
           .then((afterSnap) => detectCelebrations(before, afterSnap, { cause: "review", now }))

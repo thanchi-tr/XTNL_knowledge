@@ -37,7 +37,8 @@ import {
 } from "./mastery";
 import { activityOp, invalidateActivity, isDuplicateActivity, recordActivity } from "./activity";
 import { forgetDedupeKey, forgetKeyPrefix, levelLossPoints, levelsForgotten, levelsLossPoints } from "./forgetting";
-import { dateColumn, dayKeyOf, daysBetween, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
+import { cardPaid, recallXpOf } from "./level";
+import { SAME_SITTING_MS, dateColumn, dayKeyOf, daysBetween, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
 import type { ActivityInput, Receipt } from "./life-types";
 import { countedDueDate, loadNightlyRuns, readNightlyRuns, reachableDays } from "./nightly-runs";
 import { getCurrentUserId } from "./user";
@@ -117,10 +118,7 @@ export function missStateData(s: MissState): { ease: number; cycleMissed: boolea
   };
 }
 
-/** A miss this soon after the day's lapse is its retry, even when 04:00 has started a new life day in between. */
-const SAME_SITTING_MS = 6 * 3_600_000;
-
-/** Whether the card already lapsed this life day, or in this same sitting: another answer now is a retry. */
+/** Whether the card already lapsed this life day, or in this same sitting (04:00 can fall between): another answer now is a retry. */
 export function lapsedJustNow(idea: Pick<Idea, "lapseDay" | "dueDate" | "cycleMissed">, now: Date): boolean {
   if (idea.lapseDay && keyOfDateColumn(idea.lapseDay) === todayKey(now)) return true;
   // Every lapse sets the card due a day after it.
@@ -339,6 +337,8 @@ export type ReviewOutcome =
       newDomainLevel: number;
       /** Actual points credited: payout.total (level base × combo × yield, plus any mastery bonus). */
       pointsAwarded: number;
+      /** What it adds to the one level, before the day's most from cards (level.ts recallXpOf): kept on its row, and no part of the points. */
+      levelXp: number;
       /** What the levels given back had taken off the Domain (0 when none were). */
       pointsRefunded: number;
       /** The price in parts, exactly as paid. Nothing in it is random. */
@@ -494,6 +494,8 @@ export interface ReviewPreload {
   forgotten?: string[];
   /** loadNightlyRuns. Absent or null (unread), a miss is never judged late: a day the app was away must not cost a level. */
   runs?: Date[] | null;
+  /** The last life day before this one the card was answered on, null when never. Absent, the answer never claims a month kept. */
+  lastDay?: DayKey | null;
 }
 
 /** The keys of every level the nightly job took from a card. Empty when it can't be read: the review still lands. */
@@ -658,6 +660,7 @@ export async function applyReviewResult(
       share
     );
     const pointsAwarded = payout.total;
+    const levelXp = recallXpOf({ share, writtenAt: idea.createdAt, lastDay: preload?.lastDay, now });
     const fractionMultiplier = modifiers.masteryMultiplier * comboMasteryBonus(combo) * share;
     // The mastery point is paid once per Idea, ever: a card that fell from mastery and came back has had it.
     const mintPoint = mastered && (await prisma.masteryLedgerEntry.count({ where: { userId, ideaId, reason: "IDEA_MASTERED" } })) === 0;
@@ -701,7 +704,7 @@ export async function applyReviewResult(
     }
     // Roadmap rev 4: the level is appended at the end (" · L11→12"), so every prefix reader still matches.
     // A repeat of a keyed pass fails this row's insert, so nothing in the transaction lands twice.
-    const review: ActivityInput = { ...reviewEvent(ideaId, now, pointsAwarded, `${mastered ? "advanced · mastered" : "advanced"} · L${idea.level}→${newLevel}`), ...keyed };
+    const review: ActivityInput = { ...reviewEvent(ideaId, now, pointsAwarded, `${mastered ? "advanced · mastered" : "advanced"} · L${idea.level}→${newLevel}`), ...cardPaid(levelXp), ...keyed };
     ops.push(activityOp(userId, review));
     await prisma.$transaction(ops);
     // Reviews invalidate 'activity' only (recalculateLeveling below clears
@@ -723,6 +726,7 @@ export async function applyReviewResult(
       domainLeveledUp: newDomainLevel > domainBefore.level,
       newDomainLevel,
       pointsAwarded,
+      levelXp,
       pointsRefunded: refund,
       payout,
       mastered,

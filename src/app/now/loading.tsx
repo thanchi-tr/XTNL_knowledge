@@ -16,6 +16,7 @@ export default function NowLoading() {
         <div className="nw-top">
           <LevelBarFrame />
           <Skeleton w={150} h={14} />
+          <Skeleton w={200} h={14} />
         </div>
         <div className="nw-scroll">
           <div className="nw-item">

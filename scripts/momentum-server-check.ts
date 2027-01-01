@@ -35,18 +35,18 @@ import { Prisma } from "@prisma/client";
 import { activityData } from "../src/lib/activity";
 import { lifeMintData } from "../src/lib/mastery";
 import { prisma } from "../src/lib/prisma";
-import { addDays, dateColumn, keyOfDateColumn, todayKey, zonedToInstant, type DayKey } from "../src/lib/life-day";
+import { addDays, dateColumn, keyOfDateColumn, todayKey, weekStartKeyOf, zonedToInstant, type DayKey } from "../src/lib/life-day";
 import { mintDetail, parseMintDetail, round2 } from "../src/lib/life-economy";
 import { closeDecision, type GoalInput } from "../src/lib/goals";
 import { cappedSum } from "../src/lib/goals-server";
 import { emptyLifeLedger, lifeMpInWeek, lifeTracksView, notLaunchedView } from "../src/lib/life-tracks";
-import { MOMENTUM_LAUNCH_DAY, MOMENTUM_STREAK_SOURCES, isChestReceipt, momentumLaunchDay, momentumActiveDays, momentumUnitsOf, apart, questIdentity, questsInForce, questSwapKey, type Quest, type QuestSet, type QuestSlot } from "../src/lib/momentum";
+import { CHEST_TWO_FROM, MOMENTUM_LAUNCH_DAY, MOMENTUM_STREAK_SOURCES, isChestReceipt, momentumLaunchDay, momentumActiveDays, momentumUnitsOf, apart, questIdentity, questsInForce, questSwapKey, type Quest, type QuestSet, type QuestSlot } from "../src/lib/momentum";
 import type { BoardRow, DayLedger } from "../src/lib/today-board";
 import type { ActivityInput } from "../src/lib/life-types";
 import { ALWAYS_SAID } from "../src/lib/collection";
 import type { Claim, CollectFacts, Find } from "../src/lib/collection-types";
 import { collectFactsOf, collectFactsSql, type CollectRaw } from "../src/lib/collect-server";
-import { addTreatCore, loadCollection, loadTopicRow, pickFindCore, removeTreatCore, setTopicCore, tookTreatCore, wearChestCore, type CollectDeps, type CollectStore } from "../src/lib/collection-server";
+import { addTreatCore, loadCollection, loadTopicRow, pickFindCore, removeTreatCore, setTopicCore, setWishCore, tookTreatCore, wearChestCore, type CollectDeps, type CollectStore } from "../src/lib/collection-server";
 import {
   MOMENTUM_NOT_LIVE,
   MOMENTUM_STALE,
@@ -62,7 +62,9 @@ import {
   lockStuck,
   markAwayCore,
   openChestCore,
+  NO_NEEDS,
   perkOfferOf,
+  type PerkNeeds,
   pickQuests,
   planMilestone,
   prismaMomentumStore,
@@ -90,6 +92,8 @@ import {
   type QuestSources,
   type RoadmapPayFacts,
 } from "../src/lib/momentum-server";
+import { lighterOf } from "../src/components/now/now-lighter";
+import type { NowItem } from "../src/components/now/now-model";
 
 const ROOT = join(__dirname, "..");
 let passed = 0;
@@ -785,7 +789,7 @@ async function main(): Promise<void> {
     };
     const res = await settleMomentum(USER, TODAY, d);
     const m1 = s.of("MILESTONE", "ms:L1");
-    check("a reached, started milestone pays once per lineage: MILESTONE 120 XP dated reachedDay", m1.length === 1 && m1[0].xp === 120 && m1[0].day === D1 && m1[0].sink === "TRACK" && m1[0].track === "CRAFT" && m1[0].rawXp === null && !m1[0].countsForStreak, j(m1));
+    check("a reached, started milestone pays once per lineage: MILESTONE 250 XP dated reachedDay", m1.length === 1 && m1[0].xp === 250 && m1[0].day === D1 && m1[0].sink === "TRACK" && m1[0].track === "CRAFT" && m1[0].rawXp === null && !m1[0].countsForStreak, j(m1));
     check("its LIFE_MILESTONE mint is 50 MP", s.of("MP_MINT", "mp:LIFE_MILESTONE:L1")[0]?.qty === 50);
     check(
       "never held when you began (HELD_AT_START, or never started) and never before launch",
@@ -799,7 +803,7 @@ async function main(): Promise<void> {
       j(l6)
     );
     const cp = s.of("CHECKPOINT", "cp:C1");
-    check("a checkpoint taken: CHECKPOINT 40 XP dated the log's day, counting for the run; 12 MP", cp.length === 1 && cp[0].xp === 40 && cp[0].day === "2026-10-09" && cp[0].countsForStreak && s.of("MP_MINT", "mp:LIFE_CHECKPOINT:C1")[0]?.qty === 12, j(cp));
+    check("a checkpoint taken: CHECKPOINT 80 XP dated the log's day, counting for the run; 12 MP", cp.length === 1 && cp[0].xp === 80 && cp[0].day === "2026-10-09" && cp[0].countsForStreak && s.of("MP_MINT", "mp:LIFE_CHECKPOINT:C1")[0]?.qty === 12, j(cp));
     check("no checkpoint logged before launch or of a milestone never started pays", s.of("CHECKPOINT").length === 1);
     check("the run reports what it paid", j(res.milestones) === j(["L1", "L5", "L6"]) && j(res.checkpoints) === j(["C1"]), j(res));
     check("the writes ran inside the moments pattern: one snapshot before, one after", captures === 2, String(captures));
@@ -823,7 +827,7 @@ async function main(): Promise<void> {
     await settleMomentum(USER, TODAY, depsOf(sc));
     const summit = sc.of("CHEST", "chest:ms:S1")[0];
     const sr = summit?.receipt as { tier?: string; summit?: boolean } | undefined;
-    check("Summit fire pays 150 XP; Summit chest opens a RARE chest 'chest:ms:<lineage>' dated the reach", sc.of("MILESTONE", "ms:S1")[0]?.xp === 150 && !!summit && sr?.tier === "RARE" && sr?.summit === true && summit.day === D1, j(summit));
+    check("Summit fire pays 325 XP; Summit chest opens a RARE chest 'chest:ms:<lineage>' dated the reach", sc.of("MILESTONE", "ms:S1")[0]?.xp === 325 && !!summit && sr?.tier === "RARE" && sr?.summit === true && summit.day === D1, j(summit));
   }
 
   // ════ §10 the loaders, live ════
@@ -993,13 +997,25 @@ async function rewards(): Promise<void> {
 
   console.log("\n§15 one pool of points, and the perks on offer");
   {
-    const codes = (owned: string[], level: number, roadmap = false) => perkOfferOf(new Set(owned), level, roadmap).map((p) => p.code).join();
+    const codes = (owned: string[], level: number, roadmap = false, more: Partial<PerkNeeds> = {}) => perkOfferOf(new Set(owned), level, { ...NO_NEEDS, roadmap, ...more }).map((p) => p.code).join();
     check("level 1: the cheapest open perk of each branch", codes([], 1) === "D_STEADY,P_PRACTICE,V_WARM");
     check("no point left, or everything owned: nothing is offered", codes([], 0) === "" && codes(["D_STEADY"], 1) === "");
     check("only what the points and the tier gates allow", codes(["D_STEADY", "D_LINK", "D_SWAP"], 4) === "P_PRACTICE,V_WARM" && codes(["D_STEADY", "D_LINK", "D_SWAP"], 5) === "D_SPARE,P_PRACTICE,V_WARM");
     const path = ["P_PRACTICE", "P_WAYMARK", "P_SCOUT"];
     // Finding 27: it did nothing, and the offer did not say so.
     check("what works only with a roadmap is not offered without one", codes(path, 9) === "D_STEADY,P_WINDS,V_WARM" && codes(path, 9, true) === "D_STEADY,P_SURVEY,V_WARM" && codes([...path, "P_WINDS"], 9) === "D_STEADY,V_WARM" && codes([...path, "P_WINDS"], 9, true) === "D_STEADY,P_SURVEY,V_WARM", codes([...path, "P_WINDS"], 9));
+    const walked = { walked: true };
+    check("what pays on a walk alone is offered once one was logged", codes(["V_WARM"], 2) === "D_STEADY,P_PRACTICE" && codes(["V_WARM"], 2, false, walked) === "D_STEADY,P_PRACTICE,V_STRIDE");
+    check("Scout comes first of its branch, with two shelves to pick from", codes([], 1, false, { shelves: 1 }) === "D_STEADY,P_PRACTICE,V_WARM" && codes([], 1, false, { shelves: 2 }) === "D_STEADY,P_SCOUT,V_WARM");
+    // Every set a user can own on the way: nothing on offer waits for a thing that is not there.
+    const empty = new Set<string>(["P_SURVEY", "P_RATIONS", "P_CAMP", "V_STRIDE", "V_PACER", "V_BREATH", "V_SPARK", "V_ENDURE", "V_PEAK", "P_SCOUT"]);
+    const taken: string[] = [];
+    let idle = "";
+    for (let offer = codes([], 60); offer !== ""; offer = codes(taken, 60)) {
+      idle ||= offer.split(",").find((c) => empty.has(c)) ?? "";
+      taken.push(offer.split(",")[0]);
+    }
+    check("no perk on offer does nothing: no walk, no roadmap, one shelf, to the last one", idle === "" && taken.length > 10, idle || taken.join());
     const s = new FakeStore();
     s.lvl = 2;
     const v = await loadMomentum(USER, TODAY, depsOf(s));
@@ -1013,17 +1029,22 @@ async function rewards(): Promise<void> {
     const s = new FakeStore();
     const cp = { itemLineageId: "goal.g1.0.0", roadmapId: "g1", label: "Hold a talk", track: "CRAFT" as const, firstLogDay: TODAY, startedDay: TODAY };
     const [a, b] = await Promise.all([commitGoalPay(USER, cp, depsOf(s)), commitGoalPay(USER, cp, depsOf(s))]);
-    check("a milestone pays 40 XP and 12 MP once; the second answers with what is stored", a?.xp === 40 && a.mp === 12 && b?.xp === 40 && b.mp === 12 && [a.duplicate, b.duplicate].filter(Boolean).length === 1 && s.of("CHECKPOINT", "cp:goal.g1.0.0").length === 1 && s.of("MP_MINT").length === 1, j([a, b]));
+    check("a milestone pays 80 XP and 12 MP once; the second answers with what is stored", a?.xp === 80 && a.mp === 12 && b?.xp === 80 && b.mp === 12 && [a.duplicate, b.duplicate].filter(Boolean).length === 1 && s.of("CHECKPOINT", "cp:goal.g1.0.0").length === 1 && s.of("MP_MINT").length === 1, j([a, b]));
     const last = await commitGoalPay(USER, { lineageId: "goal.g1.1.2", roadmapId: "g1", title: "Hold a talk", track: "CRAFT", reachedDay: TODAY, startedDay: TODAY, held: false }, depsOf(s));
     // Finding 17: a day whose only deed is the last step still counts.
     const only = new FakeStore();
     await commitGoalPay(USER, { lineageId: "goal.g1.1.2", roadmapId: "g1", title: "Hold a talk", track: "CRAFT", reachedDay: TODAY, startedDay: TODAY, held: false }, depsOf(only));
     const view = await loadMomentum(USER, TODAY, depsOf(only));
     check("finishing the goal is a deed of its day: Day 1, the dot, the run", momentumActiveDays(only.rows, LAUNCH).has(TODAY) && view.live && view.days.total === 1 && view.days.todayDone && view.run.todayKept, view.live ? j(view.days) : "");
-    check("the goal's last one pays 120 XP and 50 MP", last?.xp === 120 && last.mp === 50 && !last.early && s.of("MILESTONE", "ms:goal.g1.1.2")[0]?.sourceId === "g1", j(last));
+    check("the goal's last one pays 250 XP and 50 MP", last?.xp === 250 && last.mp === 50 && !last.early && s.of("MILESTONE", "ms:goal.g1.1.2")[0]?.sourceId === "g1", j(last));
     await commitGoalPay(USER, { ...cp, itemLineageId: "goal.g1.0.1" }, depsOf(s));
     const third = await commitGoalPay(USER, { ...cp, itemLineageId: "goal.g1.0.2" }, depsOf(s));
-    check("a third within 30 days pays its XP and no MP", third?.xp === 40 && third.mp === 0, j(third));
+    check("a third within 30 days pays its XP and no MP", third?.xp === 80 && third.mp === 0, j(third));
+    // 2027-01: a step pays 80 now. One that was paid 40 keeps its 40: the stored row answers, and nothing is added.
+    const was = new FakeStore();
+    was.insert(USER, { source: "CHECKPOINT", sink: "TRACK", track: "CRAFT", day: addDays(TODAY, -9), occurredAt: nowOn(addDays(TODAY, -9), 9), xp: 40, countsForStreak: true, sourceId: "g1", detail: "Hold a talk", dedupeKey: "cp:goal.g1.0.0" });
+    const old = await commitGoalPay(USER, cp, depsOf(was));
+    check("one paid when it was 40 XP still reads 40, and passing it again adds nothing", old?.xp === 40 && old.duplicate && was.rows.length === 1, j([old, was.rows.length]));
     check("before the launch day nothing is written", (await commitGoalPay(USER, { ...cp, itemLineageId: "x" }, depsOf(new FakeStore(), { launchDay: null }))) === null);
   }
 
@@ -1095,6 +1116,7 @@ async function rewards(): Promise<void> {
   await locks();
   await facts();
   await collection();
+  await steps();
 }
 
 const setOf = (day: DayKey, quests: Quest[]): QuestSet => ({ v: "quests-1", day, quests });
@@ -1208,6 +1230,45 @@ async function locks(): Promise<void> {
     if (got !== want || stuck.length > 0 || !ready || s.rows.length - before !== changed || (got === questIdentity(three.find((q) => q.slot === slot)!) && what.includes("always") && changed > 0)) wrong.push(`${what}: ${got}, stuck ${stuck.join()}, ready ${ready}, rows ${changed}`);
   }
   check(`${table.length} states of the six kinds of lock: each is closed by what it names now, and the chest opens`, wrong.length === 0, wrong.join(" | "));
+
+  // A lighter day (now-lighter.ts): what it keeps opens the chest, whatever the day's three were before it.
+  {
+    const on = CHEST_TWO_FROM;
+    const item = (id: string, minutes: number, o: { recurrence?: string; category?: string; captureKey?: string; mvv?: string } = {}) =>
+      ({ kind: "task", id: `t:${id}`, title: id, minutes, row: { key: id, lane: "today", state: "open", estMinutes: minutes, progress: null, subtasks: [], template: { id, title: id, kind: "TASK", compulsory: false, recurrence: null, dueDay: on, dueKind: "PLANNED", category: "GENERAL", captureKey: null, mvv: null, autoMetric: null, inbox: false, intrinsic: false, ...o } } }) as unknown as NowItem;
+    const list = [item("t-big", 60), item("t-run", 30, { recurrence: "DAILY", category: "EXERCISE" }), item("t-goal", 20, { recurrence: "DAILY", captureKey: "gl:cm0goal000000000000000001:1-2:p", mvv: "5 min" }), item("t-small", 10), item("t-third", 15)];
+    const d = new FakeStore();
+    const at = (store: FakeStore) => depsOf(store, { now: nowOn(on) });
+    for (let n = 1; n <= 9; n++) taskRow(d, addDays(on, -n), `old-${n}`);
+    putSet(d, setOf(on, [Q.practice, Q.run, Q.big]));
+    const all = { "t-big": big, "t-run": run, "t-goal": goal, "t-small": small, "t-third": cand({ templateId: "t-third", raw: 5 }) };
+    d.sources = src({ candidates: Object.values(all) });
+    await settleMomentum(USER, on, at(d));
+    const was = await loadMomentum(USER, on, at(d));
+    const light = was.live ? lighterOf(list, on, was.chest, was.quests) : null;
+    const keep = light?.keep.map((i) => i.id.slice(2)) ?? [];
+    // The moved ones are due tomorrow, and the skipped habit is off for today: neither is on the board's list.
+    d.suspect = ["BODY", "TASK"];
+    d.sources = src({ candidates: Object.entries(all).filter(([id]) => keep.includes(id)).map(([, c]) => c) });
+    await settleMomentum(USER, on, at(d));
+    const now = await loadMomentum(USER, on, at(d));
+    d.facts = (day) => (day === on ? { ...emptyDayFacts(on), doneTemplates: new Set(keep), fullTasks: 1 } : emptyDayFacts(day));
+    d.sources = src({ candidates: Object.entries(all).filter(([id]) => keep.includes(id)).map(([, c]) => ({ ...c, open: false })) });
+    await settleMomentum(USER, on, at(d));
+    taskRow(d, on, "kept");
+    const done = await loadMomentum(USER, on, at(d));
+    check(
+      "a lighter day keeps two that open the chest, the practice at its minimum and a task, and it is a day done: Day N goes on",
+      keep.length === 2 && keep.includes("t-goal") && now.live && now.chest.state === "locked" && done.live && done.chest.state === "ready" && was.live && done.days.todayDone && done.days.total === was.days.total + 1,
+      `${keep.join()} | ${now.live ? now.quests.map((q) => q.identity).join() : ""} | ${done.live ? `${done.chest.state} ${done.chest.done}` : ""}`
+    );
+    // Its Undo, before anything is done: the day's three are the ones they were.
+    d.facts = (day) => emptyDayFacts(day);
+    d.sources = src({ candidates: Object.values(all) });
+    await settleMomentum(USER, on, at(d));
+    const undone = await loadMomentum(USER, on, at(d));
+    check("...and its Undo gives the day's three back", was.live && undone.live && j(undone.quests.map((q) => q.identity)) === j(was.quests.map((q) => q.identity)), undone.live ? j(undone.quests.map((q) => q.identity)) : "");
+  }
 
   const s = new FakeStore();
   settled(s);
@@ -1533,6 +1594,60 @@ async function collection(): Promise<void> {
   }
 
   {
+    // Warm-up: moved today and the perk owned give two; either one alone gives one; the first chest has its own.
+    const perk = (s: FakeStore, code: string, day: DayKey) => s.insert(USER, { source: "PERK", sink: "NONE", day, occurredAt: nowOn(day, 8), detail: code, dedupeKey: `perk:${code}:0` });
+    const walk: CollectFacts["sessions"] = [{ kind: "WALK", n: 1, deeds: 1, days: { [TODAY]: 1 } }];
+    const opened = async (o: { perk: boolean; moved: boolean; first?: boolean }) => {
+      const s = new CollectFake();
+      if (!o.first) putChest(s, addDays(TODAY, -5), { find: { k: "object", id: "music-metronome", n: 1 } });
+      if (o.perk) perk(s, "V_WARM", two);
+      s.facts = (day) => allDone(day);
+      s.done = noFacts({ tasks: [music(), music({ title: "Cook dinner" })], sessions: o.moved ? walk : [] });
+      const before = await loadMomentum(USER, TODAY, depsOf(s, { collect: true }));
+      const a = await openChestCore(USER, depsOf(s));
+      const again = await openChestCore(USER, depsOf(s));
+      const after = await loadMomentum(USER, TODAY, depsOf(s, { collect: true }));
+      const r = receiptOf(s.of("CHEST", `chest:${TODAY}`)[0]);
+      return { two: r?.choice?.length === 2 && !r.find, one: !!r?.find && !r.choice, tier: a.ok ? a.value.receipt.tier : "", moved: before.live ? before.chest.moved : null, gone: after.live && !("moved" in after.chest), same: a.ok && again.ok && j(a.value.receipt) === j(again.value.receipt) && s.of("CHEST", `chest:${TODAY}`).length === 1 };
+    };
+    const both = await opened({ perk: true, moved: true });
+    check("Warm-up on a day moved: an ordinary chest holds two, said beforehand, and opened twice it is one chest", both.two && both.tier !== "RARE" && both.moved === true && both.gone && both.same, j(both));
+    const [still, without, first] = [await opened({ perk: true, moved: false }), await opened({ perk: false, moved: true }), await opened({ perk: true, moved: true, first: true })];
+    check("…not moved yet, one, and the screen can say so; without the perk one, and nothing is said", still.one && still.moved === false && without.one && without.moved === undefined, j([still, without]));
+    check("…and never the first chest, which is said to be set", first.one && first.moved === undefined, j(first));
+
+    // Scout: the shelf of the next object.
+    const s = new CollectFake();
+    const d: CollectDeps = { now: NOW, store: s };
+    openedBefore(s);
+    s.done = noFacts({ tasks: [music({ n: 40, deeds: 40 }), music({ title: "Cook dinner", n: 1, deeds: 1, days: { [two]: 1 } })] });
+    const refused = await setWishCore(USER, "cooking", d);
+    perk(s, "P_SCOUT", yesterday);
+    const nothing = [await setWishCore(USER, "film", d), await setWishCore(USER, "chess" as never, d)];
+    check("the shelf can be picked only with Scout, and only one with something done", !refused.ok && nothing.every((r) => !r.ok) && s.of("COLLECT", "wish:").length === 0, j([refused, nothing]));
+    const set = await setWishCore(USER, "music", d);
+    const change = await setWishCore(USER, "cooking", d);
+    const wrote = s.of("COLLECT", "wish:");
+    check("until it is used the pick can change, in one row that pays nothing", set.ok && change.ok && change.value.name === "Cooking and food" && wrote.length === 1 && wrote[0].detail === "cooking" && wrote[0].xp === 0 && wrote[0].sink === "NONE", j(wrote));
+    const page = await loadCollection(USER, NOW, d);
+    check("the page says what was picked and that it counts from tomorrow", page.wish?.topic?.id === "cooking" && page.wish.tomorrow && page.wish.came === null && page.wish.topics.length === 2, j(page.wish));
+    s.facts = (day) => allDone(day);
+    const todays = await openChestCore(USER, depsOf(s));
+    check("today's chest stays as it was", todays.ok && !!receiptOf(s.of("CHEST", `chest:${TODAY}`)[0])?.find && !j(receiptOf(s.of("CHEST", `chest:${TODAY}`)[0])).includes("cooking-"), j(todays));
+    const next = addDays(TODAY, 1);
+    const odds = await loadMomentum(USER, next, depsOf(s, { now: nowOn(next), collect: true }));
+    check("tomorrow's odds say it before the chest is opened", odds.live && j(odds.collect?.odds.topics.map((t) => [t.id, t.p])) === j([["cooking", 100]]), odds.live ? j(odds.collect?.odds) : "");
+    await openChestCore(USER, depsOf(s, { now: nowOn(next) }));
+    const came = receiptOf(s.of("CHEST", `chest:${next}`)[0]);
+    const spent = await setWishCore(USER, "music", { ...d, now: nowOn(next) });
+    const after = await loadCollection(USER, nowOn(next), { ...d, now: nowOn(next) });
+    check("the next object is of that shelf, and then the next pick is on Monday", came?.find?.k === "object" && came.find.id.startsWith("cooking-") && !spent.ok && /Monday/.test(spent.ok ? "" : spent.error) && after.wish?.came?.id === "cooking" && after.wish.topic === null, j([came, spent, after.wish]));
+    const monday = addDays(weekStartKeyOf(TODAY), 7);
+    const again = await setWishCore(USER, "music", { ...d, now: nowOn(monday) });
+    check("a new week, a new pick", again.ok && s.of("COLLECT", "wish:").length === 2, j(again));
+  }
+
+  {
     const sql = collectFactsSql(USER, TODAY);
     const text = sql.sql;
     check("one statement: every part once, the user and the days only as values", (text.match(/json_build_object\(\s*'tasks'/g) ?? []).length === 1 && !text.includes(USER) && !text.includes(TODAY) && sql.values.filter((v) => v === USER).length === 10, j([text.length, sql.values]));
@@ -1540,6 +1655,74 @@ async function collection(): Promise<void> {
     check("it never selects a photo's bytes, a rating's or a check-up's words, or how a day felt", !/"(bytes|data|summary|note|address|lat|lng|valence|energy|stress|word|tags|trigger|life|text|author)"/.test(text) && !/SELECT \*/.test(text));
     const facts = collectFactsOf({ ...noFacts(), quotes: [{ key: "a", kept: true, hidden: false, seen: "2026-10-20T16:30:00+00:00" }, { key: "b", kept: false, hidden: true, seen: null }] } as CollectRaw);
     check("a quote seen at half past three at night was seen the day before", facts.quotes[0].seenDay === todayKey(new Date("2026-10-20T16:30:00Z")) && facts.quotes[0].seenDay === "2026-10-20" && facts.quotes[1].seenDay === null, j(facts.quotes));
+  }
+}
+
+// ════ §22 the object of a paid step ════
+
+async function steps(): Promise<void> {
+  console.log("\n§22 the object of a paid step");
+  gateOpen();
+  const goals: CollectFacts["goals"] = [{ id: "g1", fieldId: null, goal: "Learn guitar", field: "Guitar", family: null, theme: null, own: null, main: true, marks: {} }];
+  const cp = (key: string) => ({ itemLineageId: `goal.g1.${key}`, roadmapId: "g1", label: "Hold a chord", track: "CRAFT" as const, firstLogDay: TODAY, startedDay: TODAY });
+  const made = (done: CollectFacts | null = noFacts({ goals })) => {
+    const s = new CollectFake();
+    s.done = done;
+    return s;
+  };
+  const objects = (s: FakeStore) => s.of("COLLECT", "step:").map((r) => `${r.dedupeKey} ${r.detail} ${r.qty}`);
+
+  {
+    const s = made();
+    const [a, b] = await Promise.all([commitGoalPay(USER, cp("0.0"), depsOf(s)), commitGoalPay(USER, cp("0.0"), depsOf(s))]);
+    const first = [a, b].find((x) => x && !x.duplicate);
+    check("a paid step gives one object of its goal's topic, in the same write; a second tab at once gives none", j(objects(s)) === j(["step:g1.0.0 music-tuning-fork 1"]) && first?.find?.title === "Tuning fork" && first.find.sub === "For your Music shelf, 1 of 8" && ![a, b].find((x) => x?.duplicate)?.find && s.commits === 1, j([a, b, objects(s)]));
+    const row = s.of("COLLECT", "step:")[0];
+    check("its row pays no XP and is no deed of the day", row.xp === 0 && row.sink === "NONE" && !row.countsForStreak && row.day === TODAY, j(row));
+    await commitGoalPay(USER, cp("0.0"), depsOf(s));
+    await settleMomentum(USER, TODAY, depsOf(s, { collect: true }));
+    check("passed again after an undo, and settled: still that one", objects(s).length === 1);
+    const last = await commitGoalPay(USER, { lineageId: "goal.g1.0.1", roadmapId: "g1", title: "Play a song", track: "CRAFT", reachedDay: TODAY, startedDay: TODAY, held: false }, depsOf(s));
+    check("the goal's last step gives the next one", last?.find?.id === "music-metronome" && objects(s).length === 2, j(last));
+  }
+  {
+    const s = made();
+    const both = await Promise.all([commitGoalPay(USER, cp("0.0"), depsOf(s)), commitGoalPay(USER, cp("0.1"), depsOf(s))]);
+    await settleMomentum(USER, TODAY, depsOf(s, { collect: true }));
+    check("two steps at once: both are paid, and never with the same object", both.every((x) => x?.xp === 80) && objects(s).length === 2 && new Set(s.of("COLLECT", "step:").map((r) => r.detail)).size === 2, j([both, objects(s)]));
+  }
+  {
+    const s = made(null);
+    s.goalFacts = async () => {
+      throw new Error("down");
+    };
+    const paid = await commitGoalPay(USER, cp("0.0"), depsOf(s));
+    check("a goal that can't be read: the step is paid all the same, without its object", paid?.xp === 80 && !paid.find && objects(s).length === 0, j(paid));
+    s.done = noFacts({ goals });
+    const run = await settleMomentum(USER, TODAY, depsOf(s, { collect: true }));
+    const n = s.rows.length;
+    await settleMomentum(USER, TODAY, depsOf(s, { collect: true }));
+    check("and the next settlement brings it, once", run.wrote && j(objects(s)) === j(["step:g1.0.0 music-tuning-fork 1"]) && s.rows.length === n, j(objects(s)));
+  }
+  {
+    const s = made();
+    const before = addDays(TODAY, -9);
+    for (const [key, source] of [["cp:goal.g1.0.0", "CHECKPOINT"], ["cp:goal.g1.0.1", "CHECKPOINT"], ["cp:C1", "CHECKPOINT"], ["ms:goal.gone.0.0", "MILESTONE"]] as const)
+      s.insert(USER, { source, sink: "TRACK", track: "CRAFT", day: before, occurredAt: nowOn(before, 9), xp: 40, countsForStreak: true, dedupeKey: key });
+    await Promise.all([settleMomentum(USER, TODAY, depsOf(s, { collect: true })), settleMomentum(USER, TODAY, depsOf(s, { collect: true }))]);
+    await settleMomentum(USER, TODAY, depsOf(s, { collect: true }));
+    check("steps paid before steps gave an object get theirs once; a roadmap's checkpoint and a goal that is gone get none; no XP changes", j(objects(s)) === j(["step:g1.0.0 music-tuning-fork 1", "step:g1.0.1 music-metronome 1"]) && s.of("CHECKPOINT").every((r) => r.xp === 40), j(objects(s)));
+  }
+  {
+    const s = made();
+    putChest(s, addDays(TODAY, -1), { tier: "RARE", choice: [{ k: "object", id: "music-tuning-fork", n: 1 }, { k: "object", id: "home-tap", n: 1 }] });
+    const paid = await commitGoalPay(USER, cp("0.0"), depsOf(s));
+    check("an object that an open choice holds is left to the choice", paid?.find?.id === "music-metronome", j(paid));
+  }
+  {
+    const s = new FakeStore();
+    const paid = await commitGoalPay(USER, cp("0.0"), depsOf(s));
+    check("a store that knows no goals pays as before", paid?.xp === 80 && !("find" in paid) && s.of("COLLECT").length === 0, j(paid));
   }
 }
 

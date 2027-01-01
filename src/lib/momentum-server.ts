@@ -135,6 +135,7 @@ import {
   respecRowKey,
   sinceRareOf,
   spentIn,
+  stepKey,
   summitChestMintKey,
   summitChestRollKey,
   summitChestRowKey,
@@ -165,9 +166,9 @@ import { loadLevel, readLevelXp } from "./level-server";
 import type { ChestGift, DaysView, GoalPay, PerkOffer, PointsView, WeekDays } from "./reward-types";
 import { readQuestSizes } from "./week-calibration-server";
 import type { CelebrationEvent, ProgressSnapshot } from "./celebration-types";
-import { ALWAYS_SAID, NO_TALLY, boostDue, chestShow, claimable, collectView, goldWeeksOf, keepsakeDraft, lookOf, tallyOf, wonOf, findState, type Won } from "./collection";
+import { ALWAYS_SAID, NO_TALLY, boostDue, chestShow, claimable, collectView, goldWeeksOf, keepsakeDraft, lookOf, stepShow, stepsDue, tallyOf, wonOf, findState, wishTopics, type Won } from "./collection";
 import type { ChestShow, Claim, CollectFacts, CollectView, Tally } from "./collection-types";
-import { readCollectFacts } from "./collect-server";
+import { readCollectFacts, readGoalFacts } from "./collect-server";
 import { drawFind, drawOther } from "./finds";
 import type { CelebrationDraft } from "./celebration-detect";
 
@@ -236,6 +237,11 @@ export interface ChestView extends ChestGift {
   /** The published odds, in percent, with today's Fair winds. */
   odds: ReturnType<typeof chestOdds>;
   /**
+   * With Warm-up, while the chest is still closed: whether today's ten minutes are in, so it holds two finds whatever its
+   * tier. Absent: no Warm-up, the first chest of all, one already open, or the counts were not read.
+   */
+  moved?: boolean;
+  /**
    * The newest earlier day's chest that settleMomentum opened today (receipt.auto), with the day it belongs to: yesterday,
    * or longer ago when the app was not opened in between. The screens reveal it once.
    */
@@ -254,6 +260,8 @@ export interface RunView {
   /** Freezes banked now, and the most that can be held (2, 3 with Spare flame). */
   bank: number;
   freezeMax: number;
+  /** Momentum days to a rest day: 10, 7 with Steady hand. */
+  freezeEvery: number;
   /** Momentum days until the next earned freeze. */
   nextFreezeIn: number;
   earned: number;
@@ -669,6 +677,8 @@ export interface MomentumStore {
   checkedIn?(userId: string, from: DayKey, to: DayKey): Promise<boolean>;
   /** What was done, counted per thing for the collection. Null: it could not be read. Absent: no chest holds a find. */
   collectFacts?(userId: string, today: DayKey): Promise<CollectFacts | null>;
+  /** The goals alone, for the object a paid step gives (commitGoalPay). Absent, or a throw: it is paid, and settlement gives it. */
+  goalFacts?(userId: string): Promise<CollectFacts["goals"]>;
   /** Writes each claim once, ever, and answers the ids that were new. Absent: nothing is won by doing. */
   claim?(userId: string, claims: readonly Claim[], now: Date): Promise<string[]>;
   /** Fail soft: null when the row or the columns are missing. */
@@ -1061,8 +1071,8 @@ export function perksAt(perkRows: readonly LedgerRow[], at: Date): Set<PerkCode>
 }
 
 /**
- * The run through `through` (§A.3): foldMomentum with the chest freezes, Recovery and Spare flame as owned on each
- * day. Blueprint P21: through rest-tokens.ts, the one Rest Token bank, so the FREEZE_USE rows and rest days count
+ * The run through `through` (§A.3): foldMomentum with the chest freezes, Recovery, Spare flame and Steady hand as owned on
+ * each day. Blueprint P21: through rest-tokens.ts, the one Rest Token bank, so the FREEZE_USE rows and rest days count
  * exactly as settlement counts them (without either it is the same fold as before).
  */
 export function runOf(L: MomentumLedger, through: DayKey): MomentumFold {
@@ -1172,12 +1182,26 @@ export function pointsOf(owned: ReadonlySet<string>, level: number): PointsView 
 
 /** They do something only with an active roadmap. */
 const ROADMAP_PERKS: ReadonlySet<PerkCode> = new Set<PerkCode>(["P_SURVEY", "P_RATIONS", "P_CAMP"]);
+/** They pay on a logged walk alone. */
+const WALK_PERKS: ReadonlySet<PerkCode> = new Set<PerkCode>(["V_STRIDE", "V_PACER", "V_BREATH", "V_SPARK", "V_ENDURE", "V_PEAK"]);
 
-/** The cheapest perk of each branch that can be taken now, in PERKS' order. One that needs a roadmap is not offered without one: the Life perks page still has it. */
-export function perkOfferOf(owned: ReadonlySet<string>, level: number, roadmap: boolean): PerkOffer[] {
+/** What the user has that a perk needs. What could not be read is not there: an offer never guesses. */
+export interface PerkNeeds {
+  /** A roadmap is active. */
+  roadmap: boolean;
+  /** A walk was logged, ever. */
+  walked: boolean;
+  /** Shelves with something done for them and an object still to come (collection.ts wishTopics): Scout picks among them. */
+  shelves: number;
+}
+export const NO_NEEDS: PerkNeeds = { roadmap: false, walked: false, shelves: 0 };
+const worksFor = (code: PerkCode, has: PerkNeeds): boolean => (ROADMAP_PERKS.has(code) ? has.roadmap : WALK_PERKS.has(code) ? has.walked : code === "P_SCOUT" ? has.shelves >= 2 : true);
+
+/** The cheapest perk of each branch that can be taken now, in PERKS' order. One that would do nothing for this user is not offered: the Life perks page still has it. */
+export function perkOfferOf(owned: ReadonlySet<string>, level: number, has: PerkNeeds): PerkOffer[] {
   if (pointsOf(owned, level).left === 0) return [];
   const earned = Object.fromEntries(BRANCHES.map((b) => [b, level - BRANCHES.reduce((n, x) => n + (x === b ? 0 : spentIn(x, owned)), 0)])) as Record<Branch, number>;
-  return BRANCHES.flatMap((b) => PERKS.filter((p) => p.branch === b && (roadmap || !ROADMAP_PERKS.has(p.code)) && learnCheck(p.code, owned, earned).ok).sort((x, y) => x.cost - y.cost).slice(0, 1)).map((p) => ({ code: p.code, name: p.name, effect: p.effect, cost: p.cost,
+  return BRANCHES.flatMap((b) => PERKS.filter((p) => p.branch === b && worksFor(p.code, has) && learnCheck(p.code, owned, earned).ok).sort((x, y) => x.cost - y.cost).slice(0, 1)).map((p) => ({ code: p.code, name: p.name, effect: p.effect, cost: p.cost,
   }));
 }
 
@@ -1281,11 +1305,11 @@ interface ChestPlanInput {
 }
 
 /**
- * What a daily chest holds to keep, by what its own day was (finds.ts). `two`: a rare chest holds two, and the user takes one.
- * Empty when nothing is left to find: the chest then holds its amount alone.
+ * What a daily chest holds to keep, by what its own day was (finds.ts). `two`: it holds two, and the user takes one.
+ * `scout`: the shelf that was picked for it comes first. Empty when nothing is left to find: the chest then holds its amount alone.
  */
-function findsOf(p: ChestPlanInput, c: Counted, two: boolean): Pick<ChestReceipt, "u3" | "u4" | "u5" | "find" | "choice"> {
-  const s = findState(p.day, wonIn(p.L), (p.L.boosts ?? []).flatMap((b) => b.dedupeKey ?? []), c.tally, c.facts);
+function findsOf(p: ChestPlanInput, c: Counted, two: boolean, scout: boolean): Pick<ChestReceipt, "u3" | "u4" | "u5" | "find" | "choice"> {
+  const s = findState(p.day, wonIn(p.L), (p.L.boosts ?? []).flatMap((b) => b.dedupeKey ?? []), c.tally, c.facts, scout);
   const u3 = p.roll(chestKey(p.userId, p.day, 3));
   const u4 = p.roll(chestKey(p.userId, p.day, 4));
   const find = drawFind(s, u3, u4);
@@ -1320,13 +1344,16 @@ export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: C
           freezeBankFull: run.bank >= mods.freezeMax,
           owned,
           rareBonus: !summit ? mods.windsRareBonus : 0,
+          pityAfter: mods.pityAfter,
         });
   const monday = weekStartKeyOf(p.day);
   const sunday = addDays(monday, 6);
   const used = mintSum(p.L, "LIFE_CHEST", monday, sunday);
   const pay = chestPayout(drop, used, MOMENTUM.CHEST_POOL_CAP);
   const track = summit ? summit.track : chestTrackOf(p.inForce.find((q) => q.slot === "TASK"));
-  const found = summit || !p.counted ? {} : findsOf(p, p.counted, drop.tier === "RARE" && gift !== "first");
+  // Two in a rare one, and with Warm-up in any one of a day moved before it was opened. The first chest has its own.
+  const two = gift !== "first" && (drop.tier === "RARE" || (mods.moveTwo && p.counted?.tally.moved.has(p.day) === true));
+  const found = summit || !p.counted ? {} : findsOf(p, p.counted, two, mods.shelfWish);
   const receipt: ChestReceipt = {
     v: "chest-1",
     u1,
@@ -1375,7 +1402,8 @@ export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: C
         ]
       : [];
   const guards: MomentumGuard[] = [{ kind: "mintSum", reason: "LIFE_CHEST", from: monday, to: sunday, sum: used }];
-  if (gift || found.find || found.choice) guards.push({ kind: "rows", sources: ["CHEST"], count: p.L.chests.length });
+  if (gift || found.find || found.choice) guards.push(chestGuard(p.L));
+  if (found.find || found.choice) guards.push(collectGuard(p.L));
   return {
     write: { lock: true, guards, events: [event], mints },
     receipt,
@@ -1949,14 +1977,31 @@ async function settleRun(ctx: Ctx, userId: string, today: DayKey, opts: SettleOp
   return out;
 }
 
+/** The COLLECT row of what a paid step gave: the object, and its finish. */
+const stepEvent = (d: { step: string; id: string; f: number }, day: DayKey, now: Date): ActivityInput => ({ source: "COLLECT", sink: "NONE", day, occurredAt: now, xp: 0, qty: d.f, countsForStreak: false, detail: d.id, dedupeKey: stepKey(d.step) });
+/** No other row of the collection came in between, and no chest: two that give at once never give the same object. */
+const collectGuard = (L: MomentumLedger): MomentumGuard => ({ kind: "rows", sources: ["COLLECT"], count: L.collect?.length ?? 0 });
+const chestGuard = (L: MomentumLedger): MomentumGuard => ({ kind: "rows", sources: ["CHEST"], count: L.chests.length });
+
 /**
- * What was won without a chest: each boost whose day came, then every claim that holds and has no row (collection.ts). The
+ * What was won without a chest: the object of each paid step that has none yet, each boost whose day came, then every claim that holds and has no row (collection.ts). The
  * rarest of them has one moment, but not in a run that has a bigger one already; its row is written all the same, and the
  * day's end names it. The three rarest woods are always said. Fails soft: whatever was not written is written next time.
  */
 async function settleCollect(ctx: Ctx, userId: string, today: DayKey, L: MomentumLedger, c: Counted, opts: SettleOptions, out: SettleResult): Promise<void> {
   if (!ctx.store.claim) return;
   try {
+    for (const d of c.facts ? stepsDue(L.paid.flatMap((r) => r.dedupeKey ?? []), wonIn(L), c.facts.goals) : []) {
+      const w: MomentumWrite = { lock: true, guards: [collectGuard(L), chestGuard(L)], events: [stepEvent(d, today, ctx.now)], mints: [] };
+      try {
+        await ctx.store.commit(userId, w);
+      } catch (err) {
+        if (isDuplicateActivity(err) || isStaleGuard(err)) break;
+        throw err;
+      }
+      absorb(L, userId, w, ctx.now);
+      out.wrote = true;
+    }
     const won = wonIn(L);
     const due = c.facts ? boostDue(won, L.boosts ?? [], c.tally, today) : [];
     if (due.length > 0) {
@@ -2030,7 +2075,8 @@ export type GoalPaid = GoalPay & { duplicate: boolean };
  * Pays a goal's milestone (goal-pay.ts says when): a CheckpointFact as a checkpoint, a MilestoneFact, for the goal's last
  * one, as a milestone. The same rows, perks, monthly MP window and guards as a roadmap's, once ever by the fact's lineage
  * id. A user's own action, so it writes wherever momentum is live. Null before the launch day, or when another write kept
- * getting in between (nothing was written: safe to run again).
+ * getting in between (nothing was written: safe to run again). In the same write the step gives its object (collection.ts
+ * stepsDue): never one without the other. Left out when the goal can't be read, and after two tries: settlement brings it.
  */
 export async function commitGoalPay(userId: string, fact: CheckpointFact | MilestoneFact, deps: MomentumDeps = {}): Promise<GoalPaid | null> {
   const ctx = ctxOf(deps);
@@ -2044,9 +2090,18 @@ export async function commitGoalPay(userId: string, fact: CheckpointFact | Miles
     const paid = L.paid.find((r) => r.dedupeKey === key);
     if (paid) return { xp: paid.xp, mp: L.mints.find((m) => m.dedupeKey === mintKey)?.qty ?? 0, early: false, duplicate: true };
     const w = last ? planMilestone(userId, fact, L, ctx.now, ctx.roll) : planCheckpoint(fact, L, ctx.now);
+    const gives = attempt < 2 ? stepsDue([key], wonIn(L), (await ctx.store.goalFacts?.(userId).catch(() => null)) ?? [])[0] : undefined;
+    if (gives) {
+      w.events.push(stepEvent(gives, day, ctx.now));
+      w.guards.push(collectGuard(L), chestGuard(L));
+    }
     try {
       await ctx.store.commit(userId, w);
-      return { xp: w.events[0].xp ?? 0, mp: w.mints[0].delta, early: false, duplicate: false };
+      const pay = { xp: w.events[0].xp ?? 0, mp: w.mints[0].delta, early: false, duplicate: false };
+      if (!gives) return pay;
+      absorb(L, userId, w, ctx.now);
+      const find = stepShow(wonIn(L), gives.step);
+      return find ? { ...pay, find } : pay;
     } catch (err) {
       if (!isDuplicateActivity(err) && !isStaleGuard(err)) throw err;
     }
@@ -2231,7 +2286,7 @@ export async function setNudgeCore(userId: string, on: boolean, deps: MomentumDe
 // Loaders
 // ════════════════════════════════════════════════════════════════════════════
 
-function runViewOf(fold: MomentumFold, L: MomentumLedger, today: DayKey, freezeMax: number): RunView {
+function runViewOf(fold: MomentumFold, L: MomentumLedger, today: DayKey, { freezeMax, freezeEvery }: LifeMods): RunView {
   // Blueprint P21: a token spent with no run to bridge (coveredDays) is held on the grid too; only heldDays kept a run.
   const held = new Set([...fold.heldDays, ...fold.coveredDays]);
   const rested = new Set(fold.restDays);
@@ -2247,7 +2302,8 @@ function runViewOf(fold: MomentumFold, L: MomentumLedger, today: DayKey, freezeM
     longest: fold.longest,
     bank: fold.bank,
     freezeMax,
-    nextFreezeIn: Math.max(1, MOMENTUM.FREEZE_EVERY - fold.since),
+    freezeEvery,
+    nextFreezeIn: Math.max(1, freezeEvery - fold.since),
     earned: fold.earned,
     used: fold.used,
     heldInRun: fold.heldInRun,
@@ -2315,26 +2371,30 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
   const won = wonIn(L);
   const counted = countedOf(counts, won, today);
   const showOn = (d: DayKey, r: ChestReceipt) => (counted ? { show: showIn(L, d, r, counted, today) } : {});
+  const gift = chestRow ? (opened?.gift ?? null) : chestGiftOf(L, today, fold);
   const chest: ChestView = {
     state: chestRow ? "opened" : frozen && quests.length > 0 && done >= chestNeed(today, quests.length) ? "ready" : "locked",
     done,
     of: quests.length,
     need: chestNeed(today, quests.length),
     receipt: opened,
-    gift: chestRow ? (opened?.gift ?? null) : chestGiftOf(L, today, fold),
+    gift,
     track: chestTrackOf(inForce.find((q) => q.slot === "TASK")),
     sinceRare,
-    pityIn: Math.max(1, MOMENTUM.CHEST.PITY_AFTER - sinceRare),
+    pityIn: Math.max(1, mods.pityAfter - sinceRare),
     rareBonus,
     odds: chestOdds(rareBonus),
+    ...(mods.moveTwo && !chestRow && gift !== "first" && counted?.facts ? { moved: counted.tally.moved.has(today) } : {}),
     yesterday: yRow && isChestReceipt(yRow.receipt) ? { day: yRow.day, receipt: yRow.receipt, ...showOn(yRow.day, yRow.receipt) } : null,
     ...(opened ? showOn(today, opened) : {}),
   };
   const receipts = chestReceiptsOf(L);
   const ownedCos = ownedCosmeticIndexes(receipts.map((x) => x.r.cosmetic));
   // Whether a roadmap is active is read only when it would change what is on offer.
-  let perkOffer = perkOfferOf(owned, level, false);
-  if (ctx.store.hasRoadmap && JSON.stringify(perkOffer) !== JSON.stringify(perkOfferOf(owned, level, true)) && (await ctx.store.hasRoadmap(userId))) perkOffer = perkOfferOf(owned, level, true);
+  const needs: PerkNeeds = counted?.facts ? { roadmap: false, walked: counted.facts.sessions.some((x) => x.kind === "WALK" && x.n > 0), shelves: wishTopics(won, counted.tally).length } : NO_NEEDS;
+  let perkOffer = perkOfferOf(owned, level, needs);
+  const withRoadmap = perkOfferOf(owned, level, { ...needs, roadmap: true });
+  if (ctx.store.hasRoadmap && JSON.stringify(perkOffer) !== JSON.stringify(withRoadmap) && (await ctx.store.hasRoadmap(userId))) perkOffer = withRoadmap;
   return {
     live: true,
     day: today,
@@ -2344,7 +2404,7 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
     done,
     fullTasks: facts.fullTasks,
     chest,
-    run: runViewOf(fold, L, today, mods.freezeMax),
+    run: runViewOf(fold, L, today, mods),
     days: weekOf(daysIn),
     lastWeekDays: weekAt(daysIn, addDays(weekStartKeyOf(today), -7)),
     points: pointsOf(owned, level),
@@ -2354,7 +2414,7 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
     flameSkin: flameSkinOf(prefs?.flameSkin ?? null, ownedCos),
     trim: lookOf(won),
     cosmetics: COSMETICS.filter((c) => ownedCos.has(c.index)).map((c) => c.id),
-    ...(deps.collect ? { collect: counted?.facts ? collectView({ today, w: won, t: counted.tally, f: counted.facts, boosts: L.boosts ?? [] }) : null } : {}),
+    ...(deps.collect ? { collect: counted?.facts ? collectView({ today, w: won, t: counted.tally, f: counted.facts, boosts: L.boosts ?? [], scout: mods.shelfWish }) : null } : {}),
   };
 }
 
@@ -2969,6 +3029,7 @@ export const prismaMomentumStore: MomentumStore = {
   },
 
   collectFacts: readCollectFacts,
+  goalFacts: readGoalFacts,
 
   async claim(userId, claims, now) {
     if (claims.length === 0) return [];

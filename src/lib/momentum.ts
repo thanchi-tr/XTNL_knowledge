@@ -171,13 +171,19 @@ export const MOMENTUM = {
   PR_PACE_MIN_GAIN: 0.15,
   PR_PACE_MIN_KM: 2,
   PR_PER_SESSION: 2,
-  // Roadmap (§A.8)
-  MILESTONE_XP: 120,
+  // Roadmap (§A.8) and goals: a step is paid once in its life, so it is worth more than a day's work on it
+  MILESTONE_XP: 250,
+  /** The same with Summit fire. */
+  SUMMIT_XP: 325,
   MILESTONE_MP: MOMENTUM_LIFE_MP.MILESTONE,
-  CHECKPOINT_XP: 40,
+  CHECKPOINT_XP: 80,
+  /** The same with Waymarker. */
+  WAYMARK_XP: 120,
   CHECKPOINT_MP: MOMENTUM_LIFE_MP.CHECKPOINT,
   PLAN_WEEK_XP: 30,
   PLAN_WEEK_MP: MOMENTUM_LIFE_MP.PLAN_WEEK,
+  /** An honest try of a step's test that did not pass yet (goal-pay.ts payTry): less than 20 minutes of practice pays. */
+  TRY_XP: 15,
   ROADMAP_MP_WINDOW_DAYS: ROADMAP_MP_WINDOWS.LIFE_MILESTONE.windowDays,
   ROADMAP_MP_WINDOW_MAX: ROADMAP_MP_WINDOWS.LIFE_MILESTONE.maxPaying,
   // Life MP (§C): the judge pool and the chest pool
@@ -278,6 +284,8 @@ export const chestRowKey = (day: DayKey): string => `chest:${day}`;
 export const summitChestRowKey = (lineageId: string): string => `chest:ms:${lineageId}`;
 export const milestoneRowKey = (lineageId: string): string => `ms:${lineageId}`;
 export const checkpointRowKey = (itemLineageId: string): string => `cp:${itemLineageId}`;
+/** An honest try of a goal's test: once a day, over every goal. */
+export const tryRowKey = (day: DayKey): string => `try:${day}`;
 export const planWeekRowKey = (questWeekId: string): string => `pw:${questWeekId}`;
 /** epoch = the number of RESPEC rows when it was learned, so a re-learn after a respec is a new claim. */
 export const perkRowKey = (code: string, epoch: number): string => `perk:${code}:${epoch}`;
@@ -298,6 +306,8 @@ export const GOAL_LINEAGE = "goal.";
 export const boostRowKey = (chestDay: DayKey): string => `boost:${chestDay}`;
 /** Won by doing, once and for good: an object, a wood, "mark-<id>-<step>" or "month-<YYYY-MM>". */
 export const gotKey = (id: string): string => `got:${id}`;
+/** The object a paid step of a goal gave, by the step's lineage without its prefix: '<goalId>.<s>.<m>'. */
+export const stepKey = (step: string): string => `step:${step}`;
 /** Which of a rare chest's two was taken, and whether a chest's treat was: by the chest's day. */
 export const pickKey = (chestDay: DayKey): string => `pick:${chestDay}`;
 export const tookKey = (chestDay: DayKey): string => `took:${chestDay}`;
@@ -307,6 +317,10 @@ export const treatKey = (uuid: string): string => `treat:${uuid}`;
 export const topicKey = (t: TopicTarget): string => `topic:${t.of}:${t.id}`;
 /** The chest look in use. */
 export const WEAR_KEY = "wear:chest";
+/** The shelf the next object comes from (the Scout perk), one a week by its Monday: written over, like topicKey. */
+export const wishKey = (monday: DayKey): string => `wish:${monday}`;
+/** The object taken as the gift of a level: once, and for good. */
+export const giftKey = (level: number): string => `gift:${level}`;
 
 // Mint keys (§A.10): the MP_MINT decision row of each momentum mint.
 export const chestMintKey = (day: DayKey): string => momentumMintKey("LIFE_CHEST", day);
@@ -500,15 +514,15 @@ export interface ChestDrop {
 
 /**
  * The chest's contents (pure). `sinceRare` = chests opened since the last RARE (or since launch);
- * `rareBonus` moves that many weight points from COMMON to RARE (the Fair winds perk).
+ * `rareBonus` moves that many weight points from COMMON to RARE, and `pityAfter` is the chest that is rare for sure (both the Fair winds perk).
  */
-export function chestDrop(u1: number, u2: number, ctx: { sinceRare: number; freezeBankFull: boolean; owned: ReadonlySet<number>; rareBonus?: number }): ChestDrop {
+export function chestDrop(u1: number, u2: number, ctx: { sinceRare: number; freezeBankFull: boolean; owned: ReadonlySet<number>; rareBonus?: number; pityAfter?: number }): ChestDrop {
   const C = MOMENTUM.CHEST;
   const bonus = Math.max(0, ctx.rareBonus ?? 0);
   const wCommon = C.COMMON.weight - bonus;
   const wUncommon = C.UNCOMMON.weight;
   const total = wCommon + wUncommon + C.RARE.weight + bonus;
-  const pity = ctx.sinceRare >= C.PITY_AFTER - 1;
+  const pity = ctx.sinceRare >= (ctx.pityAfter ?? C.PITY_AFTER) - 1;
   const x = u1 * total;
   const tier: ChestTier = pity ? "RARE" : x < wCommon ? "COMMON" : x < wCommon + wUncommon ? "UNCOMMON" : "RARE";
   if (tier === "COMMON") return { tier, item: null, xp: C.COMMON.xp, mp: 0, freeze: false, cosmetic: null, pity: false };
@@ -598,7 +612,7 @@ export interface ChestReceipt {
   u5?: number;
   /** What it holds to keep. Absent: a chest from before there were finds, a Summit chest, one with nothing left to find, or a choice. */
   find?: Find;
-  /** A rare chest's two. `find` is absent then: the COLLECT row pickKey(day) says which one was taken. */
+  /** Two to choose from: a rare chest's, or with Warm-up any chest's of a day moved. `find` is absent then: the COLLECT row pickKey(day) says which one was taken. */
   choice?: [Find, Find];
 }
 
@@ -673,11 +687,11 @@ export function flameSkinOf(pref: string | null | undefined, owned: ReadonlySet<
 // ════════════════════════════════════════════════════════════════════════════
 
 /**
- * A deed: a personal tick, a walk of ≥ 10 min, a checkpoint taken, a goal finished, a card answered, a new card. A day
+ * A deed: a personal tick, a walk of ≥ 10 min, a checkpoint taken, a goal finished, its test tried, a card answered, a new card. A day
  * with one counts, for the run, the week's dots and the day number alike: every query of it builds its IN (…) from this
  * list. A roadmap's milestone is written later, by settlement, and says so itself (countsForStreak false).
  */
-export const MOMENTUM_STREAK_SOURCES: readonly string[] = ["TASK", "WORKOUT", "CHECKPOINT", "MILESTONE", "REVIEW", "IDEA_CREATE"];
+export const MOMENTUM_STREAK_SOURCES: readonly string[] = ["TASK", "WORKOUT", "CHECKPOINT", "MILESTONE", "TRY", "REVIEW", "IDEA_CREATE"];
 
 /**
  * One row's momentum units (§A.3): +1 for a counting row of those sources,
@@ -722,7 +736,7 @@ export interface MomentumFold {
   /** Held days inside the current run. */
   heldInRun: number;
   breaks: number;
-  /** Momentum days since the last earn: the next freeze is FREEZE_EVERY − since momentum days away. */
+  /** Momentum days since the last earn: the next freeze is FREEZE_EVERY (7 with Steady hand) − since momentum days away. */
   since: number;
   /** Every held day (a freeze bridged it), oldest first. */
   heldDays: DayKey[];
@@ -749,6 +763,8 @@ export interface MomentumFold {
  *     fold and settlement on the same day spend one token. With the bank already empty the row still holds its day
  *     (its musts were excused) and takes nothing.
  *   - `opts.rest(d)`: a declared rest, sick or vacation day (duty-rule heldDaysOf). It holds the run with no token.
+ *
+ * `opts.every(d)`: the momentum days an earn takes, by the perks owned on d (Steady hand); absent, FREEZE_EVERY.
  */
 export function foldMomentum(
   days: readonly DayKey[],
@@ -756,7 +772,7 @@ export function foldMomentum(
   active: (d: DayKey) => boolean,
   earnedExtra: (d: DayKey) => number,
   freezeMax: (d: DayKey) => number,
-  opts: { startBank?: number; spent?: (d: DayKey) => boolean; rest?: (d: DayKey) => boolean } = {},
+  opts: { startBank?: number; spent?: (d: DayKey) => boolean; rest?: (d: DayKey) => boolean; every?: (d: DayKey) => number } = {},
 ): MomentumFold {
   let current = 0;
   let bank = days.length > 0 ? Math.max(0, Math.min(Math.floor(opts.startBank ?? 0), freezeMax(days[0]))) : 0;
@@ -780,7 +796,7 @@ export function foldMomentum(
     if (active(d)) {
       current += 1;
       since += 1;
-      if (since >= MOMENTUM.FREEZE_EVERY) {
+      if (since >= (opts.every?.(d) ?? MOMENTUM.FREEZE_EVERY)) {
         since = 0;
         if (bank < max) {
           bank += 1;
@@ -890,8 +906,15 @@ export interface Perk {
 /** Tier gates: points already spent in the branch before a perk of this tier may be learned. */
 export const TIER_GATE: Record<1 | 2 | 3 | 4, number> = { 1: 0, 2: 2, 3: 6, 4: 12 };
 
+/** Steady hand: a rest day for every this many momentum days, in place of FREEZE_EVERY. */
+export const STEADY_FREEZE_EVERY = 7;
+/** Warm-up: the minutes that make a day one moved (exercise.ts DAY_MINUTES, which a screen does not load). */
+export const WARM_MINUTES = 10;
+/** Fair winds: a rare chest within this many, in place of CHEST.PITY_AFTER. */
+export const WINDS_PITY_AFTER = 7;
+
 export const PERKS: readonly Perk[] = [
-  { code: "D_STEADY", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Steady hand", effect: "Tasks done in full pay 4% more" },
+  { code: "D_STEADY", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Steady hand", effect: "A rest day for every 7 days, not 10. Tasks done in full pay 4% more" },
   { code: "D_LINK", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Quick link", effect: "Tasks done one after another pay more: up to 60 min apart instead of 45" },
   { code: "D_SWAP", branch: "DISCIPLINE", tier: 1, cost: 1, name: "Second look", effect: "Swap today's task twice a day instead of once" },
   { code: "D_SPARE", branch: "DISCIPLINE", tier: 2, cost: 2, name: "Spare flame", effect: "Hold 3 rest days instead of 2" },
@@ -900,18 +923,18 @@ export const PERKS: readonly Perk[] = [
   { code: "D_FROG", branch: "DISCIPLINE", tier: 3, cost: 3, name: "Frog eater", effect: "When one task is named in today's three, it pays 15% more" },
   { code: "D_DEEP", branch: "DISCIPLINE", tier: 3, cost: 3, name: "Deep work", effect: "Demanding and Severe tasks pay 8% more" },
   { code: "D_MASS", branch: "DISCIPLINE", tier: 4, cost: 5, name: "Critical mass", effect: "A double pays two and a half times instead of twice" },
+  { code: "P_SCOUT", branch: "PATHFINDER", tier: 1, cost: 1, name: "Scout", effect: "Once a week, pick the shelf your next object comes from, in your collection. Swap the first of the three once a day" },
   { code: "P_PRACTICE", branch: "PATHFINDER", tier: 1, cost: 1, name: "Practice makes", effect: "Practice for a goal pays 6% more" },
-  { code: "P_WAYMARK", branch: "PATHFINDER", tier: 1, cost: 1, name: "Waymarker", effect: "A goal's milestone, or a checkpoint, pays 60 XP instead of 40" },
-  { code: "P_SCOUT", branch: "PATHFINDER", tier: 1, cost: 1, name: "Scout", effect: "Swap the first of the three once a day" },
+  { code: "P_WAYMARK", branch: "PATHFINDER", tier: 1, cost: 1, name: "Waymarker", effect: `A goal's milestone, or a checkpoint, pays ${MOMENTUM.WAYMARK_XP} XP instead of ${MOMENTUM.CHECKPOINT_XP}` },
   { code: "P_SURVEY", branch: "PATHFINDER", tier: 2, cost: 2, name: "Surveyor", effect: "A kept week of a roadmap pays 37.5 XP instead of 30" },
   { code: "P_RATIONS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Trail rations", effect: "A kept week of a roadmap pays 12 MP instead of 10" },
-  { code: "P_WINDS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Fair winds", effect: "A rare chest is 16% instead of 12%" },
+  { code: "P_WINDS", branch: "PATHFINDER", tier: 2, cost: 2, name: "Fair winds", effect: "A rare chest is 16% instead of 12%, and one comes within 7 chests, not 10" },
   { code: "P_CAMP", branch: "PATHFINDER", tier: 3, cost: 3, name: "Forward camp", effect: "A roadmap week with 80% of it done counts as kept" },
-  { code: "P_SUMMIT", branch: "PATHFINDER", tier: 3, cost: 3, name: "Summit fire", effect: "Finishing a goal, or a roadmap milestone, pays 150 XP instead of 120" },
+  { code: "P_SUMMIT", branch: "PATHFINDER", tier: 3, cost: 3, name: "Summit fire", effect: `Finishing a goal, or a roadmap milestone, pays ${MOMENTUM.SUMMIT_XP} XP instead of ${MOMENTUM.MILESTONE_XP}` },
   { code: "P_CHEST", branch: "PATHFINDER", tier: 4, cost: 5, name: "Summit chest", effect: "Finishing a goal, or a roadmap milestone, also opens a rare chest" },
-  { code: "V_WARM", branch: "VITALITY", tier: 1, cost: 1, name: "Warm-up", effect: "An easy walk counts for three quarters of its time, not half" },
+  { code: "V_WARM", branch: "VITALITY", tier: 1, cost: 1, name: "Warm-up", effect: "Move 10 minutes before you open the chest: it holds two finds, and you pick one. Easy walks count three quarters, not half" },
   { code: "V_STRIDE", branch: "VITALITY", tier: 1, cost: 1, name: "Stride", effect: "Walks pay 5% more" },
-  { code: "V_PACER", branch: "VITALITY", tier: 1, cost: 1, name: "Pacer", effect: "A personal best pays 22 XP instead of 15" },
+  { code: "V_PACER", branch: "VITALITY", tier: 1, cost: 1, name: "Pacer", effect: "A walking best pays 22 XP instead of 15" },
   { code: "V_BREATH", branch: "VITALITY", tier: 2, cost: 2, name: "Quick breath", effect: "A 30-minute walk pays 13.8 XP instead of 12.2" },
   { code: "V_SPARK", branch: "VITALITY", tier: 2, cost: 2, name: "Body spark", effect: "A walk pays double 8% of the time" },
   { code: "V_IRON", branch: "VITALITY", tier: 2, cost: 2, name: "Iron lungs", effect: "A kept Body week pays 21 MP instead of 18" },
@@ -995,7 +1018,11 @@ export interface LifeMods {
   chainCap: number;
   taskSwaps: number;
   planSwaps: number;
+  /** Scout: the next object's shelf can be picked, once a week. */
+  shelfWish: boolean;
   freezeMax: number;
+  /** Momentum days to a rest day. */
+  freezeEvery: number;
   critP: number;
   critMult: number;
   practiceMult: number;
@@ -1003,10 +1030,14 @@ export interface LifeMods {
   planWeekXp: number;
   planWeekMp: number;
   windsRareBonus: number;
+  /** A rare chest comes within this many. */
+  pityAfter: number;
   planKeepShare: number;
   milestoneXp: number;
   summitChest: boolean;
   lightWeight: number;
+  /** Warm-up: a chest opened after moving that day holds two finds. */
+  moveTwo: boolean;
   exerciseMult: number;
   prXp: number;
   exerciseH: number;
@@ -1027,18 +1058,22 @@ export function lifeModsOf(owned: ReadonlySet<string>): LifeMods {
     chainCap: has("D_CHAIN") ? 7 : MOMENTUM.CHAIN_CAP,
     taskSwaps: has("D_SWAP") ? 2 : 1,
     planSwaps: has("P_SCOUT") ? 1 : 0,
+    shelfWish: has("P_SCOUT"),
     freezeMax: has("D_SPARE") ? 3 : MOMENTUM.FREEZE_MAX,
+    freezeEvery: has("D_STEADY") ? STEADY_FREEZE_EVERY : MOMENTUM.FREEZE_EVERY,
     critP: has("D_LUCK") ? 0.1 : MOMENTUM.CRIT_P,
     critMult: has("D_MASS") ? 2.5 : MOMENTUM.CRIT_MULT,
     practiceMult: has("P_PRACTICE") ? 1.06 : 1,
-    checkpointXp: has("P_WAYMARK") ? 60 : MOMENTUM.CHECKPOINT_XP,
+    checkpointXp: has("P_WAYMARK") ? MOMENTUM.WAYMARK_XP : MOMENTUM.CHECKPOINT_XP,
     planWeekXp: has("P_SURVEY") ? 37.5 : MOMENTUM.PLAN_WEEK_XP,
     planWeekMp: has("P_RATIONS") ? MOMENTUM.PLAN_WEEK_MP + 2 : MOMENTUM.PLAN_WEEK_MP,
     windsRareBonus: has("P_WINDS") ? 4 : 0,
+    pityAfter: has("P_WINDS") ? WINDS_PITY_AFTER : MOMENTUM.CHEST.PITY_AFTER,
     planKeepShare: has("P_CAMP") ? 0.8 : 1,
-    milestoneXp: has("P_SUMMIT") ? 150 : MOMENTUM.MILESTONE_XP,
+    milestoneXp: has("P_SUMMIT") ? MOMENTUM.SUMMIT_XP : MOMENTUM.MILESTONE_XP,
     summitChest: has("P_CHEST"),
     lightWeight: has("V_WARM") ? 0.75 : MOMENTUM.EX_PAY_WEIGHT.LIGHT,
+    moveTwo: has("V_WARM"),
     exerciseMult: has("V_STRIDE") ? 1.05 : 1,
     prXp: has("V_PACER") ? 22 : MOMENTUM.PR_XP,
     exerciseH: has("V_BREATH") ? 60 : MOMENTUM.EX_H,

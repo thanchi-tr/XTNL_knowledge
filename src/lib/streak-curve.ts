@@ -87,7 +87,7 @@ export const STREAK_WINDOW_DAYS = 70;
  * an action. Only momentum-server writes CHECKPOINT rows, and only once
  * MOMENTUM_LAUNCH_DAY is set, so before launch no row ever reaches this entry
  * (scripts/momentum-check.ts pins that every source that existed before
- * momentum counts exactly as it did).
+ * momentum counts exactly as it did). TRY is the same: a goal's test was taken, passed or not.
  */
 export const STREAK_SOURCES: ReadonlySet<AnyActivitySource> = new Set<AnyActivitySource>([
   "REVIEW",
@@ -98,6 +98,7 @@ export const STREAK_SOURCES: ReadonlySet<AnyActivitySource> = new Set<AnyActivit
   "GOAL_PROGRESS",
   "LEGACY_DAY",
   "CHECKPOINT",
+  "TRY",
 ]);
 
 /**

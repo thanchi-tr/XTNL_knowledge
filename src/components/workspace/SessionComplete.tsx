@@ -27,7 +27,7 @@ import { LevelBar } from "@/components/reward/LevelBar";
 import { paidXp } from "@/components/reward/reward-words";
 import "@/components/reward/reward.css";
 import type { CelebrationEvent } from "@/lib/celebration-types";
-import { CARD_DAY_MAX } from "@/lib/level";
+import { CARD_DAY_MAX, CARD_XP } from "@/lib/level";
 import type { DaysView } from "@/lib/reward-types";
 import { chime } from "@/lib/celebrate";
 import { LIFE_TZ, type DayKey } from "@/lib/life-day";
@@ -475,9 +475,10 @@ export function SessionComplete({
               {r.title}: {r.taken > 0 ? `${formatAmount(-r.taken)} as its level went down.` : `includes ${formatAmount(r.refunded)} given back with its levels.`}
             </p>
           ))}
-        {share != null && <p className="rc-note">After a miss an idea pays {formatMultiplier(share)} until its spacing has grown back.</p>}
+        {share != null && <p className="rc-note">After a miss an idea pays {formatMultiplier(share)} of its points, and {CARD_XP.again} XP, until its spacing has grown back.</p>}
         <p className="rc-note">
-          The same answers always pay the same. Half of what a right answer pays counts toward your level, up to {CARD_DAY_MAX} XP a day.
+          The same answers always pay the same. Remembering a card adds {CARD_XP.kept} XP to your level, {CARD_XP.keptLong} after{" "}
+          {CARD_XP.longDays} days, at most {CARD_DAY_MAX} XP a day from cards.
           {receipt.rounding ? " Rows are rounded to 0.1; the total is their exact sum." : ""}
         </p>
       </details>

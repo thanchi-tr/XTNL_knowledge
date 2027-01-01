@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The finished screen, which is the day's reward: what the day came to in light, the level and the week, what the chest
+ * The finished screen, which is the day's reward: the goal it was for, what the day came to in light, the level and the week, what the chest
  * held to keep, then the day's quote and what was done. On an account where something basic was never begun,
  * and nothing was done today, it is a start instead (now-model startsOf): a goal in one field (GoalStart.tsx), and a few
  * smaller rows, each the first of its kind.
@@ -9,7 +9,7 @@
  */
 import { useId, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
-import { goalHref } from "@/lib/goal-view";
+import type { EndGoalShow } from "@/lib/goal-end";
 import type { FindShow, FreshView } from "@/lib/collection-types";
 import { STARTERS } from "@/lib/starters";
 import { many } from "@/lib/now-box";
@@ -17,7 +17,7 @@ import { Icon } from "@/components/ui/Icon";
 import { GoalStart, type GoalStartProps } from "./GoalStart";
 import { MovesRow, type AllRow } from "./NowAll";
 import type { NowItem, Start } from "./now-model";
-import { DayWon, EndFind, EndFresh, EndLight, EndReward, type DayReward } from "./NowRewards";
+import { DayWon, EndFind, EndFresh, EndGoal, EndLight, EndReward, type DayReward } from "./NowRewards";
 import { Waits, settled } from "./pieces";
 
 /** The day's quote as it stays here: its words and who said them. */
@@ -54,12 +54,17 @@ export interface NowEndProps {
   staying: readonly NowItem[];
   onPick: (id: string) => void;
   log: readonly AllRow[];
-  goal: { id: string; line: string } | null;
+  /** The main goal as today leaves it; null with none, and on a hard day without it. */
+  goal: EndGoalShow | null;
+  /** A hard day: the goal's bar has no colour and does not move. */
+  quiet?: boolean;
+  /** How near today's chest is, while it is still closed. */
+  chest?: ReactNode;
   nextDay: string;
   children: ReactNode;
 }
 
-export function NowEnd({ stage, title, earned, reward, find = null, fresh = [], quote, starts, ask, since, onLine, onLearn, armed, staying, onPick, log, goal, nextDay, children }: NowEndProps) {
+export function NowEnd({ stage, title, earned, reward, find = null, fresh = [], quote, starts, ask, since, onLine, onLearn, armed, staying, onPick, log, goal, quiet = false, chest, nextDay, children }: NowEndProps) {
   const begin = starts.length > 0;
   /** The amount is the day's headline, but on a hard day, which is not about amounts. */
   const big = earned !== "" && !begin && !reward?.plain;
@@ -72,6 +77,19 @@ export function NowEnd({ stage, title, earned, reward, find = null, fresh = [], 
         <div className={begin ? "nw-item nw-start" : "nw-item nw-end"} ref={stage} tabIndex={-1}>
           {asks ? (
             said
+          ) : goal && !begin ? (
+            <>
+              <div data-won={big ? "" : undefined}>
+                <h1>{title}</h1>
+              </div>
+              <EndGoal show={goal} quiet={quiet} />
+              {(earned || said) && (
+                <div>
+                  {big ? <DayWon words={earned} small /> : earned && <p className="nw-earned">{earned}</p>}
+                  {said}
+                </div>
+              )}
+            </>
           ) : (
             <div data-won={big ? "" : undefined}>
               <h1>{begin ? "Start with one small thing" : title}</h1>
@@ -80,6 +98,7 @@ export function NowEnd({ stage, title, earned, reward, find = null, fresh = [], 
             </div>
           )}
           {reward && !begin && <EndReward {...reward} />}
+          {chest}
           {fresh.length > 0 && !begin && <EndFresh won={fresh} />}
           {find && !begin && <EndFind show={find} quoted={quote !== null} />}
           {quote && (
@@ -109,11 +128,6 @@ export function NowEnd({ stage, title, earned, reward, find = null, fresh = [], 
             </details>
           ) : (
             log.length > 0 && <Log rows={log} />
-          )}
-          {goal && (
-            <Link className="nw-next nw-goal-end" href={goalHref(goal.id)} prefetch={false}>
-              {goal.line}
-            </Link>
           )}
           {nextDay && <p className="nw-next">Tomorrow: {nextDay}</p>}
         </div>

@@ -17,6 +17,14 @@ const eq = (name: string, got: unknown, want: unknown) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : ` | got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`);
 };
 
+/** What a step paid, without the object that came with it: which one it is depends on what the account already has. */
+function bare(pay: { find?: unknown } | null | undefined) {
+  if (!pay) return pay;
+  const { find, ...rest } = pay;
+  eq("pay: an object of the goal's own topic comes with it", typeof (find as { title?: unknown } | undefined)?.title, "string");
+  return rest;
+}
+
 async function main() {
   const { prisma } = await import("../src/lib/prisma");
   const [{ current_database: name }] = await prisma.$queryRaw<{ current_database: string }[]>`SELECT current_database()`;
@@ -101,7 +109,7 @@ async function main() {
     if (!pass.ok) throw new Error(pass.error);
     const passedNow = await S.afterGoalTick(U, t);
     const paidRows = await payRows(goal.id);
-    eq("pay: the half hour it asks for is in, so it is paid: one checkpoint, one mint", [passedNow?.goal?.passed?.pay, paidRows], [paid, [`CHECKPOINT ${paid.xp} 0.0`, `MP_MINT ${paid.mp} 0.0`]]);
+    eq("pay: the half hour it asks for is in, so it is paid: one checkpoint, one mint", [bare(passedNow?.goal?.passed?.pay), paidRows], [paid, [`CHECKPOINT ${paid.xp} 0.0`, `MP_MINT ${paid.mp} 0.0`]]);
     eq("pay: …one moment for it, the goal's own, which says so", [passedNow?.celebrations.filter((c) => ["checkpoint", "milestone"].includes(c.kind)).length, passedNow && W.paidIn(passedNow.celebrations), await momentsOf(goal.id)], [1, W.payLine(paid), [`goal-step:${goal.id}:0.0`]]);
     eq("the test ticked: the milestone is passed, the next practice starts tomorrow", [await states(), await live()], ["done,now", [`0-1:p ${addDays(today, 1)}`]]);
     eq("the practice done today stays in what was done", (await T.loadTodayBoard(U, today)).templates.filter((x) => x.id === p).map((x) => [x.recurrence, x.completedAt !== null]), [[null, true]]);
@@ -276,7 +284,7 @@ async function main() {
     await prisma.taskInstance.createMany({ data: Array.from({ length: 6 }, (_, i) => ({ userId: U, templateId: lastPractice, day: new Date(`${addDays(today, -i - 1)}T00:00:00Z`), status: "DONE", minutes: 10 })) });
     await P.markMilestoneCore(U, oid, "0.1", "passed");
     const ends = await Promise.all([S.passStep(U, oid, "0.1"), S.passStep(U, oid, "0.1")]);
-    eq("pay: the last step pays as the goal, once", [ends.flatMap((e) => (e.pay ? [e.pay] : [])), (await payRows(oid)).filter((r) => r.endsWith(" 0.1"))], [[lastPay], [`MILESTONE ${lastPay.xp} 0.1`, `MP_MINT ${lastPay.mp} 0.1`]]);
+    eq("pay: the last step pays as the goal, once", [ends.flatMap((e) => (e.pay ? [bare(e.pay)] : [])), (await payRows(oid)).filter((r) => r.endsWith(" 0.1"))], [[lastPay], [`MILESTONE ${lastPay.xp} 0.1`, `MP_MINT ${lastPay.mp} 0.1`]]);
     eq("pay: …no roadmap moment is kept for it", (await momentsOf(oid)).filter((k) => !k.startsWith("goal-step:")), []);
     await S.syncGoalDay(U, { restore: true });
 
