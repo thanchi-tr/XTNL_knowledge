@@ -393,6 +393,7 @@ export function titleFor(pathname: string | null | undefined, dayKey?: string): 
   // A Field's page (/library/field/<id>): its name is data (the page's <ShellTitle/>); until then, 'Field'.
   if (under(path, "/library/field")) return { eyebrow: "Brain", title: "Field" };
   // A goal's own words are its page's heading.
+  if (under(path, "/library/goals/older")) return { eyebrow: "Brain", title: "Older goals" };
   if (under(path, "/library/goals")) return { eyebrow: "Brain", title: path === "/library/goals" ? "Goals" : "Goal" };
   if (under(path, "/library") && path !== "/library") return { eyebrow: "Brain", title: "Idea" };
   // The intake form sits under the Roadmap tab, which would title it "Roadmap".

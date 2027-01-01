@@ -123,7 +123,7 @@ export const PUBLIC_READS: readonly string[] = [
   "/api/health",
 ];
 /** Called by a scheduler with a secret of its own, which each of them checks (and refuses without one in production). */
-export const OWN_SECRET: readonly string[] = ["/api/cron/degrade", "/api/cron/life", "/api/reminders/dispatch"];
+export const OWN_SECRET: readonly string[] = ["/api/cron/degrade", "/api/cron/life", "/api/reminders/dispatch", "/api/cron/goals/prepare", "/api/cron/goals/send"];
 export const MOBILE_PREFIX = "/api/mobile/";
 
 export interface GateAsk {

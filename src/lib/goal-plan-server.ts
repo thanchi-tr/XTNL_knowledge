@@ -648,7 +648,6 @@ async function saveCards(userId: string, c: Claim, plan: StoredPlan, key: string
   const order = new Map(m.topics.map((t, i) => [t.id, i]));
   const sorted = [...cards].sort((a, b) => (order.get(a.topicId) ?? 0) - (order.get(b.topicId) ?? 0));
   const dues = duesOf(sorted.length, m.hours, plan.size ? G.paceOf(plan.size, c.row.hoursPerWeek) : c.row.hoursPerWeek);
-  const today = todayKey(now);
   const out = await prisma.$transaction(
     async (tx): Promise<GoalResult<{ ideas: NewIdea[] }>> => {
       await tx.$queryRaw`SELECT id FROM "GoalPlan" WHERE id = ${c.row.id} FOR UPDATE`;

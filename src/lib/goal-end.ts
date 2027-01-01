@@ -37,6 +37,8 @@ export const NOTHING_AHEAD: GoalAhead = { minutes: 0, today: 0, tested: false };
 
 export interface EndGoalShow {
   id: string;
+  /** Where it leads, when that is not its own page. */
+  href?: string;
   /** The goal, in the user's own words. */
   name: string;
   /** "Milestone 2 of 3: Hang for 30 s"; null when the goal is its own only step, and once it is reached. */

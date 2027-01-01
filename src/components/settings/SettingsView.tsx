@@ -96,8 +96,10 @@ export interface SettingsData {
   momentum?: { nudge: boolean };
   /** The site's login (lib/login.ts). Absent: this server has none (a dev server), and no section. */
   login?: LoginFacts;
-  /** Whether the server can send notifications at all (push-server.ts vapidOf). Absent: yes. */
+  /** Whether the server can send notifications at all (push-server.ts vapidFor). Absent: yes. */
   pushReady?: boolean;
+  /** The public key it sends with (vapidFor). */
+  pushKey?: string | null;
 }
 
 /** What the Aim suggestions switch calls: actions/roadmap setAimSuggestions, or a fixture's recorder. A throw (the network) reads as a refusal. */
@@ -128,7 +130,7 @@ export function SettingsView({ data }: { data: SettingsData }) {
     <div className="set-grid">
       <div className="set-stack">
         <FeedbackSection />
-        {data.pushReady === false ? <NotificationsSection configured={false} /> : data.momentum ? <NotificationsSection nudge={data.momentum.nudge} /> : <NotificationsSection />}
+        {data.pushReady === false ? <NotificationsSection configured={false} /> : <NotificationsSection nudge={data.momentum?.nudge} pushKey={data.pushKey} />}
         <ShortcutsSection />
       </div>
       <div className="set-stack">

@@ -20,7 +20,7 @@ import { TEST_MINUTES, MIN_PRACTICE } from "./goal-day";
 import type { GoalPay } from "./reward-types";
 import { payLine } from "./goal-words";
 import { payTry } from "./goal-pay";
-import { addDays, dateColumn, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
+import { dateColumn, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
 import type { ParsedCapture, Track } from "./life-types";
 import { commitGoalPay, momentsAround } from "./momentum-server";
 import { completeInstanceCore, createTemplateCore } from "./tasks";

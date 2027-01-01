@@ -16,6 +16,14 @@
   .nw p, .nw h1, .nw h2, .nw h3, .nw ul, .nw ol, .nw-list p, .nw-list h2, .nw-list h3, .nw-list ul, .nw-box p, .nw-box ul, .nw-days { margin: 0; padding: 0; }
   .nw ul, .nw-list ul, .nw-box ul, .nw-days { list-style: none; }
 
+  /* ── a goal of the year: its why and what to do, another one, and how it was ── */
+  .nw-sub b { font-weight: 600; color: var(--ink-0); }
+  .nw-year-o { display: grid; gap: 8px; margin-top: 8px; }
+  .nw-year-o button { min-height: 52px; text-align: center; }
+  .nw-year-f { display: grid; gap: 6px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .nw-pair.nw-one { grid-template-columns: 1fr; }
+  .nw-one > .nw-act { flex: 1; }
+
   /* ── the top line ── */
   .nw-top { display: flex; flex-direction: column; gap: 6px; flex: none; }
   /* The day's light, behind the bar: stronger as the list gets done, green once the three are. Gone before the words begin. */

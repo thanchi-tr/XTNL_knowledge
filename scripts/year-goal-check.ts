@@ -5,7 +5,9 @@
  *   npx tsx scripts/year-goal-check.ts
  */
 import "./_no-model";
+import { readFileSync } from "node:fs";
 import * as Y from "../src/lib/year-goal";
+import { FROZEN, promptHash } from "./_year-prompts";
 
 let passed = 0;
 let failed = 0;
@@ -234,6 +236,9 @@ check("nothing goes without its why, on any level", throws(() => Y.morningNote({
   check("a title too long is refused, never cut", throws(() => Y.morningNote({ theme: "S", month: "M", step: { ...STEP, title: w(61) } })));
 }
 check("hidden: no word of the goal", !/spanish/i.test(JSON.stringify(Y.hiddenNote(0))) && Y.hiddenNote(0).title !== Y.hiddenNote(1).title);
+
+// ── The prompts that were examined ──
+check("the prompts are the ones the exam was taken with: after a change, take it again (year-goal-exam.ts) and write the new hash", readFileSync(FROZEN, "utf8").trim() === promptHash());
 
 console.log(`year-goal-check: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -24,6 +24,7 @@ import { dueElsewhereOf, questsOpenOf, weighInDueOf } from "@/components/today/d
 import { NamedMark } from "@/components/glyph/NamedMark";
 import { MainQuestCard } from "@/components/today/MainQuestCard";
 import { mainQuestCardOf } from "@/components/today/main-quest-card";
+import { yearBriefs } from "@/lib/year-goal-read";
 import { loadMainGoal, syncGoalDaySafely } from "@/lib/goal-day-server";
 import { isBoardId, workBoardHref } from "@/lib/work-boards";
 import { loadMomentum, settleMomentum } from "@/lib/momentum-server";
@@ -111,6 +112,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   // The main goal (Brain › Goals), first in the Goals strip: started with the wave, awaited after it. It never throws, and
   // null (it could not be read) says nothing.
   const mainGoalLoad = loadMainGoal(userId, now);
+  const yearLoad = yearBriefs(userId, now);
   const [board, streak, bosses, feed, quests, weight, momentum, questCard, level] = await Promise.all([
     loadTodayBoard(userId, day, now),
     getDailyStreak(userId),
@@ -129,6 +131,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const nextWeek = await nextWeekLoad;
   const mind = await mindLoad;
   const mainGoal = await mainGoalLoad;
+  const year = await yearLoad;
   const checkInOpen = mind != null && mind.live && mind.ready && !mind.paused;
 
   // Writes a render may owe, after the response and only when owed: the
@@ -200,7 +203,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         footClock={{ time: clock.time, zone: clock.zone, tz: clock.tz }}
         launched={isLaunched(day)}
         elsewhere={elsewhere.length > 0 ? <DueElsewhere rows={elsewhere} /> : null}
-        checkIn={checkInOpen ? <CheckInSlot hasGoal={mainGoal?.main != null} /> : null}
+        checkIn={checkInOpen ? <CheckInSlot hasGoal={mainGoal?.main != null || year.length > 0} /> : null}
         mainQuest={mainQuestView ? <MainQuestCard view={mainQuestView} /> : null}
         nextWeek={nextWeek ? <NextWeekCard view={nextWeek} title="This week" headingId="nw-today-h" /> : null}
         namedTitles={Object.keys(namedTitles).length > 0 ? { names: namedTitles, mark: <NamedMark /> } : null}
@@ -209,6 +212,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         level={level}
         credits={credits}
         mainGoal={mainGoal}
+        year={year}
       />
     </>
   );

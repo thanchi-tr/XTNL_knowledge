@@ -13,7 +13,7 @@ import { SettingsView, type SettingsData } from "@/components/settings/SettingsV
 import { listArchivedWorkBoards, listOpenWorkBoards } from "@/lib/work-boards-server";
 import { momentumLive, nudgeOn } from "@/lib/momentum";
 import { prismaMomentumStore } from "@/lib/momentum-server";
-import { vapidOf } from "@/lib/push-server";
+import { vapidFor } from "@/lib/push-server";
 import { loadLoginFacts } from "@/lib/login-server";
 import type { WorkTabsData } from "@/components/settings/WorkTabsSection";
 
@@ -73,6 +73,7 @@ export default async function SettingsPage() {
   const momentumOn = momentumLive(today);
   const prefs = momentumOn ? await prismaMomentumStore.prefs(userId).catch(() => null) : null;
 
+  const vapid = await vapidFor();
   const data: SettingsData = {
     ...(login ? { login } : {}),
     capacity: { minutes: life?.dailyCapacityMin ?? DEFAULT_CAPACITY_MIN, set: Boolean(life?.capacitySetAt) },
@@ -91,7 +92,8 @@ export default async function SettingsPage() {
     // Work tabs (work-boards.ts): the archived ones, each with Restore while a place is free.
     ...(workTabs ? { workTabs } : {}),
     // Without the server's push keys no switch here could work: Notifications says so in one line.
-    pushReady: vapidOf() !== null,
+    pushReady: vapid !== null,
+    pushKey: vapid?.publicKey ?? null,
     ...(momentumOn ? { momentum: { nudge: nudgeOn(prefs?.nudge ?? null) } } : {}),
   };
 

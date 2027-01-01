@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@/components/mind/mind.css";
 import "@/components/goals/goals.css";
+import "@/components/year/year.css";
 import "@/components/workspace/review.css";
 import "@/components/now/now.css";
 import "@/components/reward/reward.css";
@@ -36,6 +37,7 @@ import { loadOwnMovements } from "@/lib/training-server";
 import { loadDropped } from "@/lib/sort-day-server";
 import { asksFromNotices } from "@/components/shell/shell-types";
 import { loadMainGoal, syncGoalDaySafely } from "@/lib/goal-day-server";
+import { loadYearToday, workAfter } from "@/lib/year-goal-read";
 import { LEAD_PARAM, leadCardOf } from "@/lib/fix-card";
 import { FocusMode } from "@/components/shell/FocusMode";
 import { weighInDueOf } from "@/components/today/due-elsewhere";
@@ -43,6 +45,8 @@ import { PICKS_COOKIE, picksKeyOf, picksNew } from "@/lib/picks-seen";
 import { HARD_CHECK, PUT_COOKIE, askedAgain, openQuestionOf, parsePut, sinceLine } from "@/components/now/now-model";
 import { NowScreen, type NowData } from "@/components/now/NowScreen";
 
+/** What is planned of the year after the page was shown (workAfter). */
+export const maxDuration = 300;
 // The list turns on the clock (the 04:00 day edge) and on every tick: never statically cached.
 export const dynamic = "force-dynamic";
 
@@ -132,6 +136,9 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   const settled = await settleMomentum(userId, day, { now, collect: true });
   await settleForStreak(userId, now);
 
+  // The year's goals first: what each asks for today is on the list the board reads.
+  const year = await loadYearToday(userId, now);
+
   const [board, cards, { level, emblemWaits }, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes, visited, goals, quotes, momentum, lastWeekMp, goalStands, dropped] = await Promise.all([
     loadTodayBoard(userId, day, now),
     // No cards is better than no day: the rest of the screen still works, and says so.
@@ -144,7 +151,7 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     loadWorkDoneToday(userId, now).catch(() => []),
     loadOwnMovements(userId).catch(() => []),
     // Null when it fails.
-    loadMainGoal(userId, now),
+    year.stands ? null : loadMainGoal(userId, now),
     loadWeekReview(userId, day),
     // Empty when it fails.
     loadNotes(userId),
@@ -168,6 +175,7 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   }
   after(() => maybeMaintainLife(userId));
   after(() => sweepNotes(userId, { max: 3 }));
+  after(() => workAfter(userId));
   if (mainGoal?.main?.testOwed) after(() => syncGoalDaySafely(userId, { restore: false }));
 
   // The quote today's check-up got, for the finished screen. None beside people to talk to: a heavy week isn't answered with
@@ -188,8 +196,9 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
     board,
     cards: cards ?? { due: [], retries: [], dueTotal: 0, tomorrow: 0, total: 0, today: 0 },
     cardsFailed: cards === null,
-    mainGoal: mainGoal && { ...mainGoal, any: mainGoal.any && goals?.begun !== false && goalStands !== false },
-    mood: { ask: mindOpen && mind.todayCount === 0, done: mindOpen && mind.todayCount > 0, goal: mainGoal?.main && !mainGoal.main.finished ? mainGoal.main.goal : null },
+    mainGoal: mainGoal && { ...mainGoal, any: year.draft || (mainGoal.any && goals?.begun !== false && goalStands !== false) },
+    year,
+    mood: { ask: mindOpen && mind.todayCount === 0, done: mindOpen && mind.todayCount > 0, goal: year.main ?? (mainGoal?.main && !mainGoal.main.finished ? mainGoal.main.goal : null) },
     weight: {
       ask: weighInDueOf(weight),
       done: weight?.loggedToday ?? false,

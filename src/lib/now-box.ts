@@ -20,8 +20,6 @@ import { addDays, daysBetween, type DayKey } from "./life-day";
 import { formatWeight, fromKg, MAX_KG, MIN_KG, type WeightUnit } from "./weight";
 import { weighInOf, weighInUnit } from "@/components/capture/weight-capture";
 import { splitPastedLines } from "@/components/capture/capture-ui";
-import { OWN_MINUTES_DEFAULT, ownRhythmOf } from "./goal-own";
-import { rhythmWords, type OwnPlan } from "./goal-view";
 import { SPLIT_MAX_CARDS, SPLIT_MAX_CHARS, isActing, missingOf, savedState, splitIdea, verbsIn } from "./idea-split";
 import { feelingIn, needsPeople, type FeltArea } from "./mind-support";
 import { NOTE_MAX_CHARS } from "./note-card";
@@ -97,8 +95,7 @@ export type Reading = Base &
   (
     | { kind: "find"; q: string }
     | { kind: "weight"; line: string }
-    /** `minutes`, `often`: how its practice starts, by its own words (goal-own.ts), until the user changes it. */
-    | { kind: "goal"; goal: string; minutes: number; often: OwnPlan["recurrence"] }
+    | { kind: "goal"; goal: string }
     /** `line`: the whole line. `keep`: it says more than the word, so it is kept as a note as well. */
     | { kind: "mood"; word: string; valence: number; energy: number; line: string; keep: boolean }
     | { kind: "lift"; lift: Lift | null; tick: TickRow | null }
@@ -134,8 +131,6 @@ export function spanOf(minutes: number): string {
   return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
 }
 
-/** "20 min, every day": how a goal's practice is said before it is one. */
-const paceOf = (minutes: number, often: OwnPlan["recurrence"]): string => rhythmWords({ minutes, recurrence: often }).replace(" min ", " min, ");
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -556,9 +551,8 @@ export function readBox(text: string, kind: BoxKind, ctx: BoxContext, edits: Box
     }
     case "goal": {
       const goal = goalIn(t);
-      const pace = { minutes: OWN_MINUTES_DEFAULT, often: ownRhythmOf(goal, "") };
-      if (goal.length < GOAL_CHARS.min || goal.length > GOAL_CHARS.max) return { kind, goal, ...pace, tone: "points", will: goal.length < GOAL_CHARS.min ? "Say the goal in a few words" : `Keep the goal under ${GOAL_CHARS.max} characters`, bad: true };
-      return { kind, goal, ...pace, tone: "points", will: `New goal: ${paceOf(pace.minutes, pace.often)}`, title: goal };
+      if (goal.length < GOAL_CHARS.min || goal.length > GOAL_CHARS.max) return { kind, goal, tone: "points", will: goal.length < GOAL_CHARS.min ? "Say the goal in a few words" : `Keep the goal under ${GOAL_CHARS.max} characters`, bad: true };
+      return { kind, goal, tone: "points", will: "A goal for your year", title: goal };
     }
     case "mood": {
       const no = (will: string): Reading => ({ kind, word: "", valence: 0, energy: 0, line: t, keep: false, tone: "plain", will, bad: true });

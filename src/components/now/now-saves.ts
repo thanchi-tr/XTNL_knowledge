@@ -6,7 +6,6 @@
  */
 import { createFromCapture, createManyFromCapture, undoWeightCapture, type CapturedItem } from "@/app/actions/capture";
 import { deleteExercise, deleteSession, logSession, logWalk, type LogSessionInput } from "@/app/actions/exercise";
-import { archiveGoal, createOwnGoal, type OwnGoalInput } from "@/app/actions/goals";
 import { saveIdeaCards } from "@/app/actions/ideas";
 import { undoNewCard } from "@/app/actions/brain";
 import { deleteCheck } from "@/app/actions/mind";
@@ -17,7 +16,8 @@ import { undoCapture, undoCompletion } from "@/app/actions/tasks";
 import { removeLiftEntry } from "@/app/actions/training";
 import { NOTE_PREFIX } from "@/lib/capture-parse";
 import { wallInputOf } from "@/lib/places";
-import { goalHref } from "@/lib/goal-view";
+import { YEAR_HREF } from "@/lib/year-goal";
+import { keepWords, type YearSpot } from "@/components/year/year-draft";
 import { CAPTURE_UNDO_MS } from "@/lib/life-types";
 import { capital, many, type BoxCard, type Reading } from "@/lib/now-box";
 import type { CheckAnswer } from "@/lib/quotes";
@@ -61,6 +61,8 @@ export interface SaveWith {
   instanceOf: (templateId: string) => string | null;
   /** The page again, where the action itself brings none. */
   refresh: () => void;
+  /** The place a goal written here is for; null when the year has all its goals. */
+  year: YearSpot | null;
 }
 
 /** A line of the day's list for what the board doesn't hold. */
@@ -87,8 +89,6 @@ export type Saved =
       /** Cards kept back because they are here already, by key: they stay in the box. */
       held?: string[];
       link?: SavedLink;
-      /** A goal that is the main one now: its practice is in the day, and comes first. */
-      begun?: string;
       /** What comes back for a feeling: a quote, or people to talk to. */
       answer?: CheckAnswer | null;
       undo?: Omit<Undoable, "id" | "until"> & { ms: number }; log?: Omit<Logged, "id"> }
@@ -199,21 +199,15 @@ async function untick(templateId: string | undefined, w: SaveWith): Promise<stri
   return instance ? why(await reach(() => undoCompletion(instance, REFRESH))) : null;
 }
 
-/**
- * A goal and how its practice starts, from the start screen's one field or a line in the box: the goals page's own save, so
- * with no other main goal it is in the day at once. The same words sent twice are one goal there (goal-plan-server SAME_OWN_MS).
- */
-export async function saveGoal(d: OwnGoalInput): Promise<Saved> {
-  const res = await reach(() => createOwnGoal(d));
-  if (!res.ok) return no(res.error);
-  const { id, main } = res.value;
+/** A goal is set up on the year's page, which asks for its why and its time: here its words are kept for it, on this device. */
+function keepGoal(goal: string, place: YearSpot | null): Saved {
+  if (!place) return no("Your year has its three goals. Put one away first.");
+  const was = keepWords(place, goal.trim());
   return {
     ok: true,
-    said: main ? `In your day: ${d.minutes} min, starting now.` : "Goal saved.",
-    link: { label: main ? "Change it" : "Open it", href: goalHref(id) },
-    ...(main ? { begun: id } : {}),
-    log: { name: d.goal.trim(), what: "New goal", href: goalHref(id) },
-    undo: { what: "the new goal", undone: "Taken back", ms: ALL_DAY, run: async () => why(await reach(() => archiveGoal(id, true))) },
+    said: "Kept. A few lines more, and it is planned.",
+    link: { label: "Set it up", href: `${YEAR_HREF}?set=${place.slot}` },
+    undo: { what: "the new goal", undone: "Taken back", ms: ALL_DAY, run: async () => (keepWords(place, was), null) },
   };
 }
 
@@ -267,7 +261,7 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
       return { ok: true, said: saidOf(res.value), undo: undoOfItem(res.value, w.refresh) };
     }
     case "goal":
-      return saveGoal({ goal: r.goal, steps: "", practice: "", minutes: String(r.minutes), often: r.often });
+      return keepGoal(r.goal, w.year);
     case "mood": {
       // A check-in holds one word. The rest is kept first, so a save that fails halfway loses nothing.
       const note = r.keep ? await reach(() => createFromCapture(`${NOTE_PREFIX}${r.line}`, [], { captureKey: keyOf(w.keys, `note:${r.line}`) })) : null;

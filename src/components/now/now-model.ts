@@ -108,12 +108,14 @@ export interface ItemsInput {
   /** Yesterday's rows, recordable until the day turns. */
   yesterday?: readonly BoardRow[];
   nowMs: number;
+  /** The year's goals in their order, by their tasks' keys: the main one comes first. */
+  first?: readonly string[];
 }
 
 /** Whether a row of today is asked here at all: open, and not one that rests or is a side quest. */
 const asked = (r: BoardRow) => r.state === "open" && !r.heldToday && !r.side;
 
-export function itemsOf({ board, askMood, askWeigh, cards, work, picked, yesterday = [], nowMs }: ItemsInput): NowItem[] {
+export function itemsOf({ board, askMood, askWeigh, cards, work, picked, yesterday = [], nowMs, first: keys = [] }: ItemsInput): NowItem[] {
   const { planned, habits } = splitTodayLane(board.todayRows);
   const row = (r: BoardRow) => taskItem(r, board.today);
   const jobs = work.map((w) => workItem(w, board.today, nowMs));
@@ -134,6 +136,8 @@ export function itemsOf({ board, askMood, askWeigh, cards, work, picked, yesterd
   const late = rest.filter((i) => i.tone === "late" && !rang.includes(i));
   // The main goal comes before the other tasks: it is what the day is for.
   const [goal, others] = [true, false].map((g) => rest.filter((i) => i.tone !== "late" && (i.kind === "task" && isGoalTaskKey(i.row.template.captureKey)) === g));
+  const place = (i: NowItem): number => { const at = i.kind === "task" ? keys.indexOf(i.row.template.captureKey ?? "") : -1; return at < 0 ? keys.length : at; };
+  goal.sort((a, b) => place(a) - place(b));
   return [...picked.filter((r) => r.state === "open").map(row), ...rang, ...first, ...late, ...goal, ...others, ...ideas];
 }
 

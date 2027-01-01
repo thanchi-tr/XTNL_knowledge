@@ -6,6 +6,7 @@
  *
  * What was felt goes into the view and nowhere else: no value of it is logged, stored or priced here.
  */
+import { yearBriefs } from "./year-goal-read";
 import { prisma } from "./prisma";
 import { loadMainGoal } from "./goal-day-server";
 import { isMissingGoalTable } from "./goal-plan-server";
@@ -51,7 +52,7 @@ export async function loadWeekView(userId: string, which: "this" | "last" | null
   const keys = [weekNoteKey(weekKeyOf(thisMonday)), weekNoteKey(weekKeyOf(lastMonday))];
   const review = reviewedWeek(today);
   const marker = review && weekReviewKey(review.weekKey);
-  const [momentum, facts, main, plan, mind, notes] = await Promise.all([
+  const [momentum, facts, main, plan, mind, notes, years] = await Promise.all([
     part("the days", loadMomentum(userId, today, { now })),
     part("what was done", readGrowthFacts(userId, now)),
     loadMainGoal(userId, now),
@@ -64,6 +65,7 @@ export async function loadWeekView(userId: string, which: "this" | "last" | null
     ),
     loadMindView(userId, now),
     part("its note", prisma.activityEvent.findMany({ where: { userId, dedupeKey: { in: marker ? [...keys, marker] : keys } }, select: { dedupeKey: true, detail: true } })),
+    yearBriefs(userId, now),
   ]);
   const noteOf = (key: string) => notes?.find((n) => n.dedupeKey === key)?.detail ?? null;
   const input: WeekInput = {
@@ -72,6 +74,7 @@ export async function loadWeekView(userId: string, which: "this" | "last" | null
     days: momentum?.live ? { this: momentum.days, last: momentum.lastWeekDays, total: momentum.days.total } : null,
     facts,
     goal: main && { view: main, plan },
+    year: years.find((g) => g.slot === 0) ?? null,
     // A failed read of the check-ups says so in its own log; one that is off or missing is simply not there.
     mind: mind.ready ? mind : null,
     notes: { this: noteOf(keys[0]), last: noteOf(keys[1]) },

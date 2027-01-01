@@ -102,7 +102,7 @@ export function DayWon({ words, small = false }: { words: string; small?: boolea
 export function EndGoal({ show, quiet }: { show: EndGoalShow; quiet: boolean }) {
   const { bar } = show;
   return (
-    <Link className="nw-far nw-goal-end" href={goalHref(show.id)} prefetch={false} data-quiet={quiet ? "" : undefined}>
+    <Link className="nw-far nw-goal-end" href={show.href ?? goalHref(show.id)} prefetch={false} data-quiet={quiet ? "" : undefined}>
       <p className="nw-far-g">{show.name}</p>
       {show.step && <p className="nw-note nw-far-g">{show.step}</p>}
       {/* The line under it says the same in words. */}

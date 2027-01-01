@@ -92,7 +92,7 @@ async function main() {
   check("a login that can't be asked about lets nobody in", (proxy.match(/NextResponse\.next\(\)/g) ?? []).length === 5 && /if \(res\.kind === "UNKNOWN"\) return unsure\(\);/.test(proxy) && /if \(res\.kind !== "YES"\) return/.test(proxy));
   check("the gate itself reads no database", !/prisma|login-server/.test(proxy) && !/prisma|login-server/.test(read("src/lib/login.ts").replace(/\/\*[\s\S]*?\*\//g, "")));
   check("there is no second gate file to be read instead", !walk("src").some((f) => /^src\/middleware\./.test(f)) && !readdirSync(ROOT).some((f) => /^(proxy|middleware)\./.test(f)));
-  for (const r of L.OWN_SECRET) check(`${r} checks a secret of its own`, /runReminderDispatch\(request\)|runLifeCron\(|degradeCronRefusal\(/.test(read(`src/app${r}/route.ts`)));
+  for (const r of L.OWN_SECRET) check(`${r} checks a secret of its own`, /runReminderDispatch\(request\)|runLifeCron\(|degradeCronRefusal\(|handle(Prepare|Send)\(request/.test(read(`src/app${r}/route.ts`)));
   const publicFiles = readdirSync(join(ROOT, "public"), { withFileTypes: true }).filter((d) => d.isFile()).map((d) => `/${d.name}`);
   check("every public file is either on the list or behind the login", publicFiles.every((f) => ask(f) === (L.PUBLIC_READS.includes(f) ? "PASS" : "LOGIN")));
   const actions = read("src/app/actions/login.ts");

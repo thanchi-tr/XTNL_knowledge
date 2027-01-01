@@ -14,6 +14,8 @@
  * asks for nothing: no medal, no comparison and no offer.
  */
 import { activeDaysOf, goalMinutesOf, hoursLabel, weekCountsOf, type GrowthFacts, type WeekCounts } from "./growth";
+import { YEAR_HREF } from "./year-goal";
+import type { YearBrief } from "./year-goal-page";
 import { goalHref, isOneStep, marksOf, parseKey, planOf, type MainGoal, type MainGoalView } from "./goal-view";
 import { addDays, dayKeyOf, weekStartKeyOf, weekdayOf, type DayKey } from "./life-day";
 import { areaOf, type MindDay, type MindView, type MoodArea } from "./mind";
@@ -42,7 +44,7 @@ export interface WeekFact {
 export interface WeekGoal {
   name: string;
   href: string;
-  /** In minutes. Null when the step has no practice time, or none is done yet. */
+  /** In minutes of practice, or a year's goal in steps of its month. Null when the step has no practice time, or none is done yet. */
   bar: { before: number; week: number; of: number } | null;
   line: string;
   passed: string[];
@@ -91,6 +93,8 @@ export interface WeekInput {
   facts: GrowthFacts | null;
   /** Null: not read. */
   goal: { view: MainGoalView; plan: GoalPlanRow | null } | null;
+  /** The year's main goal, in the other's place while one stands. */
+  year?: YearBrief | null;
   mind: Pick<MindView, "month" | "hardStretch"> | null;
   notes: { this: string | null; last: string | null };
   /** The week under review (rituals.ts reviewedWeek) has its marker: it was looked back at. */
@@ -219,6 +223,15 @@ function goalOf(main: MainGoal, row: GoalPlanRow | null, facts: GrowthFacts | nu
   return { ...base, bar: { before: Math.max(0, practised - week), week, of: needed }, line };
 }
 
+/** The same for the year's main goal: its month's steps, this week's brighter. */
+function yearWeekOf(g: YearBrief, which: "this" | "last", from: DayKey, to: DayKey): WeekGoal {
+  const week = g.steps.filter((d) => d >= from && d <= to).length;
+  const passed = g.passed.filter((m) => m.day >= from && m.day <= to).map((m) => `You passed the month's test: ${m.title}.`);
+  const m = g.month;
+  const line = `${week > 0 ? `${plural(week, "step")} ${which === "this" ? "this week" : "last week"}.` : ""}${m ? ` ${m.done} of ${m.of} done this month.` : ""}`.trim();
+  return { name: g.name, href: YEAR_HREF, bar: m && m.done > 0 ? { before: Math.max(0, m.done - week), week: Math.min(week, m.done), of: m.of } : null, line, passed };
+}
+
 // ── The whole view ────────────────────────────────────────────────────────
 
 /** Under this many minutes on the goal in a week, the question is about its practice. */
@@ -267,9 +280,10 @@ export function weekViewOf(p: WeekInput): WeekView {
 
   const main = p.goal?.view.main ?? null;
   const passedNow = passedStepsOf(p.goal?.plan ?? null, monday, to).length > 0;
-  const goal = main && done && (!main.finished || passedNow) ? goalOf(main, p.goal?.plan ?? null, facts, which, monday, to) : null;
+  const year = p.year ?? null;
+  const goal = year ? (done ? yearWeekOf(year, which, monday, to) : null) : main && done && (!main.finished || passedNow) ? goalOf(main, p.goal?.plan ?? null, facts, which, monday, to) : null;
   const underWay = main !== null && !main.finished;
-  const littlePractice = underWay && !quiet && facts !== null && goalMinutesOf(facts, main.id, monday, to) < LITTLE_PRACTICE;
+  const littlePractice = year ? !quiet && !year.steps.some((d) => d >= monday && d <= to) : underWay && !quiet && facts !== null && goalMinutesOf(facts, main.id, monday, to) < LITTLE_PRACTICE;
 
   return {
     which,
@@ -284,7 +298,7 @@ export function weekViewOf(p: WeekInput): WeekView {
     days: p.days && doneOf(p.days[which]) > 0 ? p.days[which] : null,
     facts: rows,
     goal,
-    askGoal: done && !quiet && p.goal !== null && !underWay && goal === null,
+    askGoal: done && !quiet && p.goal !== null && !underWay && year === null && goal === null,
     goalBefore: p.goal?.view.any === true,
     felt: felt.length > 0 ? { days: felt, line: feltLineOf(felt) } : null,
     question: done ? questionOf(which, hard, littlePractice) : null,

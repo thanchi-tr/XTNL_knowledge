@@ -19,11 +19,11 @@
  *                 UserPrefs.nudge through actions/momentum setMomentumNudge. Its words say when it comes: on a
  *                 day with nothing done yet, at most once, at 8 pm, and not again after three unanswered.
  *
- * With no push keys on the server (`configured` false, push-server.ts vapidOf) nothing here could ever work: the section
+ * With no push keys on the server (`configured` false, push-server.ts vapidFor) nothing here could ever work: the section
  * is one line, with no switch and no test button.
  */
 import { useEffect, useRef, useState } from "react";
-import { PUSH_LINES, confirmPush, disablePush, enablePush, pushStatus, type PushResult } from "@/lib/push-client";
+import { PUSH_LINES, confirmPush, disablePush, enablePush, pushStatus, setPushKey, type PushResult } from "@/lib/push-client";
 import { MOMENTUM_NUDGE } from "@/lib/momentum";
 import { setMomentumNudge } from "@/app/actions/momentum";
 import { Button } from "@/components/ui/Button";
@@ -114,8 +114,8 @@ function NudgeRow({ initial }: { initial: boolean }) {
  * `nudge`: UserPrefs.nudge as on/off, passed only once momentum is live (absent: no row, as before).
  * `configured`: whether the server can send at all (absent: yes).
  */
-export function NotificationsSection({ nudge, configured = true }: { nudge?: boolean; configured?: boolean } = {}) {
-  if (configured) return <Notifications nudge={nudge} />;
+export function NotificationsSection({ nudge, configured = true, pushKey = null }: { nudge?: boolean; configured?: boolean; /** The key the server sends with. */ pushKey?: string | null } = {}) {
+  if (configured) return <Notifications nudge={nudge} pushKey={pushKey} />;
   return (
     <section aria-labelledby="set-notify" id={NOTIFICATIONS_SECTION_ID}>
       <SectionHeader id="set-notify" title="Notifications" />
@@ -126,7 +126,7 @@ export function NotificationsSection({ nudge, configured = true }: { nudge?: boo
   );
 }
 
-function Notifications({ nudge }: { nudge?: boolean }) {
+function Notifications({ nudge, pushKey }: { nudge?: boolean; pushKey: string | null }) {
   const [status, setStatus] = useState<PushResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [testBusy, setTestBusy] = useState(false);
@@ -140,6 +140,7 @@ function Notifications({ nudge }: { nudge?: boolean }) {
   // Where this device stands: read once after mount. pushStatus never prompts and never subscribes.
   useEffect(() => {
     let alive = true;
+    if (pushKey) setPushKey(pushKey);
     const say = (r: PushResult) => {
       if (alive && !tapped.current) setStatus(r);
     };
@@ -151,7 +152,7 @@ function Notifications({ nudge }: { nudge?: boolean }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [pushKey]);
 
   /** The switch's tap. enablePush() is called synchronously inside it: its permission prompt needs the gesture. */
   function toggle(next: boolean) {

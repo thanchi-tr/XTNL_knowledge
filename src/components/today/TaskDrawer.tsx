@@ -7,6 +7,7 @@ import { MINUTE_CHIPS, partDone, ruleOf, type BoardRow } from "@/lib/today-board
 import { SIZING_MAX_ATTEMPTS, effBand } from "@/lib/life-grade";
 import { gradeChipOf, planBornBasisOf } from "@/lib/life-lexicon";
 import { goalTaskOf, isGoalTaskKey, practiceNow } from "@/lib/goal-day";
+import { YEAR_HREF, isYearTask } from "@/lib/year-goal";
 import { goalHref, type MainGoalView } from "@/lib/goal-view";
 import { habitLine } from "@/lib/habit";
 import { mainPracticeOf, practiceLine } from "@/lib/goal-words";
@@ -289,6 +290,16 @@ export function TaskDrawer(props: Props) {
           {row.side && (
             <p className="today-drawer-note" data-side="1">
               {t.note ?? SIDE_DRAWER_NOTE}
+            </p>
+          )}
+          {/* A goal of the year's own task: its why and what to do, as it was written (year-goal-day.ts). */}
+          {isYearTask(t.captureKey) && (
+            <p className="today-drawer-note" style={{ whiteSpace: "pre-line" }}>
+              {t.note}
+              {"\n"}
+              <Link className="link" href={YEAR_HREF}>
+                Your year
+              </Link>
             </p>
           )}
           {/* The main goal's own task (goal-day.ts): what to do, and the way to the goal. */}

@@ -14,7 +14,7 @@
  */
 import { LEFT_KEPT, LEFT_PER_DAY, LEFT_SHOWN, LIGHT_FROM, LIGHT_KEEP, WELCOME_AFTER, hasOwner } from "@/lib/lighter";
 import { AWAY_BACK_DAYS } from "@/lib/days";
-import { MIN_PRACTICE, goalTaskOf } from "@/lib/goal-day";
+import { MIN_PRACTICE, goalTaskOf, goalWorkOf } from "@/lib/goal-day";
 import { addDays, dayKeyOf, daysBetween, weekdayOf, type DayKey } from "@/lib/life-day";
 import { completesItself } from "@/lib/life-types";
 import type { ChestView, QuestView } from "@/lib/momentum-server";
@@ -40,7 +40,7 @@ export const lightAsks = (p: Put): boolean => p.skip.includes(LIGHT_ASKS) && p.s
 type Slot = QuestView["slot"];
 export type LightThree = readonly Pick<QuestView, "slot" | "quest" | "done">[];
 
-const isPractice = (row: BoardRow): boolean => goalTaskOf(row.template.captureKey)?.kind === "p";
+const isPractice = (row: BoardRow): boolean => goalWorkOf(row.template.captureKey)?.practice === true;
 /** A practice that has a small form, and nothing of it done yet. */
 const hasSmall = (i: NowItem): i is TaskItem => i.kind === "task" && isPractice(i.row) && !!i.row.template.mvv && i.row.lane !== "yesterday" && !partDone(i.row);
 export const smallPractice = (items: readonly NowItem[]): string | null => items.find(hasSmall)?.id ?? null;

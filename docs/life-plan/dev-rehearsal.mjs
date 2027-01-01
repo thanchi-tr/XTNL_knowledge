@@ -29,7 +29,8 @@ const child = spawn("npx", ["next", "dev", "-p", "3100"], {
     ...process.env,
     DATABASE_URL: LOCAL,
     DIRECT_URL: LOCAL,
-    GEMINI_API_KEY: "",
+    // XTNL_STUB=1: the year's goals are answered by scripts/_year-stub.ts on this computer, never by Google.
+    ...(process.env.XTNL_STUB ? { GEMINI_API_KEY: "stub", GOOGLE_GEMINI_BASE_URL: "http://127.0.0.1:3199" } : { GEMINI_API_KEY: "" }),
     XTNL_LIFE_JUDGE: "1",
     XTNL_LIFE_LAUNCH_DAY: process.env.XTNL_LIFE_LAUNCH_DAY ?? "2026-09-21",
     XTNL_DUTY_LAUNCH_DAY: process.env.XTNL_DUTY_LAUNCH_DAY ?? "2026-09-28",

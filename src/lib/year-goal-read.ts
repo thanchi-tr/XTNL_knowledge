@@ -3,6 +3,7 @@
  *
  *   yearShares(…)     how much sooner each goal's proofs come (the head start), by goal id; none when it can't be read
  *   loadYearToday(…)  Today brought in line first, then what each goal asks for: Now's read. Null before the tables exist
+ *   yearBriefs(…)     the same goals in a few words, for the pages that only mention them; it writes nothing
  *   loadYear(…)       the year page
  *   runYearGoal(…)    one piece of the model's work (/api/year/run); workAfter(…) the same, after a page was shown
  */
@@ -15,7 +16,7 @@ import { settlementWritesEnabled } from "./settlement";
 import * as Y from "./year-goal";
 import { isMissingYearTable, syncYearDay, type Shares } from "./year-goal-day";
 import type { Line } from "./year-goal-line";
-import { cardOf, draftOf, todayOf, type DraftCard, type GoalCard, type YearToday } from "./year-goal-page";
+import { briefOf, cardOf, draftOf, endOf, todayOf, type DraftCard, type GoalCard, type YearBrief, type YearEnd, type YearToday } from "./year-goal-page";
 import { prepareYear } from "./year-goal-send";
 import { frameOf } from "./year-goal-view";
 import { advanceGoal } from "./year-goal-work";
@@ -31,12 +32,50 @@ export interface YearDayView {
   /** What the main goal is, in its own words; null without one. */
   main: string | null;
   today: YearToday[];
+  /** The main goal at the day's end; null without one. */
+  end: YearEnd | null;
+  /** One is being set up. */
+  draft: boolean;
+  /** The year a main goal set now is for, and the first place that is free: none when all three are taken. */
+  year: number;
+  open: { slot: number; year: number } | null;
 }
+const NO_YEAR = (now: Date): YearDayView => ({ stands: false, main: null, today: [], end: null, draft: false, year: Number(todayKey(now).slice(0, 4)), open: null });
 export async function loadYearToday(userId: string, now = new Date()): Promise<YearDayView> {
   const today = todayKey(now);
-  const lines = await syncYearDay(userId, now, await yearShares(userId, now));
-  const main = lines.find((l) => l.goal.slot === 0);
-  return { stands: lines.length > 0, main: (main && frameOf(main.goal)?.result) ?? null, today: lines.flatMap((l) => todayOf(l, today) ?? []) };
+  try {
+    const shares = await yearShares(userId, now);
+    const lines = await syncYearDay(userId, now, shares);
+    const rows = await prisma.yearGoal.findMany({ where: { userId, state: { not: "AWAY" } }, select: { slot: true, year: true, state: true } });
+    const main = lines.find((l) => l.goal.slot === 0);
+    const places = Y.SLOTS.map((slot) => ({ slot, year: Y.yearFor(today, (y) => rows.some((r) => r.slot === slot && r.year === y)).year }));
+    return {
+      stands: lines.length > 0, main: (main && frameOf(main.goal)?.result) ?? null,
+      today: lines.flatMap((l) => todayOf(l, today) ?? []).sort((a, b) => a.slot - b.slot),
+      end: main ? endOf(main, today, shares[main.goal.id] ?? 0) : null,
+      draft: rows.some((r) => r.state === "DRAFT"), year: places[0].year,
+      open: places.find((p) => !rows.some((r) => r.slot === p.slot && (r.state === "DRAFT" || r.year === p.year))) ?? null,
+    };
+  } catch (err) {
+    if (!isMissingYearTable(err)) console.error("year goals: today was not read.", err);
+    return NO_YEAR(now);
+  }
+}
+
+/** The goals under way, the main one first. None before the tables exist or when they can't be read. */
+export async function yearBriefs(userId: string, now = new Date()): Promise<YearBrief[]> {
+  const today = todayKey(now);
+  try {
+    const rows = await prisma.yearGoal.findMany({
+      where: { userId, state: "LIVE", toDay: { gte: today } },
+      orderBy: { slot: "asc" },
+      include: { months: { orderBy: { no: "asc" } }, steps: { where: { state: "DONE" }, select: { monthNo: true, doneDay: true } } },
+    });
+    return rows.flatMap((g) => briefOf(g, g.months, g.steps, today) ?? []);
+  } catch (err) {
+    if (!isMissingYearTable(err)) console.error("year goals: they were not read.", err);
+    return [];
+  }
 }
 
 export interface SentView { id: string; slot: number; goal: string; level: string; day: DayKey; title: string; body: string; because: string }

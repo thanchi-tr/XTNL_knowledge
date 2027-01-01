@@ -38,6 +38,7 @@ import { segmentMath } from "./latex";
 import { returnsAfterMiss, sessionOrder, type Answered } from "../components/workspace/review-model";
 import { SCHEDULED_GONE, agendaOf, type ScheduledView } from "./scheduled-tasks";
 import { goalTaskOf, practiceNow } from "./goal-day";
+import { YEAR_HREF, yearTaskOf } from "./year-goal";
 import { goalHref } from "./goal-view";
 import { isRowId } from "./customers";
 import { WORK_BOARD_GONE } from "./work-boards";
@@ -588,6 +589,9 @@ const isDone = (s: MobileTaskStatus) => s === "DONE" || s === "DONE_MVV";
 
 const GOAL_KINDS = { p: "practice", t: "test", n: "plan" } as const;
 function goalPartOf(t: BoardRow["template"], today: DayKey, doneToday: boolean): Pick<MobileTask, "goal"> {
+  // A goal of the year: its step is ticked here; its proof is answered on the web, so the app opens it ("plan").
+  const year = yearTaskOf(t.captureKey);
+  if (year) return { goal: { kind: year.kind === "proof" ? "plan" : "practice", note: t.note ?? "", path: YEAR_HREF } };
   const ref = goalTaskOf(t.captureKey);
   if (!ref) return {};
   const note = practiceNow(t.note ?? "", t.startDay, today, { days: t.practiceDays, recurrence: t.recurrence, doneToday });

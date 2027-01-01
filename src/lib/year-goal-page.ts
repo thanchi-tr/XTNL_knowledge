@@ -6,6 +6,10 @@
  *   draftOf(goal)          one still being set up
  */
 import type { DayKey } from "./life-day";
+import type { EndGoalShow } from "./goal-end";
+import type { PassedWords } from "./goal-words";
+import type { GoalPay } from "./reward-types";
+import { shortDate } from "./today-board";
 import * as Y from "./year-goal";
 import { awayNow, nextPractice, servedOn, type Line } from "./year-goal-line";
 import type { Question } from "./year-goal-plan";
@@ -89,6 +93,64 @@ export interface DraftCard {
   questions: Question[];
   refusal: string;
   frame: { name: string; result: string; because: string; proof: string; hardPart: string; changed: string; watch: string[]; body: boolean } | null;
+}
+
+/** The main goal at the day's end: this month, how many of its steps are behind it, and what comes next. */
+export interface YearEnd { name: string; month: string; done: number; today: number; of: number; next: DayKey | null; passedToday: boolean }
+export function endOf(l: Line, today: DayKey, share: number): YearEnd | null {
+  const { goal, months, steps } = l;
+  const frame = frameOf(goal);
+  const m = monthRowOn(months, today);
+  const aim = m && monthAim(m);
+  if (!frame || !m || !aim || !goal.toDay) return null;
+  const mine = steps.filter((s) => s.state === "DONE" && s.monthNo === m.no);
+  const proof = Y.proofDayOf(spanOf(m), pacedOf(goal), share);
+  const days = Y.practiceDays(spanOf(m), pacedOf(goal)).filter((d) => proof === null || d < proof).length;
+  return {
+    name: frame.result, month: aim.title, done: mine.length, today: mine.filter((s) => s.doneDay === today).length, of: Math.max(days, mine.length, 1),
+    next: nextPractice(pacedOf(goal), nextDay(today), goal.toDay), passedToday: triedOf(m).some((t) => t.passed && t.day === today),
+  };
+}
+
+/** One goal in a few words, for the pages that only mention it: You, Today and Your week. */
+export interface YearBrief {
+  slot: number;
+  name: string;
+  /** This month's aim; null while it is being planned. `done` of `of` steps. */
+  month: { title: string; done: number; of: number; passed: boolean } | null;
+  monthsPassed: number;
+  /** The days a step was done on, one for each step, and the months passed with their day. */
+  steps: DayKey[];
+  passed: { day: DayKey; title: string }[];
+  next: DayKey | null;
+}
+export function briefOf(goal: GoalRow, months: readonly MonthRow[], done: readonly { monthNo: number; doneDay: string | null }[], today: DayKey): YearBrief | null {
+  const frame = frameOf(goal);
+  if (!frame || !goal.toDay) return null;
+  const m = monthRowOn(months, today);
+  const aim = m && monthAim(m);
+  const mine = m ? done.filter((s) => s.monthNo === m.no).length : 0;
+  const passed = months.flatMap((x) => triedOf(x).filter((t) => t.passed).map((t) => ({ day: t.day, title: monthAim(x)?.title ?? "" })));
+  const from = done.some((s) => s.doneDay === today) ? nextDay(today) : today;
+  return {
+    slot: goal.slot, name: frame.result,
+    month: m && aim ? { title: aim.title, done: mine, of: Math.max(Y.practiceDays(spanOf(m), pacedOf(goal)).length - 1, mine, 1), passed: m.state === "PASSED" } : null,
+    monthsPassed: months.filter((x) => x.state === "PASSED").length, steps: done.flatMap((s) => (s.doneDay ? [s.doneDay] : [])), passed,
+    next: nextPractice(pacedOf(goal), from, goal.toDay),
+  };
+}
+
+/** As the day's end shows a goal (goal-end.ts). A hard day shows only what was done. */
+export function yearEndOf(e: YearEnd | null, hard: boolean): EndGoalShow | null {
+  if (!e || (hard && e.today === 0)) return null;
+  const line = e.passedToday ? "This month's test is passed." : `${e.today > 0 ? `${e.done} of ${e.of} steps of this month done.` : `${e.of - e.done} steps of this month to go.`}${hard || !e.next ? "" : ` The next comes ${shortDate(e.next)}.`}`;
+  return { id: "", href: Y.YEAR_HREF, name: e.name, step: `This month: ${e.month}`, bar: { before: (e.done - e.today) / e.of, now: e.done / e.of }, line };
+}
+/** What the screen says once a proof was answered. */
+export function yearProofWords(y: YearToday, a: { passed: boolean; pay: GoalPay | null; xp: number }): PassedWords {
+  const link = { label: "See your year", href: Y.YEAR_HREF };
+  if (a.passed) return { title: y.month ? `You did it: ${y.month}` : "You did it", lines: ["The next month is written from what you can do now."], link, ...(a.pay ? { pay: a.pay } : {}), ...(a.xp > 0 ? { earned: `+${a.xp} XP` } : {}) };
+  return { title: "Not yet", lines: ["You know now where it breaks. What comes next starts there."], link, ...(a.xp > 0 ? { earned: `+${a.xp} XP for trying` } : {}) };
 }
 
 const EXTRA_WORDS: Record<Extra, string> = {

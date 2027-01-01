@@ -48,9 +48,9 @@ export interface LabRun {
   stopped?: string;
 }
 
-const file = (tag: string, id: string): string => `${RUNS}/${tag}-${id}.json`;
-const save = (run: LabRun): void => writeFileSync(file(run.tag, run.id), JSON.stringify(run, null, 1) + "\n");
-async function one<T>(run: LabRun, req: P.YearRequest, read: (raw: unknown, last: boolean) => Read<T>, before = ""): Promise<T> {
+export const file = (tag: string, id: string): string => `${RUNS}/${tag}-${id}.json`;
+export const save = (run: LabRun): void => writeFileSync(file(run.tag, run.id), JSON.stringify(run, null, 1) + "\n");
+export async function one<T>(run: LabRun, req: P.YearRequest, read: (raw: unknown, last: boolean) => Read<T>, before = ""): Promise<T> {
   let note = before;
   for (const last of [false, true]) {
     // Three characters a token is more tokens than English ever takes.
@@ -80,7 +80,7 @@ export const pacedOf = (g: LabGoal, kind: Y.YearKind): Y.Paced => ({ slot: g.inp
 export const periodsOf = (months: readonly Y.MonthSpan[], p: Y.Paced, from = 0): P.PeriodRow[] =>
   months.slice(from).map((m) => ({ ...m, steps: Y.practiceDays(m, p).filter((d) => d < (Y.proofDayOf(m, p) ?? "")).length }));
 
-async function frameAndYear(run: LabRun, g: LabGoal): Promise<void> {
+export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): Promise<void> {
   if (run.year) return;
   const input = run.input;
   let f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, input.answers.length > 0, last));
@@ -94,22 +94,23 @@ async function frameAndYear(run: LabRun, g: LabGoal): Promise<void> {
     return;
   }
   run.frame = f.frame;
+  if (frameOnly) return;
   const p = pacedOf(g, f.frame.kind);
   run.months = Y.makeMonths(2027, run.start, p);
   const periods = periodsOf(run.months, p);
   run.year = await one(run, P.REQUEST.year(input, f.frame, periods, Y.minutesOf(input.hoursPerWeek, g.days.length)), (raw) => P.readYear(raw, f.frame, periods, input));
 }
 
-async function monthAndSteps(run: LabRun, g: LabGoal): Promise<void> {
+export async function monthAndSteps(run: LabRun, g: LabGoal, past?: P.YearContext): Promise<void> {
   const { frame, months, year, input } = run;
   if (!frame || !months || !year) return;
   const p = pacedOf(g, frame.kind);
   const minutes = Y.minutesOf(input.hoursPerWeek, g.days.length);
-  const c: P.YearContext = { input, frame, months: [], steps: [] };
+  const c: P.YearContext = past ?? { input, frame, months: [], steps: [] };
   const ask: P.MonthAsk = { draft: year.months[0], quarter: year.quarters[0], period: periodsOf(months, p)[0], minutes, had: [] };
   let month = run.month;
   if (!month) {
-    month = await one(run, P.REQUEST.month(c, ask), (raw) => P.readMonth(raw, c, ask));
+    month = await one(run, P.REQUEST.month(c, ask), (raw, last) => P.readMonth(raw, c, ask, last));
     const had = month.topics;
     month.topics = await one(run, P.REQUEST.facts(frame.name, had), (raw) => P.readFacts(raw, had));
     run.month = month;

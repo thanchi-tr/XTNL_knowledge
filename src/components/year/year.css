@@ -1,0 +1,45 @@
+@layer theme, base, components, art, effects, utilities;
+/* The year's goals (src/components/year), on the goals' own look (goals.css, gl-). 344 first, tokens only. */
+@layer components {
+  .gl-page .gl-text b { font-weight: 600; color: var(--ink-0); }
+  .yr-days { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .yr-days legend { padding: 0 0 6px; }
+  .yr-days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .yr-days .gl-chip { padding: 8px 0; font-size: 14px; border-radius: 14px; }
+  .yr-hours { max-width: 120px; }
+  .yr-facts { margin: 0; display: grid; gap: 16px; }
+  .yr-facts dt { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .yr-facts dd { margin: 2px 0 0; font: 400 16px/24px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }
+  .gl-main { gap: 28px; }
+  .yr-sides { display: grid; gap: 40px; justify-items: start; }
+  .yr-sides > * { width: 100%; }
+  .yr-sides > .btn { width: auto; }
+  .yr-side { display: flex; flex-direction: column; gap: 20px; padding-top: 32px; border-top: 1px solid var(--line-2); }
+  .yr-today { gap: 10px; }
+  .yr-today .gl-acts { margin-top: 6px; }
+  .yr-month { gap: 8px; }
+  .yr-sub { display: block; }
+  .yr-parts { list-style: decimal; }
+  .yr-months { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .yr-months li { padding-left: 14px; border-left: 2px solid var(--line-2); }
+  .yr-months li[data-s="done"] { border-left-color: var(--kept); }
+  .yr-months li[data-s="now"] { border-left-color: var(--ink-0); }
+  .yr-manage { margin-left: -12px; }
+  .yr-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; font: 400 16px/24px var(--font-ui); color: var(--ink-1); }
+  .yr-body { white-space: pre-line; }
+  .yr-past { padding: 12px 0; }
+  .yr-past b { display: block; font: 400 17px/24px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+  .yr-put { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font: 400 16px/24px var(--font-ui); color: var(--ink-1); }
+  @media (prefers-reduced-motion: no-preference) {
+    .yr-busy { animation: gl-breathe 1.6s ease-in-out infinite alternate; animation-play-state: var(--ambient-play); }
+  }
+}
+
+@layer components {
+  .yr-how { display: grid; gap: 20px; margin-top: 8px; }
+  .yr-words { display: grid; gap: 8px; margin-top: 8px; }
+  .yr-words { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .yr-words .gl-opt { min-height: 52px; padding-inline: 8px; text-align: center; }
+  .yr-words .gl-opt { font-size: 15px; }
+  .yr-words .gl-opt:nth-child(4) { grid-column: 1 / -1; }
+}

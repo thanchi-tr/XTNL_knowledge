@@ -1,5 +1,7 @@
 "use client";
 
+import { YearNow } from "@/components/year/YearNow";
+import type { YearBrief } from "@/lib/year-goal-page";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import type { Horizon } from "@/lib/life-types";
@@ -45,6 +47,8 @@ interface Props {
    * Absent or null (it could not be read): nothing is said of it.
    */
   mainGoal?: MainGoalView | null;
+  /** The year's goals, in its place while one stands. */
+  year?: readonly YearBrief[];
 }
 
 const HORIZON_ORDER: Horizon[] = ["SHORT", "MID", "LONG"];
@@ -104,12 +108,12 @@ function PaysText({ text }: { text: string }) {
  * and its place belong to its roadmap, so it has no Edit either: every other
  * goal opens to Rename and Archive.
  */
-export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose, onReschedule, onRename, onArchive, justAdded = null, namedTitles, off = false, mainGoal }: Props) {
+export function GoalsStrip({ goals, busy, onProgress, launched = false, onClose, onReschedule, onRename, onArchive, justAdded = null, namedTitles, off = false, mainGoal, year = [] }: Props) {
   if (off) return null;
   const list = HORIZON_ORDER.flatMap((h) => goals[h]);
   const main = mainGoal?.main ?? null;
   // It is not counted in "N open": those are the goals captured here.
-  const lead = main ? <MainGoalBlock g={main} /> : mainGoal && mainGoal.ready > 0 ? <PickMainGoal /> : mainGoal?.any ? <NoGoalInDay /> : null;
+  const lead = year.length > 0 ? <YearNow goals={year} /> : main ? <MainGoalBlock g={main} /> : mainGoal && mainGoal.ready > 0 ? <PickMainGoal /> : mainGoal?.any ? <NoGoalInDay /> : null;
 
   return (
     <section className="today-goals" aria-labelledby={GOALS_HEADING_ID}>

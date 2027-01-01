@@ -1,5 +1,6 @@
 "use client";
 
+import type { YearBrief } from "@/lib/year-goal-page";
 import { TodayFooter } from "./TodayFooter";
 import "./today.css";
 import "@/components/reward/reward.css";
@@ -270,6 +271,8 @@ interface Props {
    * read, so the strip says nothing of it. Absent: the strip as before. A work tab draws no goals.
    */
   mainGoal?: MainGoalView | null;
+  /** The year's goals under way (yearBriefs). */
+  year?: readonly YearBrief[];
   /**
    * The live fix (contracts §22.11, ruling 67): a plan-born template's Gemini-named Domain names, by template id
    * (roadmap-quests-server loadTodayNamedTitles), and the mark the page renders (<NamedMark/>, passed as a node like
@@ -633,7 +636,7 @@ function LaneChipView({ chip }: { chip: LaneChip }) {
   );
 }
 
-export function TodayBoard({ data, streak, nowIso, notices, footClock, launched = false, namedTitles, work: workTab = null, momentum = null, momentumSettled = false, level = null, credits = null, checkIn = null, elsewhere = null, mainQuest = null, nextWeek = null, mainGoal }: Props) {
+export function TodayBoard({ data, streak, nowIso, notices, footClock, launched = false, namedTitles, work: workTab = null, momentum = null, momentumSettled = false, level = null, credits = null, checkIn = null, elsewhere = null, mainQuest = null, nextWeek = null, mainGoal, year }: Props) {
   /** A work tab: nothing of the game (no XP, no moments, no goals, no plan card). */
   const isWork = workTab !== null;
   const router = useRouter();
@@ -2304,7 +2307,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
   /** And nothing else has begun: no scoreboard is drawn, and no goal strip unless there is a goal. */
   const begun = streak.endedOn !== null || (!!momentum?.live && momentum.run.longest > 0);
   const bare = boardBareOf({ work: isWork, note: laneNote, goals: goalsForInbox.length, inbox: board.inbox.length, done: doneToday.count, streak: streakNow, points: board.lifeXpToday + board.reviewXpToday, begun });
-  const hasGoal = !!mainGoal?.any;
+  const hasGoal = !!mainGoal?.any || (year?.length ?? 0) > 0;
   // Done rows rest in Done today: each lane draws what is still open (and a row still on its way out), or "All kept".
   const leaving = (key: string) => key in exits;
   const mustRows = laneRowsOf(board.must, leaving);
@@ -3133,6 +3136,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
             <GoalsStrip
               off={isWork || (bare && !hasGoal)}
               mainGoal={mainGoal}
+              year={year}
               goals={board.goals}
               busy={busyGoals || goalClosing || reschedBusy}
               onProgress={progressGoal}

@@ -8,6 +8,8 @@ import { prisma } from "./prisma";
 
 export async function mainGoalPath(userId: string): Promise<{ set: boolean; href: string | null }> {
   try {
+    const year = await prisma.yearGoal.findFirst({ where: { userId, state: "LIVE", slot: 0 }, select: { id: true } }).catch(() => null);
+    if (year) return { set: true, href: "/library/goals" };
     const row = await prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null }, orderBy: { mainAt: "desc" }, select: { id: true } });
     return { set: row !== null, href: row ? `/library/goals/${row.id}` : null };
   } catch {

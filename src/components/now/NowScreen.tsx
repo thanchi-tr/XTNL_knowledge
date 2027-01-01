@@ -13,7 +13,7 @@
  *   Undo                   the newest thing that can still be taken back, whatever it was
  *   the day's end          at 04:00 the page is read again; a tap that would land on the wrong day is not sent
  */
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, useTransition } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { deleteCheck, dismissLowPattern } from "@/app/actions/mind";
@@ -66,7 +66,6 @@ import { COLLECTION_PATH } from "@/components/shell/nav";
 import type { ShellAsk } from "@/components/shell/shell-types";
 import { WEEK_REVIEW_NOTICE, boardDayEnded, closeDayProminent, mergeSkew, upcomingOf } from "@/components/today/board-ui";
 import { parseFigure } from "@/components/train/weight-copy";
-import { Icon } from "@/components/ui/Icon";
 import { Meter } from "@/components/ui/Meter";
 import { useMotionPref } from "@/components/ui/MotionPrefs";
 import { Sheet } from "@/components/ui/Sheet";
@@ -82,16 +81,22 @@ import { MIN_PRACTICE, goalTaskOf, isGoalTaskKey, practiceNow } from "@/lib/goal
 import { goalHref, type MainGoal, type MainGoalView } from "@/lib/goal-view";
 import { fewerWords, mainPracticeOf, payLine, placeWords, practiceLine, practisedShare, practisedWords, tryBeforeLine, type PassedWords } from "@/lib/goal-words";
 import { endGoalOf } from "@/lib/goal-end";
-import type { OwnGoalInput } from "@/app/actions/goals";
-import { OWN_KEY, OWN_START } from "@/components/goals/OwnGoalForm";
-import { readTyped, writeTyped } from "@/components/goals/useTyped";
 import { NowAll, type AllRow, type AllSection } from "./NowAll";
 import { LEARN_TITLE, NowBox } from "./NowBox";
 import { FIND_START, NOTHING_HELD, NO_DRAFT, asksForPeople, closed as closedBox, gaveBack, heldHere, isBareStart, isOwn, landed, openedWith, unsent, type Draft, type Held } from "./now-draft";
 import { NowEnd, type EndQuote } from "./NowEnd";
 import { LeftOver, LighterDay } from "./NowLighter";
 import { CardsDone, EndFind, Welcome } from "./NowRewards";
-import { saveGoal, type Logged, type Saved, type SavedLink } from "./now-saves";
+import { type FrameProps, Item, Pair, TextButton } from "./NowItem";
+import { presentAll } from "@/components/celebrate/stage";
+import { playSmall } from "@/components/reward/moments";
+import { YearHow, YearTask, type Another } from "./YearTask";
+import type { Told as ToldYear } from "@/components/year/HowWasIt";
+import { anotherYear, proofYear, sayYear } from "@/app/actions/year";
+import { YEAR_HREF } from "@/lib/year-goal";
+import { yearEndOf, yearProofWords, type YearToday } from "@/lib/year-goal-page";
+import type { YearDayView } from "@/lib/year-goal-read";
+import { type Logged, type Saved, type SavedLink } from "./now-saves";
 import { ChestLine, Offer, Waits } from "./pieces";
 import {
   AWAY_DAYS,
@@ -117,7 +122,7 @@ import {
   frontOf,
   isHardDay,
   goalAheadOf,
-  goalFront,
+
   goalOfferOf,
   itemsOf,
   laterId,
@@ -201,6 +206,8 @@ export interface NowData {
   since: string | null;
   /** The main goal, and how far its practice is; null when it could not be read, and then nothing is said of it. */
   mainGoal: MainGoalView | null;
+  /** The year's goals: what each asks for today, and the main one at the day's end. While one stands `mainGoal` is null: the older goals ask for nothing. */
+  year: YearDayView;
   /** `goal`: the main goal in the user's words; null with none, and once it is reached. */
   mood: { ask: boolean; done: boolean; goal: string | null };
   weight: { ask: boolean; done: boolean; unit: WeightUnit; kg: number | null; startKg: number | null };
@@ -313,6 +320,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   /** Everything put off was sent to tomorrow: the day is closed, and nothing new is started on it. */
   const [closed, setClosed] = useState(false);
   /** A test passed, or tried and not passed yet, on screen until Next: `words` null while it is being saved. */
+  /** A step of the year just done: how it was is asked next. */
+  const [yearHow, setYearHow] = useState<{ id: string; of: YearToday } | null>(null);
+  const [yearBusy, setYearBusy] = useState(false);
+  const [, startYear] = useTransition();
   const [passed, setPassed] = useState<{ id: string; words: PassedWords | null; /** Tried, and not passed yet: nothing bigger plays over it. */ tried?: true } | null>(null);
   /** The tests tried on this screen, by the tap: one that pays nothing leaves no row, and is still something done. */
   const [tries, setTries] = useState<string[]>([]);
@@ -489,8 +500,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const cardsLeft = cards.left;
   const awayYesterday = data.days?.awayYesterday === true;
   const items = useMemo(
-    () => itemsOf({ board, askMood: (data.mood.ask || moodDone === false) && !moodIs, askWeigh: (data.weight.ask || weighDone === false) && !weighIs, cards: cardsLeft, work: tasks.work, picked: pickedRows, yesterday: awayYesterday ? [] : board.yesterdayRows, nowMs: clock }),
-    [board, data.mood.ask, data.weight.ask, moodDone, weighDone, moodIs, weighIs, cardsLeft, tasks.work, pickedRows, clock, awayYesterday]
+    () => itemsOf({ board, askMood: (data.mood.ask || moodDone === false) && !moodIs, askWeigh: (data.weight.ask || weighDone === false) && !weighIs, cards: cardsLeft, work: tasks.work, picked: pickedRows, yesterday: awayYesterday ? [] : board.yesterdayRows, nowMs: clock, first: data.year.today.map((y) => y.key) }),
+    [board, data.year.today, data.mood.ask, data.weight.ask, moodDone, weighDone, moodIs, weighIs, cardsLeft, tasks.work, pickedRows, clock, awayYesterday]
   );
   const { queue, waiting } = queueOf(items, put);
 
@@ -555,12 +566,12 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const lightUp = askLight !== null && canLighten(lighter);
   const leftovers = leftoversOf(board, tasks.work, today);
   const leftShown = leftUp !== null && leftovers.length >= LEFT_MIN && !(heavy && leftUp.days !== null);
-  if (welcome === null && stay === null && passed === null && reply === null) {
+  if (welcome === null && stay === null && yearHow === null && passed === null && reply === null) {
     if (askLight !== null && !lightUp) setAskLight(null);
     if (leftUp !== null && !leftShown) setLeftUp(null);
   }
   // A quote or a passed test over it: it is up next, not up.
-  const covered = welcome !== null || passed !== null || reply !== null || lightUp || leftShown || cardsDone !== null || two !== null || chestUp !== null || stay !== null;
+  const covered = welcome !== null || passed !== null || reply !== null || lightUp || leftShown || cardsDone !== null || two !== null || chestUp !== null || stay !== null || yearHow !== null;
   const visible = covered ? null : current;
   const onScreen = dueKey(visible);
   if (onScreen !== null && !met.includes(onScreen)) setMet([...met, onScreen]);
@@ -666,6 +677,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     if (why === null) setPassed((was) => (was?.id === what.id ? null : was));
     if (why === null) setTries((t) => t.filter((x) => x !== what.id));
     if (why === null) setStay(null);
+    if (why === null) setYearHow((h) => (h?.id === what.id ? null : h));
     // What it brought back is under these.
     if (why === null) setTwo(null);
     if (why === null) setCardsDone(null);
@@ -733,7 +745,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     if (!quote) return;
     setEndQuote({ text: quote.text, author: quote.author });
     // The goal felt stuck, or far: its practice comes up now, and small. The quote itself asks for nothing.
-    const practice = goalFeltLow.current ? items.find((i) => i.kind === "task" && i.row.template.mvv && mainPracticeOf(data.mainGoal, i.row.template.captureKey)) : undefined;
+    const practice = goalFeltLow.current ? items.find((i) => i.kind === "task" && i.row.template.mvv && (mainPracticeOf(data.mainGoal, i.row.template.captureKey) || yearOf(i.row)?.slot === 0)) : undefined;
     goalFeltLow.current = false;
     if (!practice) return;
     setSmall(practice.id);
@@ -872,7 +884,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     if (stale() || stay) return;
     const last = closesLast(row, opts?.mvv === true);
     const { id } = tasks.tick(row, { ...opts, from: doneBox() });
-    if (goalTaskOf(row.template.captureKey)?.kind === "t") setPassed({ id, words: null });
+    const year = yearOf(row);
+    // Five minutes of it leave it open for its next day: there is nothing to say of it yet.
+    if (year && !opts?.mvv) setYearHow({ id, of: year });
+    else     if (goalTaskOf(row.template.captureKey)?.kind === "t") setPassed({ id, words: null });
     else if (current?.kind === "task" && current.row === row && motionLevel() === "full" && (last || mainPracticeOf(data.mainGoal, row.template.captureKey))) setStay({ id, item: current, small: smallId === current.id, mvv: opts?.mvv ?? false });
     if (last) setChestSoon(true);
     setPicked((p) => p.filter((x) => x !== taskId(row)));
@@ -1002,6 +1017,37 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     return () => window.clearTimeout(t);
   }, [medal, monday, heavy]);
   /** A test tried and not passed: it comes back in a few days, and its practice stays. */
+  /** What one of the year's goals asks for, by its task. */
+  const yearOf = (row: BoardRow): YearToday | null => data.year.today.find((y) => y.key === row.template.captureKey) ?? null;
+  /** An answer that the next step or the month depends on: it is waited for, one at a time. */
+  function askYear<T>(call: () => Promise<{ ok: true; value: T } | { ok: false; error: string }>, then: (v: T) => void, lost?: () => void) {
+    if (yearBusy || stale()) return;
+    setYearBusy(true);
+    startYear(async () => {
+      const res = await reach(call);
+      setYearBusy(false);
+      if (res.ok) then(res.value);
+      else {
+        lost?.();
+        say(res.error);
+      }
+    });
+  }
+  const proofOf = (y: YearToday, ok: boolean, figure: string) =>
+    askYear(
+      () => proofYear(y.goalId, y.n, { passed: ok, figure }),
+      (v) => {
+        addUndo(noUndo(`year:${y.key}`));
+        presentAll(v.celebrations);
+        playSmall(v.celebrations);
+        setPassed({ id: y.key, words: yearProofWords(y, v), ...(ok ? {} : { tried: true as const }) });
+      }
+    );
+  const anotherOf = (y: YearToday, why: Another) => askYear(() => anotherYear(y.goalId, y.n, why), () => { addUndo(noUndo(`year:${y.key}`)); say("Here is another one"); });
+  const tellYear = (y: YearToday, told: ToldYear | null) => {
+    setYearHow(null);
+    if (told) askYear(() => sayYear(y.goalId, y.n, told), () => say("Kept. What comes next follows it"), () => setYearHow((h) => h ?? { id: "", of: y }));
+  };
   const notYet = (row: BoardRow) => {
     if (stale()) return;
     const id = tasks.tried(row);
@@ -1203,15 +1249,12 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     };
   }, [openBox]);
 
-  /** `reading` null: the goal from the start screen, whose words `taken` puts back when it is taken back. */
-  function onSaved(reading: Reading | null, saved: Extract<Saved, { ok: true }>, more: boolean, taken?: () => void) {
+  function onSaved(reading: Reading, saved: Extract<Saved, { ok: true }>, more: boolean) {
     if (!more) closeBox();
     if (saved.said) say(saved.said);
     setLink(saved.link && saved.said ? { ...saved.link, said: saved.said } : null);
     const id = `box:${serverNow()}:${undos.length}`;
     if (saved.log) setLogged((l) => [...l, { id, ...saved.log! }]);
-    // A goal that is in the day now: its practice comes up as soon as it is in the list.
-    if (saved.begun) setFront(goalFront(saved.begun));
     if (reading?.kind === "mood") {
       setMoodDone(true);
       goalFeltLow.current = false;
@@ -1240,8 +1283,6 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         const why = await run();
         if (why) return why;
         setLogged((l) => l.filter((x) => x.id !== id));
-        if (saved.begun) setFront((f) => (f === goalFront(saved.begun!) ? null : f));
-        taken?.();
         // Asked before the box answered it: it is asked again. One that was logged earlier stays done.
         if (reading?.kind === "mood" && data.mood.ask) setMoodDone(false);
         if (reading?.kind === "mood") {
@@ -1253,22 +1294,6 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         return null;
       },
     });
-  }
-
-  /** A new one of the start screen's question: what was put back is read again. */
-  const [asking, setAsking] = useState(0);
-  /** From the start screen's field, in the day at once. Null when it was saved. */
-  async function startGoal(d: OwnGoalInput): Promise<string | null> {
-    // The line under the screen says why, and the page is read again. The words are kept.
-    if (stale()) return "";
-    const saved = await saveGoal(d);
-    if (!saved.ok) return saved.error;
-    onSaved(null, saved, true, () => {
-      if (readTyped(OWN_KEY) === null) writeTyped(OWN_KEY, { ...d }, OWN_START);
-      setAsking((n) => n + 1);
-    });
-    setToStage((n) => n + 1);
-    return null;
   }
 
   const rowById = (templateId: string): { row: BoardRow; asked: boolean } | null => {
@@ -1309,7 +1334,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const weekOpened = () => setPut((p) => weekAway(p, true));
   const lookBack = weekReview !== null && awayUntil(put, "review") === null;
   const questionHref = question && `/add?draft=${encodeURIComponent(question.id)}`;
-  const goalWay = goalOfferOf(data.mainGoal, data.unplanned);
+  const goalWay = data.year.stands ? null : data.year.draft ? { lead: "It isn't in your day yet", name: "Finish setting up your year", href: YEAR_HREF } : goalOfferOf(data.mainGoal, data.unplanned);
   const did = doneRows.length > 0 || reviewedToday > 0 || tasks.workKept.length > 0 || data.cards.today > 0 || (data.chest !== null && data.chest.state !== "locked") || logged.some((l) => !l.check) || data.days?.todayDone === true || tries.length > 0;
   const goalAway = awayUntil(put, "goal") !== null;
   // None set at all: asked once something is done, on any such day, until there is one. Before that the screen itself asks.
@@ -1477,7 +1502,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
       title: "Look up",
       rows: [
         { id: "brain", name: "Brain", sub: "Every card and note", href: "/library" },
-        { id: "goals", name: "Goals", sub: "Milestones and their cards", href: "/library/goals" },
+        { id: "goals", name: "Your year", sub: "Your main goal and two smaller ones", href: YEAR_HREF },
         { id: "board", name: "Tasks", sub: "The full board, habits and rules", href: "/today" },
         { id: "work", name: "Work", sub: "Customers, deals and orders", href: "/work" },
         { id: "body", name: "Body", sub: data.weight.kg === null ? "Weight, training and mood" : `${formatWeight(typeof weighDone === "number" ? weighDone : data.weight.kg, data.weight.unit)}, training and mood`, href: "/train" },
@@ -1492,7 +1517,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
 
   // ── Focus, and the double tap ──────────────────────────────────────────
   // In the order they are drawn: what is over the list, then the thing itself.
-  const shownKey = welcome ? `welcome:${welcome.set}` : stay ? stay.item.id : passed !== null ? (passed.words ? "passed" : "passed:wait") : reply !== null ? (reply === "wait" ? "reply:wait" : "reply") : lightUp ? "light" : leftShown ? "left" : cardsDone ? "cards:done" : two ? pickId(two) : chestUp ? `chest:${chestUp.of}` : current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : resting ? "waiting" : "end";
+  const yearNow = current?.kind === "task" ? yearOf(current.row) : null;
+  const shownKey = welcome ? `welcome:${welcome.set}` : stay ? stay.item.id : yearHow ? `how:${yearHow.of.key}` : passed !== null ? (passed.words ? "passed" : "passed:wait") : reply !== null ? (reply === "wait" ? "reply:wait" : "reply") : lightUp ? "light" : leftShown ? "left" : cardsDone ? "cards:done" : two ? pickId(two) : chestUp ? `chest:${chestUp.of}` : current ? (current.kind === "cards" && cards.card ? `cards:${cards.at}:${cards.card.id}` : current.id) : resting ? "waiting" : "end";
   const stage = useRef<HTMLDivElement | null>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -1517,7 +1543,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   }, [toStage, open]);
   const lineLeft = left.n > 0 ? leftLine(left) : progress.done > 0 && !begin ? "All done" : "Nothing due";
   const main = data.mainGoal?.main ?? null;
-  const endGoal = main && endGoalOf(main, { ahead: goalAheadOf([...rows, ...board.yesterdayRows], boardData.instances, data.mainGoal, today), hard: heavy, today });
+  const endGoal = data.year.stands ? yearEndOf(data.year.end, heavy) : main && endGoalOf(main, { ahead: goalAheadOf([...rows, ...board.yesterdayRows], boardData.instances, data.mainGoal, today), hard: heavy, today });
   // How near the chest is. Not on a hard day, nor before there is anything to do.
   // What a lighter day put away is not named as next.
   const reachable = (q: QuestView["quest"]) => {
@@ -1568,6 +1594,8 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
           <Welcome stage={stage} total={welcome.total} level={data.level.level || null} set={welcome.set} busy={welcome.busy} onAway={welcome.away ? null : () => armed(() => void setDaysAside())} onStart={() => armed(startAfter)} />
         ) : stay ? (
           <Task key={stay.item.id} {...frame} item={stay.item} tasks={tasks} mainGoal={data.mainGoal} small={stay.small} done={stay.mvv ? "small" : "all"} yesLine={null} onDone={() => setStay(null)} today={today} />
+        ) : yearHow !== null ? (
+          <YearHow key={yearHow.of.key} {...frame} of={yearHow.of} onTell={(t) => armed(() => tellYear(yearHow.of, t))} />
         ) : passed !== null ? (
           <Passed {...frame} words={passed.words} quiet={heavy} onNext={() => armed(() => setPassed(null))} />
         ) : reply !== null ? (
@@ -1633,7 +1661,10 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
             {current?.kind === "cards" && cards.card && (
               <Card key={shownKey} {...frame} cards={cards} today={today} answer={typed?.of === shownKey ? typed.text : null} onAnswer={(text) => setTyped({ of: shownKey, text })} onShow={clearCardLine} onRate={rate} onPick={pickOption} onNext={nextCard} onLater={() => armed(() => later(current))} armed={armed} onTyping={setTyping} sheetOpen={open !== null} />
             )}
-            {(current?.kind === "task" || current?.kind === "ideas") && (
+            {current?.kind === "task" && yearNow && (
+              <YearTask key={current.id} {...frame} of={yearNow} minutes={spanOf(current.row.estMinutes)} small={smallId === current.id} busy={yearBusy} yesLine={doneLine(current.row, smallId === current.id)} onDone={(opts) => armed(() => tick(current.row, opts))} onLater={() => armed(() => later(current))} onProof={(ok, figure) => armed(() => proofOf(yearNow, ok, figure))} onAnother={(why) => armed(() => anotherOf(yearNow, why))} />
+            )}
+            {((current?.kind === "task" && !yearNow) || current?.kind === "ideas") && (
               <Task key={current.id} {...frame} item={current} tasks={tasks} mainGoal={data.mainGoal} small={smallId === current.id} yesLine={doneLine(current.row, smallId === current.id)} onDone={(opts) => armed(() => tick(current.row, opts))} onStep={(id, on) => !stale() && tasks.step(current.row, id, on)} onLater={() => armed(() => later(current))} onDay={() => setOpen("day")} trying={!heavy} onNotYet={() => armed(() => notYet(current.row))} onSkip={() => armed(() => !stale() && tasks.skip(current.row))} onBox={() => openBox()} today={today} />
             )}
             {current?.kind === "work" && (
@@ -1687,7 +1718,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
                 fresh={heavy ? [] : data.collect?.fresh}
                 quote={moodIs ? (endQuote === undefined ? data.quote : endQuote) : null}
                 starts={starts}
-                ask={{ turn: asking, onStart: startGoal, onHard: typedHard, people: <People /> }}
+                ask={{ year: data.year.year, onHard: typedHard, people: <People /> }}
                 since={moodIs && !heavy ? data.since : null}
                 onLine={openBox}
                 onLearn={openLearn}
@@ -1766,6 +1797,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
           },
           instanceOf: (templateId) => rowOf(templateId)?.instanceId ?? null,
           refresh,
+          year: data.year.open,
         }}
         onSaved={onSaved}
         onFailed={onFailed}
@@ -1821,56 +1853,6 @@ const cards_ = (n: number) => (n > 0 ? many(n, "card") : null);
 const tasks_ = (n: number) => (n > 0 ? many(n, "task") : null);
 
 // ── Pieces ────────────────────────────────────────────────────────────────
-
-interface FrameProps {
-  stage: RefObject<HTMLDivElement | null>;
-  shownKey: string;
-}
-
-/** One thing: its quiet line, its words, whatever it needs, one link and its buttons. */
-function Item({ stage, note, tone, title, len, body, extra, children }: FrameProps & { note: string; tone: string; title: string; len?: "s" | "m" | "l"; body?: ReactNode; extra?: ReactNode; children: ReactNode }) {
-  return (
-    <>
-      <div className="nw-scroll">
-        <div className="nw-item" ref={stage} tabIndex={-1}>
-          <p className="nw-note" data-tone={tone}>
-            {note}
-          </p>
-          <h1 data-len={len ?? (title.length > 140 ? "l" : title.length > 70 ? "m" : "s")}>{title}</h1>
-          {body}
-        </div>
-      </div>
-      <div className="nw-acts">
-        <div className="nw-extra">{extra}</div>
-        {children}
-      </div>
-    </>
-  );
-}
-
-function TextButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" className="nw-text" onClick={onClick}>
-      {children}
-    </button>
-  );
-}
-
-/** `noLine`, `yesLine`: a small line under the word, what that answer leads to. */
-function Pair({ no, yes, noLine, yesLine, onNo, onYes, off, done }: { no: string; yes: string; noLine?: string | null; yesLine?: string | null; onNo: () => void; onYes: () => void; off?: boolean; /** It has been done, and stays a moment: a check for the word. */ done?: boolean }) {
-  return (
-    <div className="nw-pair">
-      <button type="button" className="nw-act" onClick={onNo}>
-        {no}
-        {noLine && <span>{noLine}</span>}
-      </button>
-      <button type="button" className="nw-act yes" onClick={onYes} disabled={off} data-done={done ? "" : undefined} aria-label={done ? "Done. Next" : undefined}>
-        {done ? <Icon name="check" size={26} /> : yes}
-        {yesLine && <span>{yesLine}</span>}
-      </button>
-    </div>
-  );
-}
 
 /** A list of ticks: a task's steps, or what was open yesterday. */
 function Ticks({ items, onTick }: { items: readonly { id: string; title: string; done: boolean }[]; onTick: (id: string, on: boolean) => void }) {

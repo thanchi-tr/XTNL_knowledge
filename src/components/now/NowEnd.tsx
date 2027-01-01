@@ -3,7 +3,7 @@
 /**
  * The finished screen, which is the day's reward: the goal it was for, what the day came to in light, the level and the week, what the chest
  * held to keep, then the day's quote and what was done. On an account where something basic was never begun,
- * and nothing was done today, it is a start instead (now-model startsOf): a goal in one field (GoalStart.tsx), and a few
+ * and nothing was done today, it is a start instead (now-model startsOf): a goal in one field (YearStart.tsx), and a few
  * smaller rows, each the first of its kind.
  * What it still offers under that is the screen's own (NowScreen), handed in as `children`.
  */
@@ -14,7 +14,7 @@ import type { FindShow, FreshView } from "@/lib/collection-types";
 import { STARTERS } from "@/lib/starters";
 import { many } from "@/lib/now-box";
 import { Icon } from "@/components/ui/Icon";
-import { GoalStart, type GoalStartProps } from "./GoalStart";
+import { YearStart, type YearStartProps } from "./YearStart";
 import { MovesRow, type AllRow } from "./NowAll";
 import type { NowItem, Start } from "./now-model";
 import { DayWon, EndFind, EndFresh, EndGoal, EndLight, EndReward, type DayReward } from "./NowRewards";
@@ -41,7 +41,7 @@ export interface NowEndProps {
   /** Never begun, in order; empty on an ordinary day. */
   starts: readonly Start[];
   /** What the question for a goal needs, when that is the first of them. */
-  ask?: GoalStartProps & { turn: number };
+  ask?: YearStartProps;
   /** How today is after yesterday, in words; null with nothing to set beside it, and on a hard day. */
   since?: string | null;
   /** Opens the box with a line in it. */
@@ -107,7 +107,7 @@ export function NowEnd({ stage, title, earned, reward, find = null, fresh = [], 
               {quote.author && <figcaption>{quote.author}</figcaption>}
             </figure>
           )}
-          {asks && ask && <GoalStart key={ask.turn} onStart={ask.onStart} onHard={ask.onHard} people={ask.people} />}
+          {asks && ask && <YearStart {...ask} />}
           {begin && <Starts starts={starts} onLine={onLine} onLearn={onLearn} armed={armed} />}
           {staying.length > 0 && (
             <div>

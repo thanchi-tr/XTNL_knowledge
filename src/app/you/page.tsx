@@ -16,6 +16,8 @@ import { LifeNote } from "@/components/home/LifeNote";
 import { AttributeRadar, MasteryCard, ReadyCallout } from "@/components/home/SheetSections";
 import { StatusPanel } from "@/components/home/StatusPanel";
 import { GoalNow } from "@/components/home/GoalNow";
+import { YearNow } from "@/components/year/YearNow";
+import { yearBriefs } from "@/lib/year-goal-read";
 import { YouDays } from "@/components/home/YouDays";
 import { YouOffers } from "@/components/home/YouOffers";
 import { loadMainGoal } from "@/lib/goal-day-server";
@@ -134,6 +136,7 @@ export default async function YouSheetPage() {
   });
   // The main goal (Brain › Goals), under the level; null when it could not be read. It never throws.
   const goalRead = loadMainGoal(userId, now);
+  const yearRead = yearBriefs(userId, now);
   const [s, board, streak] = await Promise.all([loadSheet(userId, now), loadTodayBoard(userId, today, now).catch(() => null), getDailyStreak(userId).catch(() => null)]);
   const month = await monthRead;
   const momentum = await momentumRead;
@@ -147,6 +150,7 @@ export default async function YouSheetPage() {
   const growth = await growthRead;
   const basis = await conditionRead;
   const goal = await goalRead;
+  const year = await yearRead;
   const day = dayCardsOrNull(board, streak);
   // The five attributes from the sheet's own life view and Knowledge row: the levels the hero counts; each with its
   // targets, its skills counted and (P28) its condition.
@@ -168,7 +172,7 @@ export default async function YouSheetPage() {
           <YouOffers points={live?.points.left ?? 0} perks={live?.perkOffer ?? []} picks={picks?.left ?? 0} emblems={picks?.offer ?? []} gift={picks?.level} seen={offersSeen} {...OFFER_ACTIONS} />
         </CharacterHero>
         <div className="you-col">
-          <GoalNow view={goal} />
+          {year.length > 0 ? <YearNow goals={year} /> : <GoalNow view={goal} />}
           <YouDays days={live?.days ?? null} growth={growth} />
           {collectionRow && (
             <div className="card you-aim-link">

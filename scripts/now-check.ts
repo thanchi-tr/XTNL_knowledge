@@ -209,7 +209,7 @@ same("a thing to do kept as a card asks for the line, not what it is", facesOf("
 same("a name still gets its question, and waits for the answer", facesOf("compound interest"), [["What is compound interest?", ""]]);
 check("no card without a word in it", facesOf("idea:").length === 0 && !!read1("idea:", "card").bad, read1("idea:", "card"));
 same("a wish is a goal by what follows its opening", ["I want to learn guitar", "I'd like to run 5 km", "my goal is to read 12 books", "goal: be patient"].map((l) => read1(l).title), ["Learn guitar", "Run 5 km", "Read 12 books", "Be patient"]);
-same("a goal says what comes next", read1("I want to learn guitar").will, "New goal: 20 min, every day");
+same("a goal says what comes next", read1("I want to learn guitar").will, "A goal for your year");
 check("a wish with nothing after it says what is missing", read1("I want to", "goal").bad === true, read1("I want to", "goal"));
 same("Goal is offered for one line of a goal's length", [canBeGoal("be patient"), canBeGoal("ab"), canBeGoal("one\ntwo"), canBeGoal("a".repeat(301))], [true, false, false, false]);
 const feltWord = (l: string) => {
@@ -756,7 +756,7 @@ check("a hard stretch goes by the pattern, not by whether its card was hidden, a
 check("the mark of a hard check-up goes only when it was read past the cache that there is none any more; a failed read leaves it", /invalidate\("mind"\);\s*const mind = await loadMindView\(userId, now\)\.catch\(\(\) => null\);\s*return mind !== null && mind\.ready && !mind\.failed && !heavyOf\(mind, day\);/.test(page) && /const unmark = !heavy && kept\.skip\.includes\(HARD_CHECK\) && \(await loadUnmarked\(/.test(page) && /put=\{unmark \? askedAgain\(kept, \[HARD_CHECK\]\) : kept\}/.test(page));
 check("opening it files settled notes after the response, as the Brain and Review do", /after\(\(\) => sweepNotes\(userId, \{ max: 3 \}\)\)/.test(page));
 check("the app opens on it", /source: "\/",\s*destination: "\/now"/.test(read("next.config.ts")));
-check("a goal taken back before it had steps is no goal begun, so the start offers one again", /OR: \[\{ archivedAt: null \}, \{ phase: \{ notIn: NO_STEPS \} \}\]/.test(cards) && /NO_STEPS = \["SIZE", "ASK", "CONFIRM"\]/.test(cards) && /any: mainGoal\.any && goals\?\.begun !== false/.test(page));
+check("a goal taken back before it had steps is no goal begun, so the start offers one again", /OR: \[\{ archivedAt: null \}, \{ phase: \{ notIn: NO_STEPS \} \}\]/.test(cards) && /NO_STEPS = \["SIZE", "ASK", "CONFIRM"\]/.test(cards) && /goals\?\.begun !== false/.test(page));
 check("the page reads the card just fixed from its address, and an earned test is put on Today after the response", /leadCardOf\(\(await searchParams\)\[LEAD_PARAM\]\)/.test(page) && /testOwed\) after\(\(\) => syncGoalDaySafely\(userId, \{ restore: false \}\)\);/.test(page));
 check("a heavy week is never answered with a quote on the finished screen, nor is yesterday's kept", /mind\?\.low\.show \? null : lastShownOf\(quotes\)/.test(page) && /Date\.parse\(shown\.seenAt\) >= dayStartOf\(day\)/.test(page));
 check("a place that was never read is not said to be missing", /loadVisited[\s\S]{0,260}catch \{\s*return null;/.test(cards) && /loadGoalsBegun[\s\S]{0,620}catch \{\s*return null;/.test(cards));
@@ -802,13 +802,14 @@ async function screenChecks() {
   const GOAL = "cm0goal000000000000000001";
   const main = { id: GOAL, goal: "Ten strict pull-ups", standing: "", milestone: { key: "1.2", name: "Hang", n: 2, of: 3 }, stage: { n: 1, of: 1 }, passed: 1, known: 0, planned: 3, practised: 100, needed: 360, cards: { added: 0, learned: 0, planned: 0 }, earned: false, practice: board.today, test: null, practisedToday: false, testOwed: false, today: board.today, finished: false };
   const plain = board.templates.find((t) => t.dueKind !== null && t.captureKey == null) ?? board.templates[0];
+  const NO_YEAR = { stands: false, main: null, today: [], end: null, draft: false, year: 2027, open: { slot: 0, year: 2027 } };
   const goalRow = (kind: "p" | "t") => ({ ...plain, id: `goal-${kind}`, title: kind === "p" ? "Hang from the bar" : "Test: hang for a minute", note: null, captureKey: `gl:${GOAL}:1-2:${kind}`, kind: "TODO" as const, recurrence: null, practiceDays: 0, dueDay: board.today, planDay: null, dueKind: "PLANNED" as const, startDay: board.today, archivedAt: null, completedAt: null });
   const card = (id: string) => ({ ...outcomeOf(id, 3, 4).card });
   const dataOf = (over: { templates?: unknown[]; cards?: string[]; main?: Partial<MainGoal>; more?: Partial<Record<keyof NowData, unknown>> } = {}): NowData =>
     ({
       board: { ...board, templates: over.templates ?? [], instances: [], subtasks: {} },
       cards: { due: (over.cards ?? []).map(card), retries: [], dueTotal: over.cards?.length ?? 0, tomorrow: 0, total: 5, today: 1 },
-      cardsFailed: false, level: levelOf(176), days: daysOf("ddrd..."), three: [], chest: null, trim: null, points: { total: 5, spent: 5, left: 0 }, perkOffer: [], emblemOffer: [], lastWeekMp: null, heavy: false, mainGoal: { main: { ...main, ...over.main }, ready: 0, any: true },
+      cardsFailed: false, level: levelOf(176), days: daysOf("ddrd..."), three: [], chest: null, trim: null, points: { total: 5, spent: 5, left: 0 }, perkOffer: [], emblemOffer: [], lastWeekMp: null, heavy: false, year: NO_YEAR, mainGoal: { main: { ...main, ...over.main }, ready: 0, any: true },
       mood: { ask: false, done: false, goal: main.goal }, weight: { ask: false, done: false, unit: "kg", kg: null, startKg: null },
       work: [], workDone: [], moves: [], asks: [], weekReview: null, question: null, since: null,
       visited: true, unplanned: null, quote: null, ...over.more,
@@ -1015,7 +1016,7 @@ async function screenChecks() {
   const said = { text: "Begin anywhere.", author: "Someone" };
   const first = html(fresh({ quote: said }));
   // Changed 2027-01: the goal is a field and a button here, not a link, and the first habits are one tap in, without "Practise".
-  const order = ["Begin anywhere.", "Someone", "What do you want to be able to do?", 'placeholder="Run 5 km"', "20 min, every day", "Change", "Start today", "Or start smaller", "One small habit", "Write down one thing you learned", "Save a place you like"].map((w) => first.indexOf(w));
+  const order = ["Begin anywhere.", "Someone", "What should be true by the end of", 'placeholder="I run 21 km without stopping"', "each morning with its why", "Plan my year", "Or start smaller", "One small habit", "Write down one thing you learned", "Save a place you like"].map((w) => first.indexOf(w));
   const afterTry = { mainGoal: { ...none0, main, any: true }, days: daysOf("o......", { total: 1, todayDone: true }) };
   check("a day whose one deed was an honest try ends as a day with something done, not as an account's start", !html(fresh(afterTry)).includes("Start with one small thing") && html(fresh({ ...afterTry, days: daysOf("o......", { total: 0 }) })).includes("Start with one small thing"));
   {
@@ -1036,8 +1037,8 @@ async function screenChecks() {
   check("...with nothing else asked of it: no zeros, no level, no week, no offer, nothing left", !/rw-week|rw-day|nw-reward|role="meter"|class="nw-offer"|That&#x27;s today| left/.test(first) && first.includes('class="rw-lv" data-size="bar" data-none=""') && first.includes("Nothing due"));
   check("...and none of them is \"Practise\", nor is a habit open before it is asked for", !/Practise|Stretch</.test(first) && /aria-expanded="false"[^>]*><span class="nw-row-w"><span class="nw-row-t">One small habit/.test(first));
   check("with a goal and nothing else begun there is no field: the title, and the same rows", ((h) => h.includes("Start with one small thing") && !/nw-goal"|Or start smaller/.test(h) && ["One small habit", "Write down one thing you learned", "Save a place you like"].every((w) => h.includes(w)))(html(fresh({ mainGoal: { ...none0, main, any: true } }))));
-  check("a hard day asks for no goal, and keeps the small rows", ((h) => h.includes("Start with one small thing") && !h.includes("What do you want to be able to do?"))(html(fresh({ heavy: true }))));
-  check("a goal read that failed is not called no goal", !html(fresh({ mainGoal: null })).includes("What do you want to be able to do?") && html(fresh({ mainGoal: null })).includes("Save a place you like"));
+  check("a hard day asks for no goal, and keeps the small rows", ((h) => h.includes("Start with one small thing") && !h.includes("What should be true by the end of"))(html(fresh({ heavy: true }))));
+  check("a goal read that failed is not called no goal", !html(fresh({ mainGoal: null })).includes("What should be true by the end of") && html(fresh({ mainGoal: null })).includes("Save a place you like"));
   check("a goal that isn't in the day yet is the one thing offered instead", ((h) => h.includes("Finish setting up your goal") && !h.includes("Start with one small thing"))(html(fresh({ mainGoal: { ...none0, any: true }, unplanned: GOAL }))));
   check("a card written today is a real day", ((h) => !h.includes("Start with one small thing") && !h.includes("What did you learn today?</b>"))(html(fresh({ cards: { ...cards0, total: 1, today: 1 } }))));
 
@@ -1612,158 +1613,74 @@ async function screenChecks() {
 
   // A goal from the start screen, from the box, and offered at the day's end; the day's three; a hard check-up.
   async function goalChecks() {
-    const { GoalStart } = await import("../src/components/now/GoalStart");
+    const { YearStart } = await import("../src/components/now/YearStart");
     const { saveBox: saveIt, newKeys: keysOf } = await import("../src/components/now/now-saves");
-    const made: Record<string, string>[] = [];
-    const put: string[] = [];
-    let isMain = true;
-    let saves: () => Promise<Answer> = async () => ({ ok: true, value: { id: GOAL, main: isMain } });
-    replies.createOwnGoal = (d: Record<string, string>) => (made.push(d), saves());
-    replies.archiveGoal = (id: string, on: boolean) => (put.push(`${id} ${on}`), { ok: true, value: {} });
     const clean = () => {
       (g.document as { cookie: string }).cookie = "";
       store.clear();
-      made.length = 0;
-      put.length = 0;
     };
+    const KEY = "xtnl:year:2027:0";
+    const keptWords = () => JSON.parse(store.get(KEY) ?? "null") as { words?: string; reason?: string } | null;
     type Off = { name: string; lead: string; href?: string; armed?: (fn: () => void) => void; onAway?: () => void; onGo?: () => void };
-    type Ask = { turn: number; onStart: (d: Record<string, string>) => Promise<string | null>; onHard: () => void; people: unknown };
-    const askOf = (s: ReturnType<typeof open>) => (propsIn(s, "NowEnd") as unknown as { ask: Ask }).ask;
 
-    // The field itself.
-    const form = (onStart: Ask["onStart"], onHard = () => undefined) => {
-      const f = mountHooks(GoalStart as unknown as (p: object) => unknown, { onStart, onHard, people: createElement("aside") }, contextOf as never);
-      const input = () => elementWhere(f.tree(), (e) => e.type === "input")!.props as { value: string; maxLength: number; readOnly: boolean; onChange: (e: unknown) => void };
+    // The question itself: one field, whose words are the year page's own draft.
+    const form = () => {
+      const f = mountHooks(YearStart as unknown as (p: object) => unknown, { year: 2027, onHard: () => undefined, people: createElement("aside") }, contextOf as never);
       return {
         f,
-        input,
-        type: async (t: string) => { input().onChange({ target: { value: t } }); await tick(5); },
-        go: () => (elementWhere(f.tree(), (e) => e.type === "form")!.props.onSubmit as (e: unknown) => void)({ preventDefault: () => undefined }),
-        error: () => elementWhere(f.tree(), (e) => e.props.role === "alert")?.props.children ?? null,
-        pace: () => elementOf(f.tree(), "Fold")?.props as { name: string; act: string; open: boolean; onOpen: (on: boolean) => void } | undefined,
-        button: () => elementWhere(f.tree(), (e) => e.type === "button" && e.props.type === "submit")?.props as { "aria-disabled"?: boolean; disabled?: boolean } | undefined,
+        type: async (t: string) => { (elementWhere(f.tree(), (e) => e.type === "input")!.props.onChange as (e: unknown) => void)({ target: { value: t } }); await tick(5); },
+        button: () => elementWhere(f.tree(), (e) => e.type === "button" && e.props.type === "submit") !== null,
         people: () => elementWhere(f.tree(), (e) => e.type === "aside") !== null,
+        words: () => elementWhere(f.tree(), (e) => e.type === "input")!.props.value as string,
       };
     };
     clean();
-    const sentIn: Record<string, string>[] = [];
-    let answers: (a: string | null) => void = () => undefined;
-    const a = form((d) => (sentIn.push(d), new Promise((r) => (answers = r))));
+    store.set(KEY, JSON.stringify({ words: "", reason: "For my son" }));
+    const a = form();
     await tick(5);
-    a.go();
-    await tick(5);
-    const empty = [a.error(), sentIn.length, a.button()?.disabled ?? false];
-    await a.type("Run 5 km");
-    const run = [a.pace()?.name, a.pace()?.act, a.error()];
-    await a.type("Learn guitar");
-    const guitar = a.pace()?.name;
-    a.go();
-    a.go();
-    await tick(5);
-    const busy = [sentIn.length, a.button()?.["aria-disabled"], a.input().readOnly];
-    answers("Couldn't save that. Try again.");
-    await tick(5);
-    same("an empty field is told so and nothing is sent; its button is never dead", empty, ["Write your goal first.", 0, false]);
-    same("the line under it follows what is typed: a goal of the body has a day between", [run, guitar], [["20 min, every other day", "Change", null], "20 min, every day"]);
-    same("two quick taps are one save, with its rhythm said; one that failed keeps the words, on the device too", [busy, a.error(), a.input().value, a.button()?.["aria-disabled"], sentIn[0], store.get("xtnl:goal:own")], [[1, true, true], "Couldn't save that. Try again.", "Learn guitar", undefined, { goal: "Learn guitar", steps: "", practice: "", minutes: "20", often: "DAILY" }, JSON.stringify({ goal: "Learn guitar" })]);
-    a.go();
-    await tick(5);
-    answers(null);
-    await tick(5);
-    check("...and one that was saved leaves no draft behind", sentIn.length === 2 && !store.has("xtnl:goal:own"));
-    a.f.unmount();
-    clean();
-    store.set("xtnl:goal:own", JSON.stringify({ goal: "Run 5 km", steps: "Run 1 km\nRun 3 km" }));
-    const kept2 = form((d) => (sentIn.push(d), Promise.resolve(null)));
-    await tick(5);
-    kept2.go();
-    await tick(5);
-    same("steps written on the goals page are saved from here too", [sentIn.at(-1)?.goal, sentIn.at(-1)?.steps], ["Run 5 km", "Run 1 km\nRun 3 km"]);
-    kept2.f.unmount();
-    // ...and what is done each time, which this screen has no field for: in sight, and left out or put back with one tap.
-    clean();
-    store.set("xtnl:goal:own", JSON.stringify({ goal: "Run 5 km", practice: "Run slowly, walk when I need to" }));
-    const kept3 = form((d) => (sentIn.push(d), Promise.resolve(null)));
-    await tick(5);
-    await kept3.type("Learn guitar");
-    const along = () => elementWhere(kept3.f.tree(), (e) => e.props.className === "nw-text")?.props as { "aria-label": string; onClick: () => void } | undefined;
-    const seen = () => [String((elementWhere(kept3.f.tree(), (e) => e.props.className === "nw-note nw-with")?.props.children as ReactElement<{ children: string }>[] | undefined)?.[0].props.children), along()?.["aria-label"], kept3.pace()?.name];
-    const with3 = seen();
-    along()!.onClick();
-    await tick(5);
-    const without3 = seen();
-    along()!.onClick();
-    await tick(5);
-    const again3 = seen();
-    along()!.onClick();
-    await tick(5);
-    kept3.go();
-    await tick(5);
-    same("what you do each time, written on the goals page, is said and can be left out of another goal, or put back", [with3, without3, again3, sentIn.at(-1)], [["Each time: Run slowly, walk when I need to", "Leave out what you do each time", "20 min, every other day"], ["Left out", "Put back what you do each time", "20 min, every day"], ["Each time: Run slowly, walk when I need to", "Leave out what you do each time", "20 min, every other day"], { goal: "Learn guitar", steps: "", practice: "", minutes: "20", often: "DAILY" }]);
-    kept3.f.unmount();
-    // Left out is not lost: it is in the draft, so leaving the screen and coming back still offers it.
-    clean();
-    store.set("xtnl:goal:own", JSON.stringify({ goal: "Run 5 km", practice: "Run slowly, walk when I need to" }));
-    const kept4 = form(() => Promise.resolve(null));
-    await tick(5);
-    (elementWhere(kept4.f.tree(), (e) => e.props.className === "nw-text")!.props as { onClick: () => void }).onClick();
-    await tick(5);
-    kept4.f.unmount();
-    const kept5 = form(() => Promise.resolve(null));
-    await tick(5);
-    const back5 = elementWhere(kept5.f.tree(), (e) => e.props.className === "nw-text")?.props as { "aria-label": string } | undefined;
-    same("what was left out is still there to put back after a reload", [back5?.["aria-label"], store.get("xtnl:goal:own")?.includes("Run slowly")], ["Put back what you do each time", true]);
-    kept5.f.unmount();
-    clean();
-    store.set("xtnl:goal:own", JSON.stringify({ goal: "Learn guitar", practice: "i want to die" }));
-    const hid = form(() => Promise.resolve(null));
-    await tick(5);
-    same("a line of it that asks for people can be reached where it was written", [hid.people(), elementWhere(hid.f.tree(), (e) => e.props.href === "/library/goals")?.props.children], [true, "See what you wrote before"]);
-    hid.f.unmount();
-    clean();
-    const n0 = sentIn.length;
-    const sad = form((d) => (sentIn.push(d), Promise.resolve(null)));
-    await tick(5);
-    await sad.type("i want to die");
-    const people = [sad.people(), sad.button() === undefined, sad.pace() === undefined];
-    sad.go();
-    await tick(5);
-    same("a line that asks for people has them in the button's place, and nothing is saved", [people, sentIn.length - n0, sad.input().value], [[true, true, true], 0, "i want to die"]);
-    sad.f.unmount();
-
-    // On the screen: the goal's practice comes up, and Undo gives everything back.
-    clean();
-    const s = open(fresh());
+    await a.type("Be a calmer father");
     await tick(400);
-    const goalOf = { goal: "Ten strict pull-ups", steps: "", practice: "", minutes: "20", often: "EVERY:2" };
-    const back1 = await askOf(s).onStart(goalOf);
-    await tick(5);
-    const saidThen = [back1, line(s), elementWhere(s.tree(), (e) => e.props.href === `/library/goals/${GOAL}`)?.props.children];
-    s.render(propsOf(fresh({ mainGoal: { main, ready: 0, any: true }, board: { ...board, templates: [{ ...plain, id: "other", title: "Call the bank", captureKey: null, recurrence: null, kind: "TODO", dueDay: board.today, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null }, goalRow("p")], instances: [], subtasks: {} } })));
-    await tick(5);
-    const up = (propsIn(s, "Task") as { item?: { row: { template: { id: string } } } } | undefined)?.item?.row.template.id;
-    same("a goal begun says so with a way to change it, and its practice comes up first", [saidThen, up], [[null, "In your day: 20 min, starting now.", "Change it"], "goal-p"]);
-    (elementWhere(s.tree(), (e) => String(e.props["aria-label"] ?? "") === "Undo the new goal")?.props.onClick as () => void)();
-    await tick(10);
-    s.render(propsOf(fresh()));
-    await tick(5);
-    same("Undo archives it, says so, and its words are in the field again", [put, line(s), JSON.parse(store.get("xtnl:goal:own") ?? "null"), askOf(s).turn], [[`${GOAL} true`], "Taken back", { goal: "Ten strict pull-ups", often: "EVERY:2" }, 1]);
-    isMain = false;
-    await askOf(s).onStart({ ...goalOf, goal: "Read 12 books" });
-    await tick(5);
-    const second = [line(s), elementWhere(s.tree(), (e) => e.props.href === `/library/goals/${GOAL}`)?.props.children];
-    saves = async () => ({ ok: false, error: "Not saved. Try again." });
-    const refused = await askOf(s).onStart(goalOf);
-    same("beside another main goal it is only saved; one refused says why", [second, refused], [["Goal saved.", "Open it"], "Not saved. Try again."]);
-    s.unmount();
+    same("what is typed on Now is the year page's draft, and what that held stays", [a.words(), keptWords(), a.button(), a.people()], ["Be a calmer father", { words: "Be a calmer father", reason: "For my son" }, true, false]);
+    await a.type("i want to die");
+    same("a line that asks for people has them in the button's place", [a.button(), a.people(), a.words()], [false, true, "i want to die"]);
+    a.f.unmount();
 
-    // The same from the box.
+    // The same from the box: nothing is saved to the account, its words wait for the year page.
     clean();
-    isMain = true;
-    saves = async () => ({ ok: true, value: { id: GOAL, main: isMain } });
-    const fromBox = await saveIt(readBox("goal: run 5 km", "goal", ctx), { unit: "kg", keys: keysOf(() => undefined), anyway: false, tick: () => null, instanceOf: () => null, refresh: () => undefined } as never);
-    const undoneBy = fromBox.ok ? [await fromBox.undo?.run(), fromBox.undo?.undone] : null;
-    same("a goal in the box is begun the same way: its practice, the same words, the same Undo", [made, fromBox.ok && [fromBox.said, fromBox.link, fromBox.begun], undoneBy, put], [[{ goal: "Run 5 km", steps: "", practice: "", minutes: "20", often: "EVERY:2" }], ["In your day: 20 min, starting now.", { label: "Change it", href: `/library/goals/${GOAL}` }, GOAL], [null, "Taken back"], [`${GOAL} true`]]);
+    store.set(KEY, JSON.stringify({ words: "Read 12 books" }));
+    const withYear = (open: object | null) => ({ unit: "kg", keys: keysOf(() => undefined), anyway: false, tick: () => null, instanceOf: () => null, refresh: () => undefined, year: open }) as never;
+    const fromBox = await saveIt(readBox("goal: run 5 km", "goal", ctx), withYear({ slot: 0, year: 2027 }));
+    const then = keptWords()?.words;
+    const undoneBy = fromBox.ok ? [await fromBox.undo?.run(), fromBox.undo?.undone, keptWords()?.words] : null;
+    same("a goal in the box waits on the year page, and Undo gives back what stood there", [fromBox.ok && fromBox.link, then, undoneBy], [{ label: "Set it up", href: "/library/goals?set=0" }, "Run 5 km", [null, "Taken back", "Read 12 books"]]);
+    const full = await saveIt(readBox("goal: run 5 km", "goal", ctx), withYear(null));
+    same("with three goals standing it says so, and no draft is touched", [full.ok, keptWords()?.words], [false, "Read 12 books"]);
+    clean();
+
+    // The year's steps on the screen: the main goal first whatever the board's order, its why above what to do, what was
+    // said of it sent with its number, and a proof answered, never ticked.
+    const stepOf = (slot: number, more: object = {}) => ({ goalId: `y${slot}`, slot, goal: slot ? "Guitar" : "Calm father", month: "Quiet evenings", key: `yg:y${slot}:3:0`, day: board.today, kind: "step", n: 3, title: `Step of ${slot}`, do: "Crouch to eye level.", rightWhen: "No shout.", because: "You shout before you notice.", tip: "", extra: null, last: null, measure: "Evenings without a shout", body: false, ...more });
+    const rowFor = (y: { key: string; title: string }) => ({ ...plain, id: `t-${y.key}`, title: y.title, note: null, captureKey: y.key, kind: "TODO", recurrence: null, mvv: "5 min", dueDay: board.today, planDay: null, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null });
+    const yearData = (...ys: ReturnType<typeof stepOf>[]) => dataOf({ templates: [...ys].reverse().map(rowFor), more: { mainGoal: null, cards: cards0, mood: { ask: false, done: true, goal: null }, year: { ...NO_YEAR, stands: true, main: "You are calm.", today: ys, open: { slot: 2, year: 2027 } } } });
+    const both = html(yearData(stepOf(0), stepOf(1)));
+    check("the main goal's step comes before a side goal's that is first on the board", both.includes("<h1>Step of 0</h1>") || /<h1[^>]*>Step of 0</.test(both));
+    check("its why is above what to do, then when it is right", inOrder(both, "Your main goal", "You shout before you notice.", "Crouch to eye level.", "No shout."));
+    const sentY: unknown[][] = [];
+    for (const k of ["sayYear", "anotherYear", "proofYear"]) replies[k] = (...v: unknown[]) => (sentY.push([k, ...v]), { ok: true, value: { passed: v[2] && (v[2] as { passed?: boolean }).passed, pay: null, xp: 0 } });
+    const y1 = open(yearData(stepOf(0)));
+    await tick(400);
+    type Yt = { onAnother: (w: string) => void; onProof: (ok: boolean, f: string) => void; onDone: () => void };
+    (propsIn(y1, "YearTask") as unknown as Yt).onAnother("HARD");
+    await tick(20);
+    same("another one is asked for by the step's number, with why", sentY.splice(0), [["anotherYear", "y0", 3, "HARD"]]);
+    y1.unmount();
+    const y2 = open(yearData(stepOf(0, { kind: "proof", n: 1, key: "yg:y0:m1:0" })));
+    await tick(400);
+    (propsIn(y2, "YearTask") as unknown as Yt).onProof(false, "4 of 14");
+    await tick(20);
+    same("a proof's answer and figure go to the goal, and nothing is ticked", [sentY.splice(0)], [[["proofYear", "y0", 1, { passed: false, figure: "4 of 14" }]]]);
+    y2.unmount();
+    clean();
 
     // The end of a day with no goal: asked, until it is put away.
     clean();
@@ -1885,8 +1802,6 @@ async function screenChecks() {
     const fine = await up2(3);
     same("life \"Really hard\" is a hard day: nothing is offered; its Undo takes that back, and an ordinary one offers again", [hard1, cookie1.includes("hard"), fine], [[true, 0], false, [false, 2]]);
     h.unmount();
-    delete replies.createOwnGoal;
-    delete replies.archiveGoal;
     delete replies.checkUp;
   }
 

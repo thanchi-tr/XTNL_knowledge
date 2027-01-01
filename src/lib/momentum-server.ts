@@ -160,6 +160,7 @@ import { dutyLaunchDay } from "./duty-economy";
 import { heldDaysOf, type RestRow } from "./duty-rule";
 import { isMissingRestDayTable } from "./rest-rules";
 import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf, goalWorkOf } from "./goal-day";
+import { YEAR_TASK_PREFIX, yearTaskOf } from "./year-goal";
 import { AWAY_BACK_DAYS, lastWeekGold, smallStart, weekAt, weekOf, type DaysInput } from "./days";
 import { levelOf } from "./level";
 import { loadLevel, readLevelXp } from "./level-server";
@@ -2948,6 +2949,9 @@ export const prismaMomentumStore: MomentumStore = {
   },
 
   async goalSince(userId, since) {
+    // The year's main goal started since.
+    const began = await prisma.taskTemplate.findMany({ where: { userId, captureKey: { startsWith: YEAR_TASK_PREFIX }, createdAt: { gte: since }, archivedAt: null, category: { not: "EXERCISE" } }, select: { captureKey: true } });
+    if (began.some((b) => { const y = yearTaskOf(b.captureKey); return y?.kind === "step" && y.n === 1; })) return true;
     const t = await prisma.taskTemplate.findFirst({
       where: { userId, captureKey: { startsWith: GOAL_TASK_PREFIX, endsWith: ":p" }, archivedAt: null, completedAt: null, category: { not: "EXERCISE" } },
       select: { captureKey: true, createdAt: true },
