@@ -72,6 +72,11 @@ same("the rest goes, in its order, the cards and the weigh-in with it; the check
 same("one already closed isn't asked for again", kept(day, { ...LOCKED, done: 1 }, [{ slot: "PLAN", done: true, quest: { kind: "IDEA" } as never }]), ["t:gym"]);
 same("with no chest to read one stays, and with a chest earned none has to", [kept(day, null), kept(day, { ...LOCKED, state: "ready" }), kept(day, { ...LOCKED, state: "opened" })], [["t:p"], [], []]);
 same("a walk shorter than the day's ten minutes closes nothing, so it isn't picked for that", kept([a, b, gym, p], LOCKED, [{ slot: "BODY", done: false, quest: { kind: "MOVE", minutes: 10 } as never }]), ["t:b", "t:p"]);
+const year = (id: string, goal: string, min: number): NowItem => { const i = item({ id, min }) as unknown as { row: { template: { captureKey: string } } }; i.row.template.captureKey = `yg:${goal}:3:1`; return i as unknown as NowItem; };
+same("a side goal's step closes no more than a task does, the year's main goal's step closes the plan", [
+  lighterOf([a, year("side", "side1", 20), gym], TODAY, { ...LOCKED, need: 1 }, [{ slot: "PLAN", done: false, quest: { kind: "REVIEW" } as never }, { slot: "TASK", done: true, quest: { kind: "IDEA" } as never }], "main1").keep.map((i) => i.id)[0],
+  lighterOf([a, year("main", "main1", 20), gym], TODAY, { ...LOCKED, need: 1 }, [{ slot: "PLAN", done: false, quest: { kind: "REVIEW" } as never }, { slot: "TASK", done: true, quest: { kind: "IDEA" } as never }], "main1").keep.map((i) => i.id)[0],
+], ["t:gym", "t:main"]);
 const must = item({ id: "must", must: true, deadline: true });
 const due = item({ id: "due", deadline: true });
 const late = item({ id: "late", deadline: true, due: back(2) });

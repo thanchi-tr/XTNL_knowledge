@@ -1,0 +1,938 @@
+{
+ "id": "b-life",
+ "tag": "exam-B",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 4794,
+   "usd": 0.0055695,
+   "tokensIn": 1323,
+   "tokensOut": 478,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BUILD",
+    "theme": "Business and career",
+    "name": "Market chutney business",
+    "activity": "",
+    "hardPart": "Facing council paperwork and food label rules instead of staying safe in the kitchen stirring pots.",
+    "result": "You trade legally at the Saturday market, run your Sunday books weekly, and clear the $5,160 credit card balance by December 31.",
+    "proof": "On 31 December, check your credit card statement showing a balance of $0, your council food permit, and 16 consecutive weekly dated Sunday ledger entries.",
+    "startFigure": 5160,
+    "yearFigure": 0,
+    "unit": "dollars",
+    "because": "You turn cooking into a real business instead of a hobby you half-did, without carrying high-interest debt.",
+    "changed": "I moved card payoff from end of November to 31 December so market profits have enough time to clear it.",
+    "material": [
+     {
+      "name": "3 chutney recipes",
+      "toChoose": false
+     },
+     {
+      "name": "Council home food business registration and public liability insurance",
+      "toChoose": false
+     },
+     {
+      "name": "Saturday market stall permit and table setup",
+      "toChoose": false
+     },
+     {
+      "name": "$5,160 credit card balance",
+      "toChoose": false
+     },
+     {
+      "name": "Weekly cashbook ledger",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Selling out of jars every Saturday"
+    ],
+    "limits": [
+     "Work until 3:30pm Monday to Friday",
+     "Dialysis transport for mother Wednesday and Friday",
+     "Choir on Thursdays",
+     "Small kitchen with only 1 large pot",
+     "Maximum $800 startup funds and zero new card debt"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 41380,
+   "usd": 0.0517365,
+   "tokensIn": 1941,
+   "tokensOut": 6510,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You have lodged your council home food application and cleared the shoebox by starting your weekly Sunday ledger.",
+      "proof": "On 31 March, check your stamped council food business lodgement form, your card statement showing at most $5,070, and 4 dated March Sunday ledger entries.",
+      "figure": 5070,
+      "because": "Without council lodgement and sorted receipts, you cannot register for insurance or know your real costs per jar.",
+      "title": "Submit council application and ledger"
+     },
+     {
+      "result": "You hold an approved council food permit, public liability insurance, test-printed compliant labels, and confirmed August market stall dates.",
+      "proof": "On 30 June, hold your council food permit, your active insurance certificate, 3 printed food-standard labels, your market booking, and your card statement under $4,800.",
+      "figure": 4800,
+      "because": "Without an approved permit and booked market stall, you cannot sell a single jar on 7 August.",
+      "title": "Secure food permit and stall"
+     },
+     {
+      "result": "You sell weekly at the Saturday market, log every dollar on Sundays, and have cut your credit card balance under $2,400.",
+      "proof": "On 30 September, check your card statement showing a balance under $2,300, and count 8 consecutive dated Sunday market sales entries in your ledger.",
+      "figure": 2300,
+      "because": "Without weekly market cash flow logged into your ledger, you cannot clear the remaining card debt before December.",
+      "title": "Trade weekly and slash balance"
+     },
+     {
+      "result": "You trade legally at the Saturday market, run your Sunday books weekly, and clear the $5,160 credit card balance by December 31.",
+      "proof": "On 31 December, check your credit card statement showing a balance of $0, your council food permit, and 16 consecutive weekly dated Sunday ledger entries.",
+      "figure": 0,
+      "because": "Without this final zero balance and running ledger, you slip back into card interest and giving away your work for free.",
+      "title": "Clear debt and keep ledger"
+     }
+    ],
+    "months": [
+     {
+      "result": "You have lodged your council home food application and cleared the shoebox by starting your weekly Sunday ledger.",
+      "proof": "On 31 March, check your stamped council food business lodgement form, your card statement showing at most $5,070, and 4 dated March Sunday ledger entries.",
+      "figure": 5070,
+      "because": "Without council lodgement and sorted receipts, you cannot register for insurance or know your real costs per jar.",
+      "title": "Submit council application and ledger"
+     },
+     {
+      "result": "You have your three chutney labels meeting food standard rules and your kitchen layout ready for council inspection.",
+      "proof": "Place three printed label proofs beside your kitchen wash area checklist; check that every ingredient, allergen, weight, and address detail is written.",
+      "figure": null,
+      "because": "Without correct label wording and kitchen setup, the council food inspector will fail your home kitchen inspection.",
+      "title": "Draft legal labels and prep kitchen"
+     },
+     {
+      "result": "You have passed the council home kitchen inspection and registered your Australian Business Number.",
+      "proof": "Hold your signed council inspection pass sheet and your printed Australian Business Number certificate on your kitchen bench.",
+      "figure": null,
+      "because": "Without a passed kitchen inspection and an ABN, insurers will not issue your market public liability policy.",
+      "title": "Pass council home kitchen inspection"
+     },
+     {
+      "result": "You hold an approved council food permit, public liability insurance, test-printed compliant labels, and confirmed August market stall dates.",
+      "proof": "On 30 June, hold your council food permit, your active insurance certificate, 3 printed food-standard labels, your market booking, and your card statement under $4,800.",
+      "figure": 4800,
+      "because": "Without an approved permit and booked market stall, you cannot sell a single jar on 7 August.",
+      "title": "Secure food permit and stall"
+     },
+     {
+      "result": "You have 80 labeled jars ready to sell and your market stall table, cloth, and float packed.",
+      "proof": "Count 80 sealed, labeled jars in boxes alongside your folding table, tablecloth, cash float box, and market permit copy.",
+      "figure": null,
+      "because": "Without stock and physical stall gear packed, you will miss your opening Saturday market on 7 August.",
+      "title": "Batch cook and pack stall"
+     },
+     {
+      "result": "You have completed your first four Saturday market stalls and banked the cash straight to the card.",
+      "proof": "On 31 August, count 4 dated Saturday market tally sheets and your card statement showing an extra $800 paid off.",
+      "figure": 3500,
+      "because": "Without banking market earnings directly to debt, the card interest keeps compounding and eats your chutney profit.",
+      "title": "Sell at Saturday market weekly"
+     },
+     {
+      "result": "You sell weekly at the Saturday market, log every dollar on Sundays, and have cut your credit card balance under $2,400.",
+      "proof": "On 30 September, check your card statement showing a balance under $2,300, and count 8 consecutive dated Sunday market sales entries in your ledger.",
+      "figure": 2300,
+      "because": "Without weekly market cash flow logged into your ledger, you cannot clear the remaining card debt before December.",
+      "title": "Trade weekly and slash balance"
+     },
+     {
+      "result": "You have traded five October markets, kept your ledger current, and brought your card balance below $1,100.",
+      "proof": "On 31 October, check your credit card statement showing a balance under $1,100 and 5 dated October Sunday ledger entries.",
+      "figure": 1100,
+      "because": "Without reaching this reduced debt level in October, clearing the entire balance by November is mathematically impossible.",
+      "title": "Pay balance below twelve hundred"
+     },
+     {
+      "result": "You have paid off the final dollar of your credit card debt while keeping your weekly market stall running.",
+      "proof": "On 30 November, check your credit card statement showing an ending balance of exactly $0.",
+      "figure": 0,
+      "because": "Without hitting zero in November, you carry debt into December and fail your deadline to kill the card.",
+      "title": "Pay off credit card completely"
+     },
+     {
+      "result": "You trade legally at the Saturday market, run your Sunday books weekly, and clear the $5,160 credit card balance by December 31.",
+      "proof": "On 31 December, check your credit card statement showing a balance of $0, your council food permit, and 16 consecutive weekly dated Sunday ledger entries.",
+      "figure": 0,
+      "because": "Without this final zero balance and running ledger, you slip back into card interest and giving away your work for free.",
+      "title": "Clear debt and keep ledger"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 156588,
+   "usd": 0.0102855,
+   "tokensIn": 1632,
+   "tokensOut": 1045,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Leaving the council food business application unlodged because the kitchen floor plan sketch and safe food handling questions feel too technical, so you retreat to cooking instead.",
+    "method": "First, sketch your kitchen layout and complete council food safety questions section by section. Second, lodge the application at the council desk. Third, sort every receipt from the shoebox into dated order. Fourth, write each week's income, expenses, and card balance into your ledger every Sunday.",
+    "parts": [
+     "Draft the council kitchen layout and food answers",
+     "Lodge the completed application at council chambers",
+     "Sort the shoebox receipts into dated envelopes",
+     "Enter March expenses and debt onto Sunday ledger"
+    ],
+    "result": "You have lodged your council home food application and cleared the shoebox by starting your weekly Sunday ledger.",
+    "proof": "On 31 March, check your stamped council food business lodgement form, your card statement showing at most $5,070, and 4 dated March Sunday ledger entries.",
+    "figure": 5070,
+    "because": "Without lodging the council form and logging March receipts, your home kitchen stays unregistered and your debt remains unmanaged.",
+    "title": "Lodge Council Form and Open Ledger",
+    "measure": "How many form questions or shoebox receipts were finished today?",
+    "topics": [
+     {
+      "name": "Council Food Business Notification",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Kitchen floor plan",
+        "fact": "Draw sinks, benches, stove, fridge, and waste bins on plain paper to scale."
+       },
+       {
+        "name": "Hand wash facility",
+        "fact": "Designate a dedicated sink with warm water, liquid soap, and paper towels."
+       },
+       {
+        "name": "Cleaning schedule",
+        "fact": "Write step-by-step sanitize steps for bench tops, pots, and food contact surfaces."
+       },
+       {
+        "name": "Food storage",
+        "fact": "Store ingredients and finished sealed jars off the floor in sealed pest-proof containers."
+       },
+       {
+        "name": "Lodgement counter",
+        "fact": "Hand over the signed paper form in person and request an official received stamp."
+       }
+      ]
+     },
+     {
+      "name": "Single-Entry Cashbook Setup",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Date column",
+        "fact": "Records the exact transaction date shown on the paper receipt or card statement."
+       },
+       {
+        "name": "Expense column",
+        "fact": "Records every dollar spent on vinegar, produce, jars, lids, labels, or fees."
+       },
+       {
+        "name": "Running card balance",
+        "fact": "Tracks the remaining principal after each monthly repayment reduces the card total."
+       },
+       {
+        "name": "Weekly close",
+        "fact": "Tally all entries every Sunday afternoon before closing the ledger book."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Skipping layout drafting stops you from completing the lodgement form before council deadlines.",
+     "do": "Take a sheet of paper, measure your kitchen counter and sink with a tape, and draw the outline of your cooking, washing, and jar storage areas.",
+     "rightWhen": "When you have 30 quiet minutes after work on a weekday.",
+     "tip": "Keep the drawing simple with neat straight lines and clear labels.",
+     "title": "Sketch the kitchen floor layout"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 29805,
+   "usd": 0.0016335,
+   "tokensIn": 534,
+   "tokensOut": 111,
+   "error": "",
+   "notes": [
+    "Lodgement counter: \"Hand over the signed paper form in person and request an official received stamp.\" became \"Many councils require you to lodge the form online or by post.\"",
+    "Running card balance: \"Tracks the remaining principal after each monthly repayment reduces the card total.\" became \"Single-entry cashbooks track cash balance, not a card balance.\"",
+    "Weekly close: \"Tally all entries every Sunday afternoon before closing the ledger book.\" became \"You can close or balance your ledger on any chosen day.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 5,
+      "right": "Many councils require you to lodge the form online or by post."
+     },
+     {
+      "number": 8,
+      "right": "Single-entry cashbooks track cash balance, not a card balance."
+     },
+     {
+      "number": 9,
+      "right": "You can close or balance your ledger on any chosen day."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 119768,
+   "usd": 0.085185,
+   "tokensIn": 1865,
+   "tokensOut": 10985,
+   "error": "0 steps instead of 6",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "STEPS",
+   "ms": 16911,
+   "usd": 0.0106335,
+   "tokensIn": 1889,
+   "tokensOut": 1040,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You flee official forms to stir pots when council jargon makes you feel unqualified. We break this by measuring the kitchen on plain paper, answering the food handling questions as simple cooking rules, logging every shoebox receipt to freeze card debt, and carrying the physical paper straight to the council desk.",
+    "steps": [
+     {
+      "because": "Without a blunt dry run, you will abandon the application form on lodgement day when an unanswered question stops you cold.",
+      "do": "Sit at the kitchen table with the blank council home food business application and a red pen. In 105 minutes, write an answer for every line without checking notes. If you do not know an exact answer, circle the question in red and write what you guess. Count all red circles at the end.",
+      "rightWhen": "Every section has an answer or a red circle, with your red circle count written on top.",
+      "tip": "",
+      "title": "Mark Every Unknown On Council Form"
+     },
+     {
+      "because": "Without an exact floor plan, the council officer rejects your lodgement over the counter and sends you home with nothing stamped.",
+      "do": "Take a tape measure, a pencil, and plain paper into your kitchen. Measure the room length, width, bench space, sink, stove, fridge, and pantry. Draw them to rough scale. Mark where you wash hands, where you cook with the 1 big pot, and where finished chutney jars sit to cool.",
+      "rightWhen": "A single page sketch showing all kitchen dimensions and marked spots for washing, cooking, and jar cooling.",
+      "tip": "Inspectors only care about flow: show clean jars and raw ingredients never crossing paths on the same bench.",
+      "title": "Draw Kitchen Floor Plan To Scale"
+     },
+     {
+      "because": "If your sterilising and hot-fill steps are vague, the food inspector flags your chutney batch method as unsafe and stalls approval.",
+      "do": "Take the red-circled questions on food safety. On lined paper, write the exact steps for your 3 chutney recipes: cooking temperature, washing jars in boiling water, filling jars while chutney is above 85 degrees, sealing lids immediately, and batch coding. Fill the answers into the council form in neat blue pen.",
+      "rightWhen": "All food safety and processing sections on the council form are completed without a single blank space.",
+      "tip": "",
+      "title": "Write Food Safety And Sterilising Answers"
+     },
+     {
+      "because": "Unsorted shoebox receipts hide your exact spending, letting you swipe the credit card past the $5,070 limit before March ends.",
+      "do": "Dump the shoebox onto the table. Group every paper slip by calendar month, then stack them oldest to newest. In a ruled notebook, write the date, shop name, and dollar cost for each slip. Total all spending. Add a line showing the $5,160 card balance minus this week's cash payment.",
+      "rightWhen": "The shoebox is empty and the notebook shows all past receipts entered with a dated closing card balance.",
+      "tip": "Draw the ledger lines in pen first: Date, Item, In, Out, Balance. Write big so you read it easily.",
+      "title": "Enter Shoebox Receipts Into Notebook Ledger"
+     },
+     {
+      "because": "Missing attachments discovered at the council front counter mean you cannot lodge today and will miss the March 31 stamped deadline.",
+      "do": "Lay out the completed application, the kitchen floor plan sketch, and the written batch steps. Check off every page against the council's lodgement checklist. Fasten them together with a paperclip. Put the pack and $800 startup cash reserve envelope into a folder ready for transport by your front door.",
+      "rightWhen": "A complete, paperclipped application pack and fee envelope inside a folder sitting at the front door.",
+      "tip": "",
+      "title": "Assemble Lodgement Pack And Attachments"
+     },
+     {
+      "because": "If you do not hand the paper across the counter, you have no business and stay stuck giving away free jars.",
+      "do": "Right after your 3:30pm school finish, take the folder directly to the council municipal chambers before closing. Walk to the customer service counter, hand over the application pack, pay the registration fee from your startup envelope, and ask the officer to stamp and date your customer copy.",
+      "rightWhen": "A dated, council-stamped lodgement receipt and carbon copy of your food business application in your hand.",
+      "tip": "",
+      "title": "Lodge Application Over The Council Counter"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 42174,
+   "usd": 0.0051,
+   "tokensIn": 1410,
+   "tokensOut": 398,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "The council officer will not immediately reject a food business lodgement over the counter just because a sketch is not an exact to-scale architectural plan.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "card statement showing at most $5,070, and 4 dated March Sunday ledger entries",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "The step invents a 3:30pm school finish that is not part of your situation.",
+      "falseIn": "STEP"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 80292,
+   "usd": 0.0855645,
+   "tokensIn": 2113,
+   "tokensOut": 10986,
+   "error": "0 steps instead of 3",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "get my chutneys legal and selling at the saturday market by 7 august, kill the $5,160 credit card by end of nov, and keep the sunday books going every week after that",
+  "reason": "been giving away jars for years while paying 20% interest. want it to be a real little business not another thing i half did",
+  "level": "3 recipes people like, about 40 jars a month, all given away. not registered with council, no abn, no insurance, no proper labels. card $5,160 at 20.9%, paying $180 a month. books = receipts in a shoebox",
+  "limits": "work at the school office till 3.30 mon to fri. mum has dialysis wed + fri and i drive her, thursdays choir. kitchen is small, only 1 big pot. can put in $800 to start, no more, and nothing new on the card",
+  "hoursPerWeek": 7,
+  "daysPerWeek": 4,
+  "answers": []
+ },
+ "frame": {
+  "kind": "BUILD",
+  "theme": "Business and career",
+  "name": "Market chutney business",
+  "activity": "",
+  "result": "You trade legally at the Saturday market, run your Sunday books weekly, and clear the $5,160 credit card balance by December 31.",
+  "because": "You turn cooking into a real business instead of a hobby you half-did, without carrying high-interest debt.",
+  "proof": "On 31 December, check your credit card statement showing a balance of $0, your council food permit, and 16 consecutive weekly dated Sunday ledger entries.",
+  "unit": "dollars",
+  "startFigure": 5160,
+  "yearFigure": 0,
+  "hardPart": "Facing council paperwork and food label rules instead of staying safe in the kitchen stirring pots.",
+  "changed": "I moved card payoff from end of November to 31 December so market profits have enough time to clear it.",
+  "material": [
+   {
+    "name": "3 chutney recipes",
+    "known": true
+   },
+   {
+    "name": "Council home food business registration and public liability insurance",
+    "known": true
+   },
+   {
+    "name": "Saturday market stall permit and table setup",
+    "known": true
+   },
+   {
+    "name": "$5,160 credit card balance",
+    "known": true
+   },
+   {
+    "name": "Weekly cashbook ledger",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Selling out of jars every Saturday"
+  ],
+  "limits": [
+   "Work until 3:30pm Monday to Friday",
+   "Dialysis transport for mother Wednesday and Friday",
+   "Choir on Thursdays",
+   "Small kitchen with only 1 large pot",
+   "Maximum $800 startup funds and zero new card debt"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Submit council application and ledger",
+    "result": "You have lodged your council home food application and cleared the shoebox by starting your weekly Sunday ledger.",
+    "proof": "On 31 March, check your stamped council food business lodgement form, your card statement showing at most $5,070, and 4 dated March Sunday ledger entries.",
+    "because": "Without council lodgement and sorted receipts, you cannot register for insurance or know your real costs per jar.",
+    "figure": 5070
+   },
+   {
+    "quarter": 2,
+    "title": "Secure food permit and stall",
+    "result": "You hold an approved council food permit, public liability insurance, test-printed compliant labels, and confirmed August market stall dates.",
+    "proof": "On 30 June, hold your council food permit, your active insurance certificate, 3 printed food-standard labels, your market booking, and your card statement under $4,800.",
+    "because": "Without an approved permit and booked market stall, you cannot sell a single jar on 7 August.",
+    "figure": 4800
+   },
+   {
+    "quarter": 3,
+    "title": "Trade weekly and slash balance",
+    "result": "You sell weekly at the Saturday market, log every dollar on Sundays, and have cut your credit card balance under $2,400.",
+    "proof": "On 30 September, check your card statement showing a balance under $2,300, and count 8 consecutive dated Sunday market sales entries in your ledger.",
+    "because": "Without weekly market cash flow logged into your ledger, you cannot clear the remaining card debt before December.",
+    "figure": 2300
+   },
+   {
+    "quarter": 4,
+    "title": "Clear debt and keep ledger",
+    "result": "You trade legally at the Saturday market, run your Sunday books weekly, and clear the $5,160 credit card balance by December 31.",
+    "proof": "On 31 December, check your credit card statement showing a balance of $0, your council food permit, and 16 consecutive weekly dated Sunday ledger entries.",
+    "because": "Without this final zero balance and running ledger, you slip back into card interest and giving away your work for free.",
+    "figure": 0
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Submit council application and ledger",
+    "result": "You have lodged your council home food application and cleared the shoebox by starting your weekly Sunday ledger.",
+    "proof": "On 31 March, check your stamped council food business lodgement form, your card statement showing at most $5,070, and 4 dated March Sunday ledger entries.",
+    "because": "Without council lodgement and sorted receipts, you cannot register for insurance or know your real costs per jar.",
+    "figure": 5070
+   },
+   {
+    "no": 4,
+    "title": "Draft legal labels and prep kitchen",
+    "result": "You have your three chutney labels meeting food standard rules and your kitchen layout ready for council inspection.",
+    "proof": "Place three printed label proofs beside your kitchen wash area checklist; check that every ingredient, allergen, weight, and address detail is written.",
+    "because": "Without correct label wording and kitchen setup, the council food inspector will fail your home kitchen inspection.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Pass council home kitchen inspection",
+    "result": "You have passed the council home kitchen inspection and registered your Australian Business Number.",
+    "proof": "Hold your signed council inspection pass sheet and your printed Australian Business Number certificate on your kitchen bench.",
+    "because": "Without a passed kitchen inspection and an ABN, insurers will not issue your market public liability policy.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Secure food permit and stall",
+    "result": "You hold an approved council food permit, public liability insurance, test-printed compliant labels, and confirmed August market stall dates.",
+    "proof": "On 30 June, hold your council food permit, your active insurance certificate, 3 printed food-standard labels, your market booking, and your card statement under $4,800.",
+    "because": "Without an approved permit and booked market stall, you cannot sell a single jar on 7 August.",
+    "figure": 4800
+   },
+   {
+    "no": 7,
+    "title": "Batch cook and pack stall",
+    "result": "You have 80 labeled jars ready to sell and your market stall table, cloth, and float packed.",
+    "proof": "Count 80 sealed, labeled jars in boxes alongside your folding table, tablecloth, cash float box, and market permit copy.",
+    "because": "Without stock and physical stall gear packed, you will miss your opening Saturday market on 7 August.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Sell at Saturday market weekly",
+    "result": "You have completed your first four Saturday market stalls and banked the cash straight to the card.",
+    "proof": "On 31 August, count 4 dated Saturday market tally sheets and your card statement showing an extra $800 paid off.",
+    "because": "Without banking market earnings directly to debt, the card interest keeps compounding and eats your chutney profit.",
+    "figure": 3500
+   },
+   {
+    "no": 9,
+    "title": "Trade weekly and slash balance",
+    "result": "You sell weekly at the Saturday market, log every dollar on Sundays, and have cut your credit card balance under $2,400.",
+    "proof": "On 30 September, check your card statement showing a balance under $2,300, and count 8 consecutive dated Sunday market sales entries in your ledger.",
+    "because": "Without weekly market cash flow logged into your ledger, you cannot clear the remaining card debt before December.",
+    "figure": 2300
+   },
+   {
+    "no": 10,
+    "title": "Pay balance below twelve hundred",
+    "result": "You have traded five October markets, kept your ledger current, and brought your card balance below $1,100.",
+    "proof": "On 31 October, check your credit card statement showing a balance under $1,100 and 5 dated October Sunday ledger entries.",
+    "because": "Without reaching this reduced debt level in October, clearing the entire balance by November is mathematically impossible.",
+    "figure": 1100
+   },
+   {
+    "no": 11,
+    "title": "Pay off credit card completely",
+    "result": "You have paid off the final dollar of your credit card debt while keeping your weekly market stall running.",
+    "proof": "On 30 November, check your credit card statement showing an ending balance of exactly $0.",
+    "because": "Without hitting zero in November, you carry debt into December and fail your deadline to kill the card.",
+    "figure": 0
+   },
+   {
+    "no": 12,
+    "title": "Clear debt and keep ledger",
+    "result": "You trade legally at the Saturday market, run your Sunday books weekly, and clear the $5,160 credit card balance by December 31.",
+    "proof": "On 31 December, check your credit card statement showing a balance of $0, your council food permit, and 16 consecutive weekly dated Sunday ledger entries.",
+    "because": "Without this final zero balance and running ledger, you slip back into card interest and giving away your work for free.",
+    "figure": 0
+   }
+  ]
+ },
+ "month": {
+  "title": "Lodge Council Form and Open Ledger",
+  "result": "You have lodged your council home food application and cleared the shoebox by starting your weekly Sunday ledger.",
+  "proof": "On 31 March, check your stamped council food business lodgement form, your card statement showing at most $5,070, and 4 dated March Sunday ledger entries.",
+  "because": "Without lodging the council form and logging March receipts, your home kitchen stays unregistered and your debt remains unmanaged.",
+  "figure": 5070,
+  "bottleneck": "Leaving the council food business application unlodged because the kitchen floor plan sketch and safe food handling questions feel too technical, so you retreat to cooking instead.",
+  "method": "First, sketch your kitchen layout and complete council food safety questions section by section. Second, lodge the application at the council desk. Third, sort every receipt from the shoebox into dated order. Fourth, write each week's income, expenses, and card balance into your ledger every Sunday.",
+  "parts": [
+   "Draft the council kitchen layout and food answers",
+   "Lodge the completed application at council chambers",
+   "Sort the shoebox receipts into dated envelopes",
+   "Enter March expenses and debt onto Sunday ledger"
+  ],
+  "measure": "How many form questions or shoebox receipts were finished today?",
+  "topics": [
+   {
+    "name": "Council Food Business Notification",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Kitchen floor plan",
+      "fact": "Draw sinks, benches, stove, fridge, and waste bins on plain paper to scale."
+     },
+     {
+      "name": "Hand wash facility",
+      "fact": "Designate a dedicated sink with warm water, liquid soap, and paper towels."
+     },
+     {
+      "name": "Cleaning schedule",
+      "fact": "Write step-by-step sanitize steps for bench tops, pots, and food contact surfaces."
+     },
+     {
+      "name": "Food storage",
+      "fact": "Store ingredients and finished sealed jars off the floor in sealed pest-proof containers."
+     },
+     {
+      "name": "Lodgement counter",
+      "fact": "Many councils require you to lodge the form online or by post."
+     }
+    ]
+   },
+   {
+    "name": "Single-Entry Cashbook Setup",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Date column",
+      "fact": "Records the exact transaction date shown on the paper receipt or card statement."
+     },
+     {
+      "name": "Expense column",
+      "fact": "Records every dollar spent on vinegar, produce, jars, lids, labels, or fees."
+     },
+     {
+      "name": "Running card balance",
+      "fact": "Single-entry cashbooks track cash balance, not a card balance."
+     },
+     {
+      "name": "Weekly close",
+      "fact": "You can close or balance your ledger on any chosen day."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Sketch the kitchen floor layout",
+   "do": "Take a sheet of paper, measure your kitchen counter and sink with a tape, and draw the outline of your cooking, washing, and jar storage areas.",
+   "rightWhen": "When you have 30 quiet minutes after work on a weekday.",
+   "because": "Skipping layout drafting stops you from completing the lodgement form before council deadlines.",
+   "tip": "Keep the drawing simple with neat straight lines and clear labels."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 105,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 105,
+   "part": "Draft the council kitchen layout and food answers"
+  },
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 105,
+   "part": "Draft the council kitchen layout and food answers"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 105,
+   "part": "Draft the council kitchen layout and food answers"
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 105,
+   "part": "Lodge the completed application at council chambers"
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 105,
+   "part": "Lodge the completed application at council chambers"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Draw Kitchen Floor Plan To Scale",
+   "do": "Take a tape measure, a pencil, and plain paper into your kitchen. Measure the room length, width, bench space, sink, stove, fridge, and pantry. Draw them to rough scale. Mark where you wash hands, where you cook with the 1 big pot, and where finished chutney jars sit to cool.",
+   "rightWhen": "A single page sketch showing all kitchen dimensions and marked spots for washing, cooking, and jar cooling.",
+   "because": "Without an exact floor plan, the council officer rejects your lodgement over the counter and sends you home with nothing stamped.",
+   "tip": "Inspectors only care about flow: show clean jars and raw ingredients never crossing paths on the same bench.",
+   "part": "Draft the council kitchen layout and food answers",
+   "load": null
+  },
+  {
+   "title": "Assemble Lodgement Pack And Attachments",
+   "do": "Lay out the completed application, the kitchen floor plan sketch, and the written batch steps. Check off every page against the council's lodgement checklist. Fasten them together with a paperclip. Put the pack and $800 startup cash reserve envelope into a folder ready for transport by your front door.",
+   "rightWhen": "A complete, paperclipped application pack and fee envelope inside a folder sitting at the front door.",
+   "because": "Missing attachments discovered at the council front counter mean you cannot lodge today and will miss the March 31 stamped deadline.",
+   "tip": "",
+   "part": "Lodge the completed application at council chambers",
+   "load": null
+  },
+  {
+   "title": "Lodge Application Over The Council Counter",
+   "do": "Right after your 3:30pm school finish, take the folder directly to the council municipal chambers before closing. Walk to the customer service counter, hand over the application pack, pay the registration fee from your startup envelope, and ask the officer to stamp and date your customer copy.",
+   "rightWhen": "A dated, council-stamped lodgement receipt and carbon copy of your food business application in your hand.",
+   "because": "If you do not hand the paper across the counter, you have no business and stay stuck giving away free jars.",
+   "tip": "",
+   "part": "Lodge the completed application at council chambers",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Lodge Council Form and Open Ledger",
+   "result": "You have lodged your council home food application and cleared the shoebox by starting your weekly Sunday ledger.",
+   "proof": "On 31 March, check your stamped council food business lodgement form, your card statement showing at most $5,070, and 4 dated March Sunday ledger entries.",
+   "because": "Without lodging the council form and logging March receipts, your home kitchen stays unregistered and your debt remains unmanaged.",
+   "figure": 5070,
+   "bottleneck": "Leaving the council food business application unlodged because the kitchen floor plan sketch and safe food handling questions feel too technical, so you retreat to cooking instead.",
+   "method": "First, sketch your kitchen layout and complete council food safety questions section by section. Second, lodge the application at the council desk. Third, sort every receipt from the shoebox into dated order. Fourth, write each week's income, expenses, and card balance into your ledger every Sunday.",
+   "parts": [
+    "Draft the council kitchen layout and food answers",
+    "Lodge the completed application at council chambers",
+    "Sort the shoebox receipts into dated envelopes",
+    "Enter March expenses and debt onto Sunday ledger"
+   ],
+   "measure": "How many form questions or shoebox receipts were finished today?",
+   "topics": [
+    {
+     "name": "Council Food Business Notification",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Kitchen floor plan",
+       "fact": "Draw sinks, benches, stove, fridge, and waste bins on plain paper to scale."
+      },
+      {
+       "name": "Hand wash facility",
+       "fact": "Designate a dedicated sink with warm water, liquid soap, and paper towels."
+      },
+      {
+       "name": "Cleaning schedule",
+       "fact": "Write step-by-step sanitize steps for bench tops, pots, and food contact surfaces."
+      },
+      {
+       "name": "Food storage",
+       "fact": "Store ingredients and finished sealed jars off the floor in sealed pest-proof containers."
+      },
+      {
+       "name": "Lodgement counter",
+       "fact": "Many councils require you to lodge the form online or by post."
+      }
+     ]
+    },
+    {
+     "name": "Single-Entry Cashbook Setup",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Date column",
+       "fact": "Records the exact transaction date shown on the paper receipt or card statement."
+      },
+      {
+       "name": "Expense column",
+       "fact": "Records every dollar spent on vinegar, produce, jars, lids, labels, or fees."
+      },
+      {
+       "name": "Running card balance",
+       "fact": "Single-entry cashbooks track cash balance, not a card balance."
+      },
+      {
+       "name": "Weekly close",
+       "fact": "You can close or balance your ledger on any chosen day."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Sketch the kitchen floor layout",
+    "do": "Take a sheet of paper, measure your kitchen counter and sink with a tape, and draw the outline of your cooking, washing, and jar storage areas.",
+    "rightWhen": "When you have 30 quiet minutes after work on a weekday.",
+    "because": "Skipping layout drafting stops you from completing the lodgement form before council deadlines.",
+    "tip": "Keep the drawing simple with neat straight lines and clear labels."
+   }
+  },
+  "aim": "On 31 March, check your stamped council food business lodgement form, your card statement showing at most $5,070, and 4 dated March Sunday ledger entries.",
+  "daysToProof": 16,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 105,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 105,
+    "part": "Draft the council kitchen layout and food answers"
+   },
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 105,
+    "part": "Draft the council kitchen layout and food answers"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 105,
+    "part": "Draft the council kitchen layout and food answers"
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 105,
+    "part": "Lodge the completed application at council chambers"
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 105,
+    "part": "Lodge the completed application at council chambers"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: The council officer will not immediately reject a food business lodgement over the counter just because a sketch is not an exact to-scale architectural plan.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: The step invents a 3:30pm school finish that is not part of your situation.",
+   "dropTip": false
+  }
+ ],
+ "stopped": "This call could bring the total to US$4.071, past US$4.00. It is not made."
+}

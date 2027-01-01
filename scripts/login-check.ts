@@ -93,6 +93,8 @@ async function main() {
   check("the gate itself reads no database", !/prisma|login-server/.test(proxy) && !/prisma|login-server/.test(read("src/lib/login.ts").replace(/\/\*[\s\S]*?\*\//g, "")));
   check("there is no second gate file to be read instead", !walk("src").some((f) => /^src\/middleware\./.test(f)) && !readdirSync(ROOT).some((f) => /^(proxy|middleware)\./.test(f)));
   for (const r of L.OWN_SECRET) check(`${r} checks a secret of its own`, /runReminderDispatch\(request\)|runLifeCron\(|degradeCronRefusal\(|handle(Prepare|Send)\(request/.test(read(`src/app${r}/route.ts`)));
+  const crons = (JSON.parse(read("vercel.json")) as { crons: { path: string }[] }).crons.map((c) => c.path);
+  check("every scheduled route gets past the gate: it has no login to show", crons.length >= 8 && crons.every((p) => L.OWN_SECRET.includes(p) && ask(p) === "PASS"), crons.filter((p) => !L.OWN_SECRET.includes(p)));
   const publicFiles = readdirSync(join(ROOT, "public"), { withFileTypes: true }).filter((d) => d.isFile()).map((d) => `/${d.name}`);
   check("every public file is either on the list or behind the login", publicFiles.every((f) => ask(f) === (L.PUBLIC_READS.includes(f) ? "PASS" : "LOGIN")));
   const actions = read("src/app/actions/login.ts");

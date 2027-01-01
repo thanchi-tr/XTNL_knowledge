@@ -12,14 +12,15 @@ import { creditsOn } from "@/lib/credits";
 import { todayKey } from "@/lib/life-day";
 import { loadShellData } from "@/lib/shell-data";
 import { getCurrentUserId } from "@/lib/user";
+import { yearStands } from "@/lib/year-goal-stands";
 import { ShellDataBridge } from "./ShellDataBridge";
 
 async function load() {
   // The build makes the "not found" page once, for everyone: none of the user's words may be in it.
   if (process.env.NEXT_PHASE === "phase-production-build") return null;
   try {
-    const data = await loadShellData(getCurrentUserId());
-    return data && { ...data, mall: creditsOn(todayKey()) };
+    const [data, year] = await Promise.all([loadShellData(getCurrentUserId()), yearStands(getCurrentUserId())]);
+    return data && { ...data, mall: creditsOn(todayKey()), year };
   } catch {
     return null;
   }

@@ -100,6 +100,8 @@ export interface SettingsData {
   pushReady?: boolean;
   /** The public key it sends with (vapidFor). */
   pushKey?: string | null;
+  /** Something runs the reminders at their hour. Absent: it does. */
+  reminders?: boolean;
 }
 
 /** What the Aim suggestions switch calls: actions/roadmap setAimSuggestions, or a fixture's recorder. A throw (the network) reads as a refusal. */
@@ -130,7 +132,7 @@ export function SettingsView({ data }: { data: SettingsData }) {
     <div className="set-grid">
       <div className="set-stack">
         <FeedbackSection />
-        {data.pushReady === false ? <NotificationsSection configured={false} /> : <NotificationsSection nudge={data.momentum?.nudge} pushKey={data.pushKey} />}
+        {data.pushReady === false ? <NotificationsSection configured={false} /> : <NotificationsSection nudge={data.momentum?.nudge} pushKey={data.pushKey} timed={data.reminders !== false} />}
         <ShortcutsSection />
       </div>
       <div className="set-stack">

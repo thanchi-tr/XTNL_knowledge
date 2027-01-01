@@ -5,6 +5,7 @@
  * the sheet that made it: closing the sheet is the last of it. Signing out everywhere asks a second time.
  */
 import { useEffect, useState } from "react";
+import { currentSubscription, disablePush } from "@/lib/push-client";
 import { dropPhoneKey, newPhoneKey, setNewPassword, signOut } from "@/app/actions/login";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/login-words";
 import { formatExpiry } from "@/lib/format-date";
@@ -42,6 +43,8 @@ export function LoginSection({ facts }: { facts: LoginFacts }) {
     }
     setBusy(true);
     setError(null);
+    // Its messages say what the goals are: a device that is out gets none.
+    await disablePush().catch(() => null);
     const res = await reach(() => signOut(everywhere));
     if (res.ok) {
       window.location.assign("/login");
@@ -134,7 +137,8 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
     const text = (k: string) => String(form.get(k) ?? "");
     setBusy(true);
     setError(null);
-    const res = await reach(() => setNewPassword({ current: text("current"), password: text("password"), again: text("again") }));
+    const device = (await currentSubscription())?.endpoint ?? null;
+    const res = await reach(() => setNewPassword({ device, current: text("current"), password: text("password"), again: text("again") }));
     setBusy(false);
     if (res.ok) onDone();
     else setError(res.error);

@@ -10,21 +10,17 @@
 import { prisma } from "./prisma";
 import { hasGeminiKey } from "./gemini";
 import { todayKey, type DayKey } from "./life-day";
-import { headShares, loadHeads } from "./head-start-server";
 import { vapidFor } from "./push-server";
 import { settlementWritesEnabled } from "./settlement";
 import * as Y from "./year-goal";
-import { isMissingYearTable, syncYearDay, type Shares } from "./year-goal-day";
+import { isMissingYearTable, syncYearDay, syncYearGoal, yearShares } from "./year-goal-day";
 import type { Line } from "./year-goal-line";
 import { briefOf, cardOf, draftOf, endOf, todayOf, type DraftCard, type GoalCard, type YearBrief, type YearEnd, type YearToday } from "./year-goal-page";
 import { prepareYear } from "./year-goal-send";
 import { frameOf } from "./year-goal-view";
-import { advanceGoal } from "./year-goal-work";
-import { syncYearGoal } from "./year-goal-day";
+import { advanceGoal, type Advanced } from "./year-goal-work";
 
-export async function yearShares(userId: string, now: Date): Promise<Shares> {
-  return headShares(await loadHeads(userId, now).catch(() => null)) ?? {};
-}
+export { yearShares };
 
 export interface YearDayView {
   /** A goal of the year stands: the older goals ask for nothing now. */
@@ -39,8 +35,10 @@ export interface YearDayView {
   /** The year a main goal set now is for, and the first place that is free: none when all three are taken. */
   year: number;
   open: { slot: number; year: number } | null;
+  /** The key messages are sent with, while a goal is to be sent each morning; else null. */
+  pushKey: string | null;
 }
-const NO_YEAR = (now: Date): YearDayView => ({ stands: false, main: null, today: [], end: null, draft: false, year: Number(todayKey(now).slice(0, 4)), open: null });
+const NO_YEAR = (now: Date): YearDayView => ({ stands: false, main: null, today: [], end: null, draft: false, year: Number(todayKey(now).slice(0, 4)), open: null, pushKey: null });
 export async function loadYearToday(userId: string, now = new Date()): Promise<YearDayView> {
   const today = todayKey(now);
   try {
@@ -48,6 +46,7 @@ export async function loadYearToday(userId: string, now = new Date()): Promise<Y
     const lines = await syncYearDay(userId, now, shares);
     const rows = await prisma.yearGoal.findMany({ where: { userId, state: { not: "AWAY" } }, select: { slot: true, year: true, state: true } });
     const main = lines.find((l) => l.goal.slot === 0);
+    const key = lines.some((l) => !l.goal.muted) ? await vapidFor() : null;
     const places = Y.SLOTS.map((slot) => ({ slot, year: Y.yearFor(today, (y) => rows.some((r) => r.slot === slot && r.year === y)).year }));
     return {
       stands: lines.length > 0, main: (main && frameOf(main.goal)?.result) ?? null,
@@ -55,6 +54,7 @@ export async function loadYearToday(userId: string, now = new Date()): Promise<Y
       end: main ? endOf(main, today, shares[main.goal.id] ?? 0) : null,
       draft: rows.some((r) => r.state === "DRAFT"), year: places[0].year,
       open: places.find((p) => !rows.some((r) => r.slot === p.slot && (r.state === "DRAFT" || r.year === p.year))) ?? null,
+      pushKey: key?.publicKey ?? null,
     };
   } catch (err) {
     if (!isMissingYearTable(err)) console.error("year goals: today was not read.", err);
@@ -68,10 +68,11 @@ export async function yearBriefs(userId: string, now = new Date()): Promise<Year
   try {
     const rows = await prisma.yearGoal.findMany({
       where: { userId, state: "LIVE", toDay: { gte: today } },
-      orderBy: { slot: "asc" },
+      orderBy: [{ slot: "asc" }, { year: "asc" }],
       include: { months: { orderBy: { no: "asc" } }, steps: { where: { state: "DONE" }, select: { monthNo: true, doneDay: true } } },
     });
-    return rows.flatMap((g) => briefOf(g, g.months, g.steps, today) ?? []);
+    // One for each place: in December next year's goal may be set beside this year's.
+    return rows.filter((g, i) => rows.findIndex((x) => x.slot === g.slot) === i).flatMap((g) => briefOf(g, g.months, g.steps, today) ?? []);
   } catch (err) {
     if (!isMissingYearTable(err)) console.error("year goals: they were not read.", err);
     return [];
@@ -84,6 +85,8 @@ export interface YearPlace {
   /** The year a goal set here now would be for. */
   year: number;
   live: GoalCard | null;
+  /** Next year's, set in December while this year's is still on. */
+  next: GoalCard | null;
   draft: DraftCard | null;
   /** A new goal may be written here. */
   open: boolean;
@@ -126,9 +129,11 @@ export async function loadYear(userId: string, now = new Date()): Promise<YearPa
         const mine = lines.filter((l) => l.goal.slot === slot);
         const { year } = Y.yearFor(today, (y) => taken(slot, y));
         const draft = rows.find((r) => r.slot === slot && r.state === "DRAFT");
+        const on = mine.find((l) => l.goal.toDay !== null && l.goal.toDay >= today) ?? mine[0];
+        const after = mine.find((l) => l !== on && l.goal.fromDay !== null && l.goal.fromDay > today);
         return {
           slot, year,
-          live: mine.length > 0 ? card(mine.find((l) => l.goal.toDay !== null && l.goal.toDay >= today) ?? mine[0]) : null,
+          live: on ? card(on) : null, next: after ? card(after) : null,
           draft: draft ? draftOf(draft) : null,
           open: !draft && !taken(slot, year),
           days: Y.proposeDays(slot, null, slot === 0 ? 7 : 2, slot === 0 ? [] : daysOf(0), slot === 0 ? [] : daysOf(slot === 1 ? 2 : 1)),
@@ -148,13 +153,22 @@ export async function loadYear(userId: string, now = new Date()): Promise<YearPa
 /** Time for one call at its longest and its save, in a route that may run 300 s. */
 const ONE_MS = 120_000;
 export interface Ran { ok: boolean; /** More is due: ask again. */ more: boolean; /** What is due is being done elsewhere, or was tried a moment ago. */ wait: boolean; error?: string }
+const AT_CAP = "Google has stopped answering: your Google project is at its monthly spending cap. Raise it in Google AI Studio, or wait for the new month. The plan goes on by itself then.";
+/** What the page is told: whether to ask again, and words for the two stops the user can do something about. What a server said stays in its log. */
+export function ranOf(r: Advanced): Ran {
+  // The user's own cap at Google: nothing here can raise it, and asking again every few seconds would be no use.
+  if (r.stopped === "WAIT" && /spending cap/i.test(r.error ?? "")) return { ok: true, more: false, wait: false, error: AT_CAP };
+  // It failed and is tried again within hours: nothing for a page to wait for.
+  if (r.stopped === "WAIT" && r.error) return { ok: true, more: false, wait: false, error: "It didn't work this time. It is tried again by itself, and nothing is lost." };
+  return { ok: r.stopped !== "GONE", more: r.stopped === "TIME", wait: r.stopped === "WAIT", ...(r.stopped === "LIMIT" ? { error: "That's all the planning for today. It goes on tomorrow." } : {}) };
+}
 export async function runYearGoal(userId: string, goalId: string, now = new Date()): Promise<Ran> {
   if (!hasGeminiKey()) return { ok: false, more: false, wait: false, error: "Planning isn't set up on this server." };
   try {
     const share = (await yearShares(userId, now))[goalId] ?? 0;
     const r = await advanceGoal(userId, goalId, { until: new Date(now.getTime() + ONE_MS), max: 1, share });
     await syncYearGoal(userId, goalId, new Date(), share, { floor: false });
-    return { ok: r.stopped !== "GONE", more: r.stopped === "TIME", wait: r.stopped === "WAIT", ...(r.stopped === "LIMIT" ? { error: "That's all the planning for today. It goes on tomorrow." } : r.error ? { error: r.error } : {}) };
+    return ranOf(r);
   } catch (err) {
     console.error("year goals: a piece of the plan was not made.", err);
     return { ok: false, more: false, wait: true, error: "not made" };

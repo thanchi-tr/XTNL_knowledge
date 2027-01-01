@@ -17,7 +17,7 @@ import { addDays, daysBetween, todayKey, type DayKey } from "./life-day";
 import * as Y from "./year-goal";
 import { isMissingYearTable, lockGoal, syncYearGoal, YEAR_GONE, type YearResult } from "./year-goal-day";
 import { awayNow, servedOn } from "./year-goal-line";
-import type { Frame } from "./year-goal-plan";
+import { refigured, type Frame } from "./year-goal-plan";
 import { GOAL_NEEDS_PEOPLE } from "./goal-own";
 import { needsPeople } from "./mind-support";
 import { answersOf, awayOf, frameOf, questionsOf, spanOf, type GoalRow } from "./year-goal-view";
@@ -59,10 +59,10 @@ export function readForm(raw: unknown): YearResult<YearForm> {
   return { ok: true, value: { ...f, slot: f.slot, hoursPerWeek: f.hoursPerWeek } };
 }
 
-/** The year a new goal is for: a place is taken in a year by any goal of it that wasn't put away. */
+/** The year a new goal is for: a place is taken in a year by a goal of it that was started and not put away. */
 export async function yearOf(userId: string, slot: number, today: DayKey): Promise<{ year: number; start: DayKey }> {
   const y = Number(today.slice(0, 4));
-  const held = await prisma.yearGoal.count({ where: { userId, slot, year: y, state: { not: "AWAY" } } });
+  const held = await prisma.yearGoal.count({ where: { userId, slot, year: y, state: { in: ["LIVE", "CLOSED"] } } });
   return Y.yearFor(today, () => held > 0);
 }
 
@@ -72,13 +72,15 @@ export async function createYearGoal(userId: string, raw: unknown, now = new Dat
   if (needsPeople([f.value.words, f.value.reason, f.value.level, f.value.limits].join("\n"))) return { ok: false, error: GOAL_NEEDS_PEOPLE };
   return saving("a new goal", async () => {
     const { year } = await yearOf(userId, f.value.slot, todayKey(now));
-    const had = await prisma.yearGoal.findFirst({ where: { userId, year, slot: f.value.slot, state: { not: "AWAY" } }, select: { id: true, state: true, phase: true, words: true } });
-    // Sent twice: the same words in the same place are the same goal.
-    if (had?.state === "DRAFT" && had.words === f.value.words && had.phase === "FRAME") return { ok: true, value: { id: had.id } };
-    if (had && had.state !== "DRAFT") return { ok: false, error: PLACE_TAKEN };
+    if (await prisma.yearGoal.count({ where: { userId, year, slot: f.value.slot, state: { in: ["LIVE", "CLOSED"] } } })) return { ok: false, error: PLACE_TAKEN };
+    // A place has one draft, whichever year it was begun in.
+    const had = await prisma.yearGoal.findFirst({ where: { userId, slot: f.value.slot, state: "DRAFT" }, orderBy: { createdAt: "desc" } });
+    // Sent twice: the same goal, when every line of it is the same.
+    const same = had && had.year === year && had.phase === "FRAME" && (["words", "reason", "level", "limits", "hoursPerWeek"] as const).every((k) => had[k] === f.value[k]) && had.days.join() === f.value.days.join();
+    if (same) return { ok: true, value: { id: had.id } };
     // A draft is written over: nothing has been planned on it.
     if (had) {
-      const { count } = await prisma.yearGoal.updateMany({ where: { id: had.id, state: "DRAFT" }, data: { ...f.value, answers: [], questions: Prisma.DbNull, frame: Prisma.DbNull, phase: "FRAME", rev: { increment: 1 } } });
+      const { count } = await prisma.yearGoal.updateMany({ where: { id: had.id, state: "DRAFT" }, data: { ...f.value, year, answers: [], questions: Prisma.DbNull, frame: Prisma.DbNull, phase: "FRAME", rev: { increment: 1 } } });
       return count ? { ok: true, value: { id: had.id } } : { ok: false, error: PLACE_TAKEN };
     }
     const row = await prisma.yearGoal.create({ data: { userId, year, ...f.value }, select: { id: true } });
@@ -110,8 +112,10 @@ export interface FrameEdit { result?: unknown; because?: unknown; proof?: unknow
 function edited(f: Frame, e: FrameEdit): Frame | null {
   const line = (v: unknown, was: string, n: number): string => (v === undefined ? was : text(v, n).replace(/\n/g, " "));
   const out = { ...f, result: line(e.result, f.result, Y.RESULT_MAX), because: line(e.because, f.because, Y.WHY_MAX), proof: line(e.proof, f.proof, 330), name: line(e.name, f.name, 40) };
-  return out.result && out.because && out.proof && out.name ? out : null;
+  return out.result && out.because && out.proof && out.name ? refigured(out, f) : null;
 }
+/** The same words the first form stops at are stopped here. */
+const needsHelp = (f: Frame, limits = ""): boolean => needsPeople([f.result, f.because, f.proof, f.name, limits].join("\n"));
 const EMPTY_LINE = "Every line needs words: the result, why it matters and how you show it.";
 
 export async function confirmYearGoal(userId: string, id: string, e: FrameEdit = {}, now = new Date()): Promise<YearResult> {
@@ -125,14 +129,19 @@ export async function confirmYearGoal(userId: string, id: string, e: FrameEdit =
       if (!g || !was) return { ok: false, error: YEAR_GONE };
       const frame = edited(was, e);
       if (!frame) return { ok: false, error: EMPTY_LINE };
-      const before = await tx.yearGoal.count({ where: { userId, slot: g.slot, year: g.year - 1, state: { not: "AWAY" } } });
+      if (needsHelp(frame)) return { ok: false, error: GOAL_NEEDS_PEOPLE };
+      // A draft left lying is for the year a goal set up today is for.
+      const held = await tx.yearGoal.findMany({ where: { userId, slot: g.slot, state: { in: ["LIVE", "CLOSED"] } }, select: { year: true } });
+      const { year } = Y.yearFor(today, (y) => held.some((h) => h.year === y));
+      if (held.some((h) => h.year === year)) return { ok: false, error: PLACE_TAKEN };
+      const before = held.some((h) => h.year === year - 1);
       // It starts when it is started, not when it was written; next year's goal waits for that year when this one's place is in use.
       const tomorrow = addDays(today, 1);
-      const first = `${g.year}-01-01`;
-      const start = tomorrow < first && before > 0 ? first : tomorrow;
-      const months = Y.makeMonths(g.year, start, { slot: g.slot, kind: frame.kind, days: g.days });
+      const first = `${year}-01-01`;
+      const start = tomorrow < first && before ? first : tomorrow;
+      const months = Y.makeMonths(year, start, { slot: g.slot, kind: frame.kind, days: g.days });
       if (months.length === 0) return { ok: false, error: "This year is over. Write the goal for the new one." };
-      await tx.yearGoal.update({ where: { id }, data: { state: "LIVE", phase: "LIVE", frame: json(frame), fieldName: frame.name, fromDay: start, toDay: months[months.length - 1].to } });
+      await tx.yearGoal.update({ where: { id }, data: { state: "LIVE", phase: "LIVE", year, frame: json(frame), fieldName: frame.name, fromDay: start, toDay: months[months.length - 1].to } });
       await tx.yearMonth.createMany({ data: months.map((m) => ({ goalId: id, no: m.no, quarter: m.quarter, closes: m.closes, fromDay: m.from, toDay: m.to, draft: {} })), skipDuplicates: true });
       // One goal system has the day: what stood there before is kept, and out of it.
       await tx.goalPlan.updateMany({ where: { userId, mainAt: { not: null } }, data: { mainAt: null } });
@@ -160,7 +169,9 @@ export async function changeYearGoal(userId: string, id: string, c: YearChange, 
       const frame = edited(was, c);
       if (!frame) return { ok: false, error: EMPTY_LINE };
       const limits = c.limits === undefined ? g.limits : text(c.limits, LINE_MAX);
+      if (needsHelp(frame, limits)) return { ok: false, error: GOAL_NEEDS_PEOPLE };
       const aim = frame.result !== was.result || frame.proof !== was.proof || limits !== g.limits;
+      const cards = frame.result !== was.result || frame.proof !== was.proof ? { cardsAt: null, cardIds: [] } : {};
       const pace = (days !== null && days.join() !== g.days.join()) || (hours !== undefined && hours !== g.hoursPerWeek);
       await tx.yearGoal.update({
         where: { id },
@@ -174,7 +185,7 @@ export async function changeYearGoal(userId: string, id: string, c: YearChange, 
         },
       });
       if (aim) {
-        await tx.yearMonth.updateMany({ where: { goalId: id, toDay: { gte: today }, state: { in: ["PLANNED", "OPEN"] } }, data: { full: Prisma.DbNull, draft: {} } });
+        await tx.yearMonth.updateMany({ where: { goalId: id, toDay: { gte: today }, state: { in: ["PLANNED", "OPEN"] } }, data: { full: Prisma.DbNull, draft: {}, ...cards } });
         await tx.yearStep.updateMany({ where: { goalId: id, state: "WAITING" }, data: { state: "DROPPED", note: "the goal was changed" } });
       }
       return { ok: true, value: null };

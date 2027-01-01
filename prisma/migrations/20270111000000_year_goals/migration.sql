@@ -111,6 +111,7 @@ CREATE TABLE "public"."YearWork" (
     "lease" TEXT,
     "leaseUntil" TIMESTAMPTZ(3),
     "tries" INTEGER NOT NULL DEFAULT 0,
+    "misses" INTEGER NOT NULL DEFAULT 0,
     "nextAt" TIMESTAMPTZ(3),
     "doneAt" TIMESTAMPTZ(3),
     "note" TEXT NOT NULL DEFAULT '',
@@ -141,6 +142,8 @@ CREATE TABLE "public"."PushKey" (
     CONSTRAINT "PushKey_pkey" PRIMARY KEY ("id")
 );
 ALTER TABLE "public"."PushKey" ENABLE ROW LEVEL SECURITY;
+-- A device whose address is dead is told so, instead of saving it again each day.
+ALTER TABLE "public"."PushSubscription" ADD COLUMN "goneAt" TIMESTAMPTZ(3);
 -- One goal a place a year; one put away leaves its place free.
 CREATE UNIQUE INDEX "YearGoal_place_key" ON "public"."YearGoal"("userId", "year", "slot") WHERE "state" <> 'AWAY';
 ALTER TABLE "public"."YearGoal" ADD CONSTRAINT "YearGoal_slot_check" CHECK ("slot" IN (0, 1, 2));

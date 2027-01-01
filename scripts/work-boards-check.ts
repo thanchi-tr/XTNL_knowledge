@@ -438,11 +438,11 @@ function ui(board: ReturnType<typeof scoping>) {
   const chrome = code("src/components/shell/Chrome.tsx");
   check(
     "the '+' (phone strip): once there is a work tab and while a slot is free (ShellData.work.canAdd), right after the last one",
-    /const add = tasks && work\?\.canAdd && work\.tabs\.length > 0 \? \{ href: addWorkTabAfter\(work\.tabs\), node: <AddWorkTab \/> \} : null;/.test(subTabs) && /items=\{subsOf\(id, tasks \? work\?\.tabs : null\)\}/.test(subTabs) && /after=\{add\}/.test(subTabs)
+    /const add = tasks && work\?\.canAdd && work\.tabs\.length > 0 \? \{ href: addWorkTabAfter\(work\.tabs\), node: <AddWorkTab \/> \} : null;/.test(subTabs) && /items=\{subsOf\(id, tasks \? work\?\.tabs : null, year\)\}/.test(subTabs) && /after=\{add\}/.test(subTabs)
   );
   check(
     "the '+' (top bar, 600–1279): the same rule over the same data",
-    /const add = tasks && work\?\.canAdd && work\.tabs\.length > 0 \? \{ href: addWorkTabAfter\(work\.tabs\), node: <AddWorkTab \/> \} : null;/.test(topbar) && /items=\{group === "you" \? profileSubs\(mall\) : subsOf\(group, tasks \? work\?\.tabs : null\)\}/.test(topbar) && /after=\{add\}/.test(topbar)
+    /const add = tasks && work\?\.canAdd && work\.tabs\.length > 0 \? \{ href: addWorkTabAfter\(work\.tabs\), node: <AddWorkTab \/> \} : null;/.test(topbar) && /items=\{group === "you" \? profileSubs\(mall\) : subsOf\(group, tasks \? work\?\.tabs : null, year\)\}/.test(topbar) && /after=\{add\}/.test(topbar)
   );
   check("the '+' (sidebar, ≥ 1280): under Tasks, after the last work tab, by the same rule", /s\.id === "tasks" && data\?\.work\?\.canAdd && data\.work\.tabs\.length > 0 && p\.href === addWorkTabAfter\(data\.work\.tabs\) && <AddWorkTab variant="side" \/>/.test(chrome));
   check("the '+': drawn after exactly one tab in each strip (SubTabs, TabLinks)", /\{after && after\.href === s\.href \? after\.node : null\}/.test(subTabs) && /\{after && after\.href === it\.href \? after\.node : null\}/.test(code("src/components/ui/Tabs.tsx")));

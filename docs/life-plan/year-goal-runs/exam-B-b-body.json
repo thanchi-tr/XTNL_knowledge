@@ -1,0 +1,784 @@
+{
+ "id": "b-body",
+ "tag": "exam-B",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 5287,
+   "usd": 0.0051255,
+   "tokensIn": 1332,
+   "tokensOut": 417,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Sport and games",
+    "name": "Trad lead 18",
+    "activity": "",
+    "hardPart": "Placing reliable gear quickly while pumped on small stances without blowing your finger or burning clock.",
+    "result": "You lead a grade 18 trad route at Arapiles cleanly on gear you place, and build your own safe anchor.",
+    "proof": "Lead one full pitch of a grade 18 trad climb at Arapiles without falling or weighting gear, place every piece, and build a multi-piece anchor at the top.",
+    "startFigure": 14,
+    "yearFigure": 18,
+    "unit": "grade",
+    "because": "You stand on the sharp end as a capable climber your partners trust to build safe anchors and lead real pitches.",
+    "changed": "I dropped the target grade from 21 to 18 because jumping seven trad grades with only nine career leads and a healing pulley risks major injury.",
+    "material": [
+     {
+      "name": "Target grade 18 trad route at Arapiles",
+      "toChoose": true
+     },
+     {
+      "name": "Passive and active protection rack",
+      "toChoose": false
+     },
+     {
+      "name": "Three-piece equalised anchor system",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Other climbers trusting you to lead them on hard routes"
+    ],
+    "limits": [
+     "Left ring finger pulley heals slowly; no crimping two days running",
+     "Night shift every fourth week wipes out hard training",
+     "Alternate Saturdays are gym only for two hours maximum"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 112305,
+   "usd": 0.09282,
+   "tokensIn": 1955,
+   "tokensOut": 11985,
+   "error": "0 quarters and 0 months instead of 4 and 10",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "YEAR",
+   "ms": 98303,
+   "usd": 0.015828,
+   "tokensIn": 1987,
+   "tokensOut": 1713,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You place solid nuts and cams quickly from one hand and construct three-piece equalised anchors on the ground.",
+      "proof": "Place 6 pieces into boulder cracks, hanging bodyweight on each, in under 6 minutes, then build a safe 3-piece equalised anchor.",
+      "figure": 14,
+      "because": "Without fast one-handed placements, you pump out and freeze mid-climb when stepping up to real trad leads.",
+      "title": "Place gear rapidly on ground"
+     },
+     {
+      "result": "You lead grade 15 trad outside cleanly, placing all gear and building safe belay anchors on your own.",
+      "proof": "Lead one full pitch of a grade 15 trad route outside cleanly, placing at least 5 solid pieces and building the top anchor.",
+      "figure": 15,
+      "because": "If you cannot lead grade 15 smoothly, steep grade 16 placements will force you to weight gear or take falls.",
+      "title": "Lead grade 15 trad cleanly"
+     },
+     {
+      "result": "You lead grade 17 trad outside cleanly on varied rock, placing gear from small stances without finger strain.",
+      "proof": "Lead one full pitch of a grade 17 trad climb outside without resting or falling, building a three-piece equalised anchor at the top.",
+      "figure": 17,
+      "because": "Failing on 17 means you will lack the endurance and gear speed needed to survive sustained grade 18 cruxes.",
+      "title": "Lead grade 17 trad cleanly"
+     },
+     {
+      "result": "You lead a grade 18 trad route at Arapiles cleanly on gear you place, and build your own safe anchor.",
+      "proof": "Lead one full pitch of a grade 18 trad climb at Arapiles without falling or weighting gear, place every piece, and build a multi-piece anchor at the top.",
+      "figure": 18,
+      "because": "Without this clean send, you stay dependent on top ropes and cannot be trusted as an independent sharp-end leader.",
+      "title": "Lead grade 18 trad cleanly"
+     }
+    ],
+    "months": [
+     {
+      "result": "You place solid passive and active gear one-handed into ground cracks without testing twice.",
+      "proof": "Place 6 pieces into boulder cracks, hanging bodyweight on each, in under 6 minutes, then build a safe 3-piece equalised anchor.",
+      "figure": 14,
+      "because": "Fumbling piece selection on the ground means wasting precious arm strength while hanging from small footholds later.",
+      "title": "Master ground protection placements"
+     },
+     {
+      "result": "You lead grade 14 trad outdoors cleanly while placing gear without pauses over 45 seconds per piece.",
+      "proof": "Lead a full pitch of grade 14 trad cleanly, placing at least 4 solid pieces and rigging your own anchor.",
+      "figure": 14,
+      "because": "Hesitation on easy 14 ground leads to fatal time-bleeding and premature pump on steeper grade 15 pitches.",
+      "title": "Lead grade 14 on time"
+     },
+     {
+      "result": "You lead grade 15 trad outdoors, placing nuts and cams comfortably without getting pumped.",
+      "proof": "Lead one pitch of grade 15 trad with at least 5 protection pieces, without hanging on gear or taking a fall.",
+      "figure": 15,
+      "because": "Rushing placements under pump leads to compromised gear that pops when you tackle grade 16.",
+      "title": "Lead grade 15 trad outside"
+     },
+     {
+      "result": "You lead grade 15 trad outside cleanly, placing all gear and building safe belay anchors on your own.",
+      "proof": "Lead one full pitch of a grade 15 trad route outside cleanly, placing at least 5 solid pieces and building the top anchor.",
+      "figure": 15,
+      "because": "Insecure anchor building at height forces your partner to take over, stopping you from leading harder pitches safely.",
+      "title": "Lead grade 15 trad cleanly"
+     },
+     {
+      "result": "You lead grade 16 trad cleanly outside, maintaining open-hand grips without aggravating your ring finger.",
+      "proof": "Lead one full pitch of grade 16 trad cleanly, placing all gear and building a multi-piece anchor without finger soreness next day.",
+      "figure": 16,
+      "because": "Over-crimping through difficult trad sections will re-injure your pulley and halt training for weeks.",
+      "title": "Lead grade 16 using open grips"
+     },
+     {
+      "result": "You lead grade 16 trad cleanly in under 20 minutes, managing gear efficiently at stances.",
+      "proof": "Lead one full pitch of grade 16 trad cleanly in under 20 minutes, including building a solid three-piece anchor.",
+      "figure": 16,
+      "because": "Moving too slowly on 16 burns out your endurance before you ever reach grade 17 cruxes.",
+      "title": "Pace grade 16 trad smoothly"
+     },
+     {
+      "result": "You lead grade 17 trad outside cleanly on varied rock, placing gear from small stances without finger strain.",
+      "proof": "Lead one full pitch of a grade 17 trad climb outside without resting or falling, building a three-piece equalised anchor at the top.",
+      "figure": 17,
+      "because": "If you cannot hold grade 17 stances cleanly, Arapiles grade 18 cruxes will throw you off the wall.",
+      "title": "Lead grade 17 trad cleanly"
+     },
+     {
+      "result": "You lead your chosen Arapiles grade 18 trad pitch cleanly on top-rope rehearsal while placing mock gear.",
+      "proof": "Climb your Arapiles grade 18 pitch on toprope, placing all natural protection cleanly without weighting the rope or gear.",
+      "figure": 18,
+      "because": "Leading grade 18 without knowing exact gear sizes risks placing bad protection during the critical crux sequence.",
+      "title": "Rehearse Arapiles target grade 18"
+     },
+     {
+      "result": "You lead a grade 17 trad route cleanly at Arapiles on natural quartzite gear placements.",
+      "proof": "Lead a full grade 17 pitch at Arapiles without rests or falls, building an independent equalised anchor.",
+      "figure": 17,
+      "because": "Unfamiliarity with Arapiles rock and friction will cause hesitation and pump on your main grade 18 lead.",
+      "title": "Send Arapiles grade 17 warm-up"
+     },
+     {
+      "result": "You lead a grade 18 trad route at Arapiles cleanly on gear you place, and build your own safe anchor.",
+      "proof": "Lead one full pitch of a grade 18 trad climb at Arapiles without falling or weighting gear, place every piece, and build a multi-piece anchor at the top.",
+      "figure": 18,
+      "because": "Without this clean send, you stay dependent on top ropes and cannot be trusted as an independent sharp-end leader.",
+      "title": "Lead grade 18 trad cleanly"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 32846,
+   "usd": 0.0172995,
+   "tokensIn": 1633,
+   "tokensOut": 1980,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You faff with piece selection and fiddle with wire placements with both hands, taking over two minutes per piece and placing nuts that pop out when tugged downward or outward.",
+    "method": "Eye the crack size before touching your harness. Rack wires and cams by size order. Place with one hand, seat with a sharp downward tug, and clip a sling to bounce-test immediately. Tie equalised anchors using a master point knot.",
+    "parts": [
+     "Eyeball crack size and grab gear one-handed",
+     "Seat and bounce-test pieces on a sling",
+     "Equalise three anchor points with one master point"
+    ],
+    "result": "You place solid passive and active gear one-handed into ground cracks without testing twice.",
+    "proof": "Place 6 pieces into boulder cracks, hanging bodyweight on each, in under 6 minutes, then build a safe 3-piece equalised anchor.",
+    "figure": null,
+    "because": "Without fast one-handed placements and clean ground anchors, you will pump out and build untrustworthy belays on real rock.",
+    "title": "Place Ground Gear and Build Fast Anchors",
+    "measure": "How many seconds did it take to seat and weight all six solid pieces?",
+    "topics": [
+     {
+      "name": "Gear placement checks",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Nut contact",
+        "fact": "Both curved faces touch rock across maximum surface with no rock wobble."
+       },
+       {
+        "name": "Cam lobe angle",
+        "fact": "Lobes sit at roughly halfway contracted, never tipped out or fully inverted."
+       },
+       {
+        "name": "Pull direction",
+        "fact": "Piece aligns directly with the line of rope pull, usually down and outward."
+       },
+       {
+        "name": "Bounce test",
+        "fact": "Sharp downward tug seats wire; short bounce on sling verifies hold."
+       }
+      ]
+     },
+     {
+      "name": "Three-piece anchor rules",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Redundancy",
+        "fact": "Three independent solid pieces so no single point failure collapses the anchor."
+       },
+       {
+        "name": "Equalisation",
+        "fact": "All three strands share load equally toward the direction of expected pull."
+       },
+       {
+        "name": "Master point",
+        "fact": "An overhand or figure-eight knot tied in a webbed sling or cord."
+       },
+       {
+        "name": "Inner angle",
+        "fact": "Angle between outside anchor legs stays well under sixty degrees total."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Fast, trustworthy wire placements stop you burning finger strength while searching your harness on lead.",
+     "do": "Find a low crack at the gym or park. Place three different sized nuts one-handed. Give each a sharp yank, clip your sling, and hang your full weight from each.",
+     "rightWhen": "All three nuts hold your full hanging weight without shifting or popping loose.",
+     "tip": "Look at the constriction first and choose the wire size before touching your rack.",
+     "title": "Place three nuts one-handed"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 105811,
+   "usd": 0.000951,
+   "tokensIn": 484,
+   "tokensOut": 30,
+   "error": "",
+   "notes": [
+    "Bounce test: \"Sharp downward tug seats wire; short bounce on sling verifies hold.\" became \"Bodyweight bounce test applies to aid gear, not standard free climbing lead placements.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 4,
+      "right": "Bodyweight bounce test applies to aid gear, not standard free climbing lead placements."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 52599,
+   "usd": 0.0415965,
+   "tokensIn": 1861,
+   "tokensOut": 5174,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You pump out because you eyeball the crack, guess wrong, and swap pieces three times while burning your grip. These six sessions strip that down: test your baseline cold, train visual crack sizing, drill clean one-handed gear pulls, force one-shot placements, practice instant bounce-testing on slings, and assemble the full timed chain.",
+    "steps": [
+     {
+      "because": "You start training without knowing whether your clock burns on piece selection, seating wires, or tying the anchor.",
+      "do": "At a low boulder crack, start a stopwatch. Place 3 nuts and 3 cams at waist height. Clip a sling to each and step in to weight it. Then build a 3-piece equalised anchor. Stop the clock. Note where you stalled and the final time.",
+      "rightWhen": "The stopwatch stops after 6 weighted pieces and one equalised anchor, giving your baseline time.",
+      "tip": "Keep your harness racked the exact same way every round: small nuts left front, cams grouped by colour.",
+      "title": "Benchmark six placements and an anchor"
+     },
+     {
+      "because": "You pull three wrong nuts off your harness while hanging on one arm and pump out before placing one.",
+      "do": "Walk along a base cliff or boulder with your hands off your harness. Point at a crack constriction, call out a specific wire size, then draw that exact nut one-handed and slot it. If it rattles or sits too high, pull it and try the next crack. Do 20 slots.",
+      "rightWhen": "You seat 15 out of 20 called nuts cleanly on your very first pick.",
+      "tip": "Look for the taper constriction first; match the wire's curve to the rock furrow before reaching down.",
+      "title": "Size ten cracks without touching gear"
+     },
+     {
+      "because": "You look away from your footholds to stare at your gear loops, slip off your stance, and drop pieces.",
+      "do": "At the climbing gym, hang one-handed from a jug on a vertical wall. With your eyes closed, reach down with your free hand, unclip the requested cam or nut size from memory, bring it to chest height, and rack it back. Do 10 per hand. Rest two minutes between sets.",
+      "rightWhen": "You draw the target piece correctly 10 times in a row without looking down once.",
+      "tip": "Touch the racking carabiner spine first to slide your thumb straight to the gate opening without fumbling.",
+      "title": "Draw rack pieces blindfolded while hanging"
+     },
+     {
+      "because": "You fiddle with cam lobe angles for two minutes on small footholds until your calf shakes and you drop.",
+      "do": "Find a waist-high boulder seam. Place 6 cams and 6 nuts, one at a time, using only your left hand for half and right for half. You get one push into the rock: no wiggling, re-triggering, or swapping sizes. If a piece sits poorly, leave it and move on.",
+      "rightWhen": "At least 10 of the 12 single-shot pieces sit flush with lobes mid-retracted or nuts seated deep.",
+      "tip": "For cams, aim for fifty percent lobe retraction; if you see lobes fully tipped or inverted, ditch it.",
+      "title": "Place cams and nuts without readjusting"
+     },
+     {
+      "because": "A wire that looks perfect slides upward and pops the second a rope tugs it or you sit back.",
+      "do": "At a low crack, place a nut or cam. Immediately clip a 60cm sling, give one sharp downward tug to set the teeth, step both feet into the sling, and bounce all 74kg into it. Do this for 12 separate placements. Reset any piece that shifts more than a centimetre.",
+      "rightWhen": "Twelve consecutive pieces hold your full bounce without shifting, pulling outward, or dislodging from the rock.",
+      "tip": "Tug along the exact direction the rope will pull when you climb past it, never straight outward.",
+      "title": "Bounce test six seated gear placements"
+     },
+     {
+      "because": "You place six solid pieces quickly but run out of steam and botch the equalisation on the top anchor.",
+      "do": "Set your rack. Start a timer. Move along a ground-level crack: place 3 wires and 3 cams, clipping and bounce-testing each with a sling. Immediately build a 3-piece equalised anchor with your cordlette and tie a master point knot. Stop the clock. Inspect all 9 placements.",
+      "rightWhen": "All 6 pieces hold bodyweight, the anchor is fully equalised, and the timer is under six minutes.",
+      "tip": "Equalise your anchor legs with one figure-eight on a bight at the master point instead of readjusting clove hitches.",
+      "title": "Beat the six minute placement proof"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 4414,
+   "usd": 0,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "{\"error\":{\"code\":429,\"message\":\"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\"status\":\"RESOURCE",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "lead a grade 21 outside on trad gear i place myself, clean no falls no resting on rope, at Arapiles on our october trip. and be able to set up + clean my own anchors by then",
+  "reason": "ive been the one who gets dragged up on toprope for 6 years. want to be someone others can trust on the sharp end before im 45",
+  "level": "indoor lead 21 most days, 22 once. outside ive led sport 18, trad only 14, maybe 9 trad leads ever. 7 pullups. 74kg. hang 20mm edge 10 sec at bodyweight, just. never built an anchor without someone checking it",
+  "limits": "nurse, every 4th week is nights and im useless that week. left ring finger pulley went in 2024, still gets sore if i crimp 2 days running. kid with me every second weekend so those saturdays are gym only, 2 hrs max",
+  "hoursPerWeek": 6,
+  "daysPerWeek": 3,
+  "answers": []
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Sport and games",
+  "name": "Trad lead 18",
+  "activity": "",
+  "result": "You lead a grade 18 trad route at Arapiles cleanly on gear you place, and build your own safe anchor.",
+  "because": "You stand on the sharp end as a capable climber your partners trust to build safe anchors and lead real pitches.",
+  "proof": "Lead one full pitch of a grade 18 trad climb at Arapiles without falling or weighting gear, place every piece, and build a multi-piece anchor at the top.",
+  "unit": "grade",
+  "startFigure": 14,
+  "yearFigure": 18,
+  "hardPart": "Placing reliable gear quickly while pumped on small stances without blowing your finger or burning clock.",
+  "changed": "I dropped the target grade from 21 to 18 because jumping seven trad grades with only nine career leads and a healing pulley risks major injury.",
+  "material": [
+   {
+    "name": "Target grade 18 trad route at Arapiles",
+    "known": false
+   },
+   {
+    "name": "Passive and active protection rack",
+    "known": true
+   },
+   {
+    "name": "Three-piece equalised anchor system",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Other climbers trusting you to lead them on hard routes"
+  ],
+  "limits": [
+   "Left ring finger pulley heals slowly; no crimping two days running",
+   "Night shift every fourth week wipes out hard training",
+   "Alternate Saturdays are gym only for two hours maximum"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Place gear rapidly on ground",
+    "result": "You place solid nuts and cams quickly from one hand and construct three-piece equalised anchors on the ground.",
+    "proof": "Place 6 pieces into boulder cracks, hanging bodyweight on each, in under 6 minutes, then build a safe 3-piece equalised anchor.",
+    "because": "Without fast one-handed placements, you pump out and freeze mid-climb when stepping up to real trad leads.",
+    "figure": 14
+   },
+   {
+    "quarter": 2,
+    "title": "Lead grade 15 trad cleanly",
+    "result": "You lead grade 15 trad outside cleanly, placing all gear and building safe belay anchors on your own.",
+    "proof": "Lead one full pitch of a grade 15 trad route outside cleanly, placing at least 5 solid pieces and building the top anchor.",
+    "because": "If you cannot lead grade 15 smoothly, steep grade 16 placements will force you to weight gear or take falls.",
+    "figure": 15
+   },
+   {
+    "quarter": 3,
+    "title": "Lead grade 17 trad cleanly",
+    "result": "You lead grade 17 trad outside cleanly on varied rock, placing gear from small stances without finger strain.",
+    "proof": "Lead one full pitch of a grade 17 trad climb outside without resting or falling, building a three-piece equalised anchor at the top.",
+    "because": "Failing on 17 means you will lack the endurance and gear speed needed to survive sustained grade 18 cruxes.",
+    "figure": 17
+   },
+   {
+    "quarter": 4,
+    "title": "Lead grade 18 trad cleanly",
+    "result": "You lead a grade 18 trad route at Arapiles cleanly on gear you place, and build your own safe anchor.",
+    "proof": "Lead one full pitch of a grade 18 trad climb at Arapiles without falling or weighting gear, place every piece, and build a multi-piece anchor at the top.",
+    "because": "Without this clean send, you stay dependent on top ropes and cannot be trusted as an independent sharp-end leader.",
+    "figure": 18
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Master ground protection placements",
+    "result": "You place solid passive and active gear one-handed into ground cracks without testing twice.",
+    "proof": "Place 6 pieces into boulder cracks, hanging bodyweight on each, in under 6 minutes, then build a safe 3-piece equalised anchor.",
+    "because": "Fumbling piece selection on the ground means wasting precious arm strength while hanging from small footholds later.",
+    "figure": 14
+   },
+   {
+    "no": 4,
+    "title": "Lead grade 14 on time",
+    "result": "You lead grade 14 trad outdoors cleanly while placing gear without pauses over 45 seconds per piece.",
+    "proof": "Lead a full pitch of grade 14 trad cleanly, placing at least 4 solid pieces and rigging your own anchor.",
+    "because": "Hesitation on easy 14 ground leads to fatal time-bleeding and premature pump on steeper grade 15 pitches.",
+    "figure": 14
+   },
+   {
+    "no": 5,
+    "title": "Lead grade 15 trad outside",
+    "result": "You lead grade 15 trad outdoors, placing nuts and cams comfortably without getting pumped.",
+    "proof": "Lead one pitch of grade 15 trad with at least 5 protection pieces, without hanging on gear or taking a fall.",
+    "because": "Rushing placements under pump leads to compromised gear that pops when you tackle grade 16.",
+    "figure": 15
+   },
+   {
+    "no": 6,
+    "title": "Lead grade 15 trad cleanly",
+    "result": "You lead grade 15 trad outside cleanly, placing all gear and building safe belay anchors on your own.",
+    "proof": "Lead one full pitch of a grade 15 trad route outside cleanly, placing at least 5 solid pieces and building the top anchor.",
+    "because": "Insecure anchor building at height forces your partner to take over, stopping you from leading harder pitches safely.",
+    "figure": 15
+   },
+   {
+    "no": 7,
+    "title": "Lead grade 16 using open grips",
+    "result": "You lead grade 16 trad cleanly outside, maintaining open-hand grips without aggravating your ring finger.",
+    "proof": "Lead one full pitch of grade 16 trad cleanly, placing all gear and building a multi-piece anchor without finger soreness next day.",
+    "because": "Over-crimping through difficult trad sections will re-injure your pulley and halt training for weeks.",
+    "figure": 16
+   },
+   {
+    "no": 8,
+    "title": "Pace grade 16 trad smoothly",
+    "result": "You lead grade 16 trad cleanly in under 20 minutes, managing gear efficiently at stances.",
+    "proof": "Lead one full pitch of grade 16 trad cleanly in under 20 minutes, including building a solid three-piece anchor.",
+    "because": "Moving too slowly on 16 burns out your endurance before you ever reach grade 17 cruxes.",
+    "figure": 16
+   },
+   {
+    "no": 9,
+    "title": "Lead grade 17 trad cleanly",
+    "result": "You lead grade 17 trad outside cleanly on varied rock, placing gear from small stances without finger strain.",
+    "proof": "Lead one full pitch of a grade 17 trad climb outside without resting or falling, building a three-piece equalised anchor at the top.",
+    "because": "If you cannot hold grade 17 stances cleanly, Arapiles grade 18 cruxes will throw you off the wall.",
+    "figure": 17
+   },
+   {
+    "no": 10,
+    "title": "Rehearse Arapiles target grade 18",
+    "result": "You lead your chosen Arapiles grade 18 trad pitch cleanly on top-rope rehearsal while placing mock gear.",
+    "proof": "Climb your Arapiles grade 18 pitch on toprope, placing all natural protection cleanly without weighting the rope or gear.",
+    "because": "Leading grade 18 without knowing exact gear sizes risks placing bad protection during the critical crux sequence.",
+    "figure": 18
+   },
+   {
+    "no": 11,
+    "title": "Send Arapiles grade 17 warm-up",
+    "result": "You lead a grade 17 trad route cleanly at Arapiles on natural quartzite gear placements.",
+    "proof": "Lead a full grade 17 pitch at Arapiles without rests or falls, building an independent equalised anchor.",
+    "because": "Unfamiliarity with Arapiles rock and friction will cause hesitation and pump on your main grade 18 lead.",
+    "figure": 17
+   },
+   {
+    "no": 12,
+    "title": "Lead grade 18 trad cleanly",
+    "result": "You lead a grade 18 trad route at Arapiles cleanly on gear you place, and build your own safe anchor.",
+    "proof": "Lead one full pitch of a grade 18 trad climb at Arapiles without falling or weighting gear, place every piece, and build a multi-piece anchor at the top.",
+    "because": "Without this clean send, you stay dependent on top ropes and cannot be trusted as an independent sharp-end leader.",
+    "figure": 18
+   }
+  ]
+ },
+ "month": {
+  "title": "Place Ground Gear and Build Fast Anchors",
+  "result": "You place solid passive and active gear one-handed into ground cracks without testing twice.",
+  "proof": "Place 6 pieces into boulder cracks, hanging bodyweight on each, in under 6 minutes, then build a safe 3-piece equalised anchor.",
+  "because": "Without fast one-handed placements and clean ground anchors, you will pump out and build untrustworthy belays on real rock.",
+  "figure": 14,
+  "bottleneck": "You faff with piece selection and fiddle with wire placements with both hands, taking over two minutes per piece and placing nuts that pop out when tugged downward or outward.",
+  "method": "Eye the crack size before touching your harness. Rack wires and cams by size order. Place with one hand, seat with a sharp downward tug, and clip a sling to bounce-test immediately. Tie equalised anchors using a master point knot.",
+  "parts": [
+   "Eyeball crack size and grab gear one-handed",
+   "Seat and bounce-test pieces on a sling",
+   "Equalise three anchor points with one master point"
+  ],
+  "measure": "How many seconds did it take to seat and weight all six solid pieces?",
+  "topics": [
+   {
+    "name": "Gear placement checks",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Nut contact",
+      "fact": "Both curved faces touch rock across maximum surface with no rock wobble."
+     },
+     {
+      "name": "Cam lobe angle",
+      "fact": "Lobes sit at roughly halfway contracted, never tipped out or fully inverted."
+     },
+     {
+      "name": "Pull direction",
+      "fact": "Piece aligns directly with the line of rope pull, usually down and outward."
+     },
+     {
+      "name": "Bounce test",
+      "fact": "Bodyweight bounce test applies to aid gear, not standard free climbing lead placements."
+     }
+    ]
+   },
+   {
+    "name": "Three-piece anchor rules",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Redundancy",
+      "fact": "Three independent solid pieces so no single point failure collapses the anchor."
+     },
+     {
+      "name": "Equalisation",
+      "fact": "All three strands share load equally toward the direction of expected pull."
+     },
+     {
+      "name": "Master point",
+      "fact": "An overhand or figure-eight knot tied in a webbed sling or cord."
+     },
+     {
+      "name": "Inner angle",
+      "fact": "Angle between outside anchor legs stays well under sixty degrees total."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Place three nuts one-handed",
+   "do": "Find a low crack at the gym or park. Place three different sized nuts one-handed. Give each a sharp yank, clip your sling, and hang your full weight from each.",
+   "rightWhen": "All three nuts hold your full hanging weight without shifting or popping loose.",
+   "because": "Fast, trustworthy wire placements stop you burning finger strength while searching your harness on lead.",
+   "tip": "Look at the constriction first and choose the wire size before touching your rack."
+  }
+ },
+ "slots": [
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 120,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Thu 4 Mar",
+   "minutes": 120,
+   "part": "Eyeball crack size and grab gear one-handed"
+  },
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 120,
+   "part": "Eyeball crack size and grab gear one-handed"
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 120,
+   "part": "Eyeball crack size and grab gear one-handed"
+  },
+  {
+   "day": "Thu 11 Mar",
+   "minutes": 120,
+   "part": "Seat and bounce-test pieces on a sling"
+  },
+  {
+   "day": "Sat 13 Mar",
+   "minutes": 120,
+   "part": "Seat and bounce-test pieces on a sling"
+  }
+ ],
+ "firstSteps": [],
+ "ask": {
+  "month": {
+   "title": "Place Ground Gear and Build Fast Anchors",
+   "result": "You place solid passive and active gear one-handed into ground cracks without testing twice.",
+   "proof": "Place 6 pieces into boulder cracks, hanging bodyweight on each, in under 6 minutes, then build a safe 3-piece equalised anchor.",
+   "because": "Without fast one-handed placements and clean ground anchors, you will pump out and build untrustworthy belays on real rock.",
+   "figure": 14,
+   "bottleneck": "You faff with piece selection and fiddle with wire placements with both hands, taking over two minutes per piece and placing nuts that pop out when tugged downward or outward.",
+   "method": "Eye the crack size before touching your harness. Rack wires and cams by size order. Place with one hand, seat with a sharp downward tug, and clip a sling to bounce-test immediately. Tie equalised anchors using a master point knot.",
+   "parts": [
+    "Eyeball crack size and grab gear one-handed",
+    "Seat and bounce-test pieces on a sling",
+    "Equalise three anchor points with one master point"
+   ],
+   "measure": "How many seconds did it take to seat and weight all six solid pieces?",
+   "topics": [
+    {
+     "name": "Gear placement checks",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Nut contact",
+       "fact": "Both curved faces touch rock across maximum surface with no rock wobble."
+      },
+      {
+       "name": "Cam lobe angle",
+       "fact": "Lobes sit at roughly halfway contracted, never tipped out or fully inverted."
+      },
+      {
+       "name": "Pull direction",
+       "fact": "Piece aligns directly with the line of rope pull, usually down and outward."
+      },
+      {
+       "name": "Bounce test",
+       "fact": "Bodyweight bounce test applies to aid gear, not standard free climbing lead placements."
+      }
+     ]
+    },
+    {
+     "name": "Three-piece anchor rules",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Redundancy",
+       "fact": "Three independent solid pieces so no single point failure collapses the anchor."
+      },
+      {
+       "name": "Equalisation",
+       "fact": "All three strands share load equally toward the direction of expected pull."
+      },
+      {
+       "name": "Master point",
+       "fact": "An overhand or figure-eight knot tied in a webbed sling or cord."
+      },
+      {
+       "name": "Inner angle",
+       "fact": "Angle between outside anchor legs stays well under sixty degrees total."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Place three nuts one-handed",
+    "do": "Find a low crack at the gym or park. Place three different sized nuts one-handed. Give each a sharp yank, clip your sling, and hang your full weight from each.",
+    "rightWhen": "All three nuts hold your full hanging weight without shifting or popping loose.",
+    "because": "Fast, trustworthy wire placements stop you burning finger strength while searching your harness on lead.",
+    "tip": "Look at the constriction first and choose the wire size before touching your rack."
+   }
+  },
+  "aim": "Place 6 pieces into boulder cracks, hanging bodyweight on each, in under 6 minutes, then build a safe 3-piece equalised anchor.",
+  "daysToProof": 11,
+  "slots": [
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 120,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Thu 4 Mar",
+    "minutes": 120,
+    "part": "Eyeball crack size and grab gear one-handed"
+   },
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 120,
+    "part": "Eyeball crack size and grab gear one-handed"
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 120,
+    "part": "Eyeball crack size and grab gear one-handed"
+   },
+   {
+    "day": "Thu 11 Mar",
+    "minutes": 120,
+    "part": "Seat and bounce-test pieces on a sling"
+   },
+   {
+    "day": "Sat 13 Mar",
+    "minutes": 120,
+    "part": "Seat and bounce-test pieces on a sling"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "stopped": "CHECK: {…RESOURCE"
+}

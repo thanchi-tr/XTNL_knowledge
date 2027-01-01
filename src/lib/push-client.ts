@@ -124,7 +124,8 @@ export async function pushStatus(): Promise<PushResult> {
   return (await currentSubscription()) ? result("on") : result("off");
 }
 
-async function callApi(method: "POST" | "DELETE", body: unknown): Promise<boolean> {
+/** "gone": the push service has said this address is dead. */
+async function callApi(method: "POST" | "DELETE", body: unknown): Promise<boolean | "gone"> {
   try {
     const res = await fetch(SUBSCRIBE_API, {
       method,
@@ -133,7 +134,7 @@ async function callApi(method: "POST" | "DELETE", body: unknown): Promise<boolea
       cache: "no-store",
       body: JSON.stringify(body),
     });
-    return res.ok;
+    return res.status === 410 ? "gone" : res.ok;
   } catch {
     return false;
   }
@@ -182,8 +183,15 @@ export async function enablePush(): Promise<PushResult> {
       await sub.unsubscribe().catch(() => false);
       sub = null;
     }
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    if (!(await callApi("POST", sub.toJSON()))) return { ok: false, state: "error", line: UNSAVED_LINE };
+    const fresh = () => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    if (!sub) sub = await fresh();
+    let saved = await callApi("POST", sub.toJSON());
+    if (saved === "gone") {
+      await sub.unsubscribe().catch(() => false);
+      sub = await fresh();
+      saved = await callApi("POST", sub.toJSON());
+    }
+    if (saved !== true) return { ok: false, state: "error", line: UNSAVED_LINE };
     return result("on");
   } catch {
     return Notification.permission === "denied" ? result("denied") : result("error");
@@ -205,7 +213,9 @@ export async function confirmPush(): Promise<PushResult> {
   try {
     const held = sub.options?.applicationServerKey;
     if (held && !sameKey(held, keyBytes(vapidPublicKey()))) return result("off");
-    if (await withTimeout(callApi("POST", sub.toJSON()), READY_TIMEOUT_MS)) return result("on");
+    const saved = await withTimeout(callApi("POST", sub.toJSON()), READY_TIMEOUT_MS);
+    if (saved === "gone") return result("off");
+    if (saved) return result("on");
   } catch {
     // Too slow, or the browser refused: on here, unconfirmed there.
   }

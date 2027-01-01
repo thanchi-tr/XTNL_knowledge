@@ -164,6 +164,17 @@ async function countRestDays(userId: string): Promise<number> {
 }
 
 /** The year's goals with their months, steps, messages and work (by cascade). What was asked of Gemini stays counted: a limit on spending that a reset clears is none. */
+async function forgetYearCards(userId: string): Promise<void> {
+  try {
+    const on = { goal: { userId, state: { in: ["LIVE", "AWAY"] } } };
+    await prisma.$transaction([
+      prisma.yearMonth.updateMany({ where: { ...on, toDay: { gte: todayKey() } }, data: { cardIds: [], cardsAt: null } }),
+      prisma.yearWork.deleteMany({ where: { ...on, call: "CARDS" } }),
+    ]);
+  } catch (err) {
+    if (!isMissingYearTable(err)) throw err;
+  }
+}
 async function deleteYearGoals(userId: string): Promise<number> {
   try {
     return (await prisma.yearGoal.deleteMany({ where: { userId } })).count;
@@ -261,6 +272,8 @@ async function runReset(scope: ResetScope, userId: string): Promise<ResetResult>
   // rather than deleted separately.
   deleted.enrichments = await prisma.ideaEnrichment.count();
   deleted.ideas = (await prisma.idea.deleteMany({})).count;
+  // A goal of the year that goes on gets this month's cards again.
+  if (scope !== "everything") await forgetYearCards(userId);
   // The knowledge side's rows in the life ledger go with the ideas they
   // record: reviews, new ideas, attestations, boss fights, the pre-ledger
   // streak days. Tasks and their XP are not knowledge and stay.

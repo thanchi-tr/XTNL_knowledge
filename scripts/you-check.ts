@@ -1344,7 +1344,7 @@ function literalText(body: string): string {
     );
     const css = read("src/components/home/you.css");
     check("main goal: large (28 px), a 44 px target with its focus seen", /\.you-goal > b \{ font: 300 28px\/34px/.test(css) && /\.you-goal \{[^}]*min-height: 44px/.test(css) && /\.you-goal:focus-visible \{ outline: 2px solid var\(--focus\)/.test(css));
-    check("main goal: the first thing under the hero, read beside the one wave", /<\/CharacterHero>\s*<div className="you-col">\s*<GoalNow view=\{goal\} \/>\s*<YouDays /.test(page) && page.indexOf("const goalRead = loadMainGoal(userId, now);") > 0 && page.indexOf("const goalRead = ") < page.indexOf("await Promise.all(["));
+    check("main goal: the first thing under the hero, read beside the one wave", /<\/CharacterHero>\s*<div className="you-col">\s*\{year\.length > 0 \? <YearNow goals=\{year\} \/> : <GoalNow view=\{goal\} \/>\}\s*<YouDays /.test(page) && page.indexOf("const goalRead = loadMainGoal(userId, now);") > 0 && page.indexOf("const goalRead = ") < page.indexOf("await Promise.all(["));
   }
 
   // The reward system (4.8): the hero, the offers, the days and the purse.
@@ -2860,8 +2860,11 @@ async function momentumChecks() {
     const notifyPart = (h: string) => /<section aria-labelledby="set-notify"[\s\S]*?<\/section>/.exec(h)?.[0] ?? "";
     check(
       "settings: with no push keys on the server Notifications is one line, with no switch and no test button; the page tells it",
-      /Reminders on this phone aren(?:&#x27;|')t set up yet\./.test(notifyPart(quiet)) && !/<button|role="switch"/.test(notifyPart(quiet)) && /<button/.test(notifyPart(html({ nudge: true }))) && /pushReady: vapidOf\(\) !== null,/.test(codeOf(read("src/app/settings/page.tsx")))
+      /Reminders on this phone aren(?:&#x27;|')t set up yet\./.test(notifyPart(quiet)) && !/<button|role="switch"/.test(notifyPart(quiet)) && /<button/.test(notifyPart(html({ nudge: true }))) && /const vapid = await vapidFor\(\);[\s\S]*pushReady: vapid !== null,\s*pushKey: vapid\?\.publicKey \?\? null,\s*reminders: dispatchPossible\(\),/.test(codeOf(read("src/app/settings/page.tsx")))
     );
+    // 2027-01: the site makes its own push keys, so a server can send while nothing runs its reminders at their hour.
+    const noHours = notifyPart(renderToStaticMarkup(createElement(SettingsView, { data: { ...base, momentum: { nudge: true }, pushReady: true, reminders: false } })));
+    check("settings: with nothing to run reminders at their hour, it promises the morning's step alone", /each morning/.test(noHours) && !/Scheduled task reminders|Evening reminder/.test(noHours) && /<button/.test(noHours), noHours);
   } catch (err) {
     check("settings (momentum): SettingsView renders with the nudge row", false, err instanceof Error ? err.message : String(err));
   }

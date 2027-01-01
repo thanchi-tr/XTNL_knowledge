@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { stillSignedIn } from "@/lib/login-server";
 import { handleSubscribe, handleUnsubscribe } from "@/lib/push-server";
 
 /**
@@ -13,7 +15,8 @@ import { handleSubscribe, handleUnsubscribe } from "@/lib/push-server";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request): Promise<Response> {
-  return handleSubscribe(request);
+  const jar = await cookies();
+  return handleSubscribe(request, { signedIn: () => stillSignedIn((n) => jar.get(n)?.value, (request.headers.get("x-forwarded-proto") ?? "http").split(",")[0].trim() === "https") });
 }
 
 export async function DELETE(request: Request): Promise<Response> {

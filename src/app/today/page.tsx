@@ -25,6 +25,7 @@ import { NamedMark } from "@/components/glyph/NamedMark";
 import { MainQuestCard } from "@/components/today/MainQuestCard";
 import { mainQuestCardOf } from "@/components/today/main-quest-card";
 import { yearBriefs } from "@/lib/year-goal-read";
+import { syncYearDay } from "@/lib/year-goal-day";
 import { loadMainGoal, syncGoalDaySafely } from "@/lib/goal-day-server";
 import { isBoardId, workBoardHref } from "@/lib/work-boards";
 import { loadMomentum, settleMomentum } from "@/lib/momentum-server";
@@ -84,6 +85,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const userId = getCurrentUserId();
   const day = todayKey(now);
 
+  // The year's goals first, so the day's three are picked from a list that holds their steps.
+  await syncYearDay(userId, now);
   // Momentum (momentum.md §A.1, §E.1): its lazy writes first (the day's quest set, a past day's ready chest, a
   // milestone or checkpoint reached), so the board's read below prices today's frog and the card reads them.
   // Before MOMENTUM_LAUNCH_DAY, or on a server that only reads, it returns at once and writes nothing; it never throws.
@@ -187,7 +190,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const mainQuest = mainQuestOf(questCard, questWeek, day);
   // With no main quest there is no card: "No main quest yet" would stand right above the goal the day is built on
   // (Brain › Goals). Setting one stays on You › Aim and roadmap.
-  const mainQuestView = questCard && mainQuest.state !== "NONE" ? mainQuestCardOf(mainQuest, questWeek?.rows ?? null) : null;
+  // Nor while a goal of the year stands: the roadmap is paused then, and its card would say so right above the year's step.
+  const mainQuestView = questCard && year.length === 0 && mainQuest.state !== "NONE" ? mainQuestCardOf(mainQuest, questWeek?.rows ?? null) : null;
   // Credits (blueprint P16): the three things' price tags, from the model in force today (no read). Null while
   // CREDITS_LAUNCH_DAY is not in force: no tag.
   const credits = creditTagsOn(day);

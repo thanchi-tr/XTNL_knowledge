@@ -72,8 +72,10 @@ async function main() {
     writeFileSync(g, JSON.stringify({ id: "a", kind: "settle", usd: 0, at: "" }) + "\n");
     check("a settling of nothing stops everything", throws(() => reserveUsd("x", 0.01, g)));
     check("a million in and a million out cost what Google lists", costOf(1e6, 0) === 1.5 && costOf(0, 1e6) === 7.5);
-    const open = reserveUsd("no usage", 0.0001, f);
-    check("an answer that says nothing of its use stays at its most", throws(() => settleUsd(open, 0, f)) && throws(() => settleUsd(open, NaN, f)));
+    const h = join(dir, "c.jsonl");
+    startSpend(h);
+    const open = reserveUsd("no usage", 0.0001, h);
+    check("an answer that says nothing of its use stays at its most", throws(() => settleUsd(open, 0, h)) && throws(() => settleUsd(open, NaN, h)));
     const [held, twin] = await Promise.all([race(dir, "race.jsonl", true), race(dir, "twin.jsonl", false)]);
     check("twenty at once with room for five: five go", held.made === 5 && Math.abs(held.spent - 4) < 1e-6, held);
     check("the twin without the lock goes over, so the race is a real one", twin.spent > 4 + 1e-6, twin);

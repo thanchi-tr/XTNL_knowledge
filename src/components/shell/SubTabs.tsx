@@ -131,11 +131,12 @@ export function SubTabs({ items, current, label, className, extra, chrome, after
 export function SectionTabs() {
   const pathname = usePathname();
   const work = useShell((s) => s.data?.work ?? null);
+  const year = useShell((s) => s.data?.year ?? false);
   const id = sectionOf(pathname);
   if (!id) return null;
   const section = sectionById(id);
   if (section.subs.length < 2) return null;
   const tasks = id === "tasks";
   const add = tasks && work?.canAdd && work.tabs.length > 0 ? { href: addWorkTabAfter(work.tabs), node: <AddWorkTab /> } : null;
-  return <SubTabs className="sec-tabs" items={subsOf(id, tasks ? work?.tabs : null)} current={activeSub(pathname)} label={`${section.label} pages`} after={add} chrome />;
+  return <SubTabs className="sec-tabs" items={subsOf(id, tasks ? work?.tabs : null, year)} current={activeSub(pathname)} label={`${section.label} pages`} after={add} chrome />;
 }

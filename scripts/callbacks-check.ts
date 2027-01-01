@@ -183,7 +183,7 @@ async function notifications() {
   walk(join(ROOT, "src"));
   // A call, not push-client's own definition ('function enablePush(').
   const callers = files.filter((p) => /(?<!function )\benablePush\(\)/.test(code(readFileSync(p, "utf8")))).map((p) => relative(ROOT, p).replace(/\\/g, "/")).sort();
-  check("no other module calls enablePush (push-client defines it; the section's tap calls it; the in-app banner never asks)", callers.join() === "src/components/settings/NotificationsSection.tsx", callers.join(", "));
+  check("no other module calls enablePush (push-client defines it; the section's tap calls it, and the year goals' own button; the in-app banner never asks)", callers.join() === "src/components/settings/NotificationsSection.tsx,src/components/year/Mornings.tsx", callers.join(", "));
 
   const { testLineOf, NotificationsSection, TEST_IDLE_LINE } = await import("../src/components/settings/NotificationsSection");
   eq(
@@ -210,7 +210,7 @@ async function notifications() {
   const html = renderToStaticMarkup(createElement(NotificationsSection));
   check("render: id 'notifications' (the sheet links /settings#notifications), checking at first, no switch until the status is read", /id="notifications"/.test(html) && /Checking this device/.test(html) && !/role="switch"/.test(html) && html.includes(TEST_IDLE_LINE) && /Send a test/.test(html));
   check("render: it names scheduled task reminders (never 'call back')", /Scheduled task reminders/.test(html) && !/call back/i.test(html));
-  check("Settings: the section is in SettingsView", /<NotificationsSection \/>/.test(code(read("src/components/settings/SettingsView.tsx"))));
+  check("Settings: the section is in SettingsView", /<NotificationsSection nudge=\{[^}]+\} pushKey=\{data\.pushKey\} timed=\{data\.reminders !== false\} \/>/.test(code(read("src/components/settings/SettingsView.tsx"))));
   check("the scheduled task sheet's reminder points to Settings › Notifications", /href="\/settings#notifications"/.test(read("src/components/work/ScheduledTaskSheet.tsx")));
 }
 

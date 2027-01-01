@@ -1,0 +1,699 @@
+{
+ "id": "a-dovetail",
+ "tag": "exam-A",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 80616,
+   "usd": 0.004854,
+   "tokensIn": 1151,
+   "tokensOut": 417,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BUILD",
+    "theme": "Practical skills",
+    "name": "Keepsake box",
+    "activity": "",
+    "hardPart": "Sawing precisely to the knife line and paring baselines flat without bruising the outer edges.",
+    "result": "You have built and finished a wooden keepsake box with hand-cut dovetail joints for your daughter's 18th birthday.",
+    "proof": "Close the finished box lid, check all four dovetailed corners under a work light: no joint has a gap wider than a sheet of paper, and the lid closes flush without binding.",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "You pass on a handmade family treasure to your daughter for her 18th birthday, just as your grandfather did for you.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Box hardwood stock",
+      "toChoose": true
+     },
+     {
+      "name": "Hand-cut corner dovetails",
+      "toChoose": false
+     },
+     {
+      "name": "Box lid and bottom groove",
+      "toChoose": false
+     },
+     {
+      "name": "Hinges or lid fit",
+      "toChoose": true
+     },
+     {
+      "name": "Hand finish and wax",
+      "toChoose": true
+     }
+    ],
+    "watch": [
+     "How much your daughter treasures the box over her lifetime"
+    ],
+    "limits": [
+     "Saturday mornings only",
+     "Two hours per week",
+     "Must wrap up before 11am in summer due to garage heat"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 84045,
+   "usd": 0.057027,
+   "tokensIn": 1548,
+   "tokensOut": 7294,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can saw to a knife line and pare a clean baseline to join two scrap boards into a solid dovetail corner.",
+      "proof": "Push two practice boards together by hand at ninety degrees under a work light: paper cannot slide into any baseline or pin gap.",
+      "figure": 1,
+      "because": "If you cannot saw straight and keep baselines flat on test wood, your real box joints will have ragged gaps.",
+      "title": "Cut one tight test dovetail joint"
+     },
+     {
+      "result": "A four-corner practice box frame cut from hardwood that slides together square without gaps.",
+      "proof": "Assemble four practice hardwood sides dry under a work light: a try square sits flush on all corners, with zero paper-wide gaps.",
+      "figure": 4,
+      "because": "Without a true four-sided dry fit, cutting your final box boards will result in a twisted, out-of-square box.",
+      "title": "Fit a four-corner test frame"
+     },
+     {
+      "result": "The four final box walls dovetailed and fitted around the grooved bottom panel without forcing.",
+      "proof": "Assemble the final four sides around the bottom panel dry under a work light: all four corners seat fully with zero paper-wide gaps.",
+      "figure": 4,
+      "because": "If the walls and bottom do not close square dry, glue will freeze the box crooked and ruin the pieces.",
+      "title": "Dry fit the final box carcass"
+     },
+     {
+      "result": "A completed, waxed hardwood keepsake box with a hinged lid that shuts cleanly over four crisp corner joints.",
+      "proof": "Close the finished box lid, check all four dovetailed corners under a work light: no joint has a gap wider than a sheet of paper, and the lid closes flush without binding.",
+      "figure": 4,
+      "because": "If corners show open gaps or the lid binds, the keepsake will not honor your daughter's milestone or endure daily handling.",
+      "title": "Complete the dovetailed keepsake box"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can saw to a knife line and pare a clean baseline to join two scrap boards into a solid dovetail corner.",
+      "proof": "Push two practice boards together by hand at ninety degrees under a work light: paper cannot slide into any baseline or pin gap.",
+      "figure": 1,
+      "because": "If your chisel cuts past the line or bruises wood on scrap, your real box corners will be loose and gappy.",
+      "title": "Cut one tight test dovetail joint"
+     },
+     {
+      "result": "You can cut pins and tails in your chosen box hardwood that slide together cleanly by hand pressure alone.",
+      "proof": "Press two hardwood sample boards together: under a work light, a sheet of paper cannot pass between the pins and tails.",
+      "figure": 1,
+      "because": "Hardwood resists chisels differently than scrap; if you do not test it now, two-corner joints will tear out.",
+      "title": "Cut a test corner in hardwood"
+     },
+     {
+      "result": "You can cut two matching dovetail corners that hold two adjacent sides square at ninety degrees.",
+      "proof": "Fit three boards into two corners dry: check both inside corners with a try square and find zero gaps wider than paper.",
+      "figure": 2,
+      "because": "If you cannot keep two joined corners square, a four-corner box frame will rack and never close square.",
+      "title": "Join two square dovetail corners"
+     },
+     {
+      "result": "A four-corner practice box frame cut from hardwood that slides together square without gaps.",
+      "proof": "Assemble four practice hardwood sides dry under a work light: a try square sits flush on all corners, with zero paper-wide gaps.",
+      "figure": 4,
+      "because": "If the practice frame racks or shows gaps, cutting into your final box boards will waste the wood.",
+      "title": "Fit a four-corner test frame"
+     },
+     {
+      "result": "Four final box sides cut to length, squared, and grooved along the inside bottom edge to hold the base.",
+      "proof": "Slide a test bottom panel into the groove along each of the four final sides: it slides smoothly end to end without jamming.",
+      "figure": null,
+      "because": "If grooves are wavy or misaligned, the bottom panel will bind and force the dovetails open during assembly.",
+      "title": "Groove the final box sides"
+     },
+     {
+      "result": "Two corners of your final box sides dovetailed and mating cleanly without gaps.",
+      "proof": "Press the first two final corners together dry under a work light: paper cannot enter either baseline or pin joint.",
+      "figure": 2,
+      "because": "If you cut past the gauge line on the first two corners, the remaining corners cannot align properly.",
+      "title": "Cut the first final corners"
+     },
+     {
+      "result": "The four final box walls dovetailed and fitted around the grooved bottom panel without forcing.",
+      "proof": "Assemble the final four sides around the bottom panel dry under a work light: all four corners seat fully with zero paper-wide gaps.",
+      "figure": 4,
+      "because": "If the dry fit binds with the bottom inserted, gluing will clamp stress into the corners and split the wood.",
+      "title": "Dry fit the final box carcass"
+     },
+     {
+      "result": "A glued, fully rigid box carcass with pins and tails planed flush and smooth to the outer faces.",
+      "proof": "Rub your bare fingers across all four glued corners: faces feel completely smooth and flush, with zero gaps catching a fingernail.",
+      "figure": 4,
+      "because": "If the carcass is glued out of square or corners stay proud, the lid will never seat flat on the rim.",
+      "title": "Glue and plane the carcass"
+     },
+     {
+      "result": "A box lid fitted to the box opening with hinges mounted so the lid swings and rests flat.",
+      "proof": "Open and close the unlatched lid ten times: it swings freely and settles flush on the box rim with zero light showing.",
+      "figure": 4,
+      "because": "If the lid binds or rocks on its hinges, finish cannot hide the gap and the box will not seal cleanly.",
+      "title": "Hang and fit the lid"
+     },
+     {
+      "result": "A completed, waxed hardwood keepsake box with a hinged lid that shuts cleanly over four crisp corner joints.",
+      "proof": "Close the finished box lid, check all four dovetailed corners under a work light: no joint has a gap wider than a sheet of paper, and the lid closes flush without binding.",
+      "figure": 4,
+      "because": "If corners show open gaps or the lid binds, the keepsake will not honor your daughter's milestone or endure daily handling.",
+      "title": "Complete the dovetailed keepsake box"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 72399,
+   "usd": 0.0207555,
+   "tokensIn": 1327,
+   "tokensOut": 2502,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You saw on the wrong side of the pencil line or drift off your knife line, leaving ragged gaps and an uneven baseline that keeps the corner from closing square.",
+    "method": "Score baselines deeply with a marking knife, then pare a small shoulder on the waste side to guide your saw. Saw tails right against that wall. Chop waste from both faces toward the center. Scribe pins directly from finished tails.",
+    "parts": [
+     "Cut a clean knife wall on waste wood",
+     "Saw tails leaving half the knife line",
+     "Chop baselines inward from both board faces",
+     "Transfer tail shapes onto the pin board",
+     "Pare pin sockets to fit without forcing"
+    ],
+    "result": "You can saw to a knife line and pare a clean baseline to join two scrap boards into a solid dovetail corner.",
+    "proof": "Push two practice boards together by hand at ninety degrees under a work light: paper cannot slide into any baseline or pin gap.",
+    "figure": null,
+    "because": "Without tight practice joints, your final box corners will gap and twist out of square under the lid.",
+    "title": "Cut tight scrap corner dovetails",
+    "measure": "How many gaps let paper slide in?",
+    "topics": [
+     {
+      "name": "Hand dovetail joinery",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Knife wall",
+        "fact": "Gives saw teeth a physical groove so the cut never wanders off line."
+       },
+       {
+        "name": "Waste side cut",
+        "fact": "Always leave the knife line untouched on the keeper piece to stop gaps."
+       },
+       {
+        "name": "Baseline chopping",
+        "fact": "Work from both outer faces toward the center to avoid blowing out wood."
+       },
+       {
+        "name": "Pin transfer",
+        "fact": "Hold tail board dead flush while marking to prevent misaligned pin sockets."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Wandering cuts on scrap will guarantee visible gaps on the final box corners.",
+     "do": "Clamp a scrap board upright. Scribe three straight knife lines across the end grain. Pare a shallow notch on the waste side of each line. Saw straight down each notch, leaving the scored knife mark entirely intact on the wood.",
+     "rightWhen": "You have thirty spare minutes before the garage heats up.",
+     "tip": "Rest your saw blade against your thumbnail to drop the teeth right into the knife groove.",
+     "title": "Saw to three knife walls"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 29933,
+   "usd": 0.006093,
+   "tokensIn": 372,
+   "tokensOut": 738,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 95069,
+   "usd": 0.0196935,
+   "tokensIn": 1439,
+   "tokensOut": 2338,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Your joints gap because your saw drifts off the line and your baseline bulges inside. You do not know yet which cut fails first. Sitting one tests the full joint to map the gaps. Sitting two trains paring a knife-wall shoulder to trap the saw. Sitting three clamps the cut tails tight to scribe exact matching pins.",
+    "steps": [
+     {
+      "because": "You saw blind without knowing whether your pins, tails, or baselines let the paper slide through first.",
+      "do": "Take two scrap boards. Mark and cut two tails on one board, chop baselines, scribe to the second board, and cut the pins. Push them together dry. Shine your light behind the joint. Try to slide printer paper into every seam. Write the count of gaps that take paper directly on the wood with pencil.",
+      "rightWhen": "The joint is seated, and you have written the paper-gap count on the wood face.",
+      "tip": "Mark your baseline with a hard knife strike, not a pencil; a pencil line is wide enough to hide a gap.",
+      "title": "Cut and test a benchmark dovetail corner"
+     },
+     {
+      "because": "Your saw wanders off the line, cutting away wood you need, leaving permanent open gaps along the tail edges.",
+      "do": "Knife baselines and tail angles on a scrap board. Chisel a shallow V-groove waste-side along each line to create a vertical wall. Rest your saw blade flat against that wall. Saw down to the baseline, leaving half the knife line visible. If your saw wanders into waste, stop and pare the wall again. Repeat across four tails.",
+      "rightWhen": "Half of each knife line is still visible along all eight cut tail edges.",
+      "tip": "Lightly drag the chisel backwards in the knife line first; it drops into the groove and will not jump.",
+      "title": "Pare knife walls and saw four tails"
+     },
+     {
+      "because": "The tail board shifts during marking, scribing pin lines in the wrong spot so the two pieces bind or gap.",
+      "do": "Clamp your pin board upright in the bench vise. Clamp a cut tail board flat on top, baselines flush. Scribe every tail edge firmly into the pin end-grain with your knife. Saw pins on the waste side against knife walls. Chop the waste from both sides to the center. Push the corner together by hand. Test all seams with paper.",
+      "rightWhen": "The two boards seat at ninety degrees and zero gaps accept a sheet of paper.",
+      "tip": "",
+      "title": "Scribe pins and cut the full corner"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 715,
+   "usd": null,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "{\"error\":{\"code\":429,\"message\":\"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\"status\":\"RESOURCE",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "Make a keepsake box with hand cut dovetails for my daughter's 18th in December",
+  "reason": "My grandfather made me one and I still have it",
+  "level": "I can use a drill and a circular saw. I have cut about ten practice dovetails and they were gappy",
+  "limits": "Saturday mornings only, garage gets too hot after 11 in summer",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 1,
+  "answers": []
+ },
+ "frame": {
+  "kind": "BUILD",
+  "theme": "Practical skills",
+  "name": "Keepsake box",
+  "activity": "",
+  "result": "You have built and finished a wooden keepsake box with hand-cut dovetail joints for your daughter's 18th birthday.",
+  "because": "You pass on a handmade family treasure to your daughter for her 18th birthday, just as your grandfather did for you.",
+  "proof": "Close the finished box lid, check all four dovetailed corners under a work light: no joint has a gap wider than a sheet of paper, and the lid closes flush without binding.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "Sawing precisely to the knife line and paring baselines flat without bruising the outer edges.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Box hardwood stock",
+    "known": false
+   },
+   {
+    "name": "Hand-cut corner dovetails",
+    "known": true
+   },
+   {
+    "name": "Box lid and bottom groove",
+    "known": true
+   },
+   {
+    "name": "Hinges or lid fit",
+    "known": false
+   },
+   {
+    "name": "Hand finish and wax",
+    "known": false
+   }
+  ],
+  "watch": [
+   "How much your daughter treasures the box over her lifetime"
+  ],
+  "limits": [
+   "Saturday mornings only",
+   "Two hours per week",
+   "Must wrap up before 11am in summer due to garage heat"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Cut one tight test dovetail joint",
+    "result": "You can saw to a knife line and pare a clean baseline to join two scrap boards into a solid dovetail corner.",
+    "proof": "Push two practice boards together by hand at ninety degrees under a work light: paper cannot slide into any baseline or pin gap.",
+    "because": "If you cannot saw straight and keep baselines flat on test wood, your real box joints will have ragged gaps.",
+    "figure": 1
+   },
+   {
+    "quarter": 2,
+    "title": "Fit a four-corner test frame",
+    "result": "A four-corner practice box frame cut from hardwood that slides together square without gaps.",
+    "proof": "Assemble four practice hardwood sides dry under a work light: a try square sits flush on all corners, with zero paper-wide gaps.",
+    "because": "Without a true four-sided dry fit, cutting your final box boards will result in a twisted, out-of-square box.",
+    "figure": 4
+   },
+   {
+    "quarter": 3,
+    "title": "Dry fit the final box carcass",
+    "result": "The four final box walls dovetailed and fitted around the grooved bottom panel without forcing.",
+    "proof": "Assemble the final four sides around the bottom panel dry under a work light: all four corners seat fully with zero paper-wide gaps.",
+    "because": "If the walls and bottom do not close square dry, glue will freeze the box crooked and ruin the pieces.",
+    "figure": 4
+   },
+   {
+    "quarter": 4,
+    "title": "Complete the dovetailed keepsake box",
+    "result": "A completed, waxed hardwood keepsake box with a hinged lid that shuts cleanly over four crisp corner joints.",
+    "proof": "Close the finished box lid, check all four dovetailed corners under a work light: no joint has a gap wider than a sheet of paper, and the lid closes flush without binding.",
+    "because": "If corners show open gaps or the lid binds, the keepsake will not honor your daughter's milestone or endure daily handling.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Cut one tight test dovetail joint",
+    "result": "You can saw to a knife line and pare a clean baseline to join two scrap boards into a solid dovetail corner.",
+    "proof": "Push two practice boards together by hand at ninety degrees under a work light: paper cannot slide into any baseline or pin gap.",
+    "because": "If your chisel cuts past the line or bruises wood on scrap, your real box corners will be loose and gappy.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Cut a test corner in hardwood",
+    "result": "You can cut pins and tails in your chosen box hardwood that slide together cleanly by hand pressure alone.",
+    "proof": "Press two hardwood sample boards together: under a work light, a sheet of paper cannot pass between the pins and tails.",
+    "because": "Hardwood resists chisels differently than scrap; if you do not test it now, two-corner joints will tear out.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Join two square dovetail corners",
+    "result": "You can cut two matching dovetail corners that hold two adjacent sides square at ninety degrees.",
+    "proof": "Fit three boards into two corners dry: check both inside corners with a try square and find zero gaps wider than paper.",
+    "because": "If you cannot keep two joined corners square, a four-corner box frame will rack and never close square.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Fit a four-corner test frame",
+    "result": "A four-corner practice box frame cut from hardwood that slides together square without gaps.",
+    "proof": "Assemble four practice hardwood sides dry under a work light: a try square sits flush on all corners, with zero paper-wide gaps.",
+    "because": "If the practice frame racks or shows gaps, cutting into your final box boards will waste the wood.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Groove the final box sides",
+    "result": "Four final box sides cut to length, squared, and grooved along the inside bottom edge to hold the base.",
+    "proof": "Slide a test bottom panel into the groove along each of the four final sides: it slides smoothly end to end without jamming.",
+    "because": "If grooves are wavy or misaligned, the bottom panel will bind and force the dovetails open during assembly.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Cut the first final corners",
+    "result": "Two corners of your final box sides dovetailed and mating cleanly without gaps.",
+    "proof": "Press the first two final corners together dry under a work light: paper cannot enter either baseline or pin joint.",
+    "because": "If you cut past the gauge line on the first two corners, the remaining corners cannot align properly.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Dry fit the final box carcass",
+    "result": "The four final box walls dovetailed and fitted around the grooved bottom panel without forcing.",
+    "proof": "Assemble the final four sides around the bottom panel dry under a work light: all four corners seat fully with zero paper-wide gaps.",
+    "because": "If the dry fit binds with the bottom inserted, gluing will clamp stress into the corners and split the wood.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Glue and plane the carcass",
+    "result": "A glued, fully rigid box carcass with pins and tails planed flush and smooth to the outer faces.",
+    "proof": "Rub your bare fingers across all four glued corners: faces feel completely smooth and flush, with zero gaps catching a fingernail.",
+    "because": "If the carcass is glued out of square or corners stay proud, the lid will never seat flat on the rim.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Hang and fit the lid",
+    "result": "A box lid fitted to the box opening with hinges mounted so the lid swings and rests flat.",
+    "proof": "Open and close the unlatched lid ten times: it swings freely and settles flush on the box rim with zero light showing.",
+    "because": "If the lid binds or rocks on its hinges, finish cannot hide the gap and the box will not seal cleanly.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Complete the dovetailed keepsake box",
+    "result": "A completed, waxed hardwood keepsake box with a hinged lid that shuts cleanly over four crisp corner joints.",
+    "proof": "Close the finished box lid, check all four dovetailed corners under a work light: no joint has a gap wider than a sheet of paper, and the lid closes flush without binding.",
+    "because": "If corners show open gaps or the lid binds, the keepsake will not honor your daughter's milestone or endure daily handling.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Cut tight scrap corner dovetails",
+  "result": "You can saw to a knife line and pare a clean baseline to join two scrap boards into a solid dovetail corner.",
+  "proof": "Push two practice boards together by hand at ninety degrees under a work light: paper cannot slide into any baseline or pin gap.",
+  "because": "Without tight practice joints, your final box corners will gap and twist out of square under the lid.",
+  "figure": null,
+  "bottleneck": "You saw on the wrong side of the pencil line or drift off your knife line, leaving ragged gaps and an uneven baseline that keeps the corner from closing square.",
+  "method": "Score baselines deeply with a marking knife, then pare a small shoulder on the waste side to guide your saw. Saw tails right against that wall. Chop waste from both faces toward the center. Scribe pins directly from finished tails.",
+  "parts": [
+   "Cut a clean knife wall on waste wood",
+   "Saw tails leaving half the knife line",
+   "Chop baselines inward from both board faces",
+   "Transfer tail shapes onto the pin board",
+   "Pare pin sockets to fit without forcing"
+  ],
+  "measure": "How many gaps let paper slide in?",
+  "topics": [
+   {
+    "name": "Hand dovetail joinery",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Knife wall",
+      "fact": "Gives saw teeth a physical groove so the cut never wanders off line."
+     },
+     {
+      "name": "Waste side cut",
+      "fact": "Always leave the knife line untouched on the keeper piece to stop gaps."
+     },
+     {
+      "name": "Baseline chopping",
+      "fact": "Work from both outer faces toward the center to avoid blowing out wood."
+     },
+     {
+      "name": "Pin transfer",
+      "fact": "Hold tail board dead flush while marking to prevent misaligned pin sockets."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Saw to three knife walls",
+   "do": "Clamp a scrap board upright. Scribe three straight knife lines across the end grain. Pare a shallow notch on the waste side of each line. Saw straight down each notch, leaving the scored knife mark entirely intact on the wood.",
+   "rightWhen": "You have thirty spare minutes before the garage heats up.",
+   "because": "Wandering cuts on scrap will guarantee visible gaps on the final box corners.",
+   "tip": "Rest your saw blade against your thumbnail to drop the teeth right into the knife groove."
+  }
+ },
+ "slots": [
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 120,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Sat 13 Mar",
+   "minutes": 120,
+   "part": "Saw tails leaving half the knife line"
+  },
+  {
+   "day": "Sat 20 Mar",
+   "minutes": 120,
+   "part": "Transfer tail shapes onto the pin board"
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Cut tight scrap corner dovetails",
+   "result": "You can saw to a knife line and pare a clean baseline to join two scrap boards into a solid dovetail corner.",
+   "proof": "Push two practice boards together by hand at ninety degrees under a work light: paper cannot slide into any baseline or pin gap.",
+   "because": "Without tight practice joints, your final box corners will gap and twist out of square under the lid.",
+   "figure": null,
+   "bottleneck": "You saw on the wrong side of the pencil line or drift off your knife line, leaving ragged gaps and an uneven baseline that keeps the corner from closing square.",
+   "method": "Score baselines deeply with a marking knife, then pare a small shoulder on the waste side to guide your saw. Saw tails right against that wall. Chop waste from both faces toward the center. Scribe pins directly from finished tails.",
+   "parts": [
+    "Cut a clean knife wall on waste wood",
+    "Saw tails leaving half the knife line",
+    "Chop baselines inward from both board faces",
+    "Transfer tail shapes onto the pin board",
+    "Pare pin sockets to fit without forcing"
+   ],
+   "measure": "How many gaps let paper slide in?",
+   "topics": [
+    {
+     "name": "Hand dovetail joinery",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Knife wall",
+       "fact": "Gives saw teeth a physical groove so the cut never wanders off line."
+      },
+      {
+       "name": "Waste side cut",
+       "fact": "Always leave the knife line untouched on the keeper piece to stop gaps."
+      },
+      {
+       "name": "Baseline chopping",
+       "fact": "Work from both outer faces toward the center to avoid blowing out wood."
+      },
+      {
+       "name": "Pin transfer",
+       "fact": "Hold tail board dead flush while marking to prevent misaligned pin sockets."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Saw to three knife walls",
+    "do": "Clamp a scrap board upright. Scribe three straight knife lines across the end grain. Pare a shallow notch on the waste side of each line. Saw straight down each notch, leaving the scored knife mark entirely intact on the wood.",
+    "rightWhen": "You have thirty spare minutes before the garage heats up.",
+    "because": "Wandering cuts on scrap will guarantee visible gaps on the final box corners.",
+    "tip": "Rest your saw blade against your thumbnail to drop the teeth right into the knife groove."
+   }
+  },
+  "aim": "Push two practice boards together by hand at ninety degrees under a work light: paper cannot slide into any baseline or pin gap.",
+  "daysToProof": 3,
+  "slots": [
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 120,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Sat 13 Mar",
+    "minutes": 120,
+    "part": "Saw tails leaving half the knife line"
+   },
+   {
+    "day": "Sat 20 Mar",
+    "minutes": 120,
+    "part": "Transfer tail shapes onto the pin board"
+   }
+  ],
+  "rehearse": false
+ },
+ "steps": [
+  {
+   "title": "Cut and test a benchmark dovetail corner",
+   "do": "Take two scrap boards. Mark and cut two tails on one board, chop baselines, scribe to the second board, and cut the pins. Push them together dry. Shine your light behind the joint. Try to slide printer paper into every seam. Write the count of gaps that take paper directly on the wood with pencil.",
+   "rightWhen": "The joint is seated, and you have written the paper-gap count on the wood face.",
+   "because": "You saw blind without knowing whether your pins, tails, or baselines let the paper slide through first.",
+   "tip": "Mark your baseline with a hard knife strike, not a pencil; a pencil line is wide enough to hide a gap.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Pare knife walls and saw four tails",
+   "do": "Knife baselines and tail angles on a scrap board. Chisel a shallow V-groove waste-side along each line to create a vertical wall. Rest your saw blade flat against that wall. Saw down to the baseline, leaving half the knife line visible. If your saw wanders into waste, stop and pare the wall again. Repeat across four tails.",
+   "rightWhen": "Half of each knife line is still visible along all eight cut tail edges.",
+   "because": "Your saw wanders off the line, cutting away wood you need, leaving permanent open gaps along the tail edges.",
+   "tip": "Lightly drag the chisel backwards in the knife line first; it drops into the groove and will not jump.",
+   "part": "Saw tails leaving half the knife line",
+   "load": null
+  },
+  {
+   "title": "Scribe pins and cut the full corner",
+   "do": "Clamp your pin board upright in the bench vise. Clamp a cut tail board flat on top, baselines flush. Scribe every tail edge firmly into the pin end-grain with your knife. Saw pins on the waste side against knife walls. Chop the waste from both sides to the center. Push the corner together by hand. Test all seams with paper.",
+   "rightWhen": "The two boards seat at ninety degrees and zero gaps accept a sheet of paper.",
+   "because": "The tail board shifts during marking, scribing pin lines in the wrong spot so the two pieces bind or gap.",
+   "tip": "",
+   "part": "Transfer tail shapes onto the pin board",
+   "load": null
+  }
+ ],
+ "stopped": "CHECK: {…RESOURCE"
+}

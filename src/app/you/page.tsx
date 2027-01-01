@@ -230,14 +230,16 @@ export default async function YouSheetPage() {
                 </Link>
               </div>
             )}
-            {/* The aim and its roadmap live in Ideas › Roadmap; one quiet way there from the character. */}
-            <div className="card you-aim-link" data-tour="you-aim">
-              <Link className="collapsed" href={ROADMAP_HREF}>
-                <Glyph name="route" size={20} inherit />
-                <b>Aim and roadmap</b>
-                <Icon name="chev" size={16} className="ink-2" />
-              </Link>
-            </div>
+            {/* The aim and its roadmap live in Ideas › Roadmap; one quiet way there from the character, while no goal of the year stands. */}
+            {year.length === 0 && (
+              <div className="card you-aim-link" data-tour="you-aim">
+                <Link className="collapsed" href={ROADMAP_HREF}>
+                  <Glyph name="route" size={20} inherit />
+                  <b>Aim and roadmap</b>
+                  <Icon name="chev" size={16} className="ink-2" />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

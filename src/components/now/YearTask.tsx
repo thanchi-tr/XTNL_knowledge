@@ -2,21 +2,24 @@
 
 /**
  * A step of one of the year's goals, as the opening screen asks for it: what to do, when it is right, and why it is here.
- * Or the month's proof, answered "I passed" or "Not yet". Then, after a step, how it went (HowWasIt.tsx).
+ * Or the month's proof, answered "I passed" or "I tried it: not yet". Then, after a step, how it went (HowWasIt.tsx).
  */
 import { useState } from "react";
 import Link from "next/link";
 import { MIN_PRACTICE } from "@/lib/goal-day";
 import { YEAR_HREF } from "@/lib/year-goal";
 import type { YearToday } from "@/lib/year-goal-page";
+import { MorningsLine } from "@/components/year/Mornings";
 import { HowWasIt, useRecorded, type Told } from "@/components/year/HowWasIt";
+import { useTwice } from "@/components/year/useTwice";
+import { lower, STEP_BY_AI } from "@/components/year/year-draft";
 import { Item, Pair, TextButton, type FrameProps } from "./NowItem";
 
 export type Another = "EASY" | "HARD" | "OTHER";
 const placeWords = (y: YearToday): string => (y.slot === 0 ? "Your main goal" : `Side goal, ${y.goal}`);
 const OTHERS: [Another, string][] = [["EASY", "It's too easy"], ["HARD", "It's too hard"], ["OTHER", "It doesn't fit today"]];
 
-export function YearTask({ of: y, minutes, small, busy, yesLine, onDone, onLater, onProof, onAnother, ...frame }: FrameProps & {
+export function YearTask({ of: y, minutes, small, busy, yesLine, onDone, onLater, onProof, onAnother, pushKey, ...frame }: FrameProps & {
   of: YearToday;
   /** "30 min" */
   minutes: string;
@@ -28,9 +31,13 @@ export function YearTask({ of: y, minutes, small, busy, yesLine, onDone, onLater
   onLater: () => void;
   onProof: (passed: boolean, figure: string) => void;
   onAnother: (why: Another) => void;
+  /** While it is to be sent each morning. */
+  pushKey: string | null;
 }) {
   const [asks, setAsks] = useState(false);
   const [figure, setFigure] = useState("");
+  // It stands where "Just 5 min" is on other days, and can't be taken back.
+  const notYet = useTwice(() => onProof(false, figure));
   const open = (
     <Link className="nw-text" href={YEAR_HREF} prefetch={false}>
       Your year
@@ -62,11 +69,12 @@ export function YearTask({ of: y, minutes, small, busy, yesLine, onDone, onLater
         extra={
           <>
             {open}
-            <TextButton onClick={onLater}>Later</TextButton>
+            <TextButton onClick={() => !busy && notYet.tap()}>{notYet.sure ? "Sure? Not yet" : "I tried it: not yet"}</TextButton>
           </>
         }
       >
-        <Pair no="Not yet" yes="I passed" off={busy} onNo={() => !busy && onProof(false, figure)} onYes={() => onProof(true, figure)} />
+        {/* Left is Later here too, as on every step: an answer that can't be taken back never lies under that thumb. */}
+        <Pair no="Later" yes="I passed" off={busy} onNo={onLater} onYes={() => onProof(true, figure)} />
       </Item>
     );
   return (
@@ -83,7 +91,7 @@ export function YearTask({ of: y, minutes, small, busy, yesLine, onDone, onLater
           <p className="nw-sub">{y.do}</p>
           {y.rightWhen && (
             <p className="nw-sub">
-              <b>It&apos;s right when</b> {y.rightWhen}
+              <b>It&apos;s right when</b> {lower(y.rightWhen)}
             </p>
           )}
           {y.tip && (
@@ -93,6 +101,8 @@ export function YearTask({ of: y, minutes, small, busy, yesLine, onDone, onLater
           )}
           {y.last && <p className="nw-note">{y.last}</p>}
           {y.month && <p className="nw-note">This month: {y.month}</p>}
+          <p className="nw-note">{STEP_BY_AI}</p>
+          <MorningsLine pushKey={pushKey} />
           {asks && (
             <div className="nw-year-o" role="group" aria-label="Why another one?">
               {OTHERS.map(([k, words]) => (

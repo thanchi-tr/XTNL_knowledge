@@ -19,6 +19,8 @@ import { loadWeekAudit } from "./week-audit-server";
 import { loadNextWeek } from "./week-calibration-server";
 import { loadWallet, readWallet } from "./credits-server";
 import { loadMomentum, settleMomentum } from "./momentum-server";
+import { syncYearDay } from "./year-goal-day";
+import { yearStands } from "./year-goal-stands";
 import { loadMainQuestCard, loadMainQuestWeek } from "./main-quest-server";
 import { loadVariants } from "./idea-variants-server";
 import { loadLifeTracks } from "./life-tracks-server";
@@ -75,7 +77,11 @@ export const realMobileDeps: MobileDeps = {
   recordDayOpen: (userId, dueCount, now) => recordDayOpen(userId, dueCount, now),
   autoCompleteStudyTasks: (userId, now) => autoCompleteStudyTasks(userId, now),
   maybeMaintainLife: (userId) => maybeMaintainLife(userId),
-  settleMomentum: (userId, day, now) => settleMomentum(userId, day, { now }),
+  // The year's goals first, as on Today: the phone may be the first to open the day. It never throws.
+  settleMomentum: async (userId, day, now) => {
+    await syncYearDay(userId, now);
+    return settleMomentum(userId, day, { now });
+  },
   // The streak multiplier (blueprint P29): Duty's lazy settle before the board's read, as Today awaits it; at once with
   // no read while the multiplier is not in force.
   settleForStreak: (userId, now) => settleForStreak(userId, now),
@@ -118,7 +124,7 @@ export const realMobileDeps: MobileDeps = {
   submitIdea: (input) => submitIdea(input),
 
   // GET /quests (blueprint P15): Today's own reads for its Main quest card and MomentumCard (cached; none writes).
-  loadMainQuest: (userId, now) => loadMainQuestCard(userId, now),
+  loadMainQuest: async (userId, now) => ((await yearStands(userId)) ? null : loadMainQuestCard(userId, now)),
   loadSprintWeek: (userId, now, card) => loadMainQuestWeek(userId, now, card),
   loadMomentum: (userId, day, now) => loadMomentum(userId, day, { now }),
 

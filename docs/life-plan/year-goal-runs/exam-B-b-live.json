@@ -1,0 +1,733 @@
+{
+ "id": "b-live",
+ "tag": "exam-B",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 5456,
+   "usd": 0.005373,
+   "tokensIn": 1337,
+   "tokensOut": 449,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LANGUAGE",
+    "theme": "Languages",
+    "name": "Family Tamil",
+    "activity": "",
+    "hardPart": "Speaking from memory without reading phonetics, and catching words fast enough in spoken rhythm instead of waiting for full sentences to settle.",
+    "result": "By 31 December you gave your 5-minute anniversary speech in Chennai without notes and chatted 10 minutes with your wife's grandma on your own.",
+    "proof": "On 18 September in Chennai, deliver your 5-minute speech aloud from memory without paper or notes, then hold an unassisted 10-minute spoken conversation with your wife's grandmother.",
+    "startFigure": 0,
+    "yearFigure": 5,
+    "unit": "minutes of spoken speech",
+    "because": "Your wife's grandmother knows who you are in her own words, and you stop being silent at family gatherings.",
+    "changed": "",
+    "material": [
+     {
+      "name": "5-minute anniversary speech script",
+      "toChoose": false
+     },
+     {
+      "name": "Spoken Tamil core listening audio for your commute",
+      "toChoose": true
+     },
+     {
+      "name": "Wife's grandmother",
+      "toChoose": false
+     },
+     {
+      "name": "Sunday conversation review notes with your wife",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Grandma understands every nuance",
+     "In-laws are impressed by the speech"
+    ],
+    "limits": [
+     "Work starts at 5.30am, bedtime by 8.30pm",
+     "Wife helps on Sundays only",
+     "No reading or writing Tamil script",
+     "Maximum 3 hours across 4 days each week"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 187852,
+   "usd": 0.0928215,
+   "tokensIn": 1951,
+   "tokensOut": 11986,
+   "error": "0 quarters and 0 months instead of 4 and 10",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "YEAR",
+   "ms": 36862,
+   "usd": 0.0157845,
+   "tokensIn": 1983,
+   "tokensOut": 1708,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can say 1 minute of your drafted speech from memory and respond to basic questions about your daily routine.",
+      "proof": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+      "figure": 1,
+      "because": "Without memorizing the opening cleanly, you will stumble early and lose the thread for the remaining four minutes.",
+      "title": "Recite the first minute aloud"
+     },
+     {
+      "result": "You can speak 3 full minutes of the speech without notes and handle a 3-minute back-and-forth conversation on family topics.",
+      "proof": "Deliver the first 3 minutes of your speech to your wife on Sunday without glancing at any text, stopping no more than twice.",
+      "figure": 3,
+      "because": "If you cannot carry three minutes unassisted, you will freeze halfway through the full five-minute anniversary address.",
+      "title": "Deliver three minutes without notes"
+     },
+     {
+      "result": "You delivered your 5-minute anniversary speech in Chennai from memory and had a 10-minute direct conversation with your wife's grandmother.",
+      "proof": "On 18 September in Chennai, deliver your 5-minute speech aloud from memory without paper or notes, then hold an unassisted 10-minute spoken conversation with your wife's grandmother.",
+      "figure": 5,
+      "because": "If you rely on notes or translation, your wife's grandmother will never hear your own voice speaking directly to her.",
+      "title": "Speak at the Chennai anniversary"
+     },
+     {
+      "result": "You maintain a weekly 10-minute Tamil phone call with your wife's grandmother entirely without translation.",
+      "proof": "Conduct one 10-minute phone call in Tamil with your wife's grandmother with zero English words used and no translation from your wife.",
+      "figure": 5,
+      "because": "Without independent follow-up conversations, your hard-won spoken Tamil will fade right after the Chennai trip concludes.",
+      "title": "Call grandma without translation help"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can say 1 minute of your drafted speech from memory and respond to basic questions about your daily routine.",
+      "proof": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+      "figure": 1,
+      "because": "Without memorizing the opening cleanly, you will stumble early and lose the thread for the remaining four minutes.",
+      "title": "Recite the first minute aloud"
+     },
+     {
+      "result": "You can say 2 continuous minutes of your anniversary speech aloud from memory without checking any written romanized text.",
+      "proof": "Record yourself speaking the first two minutes of your speech from memory, checking the audio against your script with zero missing lines.",
+      "figure": 2,
+      "because": "Without linking the first two sections smoothly, you will stall as soon as the speech moves past the greeting.",
+      "title": "Speak two minutes from memory"
+     },
+     {
+      "result": "You can speak 2.5 minutes without notes and answer 5 rapid family questions spoken aloud by your wife.",
+      "proof": "Answer 5 varied spoken questions from your wife on Sunday in Tamil without asking for English translation, answering each within five seconds.",
+      "figure": 2.5,
+      "because": "If you cannot parse spoken questions quickly, you will stay silent when grandma speaks to you in Chennai.",
+      "title": "Answer spoken questions without translating"
+     },
+     {
+      "result": "You can speak 3 full minutes of the speech without notes and handle a 3-minute back-and-forth conversation on family topics.",
+      "proof": "Deliver the first 3 minutes of your speech to your wife on Sunday without glancing at any text, stopping no more than twice.",
+      "figure": 3,
+      "because": "If you cannot carry three minutes unassisted, you will freeze halfway through the full five-minute anniversary address.",
+      "title": "Deliver three minutes without notes"
+     },
+     {
+      "result": "You can speak 4 continuous minutes of the speech without notes and summarize 5 simple audio stories heard while driving.",
+      "proof": "Recite 4 minutes of the speech while standing, recorded on your phone without notes, with no silence lasting over four seconds.",
+      "figure": 4,
+      "because": "If you cannot sustain four minutes standing, the physical stress on stage in Chennai will break your recall.",
+      "title": "Recite four minutes standing up"
+     },
+     {
+      "result": "You can recite the full 5-minute speech without text and chat for 5 minutes with your wife strictly in Tamil.",
+      "proof": "Deliver the full 5-minute anniversary speech to your wife on Sunday without notes, followed immediately by 5 minutes of Tamil-only dialogue.",
+      "figure": 5,
+      "because": "Without running the full five minutes before traveling, you will run out of memorized material in front of the guests.",
+      "title": "Rehearse the complete anniversary speech"
+     },
+     {
+      "result": "You delivered your 5-minute anniversary speech in Chennai from memory and had a 10-minute direct conversation with your wife's grandmother.",
+      "proof": "On 18 September in Chennai, deliver your 5-minute speech aloud from memory without paper or notes, then hold an unassisted 10-minute spoken conversation with your wife's grandmother.",
+      "figure": 5,
+      "because": "If you rely on notes or translation, your wife's grandmother will never hear your own voice speaking directly to her.",
+      "title": "Speak at the Chennai anniversary"
+     },
+     {
+      "result": "You can hold an 8-minute spontaneous conversation on past family memories using the Tamil you practiced in Chennai.",
+      "proof": "Talk for 8 continuous minutes with your wife on a Sunday entirely in Tamil about your Chennai trip without reverting to English.",
+      "figure": 5,
+      "because": "Without regular spontaneous recall after the event, your ability to converse with family will immediately drop away.",
+      "title": "Recount Chennai memories in Tamil"
+     },
+     {
+      "result": "You can tell a 5-minute personal story in Tamil to your wife and answer her spontaneous questions about it.",
+      "proof": "Tell a 5-minute new story about your work week to your wife on Sunday in Tamil without consulting any notes.",
+      "figure": 5,
+      "because": "If you cannot generate new sentences on the spot, every future call with grandma will stall after basic greetings.",
+      "title": "Tell new stories in Tamil"
+     },
+     {
+      "result": "You maintain a weekly 10-minute Tamil phone call with your wife's grandmother entirely without translation.",
+      "proof": "On 18 September in Chennai, deliver your 5-minute speech aloud from memory without paper or notes, then hold an unassisted 10-minute spoken conversation with your wife's grandmother.",
+      "figure": 5,
+      "because": "If you do not master speaking directly from memory, you will spend your life smiling and nodding across the table.",
+      "title": "Call grandma without translation help"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 36037,
+   "usd": 0.0186315,
+   "tokensIn": 1636,
+   "tokensOut": 2157,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You freeze after two words because you translate in your head instead of chaining spoken phrases straight from your vocal memory without looking at notes.",
+    "method": "Draft sentences phonetically with your wife on Sunday. Speak each sentence out loud ten times on your drive right after hearing a recording. Link pairs of sentences together without looking at text. Practice answering three simple daily routine questions out loud without pausing to translate.",
+    "parts": [
+     "Speak drafted phrases aloud on commute drives",
+     "Link sentence pairs together from memory",
+     "Drill full one-minute section without notes",
+     "Answer spoken routine questions out loud"
+    ],
+    "result": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+    "proof": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+    "figure": 1,
+    "because": "Without sixty seconds memorized and spoken cleanly, you cannot build the five-minute speech or handle unscripted conversation later.",
+    "title": "Speak One Minute of Tamil Aloud",
+    "measure": "How many seconds spoken aloud without notes?",
+    "topics": [
+     {
+      "name": "Speech Openers",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Vanakkam ellarukkum",
+        "fact": "Formal greeting to everyone gathered at an event"
+       },
+       {
+        "name": "Romba sandhosham",
+        "fact": "Means very happy to express your personal feeling"
+       },
+       {
+        "name": "Nandri solla vanden",
+        "fact": "Phrase meaning I came to say thank you"
+       },
+       {
+        "name": "Napathu varusham",
+        "fact": "Phrase meaning forty years of marriage"
+       }
+      ]
+     },
+     {
+      "name": "Daily Routine Responses",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Kaalaila aindhu manikku",
+        "fact": "Time phrase meaning at five in the morning"
+       },
+       {
+        "name": "Velai mudichittu varen",
+        "fact": "Phrase meaning I finish work and come home"
+       },
+       {
+        "name": "Kozhandhainga kooda vilayaduren",
+        "fact": "Phrase meaning I am playing with the kids"
+       },
+       {
+        "name": "Sapten",
+        "fact": "Simple past tense response meaning I already ate"
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "It stops hesitation on opening words so memory kicks in automatically.",
+     "do": "Say your first three speech sentences out loud five times from memory while driving, without looking at any paper.",
+     "rightWhen": "While stuck at a red light during your drive.",
+     "tip": "Say each phrase at normal talking speed, not slowed down.",
+     "title": "Drill First Three Sentences Aloud"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 92453,
+   "usd": 0.001044,
+   "tokensIn": 456,
+   "tokensOut": 48,
+   "error": "",
+   "notes": [
+    "Napathu varusham: \"Phrase meaning forty years of marriage\" became \"Napathu varusham simply means forty years, not forty years of marriage.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 4,
+      "right": "Napathu varusham simply means forty years, not forty years of marriage."
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "give a 5 min speech in tamil at my inlaws 40th anniversary, 18 sept in chennai, no paper, and then actually chat with my wifes grandma for 10 mins without my wife translating",
+  "reason": "8 years married and i still just smile and nod. her grandma is 86 and i want her to know me a bit while theres time",
+  "level": "know about 60 words, mostly food and family. can say hello how are you have you eaten. cant read the script at all. understand maybe 1 in 20 words when they talk. did 31 days of an app in 2025 then stopped",
+  "limits": "start work 5.30am so nothing after 8.30pm. 2 kids, 3 and 6. my drive is 35 min each way and i can listen then. wife can help sundays only, she gets annoyed if i ask every day. going to chennai 11 to 26 sept",
+  "hoursPerWeek": 3,
+  "daysPerWeek": 4,
+  "answers": []
+ },
+ "frame": {
+  "kind": "LANGUAGE",
+  "theme": "Languages",
+  "name": "Family Tamil",
+  "activity": "",
+  "result": "By 31 December you gave your 5-minute anniversary speech in Chennai without notes and chatted 10 minutes with your wife's grandma on your own.",
+  "because": "Your wife's grandmother knows who you are in her own words, and you stop being silent at family gatherings.",
+  "proof": "On 18 September in Chennai, deliver your 5-minute speech aloud from memory without paper or notes, then hold an unassisted 10-minute spoken conversation with your wife's grandmother.",
+  "unit": "minutes of spoken speech",
+  "startFigure": 0,
+  "yearFigure": 5,
+  "hardPart": "Speaking from memory without reading phonetics, and catching words fast enough in spoken rhythm instead of waiting for full sentences to settle.",
+  "changed": "",
+  "material": [
+   {
+    "name": "5-minute anniversary speech script",
+    "known": true
+   },
+   {
+    "name": "Spoken Tamil core listening audio for your commute",
+    "known": false
+   },
+   {
+    "name": "Wife's grandmother",
+    "known": true
+   },
+   {
+    "name": "Sunday conversation review notes with your wife",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Grandma understands every nuance",
+   "In-laws are impressed by the speech"
+  ],
+  "limits": [
+   "Work starts at 5.30am, bedtime by 8.30pm",
+   "Wife helps on Sundays only",
+   "No reading or writing Tamil script",
+   "Maximum 3 hours across 4 days each week"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Recite the first minute aloud",
+    "result": "You can say 1 minute of your drafted speech from memory and respond to basic questions about your daily routine.",
+    "proof": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+    "because": "Without memorizing the opening cleanly, you will stumble early and lose the thread for the remaining four minutes.",
+    "figure": 1
+   },
+   {
+    "quarter": 2,
+    "title": "Deliver three minutes without notes",
+    "result": "You can speak 3 full minutes of the speech without notes and handle a 3-minute back-and-forth conversation on family topics.",
+    "proof": "Deliver the first 3 minutes of your speech to your wife on Sunday without glancing at any text, stopping no more than twice.",
+    "because": "If you cannot carry three minutes unassisted, you will freeze halfway through the full five-minute anniversary address.",
+    "figure": 3
+   },
+   {
+    "quarter": 3,
+    "title": "Speak at the Chennai anniversary",
+    "result": "You delivered your 5-minute anniversary speech in Chennai from memory and had a 10-minute direct conversation with your wife's grandmother.",
+    "proof": "On 18 September in Chennai, deliver your 5-minute speech aloud from memory without paper or notes, then hold an unassisted 10-minute spoken conversation with your wife's grandmother.",
+    "because": "If you rely on notes or translation, your wife's grandmother will never hear your own voice speaking directly to her.",
+    "figure": 5
+   },
+   {
+    "quarter": 4,
+    "title": "Call grandma without translation help",
+    "result": "You maintain a weekly 10-minute Tamil phone call with your wife's grandmother entirely without translation.",
+    "proof": "On 18 September in Chennai, deliver your 5-minute speech aloud from memory without paper or notes, then hold an unassisted 10-minute spoken conversation with your wife's grandmother.",
+    "because": "Without independent follow-up conversations, your hard-won spoken Tamil will fade right after the Chennai trip concludes.",
+    "figure": 5
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Recite the first minute aloud",
+    "result": "You can say 1 minute of your drafted speech from memory and respond to basic questions about your daily routine.",
+    "proof": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+    "because": "Without memorizing the opening cleanly, you will stumble early and lose the thread for the remaining four minutes.",
+    "figure": 1
+   },
+   {
+    "no": 4,
+    "title": "Speak two minutes from memory",
+    "result": "You can say 2 continuous minutes of your anniversary speech aloud from memory without checking any written romanized text.",
+    "proof": "Record yourself speaking the first two minutes of your speech from memory, checking the audio against your script with zero missing lines.",
+    "because": "Without linking the first two sections smoothly, you will stall as soon as the speech moves past the greeting.",
+    "figure": 2
+   },
+   {
+    "no": 5,
+    "title": "Answer spoken questions without translating",
+    "result": "You can speak 2.5 minutes without notes and answer 5 rapid family questions spoken aloud by your wife.",
+    "proof": "Answer 5 varied spoken questions from your wife on Sunday in Tamil without asking for English translation, answering each within five seconds.",
+    "because": "If you cannot parse spoken questions quickly, you will stay silent when grandma speaks to you in Chennai.",
+    "figure": 2.5
+   },
+   {
+    "no": 6,
+    "title": "Deliver three minutes without notes",
+    "result": "You can speak 3 full minutes of the speech without notes and handle a 3-minute back-and-forth conversation on family topics.",
+    "proof": "Deliver the first 3 minutes of your speech to your wife on Sunday without glancing at any text, stopping no more than twice.",
+    "because": "If you cannot carry three minutes unassisted, you will freeze halfway through the full five-minute anniversary address.",
+    "figure": 3
+   },
+   {
+    "no": 7,
+    "title": "Recite four minutes standing up",
+    "result": "You can speak 4 continuous minutes of the speech without notes and summarize 5 simple audio stories heard while driving.",
+    "proof": "Recite 4 minutes of the speech while standing, recorded on your phone without notes, with no silence lasting over four seconds.",
+    "because": "If you cannot sustain four minutes standing, the physical stress on stage in Chennai will break your recall.",
+    "figure": 4
+   },
+   {
+    "no": 8,
+    "title": "Rehearse the complete anniversary speech",
+    "result": "You can recite the full 5-minute speech without text and chat for 5 minutes with your wife strictly in Tamil.",
+    "proof": "Deliver the full 5-minute anniversary speech to your wife on Sunday without notes, followed immediately by 5 minutes of Tamil-only dialogue.",
+    "because": "Without running the full five minutes before traveling, you will run out of memorized material in front of the guests.",
+    "figure": 5
+   },
+   {
+    "no": 9,
+    "title": "Speak at the Chennai anniversary",
+    "result": "You delivered your 5-minute anniversary speech in Chennai from memory and had a 10-minute direct conversation with your wife's grandmother.",
+    "proof": "On 18 September in Chennai, deliver your 5-minute speech aloud from memory without paper or notes, then hold an unassisted 10-minute spoken conversation with your wife's grandmother.",
+    "because": "If you rely on notes or translation, your wife's grandmother will never hear your own voice speaking directly to her.",
+    "figure": 5
+   },
+   {
+    "no": 10,
+    "title": "Recount Chennai memories in Tamil",
+    "result": "You can hold an 8-minute spontaneous conversation on past family memories using the Tamil you practiced in Chennai.",
+    "proof": "Talk for 8 continuous minutes with your wife on a Sunday entirely in Tamil about your Chennai trip without reverting to English.",
+    "because": "Without regular spontaneous recall after the event, your ability to converse with family will immediately drop away.",
+    "figure": 5
+   },
+   {
+    "no": 11,
+    "title": "Tell new stories in Tamil",
+    "result": "You can tell a 5-minute personal story in Tamil to your wife and answer her spontaneous questions about it.",
+    "proof": "Tell a 5-minute new story about your work week to your wife on Sunday in Tamil without consulting any notes.",
+    "because": "If you cannot generate new sentences on the spot, every future call with grandma will stall after basic greetings.",
+    "figure": 5
+   },
+   {
+    "no": 12,
+    "title": "Call grandma without translation help",
+    "result": "You maintain a weekly 10-minute Tamil phone call with your wife's grandmother entirely without translation.",
+    "proof": "On 18 September in Chennai, deliver your 5-minute speech aloud from memory without paper or notes, then hold an unassisted 10-minute spoken conversation with your wife's grandmother.",
+    "because": "If you do not master speaking directly from memory, you will spend your life smiling and nodding across the table.",
+    "figure": 5
+   }
+  ]
+ },
+ "month": {
+  "title": "Speak One Minute of Tamil Aloud",
+  "result": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+  "proof": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+  "because": "Without sixty seconds memorized and spoken cleanly, you cannot build the five-minute speech or handle unscripted conversation later.",
+  "figure": 1,
+  "bottleneck": "You freeze after two words because you translate in your head instead of chaining spoken phrases straight from your vocal memory without looking at notes.",
+  "method": "Draft sentences phonetically with your wife on Sunday. Speak each sentence out loud ten times on your drive right after hearing a recording. Link pairs of sentences together without looking at text. Practice answering three simple daily routine questions out loud without pausing to translate.",
+  "parts": [
+   "Speak drafted phrases aloud on commute drives",
+   "Link sentence pairs together from memory",
+   "Drill full one-minute section without notes",
+   "Answer spoken routine questions out loud"
+  ],
+  "measure": "How many seconds spoken aloud without notes?",
+  "topics": [
+   {
+    "name": "Speech Openers",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Vanakkam ellarukkum",
+      "fact": "Formal greeting to everyone gathered at an event"
+     },
+     {
+      "name": "Romba sandhosham",
+      "fact": "Means very happy to express your personal feeling"
+     },
+     {
+      "name": "Nandri solla vanden",
+      "fact": "Phrase meaning I came to say thank you"
+     },
+     {
+      "name": "Napathu varusham",
+      "fact": "Napathu varusham simply means forty years, not forty years of marriage."
+     }
+    ]
+   },
+   {
+    "name": "Daily Routine Responses",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Kaalaila aindhu manikku",
+      "fact": "Time phrase meaning at five in the morning"
+     },
+     {
+      "name": "Velai mudichittu varen",
+      "fact": "Phrase meaning I finish work and come home"
+     },
+     {
+      "name": "Kozhandhainga kooda vilayaduren",
+      "fact": "Phrase meaning I am playing with the kids"
+     },
+     {
+      "name": "Sapten",
+      "fact": "Simple past tense response meaning I already ate"
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Drill First Three Sentences Aloud",
+   "do": "Say your first three speech sentences out loud five times from memory while driving, without looking at any paper.",
+   "rightWhen": "While stuck at a red light during your drive.",
+   "because": "It stops hesitation on opening words so memory kicks in automatically.",
+   "tip": "Say each phrase at normal talking speed, not slowed down."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 45,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 45,
+   "part": "Speak drafted phrases aloud on commute drives"
+  },
+  {
+   "day": "Fri 5 Mar",
+   "minutes": 45,
+   "part": "Speak drafted phrases aloud on commute drives"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 45,
+   "part": "Speak drafted phrases aloud on commute drives"
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 45,
+   "part": "Link sentence pairs together from memory"
+  },
+  {
+   "day": "Wed 10 Mar",
+   "minutes": 45,
+   "part": "Link sentence pairs together from memory"
+  }
+ ],
+ "firstSteps": [],
+ "ask": {
+  "month": {
+   "title": "Speak One Minute of Tamil Aloud",
+   "result": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+   "proof": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+   "because": "Without sixty seconds memorized and spoken cleanly, you cannot build the five-minute speech or handle unscripted conversation later.",
+   "figure": 1,
+   "bottleneck": "You freeze after two words because you translate in your head instead of chaining spoken phrases straight from your vocal memory without looking at notes.",
+   "method": "Draft sentences phonetically with your wife on Sunday. Speak each sentence out loud ten times on your drive right after hearing a recording. Link pairs of sentences together without looking at text. Practice answering three simple daily routine questions out loud without pausing to translate.",
+   "parts": [
+    "Speak drafted phrases aloud on commute drives",
+    "Link sentence pairs together from memory",
+    "Drill full one-minute section without notes",
+    "Answer spoken routine questions out loud"
+   ],
+   "measure": "How many seconds spoken aloud without notes?",
+   "topics": [
+    {
+     "name": "Speech Openers",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Vanakkam ellarukkum",
+       "fact": "Formal greeting to everyone gathered at an event"
+      },
+      {
+       "name": "Romba sandhosham",
+       "fact": "Means very happy to express your personal feeling"
+      },
+      {
+       "name": "Nandri solla vanden",
+       "fact": "Phrase meaning I came to say thank you"
+      },
+      {
+       "name": "Napathu varusham",
+       "fact": "Napathu varusham simply means forty years, not forty years of marriage."
+      }
+     ]
+    },
+    {
+     "name": "Daily Routine Responses",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Kaalaila aindhu manikku",
+       "fact": "Time phrase meaning at five in the morning"
+      },
+      {
+       "name": "Velai mudichittu varen",
+       "fact": "Phrase meaning I finish work and come home"
+      },
+      {
+       "name": "Kozhandhainga kooda vilayaduren",
+       "fact": "Phrase meaning I am playing with the kids"
+      },
+      {
+       "name": "Sapten",
+       "fact": "Simple past tense response meaning I already ate"
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Drill First Three Sentences Aloud",
+    "do": "Say your first three speech sentences out loud five times from memory while driving, without looking at any paper.",
+    "rightWhen": "While stuck at a red light during your drive.",
+    "because": "It stops hesitation on opening words so memory kicks in automatically.",
+    "tip": "Say each phrase at normal talking speed, not slowed down."
+   }
+  },
+  "aim": "Record yourself speaking the first 60 seconds of your drafted speech without looking at your notes, with at most one pause longer than three seconds.",
+  "daysToProof": 17,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 45,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 45,
+    "part": "Speak drafted phrases aloud on commute drives"
+   },
+   {
+    "day": "Fri 5 Mar",
+    "minutes": 45,
+    "part": "Speak drafted phrases aloud on commute drives"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 45,
+    "part": "Speak drafted phrases aloud on commute drives"
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 45,
+    "part": "Link sentence pairs together from memory"
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 45,
+    "part": "Link sentence pairs together from memory"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "stopped": "This call could bring the total to US$4.031, past US$4.00. It is not made."
+}

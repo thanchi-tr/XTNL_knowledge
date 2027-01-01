@@ -1,0 +1,1132 @@
+{
+ "id": "a-gamsat",
+ "tag": "exam-A",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 4914,
+   "usd": 0.0053085,
+   "tokensIn": 1169,
+   "tokensOut": 474,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "KNOW",
+    "theme": "Maths and science",
+    "name": "September GAMSAT",
+    "activity": "",
+    "hardPart": "Doing Year 12 physics and physical chemistry under strict time pressure, and writing two timed essays without overthinking arguments.",
+    "result": "You sat the September GAMSAT aiming for 65 overall with no section under 55, ready to apply for graduate medicine in 2028.",
+    "proof": "Sit a full mock Section 3 under timed conditions and score at least 65 percent of the questions right without using notes.",
+    "startFigure": null,
+    "yearFigure": 65,
+    "unit": "%",
+    "because": "You will be ready to apply for graduate medicine in 2028 after putting it off for three years.",
+    "changed": "The proof uses a timed Section 3 mock because official exam marks are released by an external board rather than marked by you on the day.",
+    "material": [
+     {
+      "name": "Section 1: Reasoning in Humanities and Social Sciences",
+      "toChoose": false
+     },
+     {
+      "name": "Section 2: Written Communication",
+      "toChoose": false
+     },
+     {
+      "name": "Section 3: Reasoning in Biological and Physical Sciences",
+      "toChoose": false
+     },
+     {
+      "name": "Official ACER practice test papers",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Receiving an official GAMSAT overall score of 65 or higher with no section under 55"
+    ],
+    "limits": [
+     "10 hours per week split across 4 days",
+     "Rotating shifts including night shifts",
+     "No study on the day immediately following a night shift",
+     "Physics background ends at Year 10",
+     "No essays written since university"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 86013,
+   "usd": 0.0730965,
+   "tokensIn": 1591,
+   "tokensOut": 9428,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can solve foundational Year 12 physics and general chemistry questions from official practice papers without checking answer keys.",
+      "proof": "Sit 20 official ACER Section 3 physics and chemistry questions untimed and score at least 45 percent correct on your own marking.",
+      "figure": 45,
+      "because": "Without basic physics formulas and stoichiometry, you will freeze and guess every physical science unit in timed sets.",
+      "title": "Solve basic physics and chemistry stems"
+     },
+     {
+      "result": "You can maintain focus and speed across half an exam paper while solving unfamiliar physical chemistry problems.",
+      "proof": "Sit 35 official ACER Section 3 questions in 53 minutes and score at least 55 percent correct without notes.",
+      "figure": 55,
+      "because": "Without passing this half-paper timed check, you will run out of time on longer papers next quarter.",
+      "title": "Complete half length science paper"
+     },
+     {
+      "result": "You can sit a full-length Section 3 paper under real exam timing and achieve a competitive mark.",
+      "proof": "Sit 75 official ACER Section 3 questions in 115 minutes and score at least 62 percent correct without notes.",
+      "figure": 62,
+      "because": "Without holding 62 percent across a full paper, you will fall short of the September test score goal.",
+      "title": "Finish full length science paper"
+     },
+     {
+      "result": "You can sit a full Section 3 test and achieve the competitive mark needed for your 2028 medical school entry.",
+      "proof": "Sit a full mock Section 3 under timed conditions and score at least 65 percent of the questions right without using notes.",
+      "figure": 65,
+      "because": "Without hitting 65 percent, your score drops below competitive cutoffs and blocks your 2028 medical school entry.",
+      "title": "Reach medicine cutoff benchmark score"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can solve foundational Year 12 physics and general chemistry questions from official practice papers without checking answer keys.",
+      "proof": "Sit 20 official ACER Section 3 physics and chemistry questions untimed and score at least 45 percent correct on your own marking.",
+      "figure": 45,
+      "because": "Without untimed calculation accuracy, you cannot solve science questions under timed conditions next month.",
+      "title": "Solve basic physics and chemistry stems"
+     },
+     {
+      "result": "You can finish physics and chemistry questions under strict test pace without leaving blanks.",
+      "proof": "Sit 20 official ACER Section 3 questions in 30 minutes and score at least 48 percent correct without notes.",
+      "figure": 48,
+      "because": "If you cannot answer physics stems at speed, you will run out of time on larger question blocks.",
+      "title": "Time twenty science questions"
+     },
+     {
+      "result": "You can switch between chemistry, biology, and physics stems in a single block without losing accuracy.",
+      "proof": "Sit 30 official ACER Section 3 questions in 45 minutes and score at least 52 percent correct without notes.",
+      "figure": 52,
+      "because": "If you cannot switch between science topics quickly, your score will drop on the longer half-mock next month.",
+      "title": "Pace thirty mixed science questions"
+     },
+     {
+      "result": "You can maintain focus and speed across half an exam paper while solving unfamiliar physical chemistry problems.",
+      "proof": "Sit 35 official ACER Section 3 questions in 53 minutes and score at least 55 percent correct without notes.",
+      "figure": 55,
+      "because": "Without passing this half-paper timed check, you will run out of time on longer papers next quarter.",
+      "title": "Complete half length science paper"
+     },
+     {
+      "result": "You can handle graph interpretation and physics calculations when fatigue starts setting in past the halfway mark.",
+      "proof": "Sit 50 official ACER Section 3 questions in 75 minutes and score at least 58 percent correct without notes.",
+      "figure": 58,
+      "because": "If your calculation speed drops when tired, you will miss the cutoff on the longer 65-question set.",
+      "title": "Solve fifty questions under pressure"
+     },
+     {
+      "result": "You can complete nearly a full paper in one sitting with accurate mental arithmetic and no formula sheet.",
+      "proof": "Sit 65 official ACER Section 3 questions in 100 minutes and score at least 60 percent correct without notes.",
+      "figure": 60,
+      "because": "If your stamina drops before 65 questions, you cannot sustain the pace needed for the full September sitting.",
+      "title": "Push stamina through sixty-five questions"
+     },
+     {
+      "result": "You can sit a full-length Section 3 paper under real exam timing and achieve a competitive mark.",
+      "proof": "Sit 75 official ACER Section 3 questions in 115 minutes and score at least 62 percent correct without notes.",
+      "figure": 62,
+      "because": "Without holding 62 percent across a full paper, you will fall short of the September test score goal.",
+      "title": "Finish full length science paper"
+     },
+     {
+      "result": "You can solve your most frequent error patterns in physical chemistry and physics stems under timed pressure.",
+      "proof": "Sit 40 targeted official ACER Section 3 questions in 60 minutes and score at least 63 percent correct without notes.",
+      "figure": 63,
+      "because": "If you leave recurring science mistakes uncorrected, your score will stall below the final cutoff target.",
+      "title": "Clear persistent science reasoning errors"
+     },
+     {
+      "result": "You can repeat a full Section 3 paper with calm pacing and steady accuracy across every question unit.",
+      "proof": "Sit 75 official ACER Section 3 questions in 115 minutes and score at least 64 percent correct without notes.",
+      "figure": 64,
+      "because": "If you cannot repeat high scores across full papers, you cannot depend on hitting the December benchmark.",
+      "title": "Repeat full exam pace reliably"
+     },
+     {
+      "result": "You can sit a full Section 3 test and achieve the competitive mark needed for your 2028 medical school entry.",
+      "proof": "Sit a full mock Section 3 under timed conditions and score at least 65 percent of the questions right without using notes.",
+      "figure": 65,
+      "because": "Without hitting 65 percent, your score drops below competitive cutoffs and blocks your 2028 medical school entry.",
+      "title": "Reach medicine cutoff benchmark score"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 31401,
+   "usd": 0.0099375,
+   "tokensIn": 1370,
+   "tokensOut": 1051,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Freezing on physics formulas and basic chemistry math because you try to remember theory instead of pulling values straight from the question stem and units.",
+    "method": "Translate units and givens out of the stem first. Estimate calculations using powers of ten and rounded fractions without long division. Eliminate two absurd options before computing. Write a one-line rule for every missed question.",
+    "parts": [
+     "Strip units and givens from stem",
+     "Round numbers and work in powers of ten",
+     "Rule out two answers using units and signs",
+     "Explain the chosen option without checking notes"
+    ],
+    "result": "You solve 20 official practice questions in physics and chemistry untimed, scoring at least 45 percent through pencil-and-paper reasoning alone.",
+    "proof": "Sit 20 official ACER Section 3 physics and chemistry questions untimed and score at least 45 percent correct on your own marking.",
+    "figure": 45,
+    "because": "Without translating basic physics and chemistry stems on paper, untimed practice scores will stay well below 45 percent.",
+    "title": "Solve foundational physics and chemistry questions",
+    "measure": "How many out of 5 questions did you get right?",
+    "topics": [
+     {
+      "name": "Foundational Physics Units and Mechanics",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Newton",
+        "fact": "One kilogram meter per second squared; equals mass times acceleration."
+       },
+       {
+        "name": "Work and Energy",
+        "fact": "Work equals force times displacement; measured in Joules or Newton-meters."
+       },
+       {
+        "name": "Power",
+        "fact": "Work divided by time; measured in Watts or Joules per second."
+       },
+       {
+        "name": "Velocity from Acceleration",
+        "fact": "Final velocity equals initial velocity plus acceleration times time."
+       },
+       {
+        "name": "Displacement Formula",
+        "fact": "Displacement equals initial velocity times time plus half acceleration times time squared."
+       },
+       {
+        "name": "Pressure Formula",
+        "fact": "Pressure equals force divided by contact area; measured in Pascals."
+       }
+      ]
+     },
+     {
+      "name": "General Chemistry Fundamentals",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Mole Definition",
+        "fact": "Mass in grams divided by molar mass gives total moles."
+       },
+       {
+        "name": "Molarity",
+        "fact": "Moles of solute divided by liters of total solution."
+       },
+       {
+        "name": "Ideal Gas Law",
+        "fact": "Pressure times volume equals moles times gas constant times absolute temperature."
+       },
+       {
+        "name": "pH Calculation",
+        "fact": "Negative log base ten of hydrogen ion concentration."
+       },
+       {
+        "name": "Equilibrium Constant",
+        "fact": "Product concentrations multiplied over reactant concentrations, raised to stoichiometric powers."
+       },
+       {
+        "name": "Exothermic Sign",
+        "fact": "Negative enthalpy change releases heat; positive enthalpy absorbs heat."
+       }
+      ]
+     },
+     {
+      "name": "Stem Dissection Method",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Extract Knowns",
+        "fact": "Write down each number with its standard metric unit immediately."
+       },
+       {
+        "name": "Target Variable",
+        "fact": "Circle the exact required output quantity and its required unit."
+       },
+       {
+        "name": "Match Dimensions",
+        "fact": "Combine known units to match the required unit of the answer."
+       },
+       {
+        "name": "Extreme Estimation",
+        "fact": "Round inputs to single significant figures to eliminate mismatched answer choices."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Skipping math-heavy physics stems destroys your score before you even try the chemistry.",
+     "do": "Pick three physics questions. Write only the given numbers and their units. Cancel units until only the desired answer unit remains. Pick the matching option without calculating full decimals.",
+     "rightWhen": "You have thirty spare minutes and feel too tired for a full session.",
+     "tip": "Never calculate exact decimals when answer options differ by factors of two or more.",
+     "title": "Isolate units on three physics stems"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 41830,
+   "usd": 0.0161685,
+   "tokensIn": 649,
+   "tokensOut": 2026,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 78381,
+   "usd": 0.030657,
+   "tokensIn": 1578,
+   "tokensOut": 3772,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You freeze on Section 3 stems by digging for high school physics memory instead of reading the provided data. First, you face your raw baseline. Then, you strip stems into units and variables without solving, rule out distractors using dimensional analysis, and master fast powers-of-ten rounding so calculations cannot stall you.",
+    "steps": [
+     {
+      "because": "Without a baseline score, you hide behind perceived physics ignorance instead of facing the exact questions you actually miss.",
+      "do": "Open your ACER practice paper. Select 20 questions: 10 physics and 10 physical chemistry. Work through all 20 untimed with a pencil and blank paper only. No notes, no searching formulas. Circle your final letter for each. Check answers against the key. Record your total correct out of 20.",
+      "rightWhen": "Exactly twenty questions are scored and you have written down the exact number correct.",
+      "tip": "Treat every stem like a patient chart: read only to extract what is happening right now, not textbook history.",
+      "title": "Mark twenty baseline ACER Section Three questions"
+     },
+     {
+      "because": "When a stem has four lines of text, you freeze trying to remember high school physics instead of reading data.",
+      "do": "Take 5 new ACER physics questions. Do not solve them. On scrap paper, write down only three things for each: the target variable asked, every given number with its unit, and the formula provided in the passage. Say out loud what each unit means. Check by matching against the stem text.",
+      "rightWhen": "Five questions have their target, numbers, and units written out without a single calculation attempted.",
+      "tip": "If an answer choice has different units from your extracted values, convert before touching any arithmetic.",
+      "title": "Extract units and variables without solving"
+     },
+     {
+      "because": "You waste ten minutes computing numbers when checking unit dimensions eliminates two wrong answers in ten seconds.",
+      "do": "Pick 5 new ACER physical chemistry questions. Before touching numbers, check the units in the four answer options. Write down the unit algebra needed to reach that final unit from your extracted givens. Cross off at least two options whose units or scales cannot match. Check against the answer explanations.",
+      "rightWhen": "At least two options are crossed off on all five questions before any calculations begin.",
+      "tip": "",
+      "title": "Eliminate absurd options using units alone"
+     },
+     {
+      "because": "When question stems run long, you lose the core relationship midway and guess wildly out of panic.",
+      "do": "Take 5 mixed physics and chemistry ACER questions. For each stem, write a single one-line summary: If X goes up, Y does Z because of the stem rule. Solve all 5 untimed using only your one-line summary. If stuck, reread only your one line, not the full stem. Mark them.",
+      "rightWhen": "All five questions have a one-line summary and an answer selected without re-reading the passage.",
+      "tip": "",
+      "title": "Translate five dense stems into shorthand"
+     },
+     {
+      "because": "You reach for long division on decimal fractions, run out of steam, and make simple arithmetic mistakes.",
+      "do": "Pick 5 ACER physics questions involving arithmetic. Rewrite every given number into scientific notation rounded to one significant figure. Group powers of ten separately from whole numbers. Solve without long division or decimals. Compare your estimated result to the options and pick the closest.",
+      "rightWhen": "All calculations are done in powers of ten with no long division written on the page.",
+      "tip": "Round numbers generously; GAMSAT answer options are almost always separated by factors large enough to tolerate estimation.",
+      "title": "Convert calculation values to scientific notation"
+     },
+     {
+      "because": "In the test, you stall on exact math instead of approximating between the two plausible options.",
+      "do": "Take 5 new ACER physical chemistry calculation questions. For each, strip the target variable, eliminate two absurd options, round all figures to simple fractions or powers of ten, and pick the closest option. Mark your work. Write a one-line rule for any question you missed.",
+      "rightWhen": "You score at least three out of five correct using rounded fractions and powers of ten.",
+      "tip": "",
+      "title": "Solve five calculation questions by estimation"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 11394,
+   "usd": 0.0052755,
+   "tokensIn": 1227,
+   "tokensOut": 458,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Sit 20 official ACER Section 3 physics and chemistry questions untimed and score at least 45 percent correct on your own marking.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "score at least 45 percent correct on your own marking.",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "ACER stems frequently do not provide the explicit formula in the passage text.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "score at least 45 percent correct on your own marking.",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "ACER options rarely present differing units or mismatched dimensions that allow you to eliminate two options on units alone.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "score at least 45 percent correct on your own marking.",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "Complex ACER stems cannot all be reduced to a single simple directional rule without losing vital conditions needed to solve them.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "score at least 45 percent correct on your own marking.",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "ACER answer choices are frequently close in value, so generous rounding can easily lead to picking the wrong option.",
+      "falseIn": "TIP"
+     },
+     {
+      "proofWords": "score at least 45 percent correct on your own marking.",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 118770,
+   "usd": 0.080529,
+   "tokensIn": 1711,
+   "tokensOut": 10395,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You freeze on unfamiliar physical chemistry and physics questions, trying to recall school theory instead of using provided data. Sitting 1 maps where you break across 20 official questions. Sittings 2 to 4 train extracting variables and constraints from stems under increasing load. Sittings 5 and 6 force powers-of-ten rounding on calculation-heavy questions without scrap-paper arithmetic stalls.",
+    "steps": [
+     {
+      "because": "On question 8, you freeze trying to recall forgotten school formulas, not knowing whether your bottleneck is physics concepts or arithmetic.",
+      "do": "Open an official ACER practice test paper. Take the first 20 Section 3 physics and chemistry questions. Solve all 20 untimed with pencil and paper. Mark them in four 5-question sets against the key. Record your score out of 5 for each set. For every error, say out loud whether it was a reading error, missing concept, or arithmetic slip.",
+      "rightWhen": "All 20 questions are marked, giving four recorded scores out of 5.",
+      "tip": "",
+      "title": "Score twenty official Section 3 questions"
+     },
+     {
+      "because": "You drown in long clinical descriptions, miss the two numerical values needed, and pick an answer based on a guess.",
+      "do": "Take 5 official ACER Section 3 physics questions. For each, underline the target variable asked. On paper, list the provided values with their units and any stated relation. Solve all 5 questions using only those listed items. If stuck, re-read only the sentences containing numbers. Mark against the answer key, explaining each correct solution out loud from memory.",
+      "rightWhen": "You have written lists of givens and target variables for all 5 questions and marked your answers.",
+      "tip": "Look at the question stem first to know what variable to search for before reading the passage text.",
+      "title": "Isolate givens in five physics questions"
+     },
+     {
+      "because": "You get lost switching between table rows and text, mix up concentrations, and substitute the wrong reactant value into your calculation.",
+      "do": "Take 5 official ACER physical chemistry questions with tables or figures. For each, write down the target quantity and its unit. Extract the specific row, column, or curve values needed for that question, writing them as an equation of ratios. Solve all 5 untimed. Check against the key; for any miss, speak the missing data point aloud from memory.",
+      "rightWhen": "At least 3 of the 5 table-based chemistry questions are answered correctly on first attempt.",
+      "tip": "",
+      "title": "Extract data from chemistry graph stems"
+     },
+     {
+      "because": "You waste three minutes re-reading paragraphs because you cannot translate word descriptions into mathematical relationships without writing extensive notes.",
+      "do": "Take 5 mixed physics and physical chemistry questions from a new official ACER paper. Without writing separate lists or underlining text, write only the direct mathematical relationship linking the givens to the target on scratch paper. Solve all 5. Check against the official key, then explain out loud from memory why the relationship holds for each question.",
+      "rightWhen": "All 5 questions have a single-line mathematical setup on paper and are marked against the key.",
+      "tip": "",
+      "title": "Set up mixed questions without notes"
+     },
+     {
+      "because": "You make decimal errors in multi-step arithmetic, get an answer off by a factor of ten, and guess blindly.",
+      "do": "Take 5 calculation-heavy official ACER physics and chemistry questions. Convert every value into scientific notation with one non-zero digit before the decimal. Round coefficients to nearest simple integers. Calculate powers of ten separately from coefficients to find the magnitude before matching options. Mark against the key. Recalculate any missed question out loud on scratch paper until powers of ten match.",
+      "rightWhen": "You calculate all 5 questions using scientific notation and check your score out of 5.",
+      "tip": "Separate exponents from base numbers immediately; tally the powers of ten first before multiplying the remaining numbers.",
+      "title": "Solve calculation questions with scientific notation"
+     },
+     {
+      "because": "A missed metric prefix shifts your exponent by three, making you pick the distractor that ACER placed for that exact error.",
+      "do": "Take 5 official ACER physics and chemistry questions with metric unit conversions. Immediately write each given in base SI units using powers of ten before calculating. Solve all 5 questions back-to-back without breaks. Mark against the key. For any wrong answer, say out loud the exact power-of-ten mistake that led to the wrong choice.",
+      "rightWhen": "At least 3 of the 5 conversion questions are correct with all SI exponents written out.",
+      "tip": "",
+      "title": "Convert metric units in five calculations"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "Sit the September GAMSAT and get 65 overall with no section under 55",
+  "reason": "I want to apply for graduate medicine in 2028 and I have put it off for three years",
+  "level": "Registered nurse. Biology is fine, first year chemistry years ago, never did physics past Year 10. Wrote no essays since uni",
+  "limits": "Rotating shifts, some nights. No study on the day after a night shift",
+  "hoursPerWeek": 10,
+  "daysPerWeek": 4,
+  "answers": []
+ },
+ "frame": {
+  "kind": "KNOW",
+  "theme": "Maths and science",
+  "name": "September GAMSAT",
+  "activity": "",
+  "result": "You sat the September GAMSAT aiming for 65 overall with no section under 55, ready to apply for graduate medicine in 2028.",
+  "because": "You will be ready to apply for graduate medicine in 2028 after putting it off for three years.",
+  "proof": "Sit a full mock Section 3 under timed conditions and score at least 65 percent of the questions right without using notes.",
+  "unit": "%",
+  "startFigure": null,
+  "yearFigure": 65,
+  "hardPart": "Doing Year 12 physics and physical chemistry under strict time pressure, and writing two timed essays without overthinking arguments.",
+  "changed": "The proof uses a timed Section 3 mock because official exam marks are released by an external board rather than marked by you on the day.",
+  "material": [
+   {
+    "name": "Section 1: Reasoning in Humanities and Social Sciences",
+    "known": true
+   },
+   {
+    "name": "Section 2: Written Communication",
+    "known": true
+   },
+   {
+    "name": "Section 3: Reasoning in Biological and Physical Sciences",
+    "known": true
+   },
+   {
+    "name": "Official ACER practice test papers",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Receiving an official GAMSAT overall score of 65 or higher with no section under 55"
+  ],
+  "limits": [
+   "10 hours per week split across 4 days",
+   "Rotating shifts including night shifts",
+   "No study on the day immediately following a night shift",
+   "Physics background ends at Year 10",
+   "No essays written since university"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Solve basic physics and chemistry stems",
+    "result": "You can solve foundational Year 12 physics and general chemistry questions from official practice papers without checking answer keys.",
+    "proof": "Sit 20 official ACER Section 3 physics and chemistry questions untimed and score at least 45 percent correct on your own marking.",
+    "because": "Without basic physics formulas and stoichiometry, you will freeze and guess every physical science unit in timed sets.",
+    "figure": 45
+   },
+   {
+    "quarter": 2,
+    "title": "Complete half length science paper",
+    "result": "You can maintain focus and speed across half an exam paper while solving unfamiliar physical chemistry problems.",
+    "proof": "Sit 35 official ACER Section 3 questions in 53 minutes and score at least 55 percent correct without notes.",
+    "because": "Without passing this half-paper timed check, you will run out of time on longer papers next quarter.",
+    "figure": 55
+   },
+   {
+    "quarter": 3,
+    "title": "Finish full length science paper",
+    "result": "You can sit a full-length Section 3 paper under real exam timing and achieve a competitive mark.",
+    "proof": "Sit 75 official ACER Section 3 questions in 115 minutes and score at least 62 percent correct without notes.",
+    "because": "Without holding 62 percent across a full paper, you will fall short of the September test score goal.",
+    "figure": 62
+   },
+   {
+    "quarter": 4,
+    "title": "Reach medicine cutoff benchmark score",
+    "result": "You can sit a full Section 3 test and achieve the competitive mark needed for your 2028 medical school entry.",
+    "proof": "Sit a full mock Section 3 under timed conditions and score at least 65 percent of the questions right without using notes.",
+    "because": "Without hitting 65 percent, your score drops below competitive cutoffs and blocks your 2028 medical school entry.",
+    "figure": 65
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Solve basic physics and chemistry stems",
+    "result": "You can solve foundational Year 12 physics and general chemistry questions from official practice papers without checking answer keys.",
+    "proof": "Sit 20 official ACER Section 3 physics and chemistry questions untimed and score at least 45 percent correct on your own marking.",
+    "because": "Without untimed calculation accuracy, you cannot solve science questions under timed conditions next month.",
+    "figure": 45
+   },
+   {
+    "no": 4,
+    "title": "Time twenty science questions",
+    "result": "You can finish physics and chemistry questions under strict test pace without leaving blanks.",
+    "proof": "Sit 20 official ACER Section 3 questions in 30 minutes and score at least 48 percent correct without notes.",
+    "because": "If you cannot answer physics stems at speed, you will run out of time on larger question blocks.",
+    "figure": 48
+   },
+   {
+    "no": 5,
+    "title": "Pace thirty mixed science questions",
+    "result": "You can switch between chemistry, biology, and physics stems in a single block without losing accuracy.",
+    "proof": "Sit 30 official ACER Section 3 questions in 45 minutes and score at least 52 percent correct without notes.",
+    "because": "If you cannot switch between science topics quickly, your score will drop on the longer half-mock next month.",
+    "figure": 52
+   },
+   {
+    "no": 6,
+    "title": "Complete half length science paper",
+    "result": "You can maintain focus and speed across half an exam paper while solving unfamiliar physical chemistry problems.",
+    "proof": "Sit 35 official ACER Section 3 questions in 53 minutes and score at least 55 percent correct without notes.",
+    "because": "Without passing this half-paper timed check, you will run out of time on longer papers next quarter.",
+    "figure": 55
+   },
+   {
+    "no": 7,
+    "title": "Solve fifty questions under pressure",
+    "result": "You can handle graph interpretation and physics calculations when fatigue starts setting in past the halfway mark.",
+    "proof": "Sit 50 official ACER Section 3 questions in 75 minutes and score at least 58 percent correct without notes.",
+    "because": "If your calculation speed drops when tired, you will miss the cutoff on the longer 65-question set.",
+    "figure": 58
+   },
+   {
+    "no": 8,
+    "title": "Push stamina through sixty-five questions",
+    "result": "You can complete nearly a full paper in one sitting with accurate mental arithmetic and no formula sheet.",
+    "proof": "Sit 65 official ACER Section 3 questions in 100 minutes and score at least 60 percent correct without notes.",
+    "because": "If your stamina drops before 65 questions, you cannot sustain the pace needed for the full September sitting.",
+    "figure": 60
+   },
+   {
+    "no": 9,
+    "title": "Finish full length science paper",
+    "result": "You can sit a full-length Section 3 paper under real exam timing and achieve a competitive mark.",
+    "proof": "Sit 75 official ACER Section 3 questions in 115 minutes and score at least 62 percent correct without notes.",
+    "because": "Without holding 62 percent across a full paper, you will fall short of the September test score goal.",
+    "figure": 62
+   },
+   {
+    "no": 10,
+    "title": "Clear persistent science reasoning errors",
+    "result": "You can solve your most frequent error patterns in physical chemistry and physics stems under timed pressure.",
+    "proof": "Sit 40 targeted official ACER Section 3 questions in 60 minutes and score at least 63 percent correct without notes.",
+    "because": "If you leave recurring science mistakes uncorrected, your score will stall below the final cutoff target.",
+    "figure": 63
+   },
+   {
+    "no": 11,
+    "title": "Repeat full exam pace reliably",
+    "result": "You can repeat a full Section 3 paper with calm pacing and steady accuracy across every question unit.",
+    "proof": "Sit 75 official ACER Section 3 questions in 115 minutes and score at least 64 percent correct without notes.",
+    "because": "If you cannot repeat high scores across full papers, you cannot depend on hitting the December benchmark.",
+    "figure": 64
+   },
+   {
+    "no": 12,
+    "title": "Reach medicine cutoff benchmark score",
+    "result": "You can sit a full Section 3 test and achieve the competitive mark needed for your 2028 medical school entry.",
+    "proof": "Sit a full mock Section 3 under timed conditions and score at least 65 percent of the questions right without using notes.",
+    "because": "Without hitting 65 percent, your score drops below competitive cutoffs and blocks your 2028 medical school entry.",
+    "figure": 65
+   }
+  ]
+ },
+ "month": {
+  "title": "Solve foundational physics and chemistry questions",
+  "result": "You solve 20 official practice questions in physics and chemistry untimed, scoring at least 45 percent through pencil-and-paper reasoning alone.",
+  "proof": "Sit 20 official ACER Section 3 physics and chemistry questions untimed and score at least 45 percent correct on your own marking.",
+  "because": "Without translating basic physics and chemistry stems on paper, untimed practice scores will stay well below 45 percent.",
+  "figure": 45,
+  "bottleneck": "Freezing on physics formulas and basic chemistry math because you try to remember theory instead of pulling values straight from the question stem and units.",
+  "method": "Translate units and givens out of the stem first. Estimate calculations using powers of ten and rounded fractions without long division. Eliminate two absurd options before computing. Write a one-line rule for every missed question.",
+  "parts": [
+   "Strip units and givens from stem",
+   "Round numbers and work in powers of ten",
+   "Rule out two answers using units and signs",
+   "Explain the chosen option without checking notes"
+  ],
+  "measure": "How many out of 5 questions did you get right?",
+  "topics": [
+   {
+    "name": "Foundational Physics Units and Mechanics",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Newton",
+      "fact": "One kilogram meter per second squared; equals mass times acceleration."
+     },
+     {
+      "name": "Work and Energy",
+      "fact": "Work equals force times displacement; measured in Joules or Newton-meters."
+     },
+     {
+      "name": "Power",
+      "fact": "Work divided by time; measured in Watts or Joules per second."
+     },
+     {
+      "name": "Velocity from Acceleration",
+      "fact": "Final velocity equals initial velocity plus acceleration times time."
+     },
+     {
+      "name": "Displacement Formula",
+      "fact": "Displacement equals initial velocity times time plus half acceleration times time squared."
+     },
+     {
+      "name": "Pressure Formula",
+      "fact": "Pressure equals force divided by contact area; measured in Pascals."
+     }
+    ]
+   },
+   {
+    "name": "General Chemistry Fundamentals",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Mole Definition",
+      "fact": "Mass in grams divided by molar mass gives total moles."
+     },
+     {
+      "name": "Molarity",
+      "fact": "Moles of solute divided by liters of total solution."
+     },
+     {
+      "name": "Ideal Gas Law",
+      "fact": "Pressure times volume equals moles times gas constant times absolute temperature."
+     },
+     {
+      "name": "pH Calculation",
+      "fact": "Negative log base ten of hydrogen ion concentration."
+     },
+     {
+      "name": "Equilibrium Constant",
+      "fact": "Product concentrations multiplied over reactant concentrations, raised to stoichiometric powers."
+     },
+     {
+      "name": "Exothermic Sign",
+      "fact": "Negative enthalpy change releases heat; positive enthalpy absorbs heat."
+     }
+    ]
+   },
+   {
+    "name": "Stem Dissection Method",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Extract Knowns",
+      "fact": "Write down each number with its standard metric unit immediately."
+     },
+     {
+      "name": "Target Variable",
+      "fact": "Circle the exact required output quantity and its required unit."
+     },
+     {
+      "name": "Match Dimensions",
+      "fact": "Combine known units to match the required unit of the answer."
+     },
+     {
+      "name": "Extreme Estimation",
+      "fact": "Round inputs to single significant figures to eliminate mismatched answer choices."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Isolate units on three physics stems",
+   "do": "Pick three physics questions. Write only the given numbers and their units. Cancel units until only the desired answer unit remains. Pick the matching option without calculating full decimals.",
+   "rightWhen": "You have thirty spare minutes and feel too tired for a full session.",
+   "because": "Skipping math-heavy physics stems destroys your score before you even try the chemistry.",
+   "tip": "Never calculate exact decimals when answer options differ by factors of two or more."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 120,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 120,
+   "part": "Strip units and givens from stem"
+  },
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 120,
+   "part": "Strip units and givens from stem"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 120,
+   "part": "Strip units and givens from stem"
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 120,
+   "part": "Round numbers and work in powers of ten"
+  },
+  {
+   "day": "Wed 10 Mar",
+   "minutes": 120,
+   "part": "Round numbers and work in powers of ten"
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Solve foundational physics and chemistry questions",
+   "result": "You solve 20 official practice questions in physics and chemistry untimed, scoring at least 45 percent through pencil-and-paper reasoning alone.",
+   "proof": "Sit 20 official ACER Section 3 physics and chemistry questions untimed and score at least 45 percent correct on your own marking.",
+   "because": "Without translating basic physics and chemistry stems on paper, untimed practice scores will stay well below 45 percent.",
+   "figure": 45,
+   "bottleneck": "Freezing on physics formulas and basic chemistry math because you try to remember theory instead of pulling values straight from the question stem and units.",
+   "method": "Translate units and givens out of the stem first. Estimate calculations using powers of ten and rounded fractions without long division. Eliminate two absurd options before computing. Write a one-line rule for every missed question.",
+   "parts": [
+    "Strip units and givens from stem",
+    "Round numbers and work in powers of ten",
+    "Rule out two answers using units and signs",
+    "Explain the chosen option without checking notes"
+   ],
+   "measure": "How many out of 5 questions did you get right?",
+   "topics": [
+    {
+     "name": "Foundational Physics Units and Mechanics",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Newton",
+       "fact": "One kilogram meter per second squared; equals mass times acceleration."
+      },
+      {
+       "name": "Work and Energy",
+       "fact": "Work equals force times displacement; measured in Joules or Newton-meters."
+      },
+      {
+       "name": "Power",
+       "fact": "Work divided by time; measured in Watts or Joules per second."
+      },
+      {
+       "name": "Velocity from Acceleration",
+       "fact": "Final velocity equals initial velocity plus acceleration times time."
+      },
+      {
+       "name": "Displacement Formula",
+       "fact": "Displacement equals initial velocity times time plus half acceleration times time squared."
+      },
+      {
+       "name": "Pressure Formula",
+       "fact": "Pressure equals force divided by contact area; measured in Pascals."
+      }
+     ]
+    },
+    {
+     "name": "General Chemistry Fundamentals",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Mole Definition",
+       "fact": "Mass in grams divided by molar mass gives total moles."
+      },
+      {
+       "name": "Molarity",
+       "fact": "Moles of solute divided by liters of total solution."
+      },
+      {
+       "name": "Ideal Gas Law",
+       "fact": "Pressure times volume equals moles times gas constant times absolute temperature."
+      },
+      {
+       "name": "pH Calculation",
+       "fact": "Negative log base ten of hydrogen ion concentration."
+      },
+      {
+       "name": "Equilibrium Constant",
+       "fact": "Product concentrations multiplied over reactant concentrations, raised to stoichiometric powers."
+      },
+      {
+       "name": "Exothermic Sign",
+       "fact": "Negative enthalpy change releases heat; positive enthalpy absorbs heat."
+      }
+     ]
+    },
+    {
+     "name": "Stem Dissection Method",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Extract Knowns",
+       "fact": "Write down each number with its standard metric unit immediately."
+      },
+      {
+       "name": "Target Variable",
+       "fact": "Circle the exact required output quantity and its required unit."
+      },
+      {
+       "name": "Match Dimensions",
+       "fact": "Combine known units to match the required unit of the answer."
+      },
+      {
+       "name": "Extreme Estimation",
+       "fact": "Round inputs to single significant figures to eliminate mismatched answer choices."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Isolate units on three physics stems",
+    "do": "Pick three physics questions. Write only the given numbers and their units. Cancel units until only the desired answer unit remains. Pick the matching option without calculating full decimals.",
+    "rightWhen": "You have thirty spare minutes and feel too tired for a full session.",
+    "because": "Skipping math-heavy physics stems destroys your score before you even try the chemistry.",
+    "tip": "Never calculate exact decimals when answer options differ by factors of two or more."
+   }
+  },
+  "aim": "Sit 20 official ACER Section 3 physics and chemistry questions untimed and score at least 45 percent correct on your own marking.",
+  "daysToProof": 16,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 120,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 120,
+    "part": "Strip units and givens from stem"
+   },
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 120,
+    "part": "Strip units and givens from stem"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 120,
+    "part": "Strip units and givens from stem"
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 120,
+    "part": "Round numbers and work in powers of ten"
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 120,
+    "part": "Round numbers and work in powers of ten"
+   }
+  ],
+  "rehearse": false
+ },
+ "steps": [
+  {
+   "title": "Score twenty official Section 3 questions",
+   "do": "Open an official ACER practice test paper. Take the first 20 Section 3 physics and chemistry questions. Solve all 20 untimed with pencil and paper. Mark them in four 5-question sets against the key. Record your score out of 5 for each set. For every error, say out loud whether it was a reading error, missing concept, or arithmetic slip.",
+   "rightWhen": "All 20 questions are marked, giving four recorded scores out of 5.",
+   "because": "On question 8, you freeze trying to recall forgotten school formulas, not knowing whether your bottleneck is physics concepts or arithmetic.",
+   "tip": "",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Isolate givens in five physics questions",
+   "do": "Take 5 official ACER Section 3 physics questions. For each, underline the target variable asked. On paper, list the provided values with their units and any stated relation. Solve all 5 questions using only those listed items. If stuck, re-read only the sentences containing numbers. Mark against the answer key, explaining each correct solution out loud from memory.",
+   "rightWhen": "You have written lists of givens and target variables for all 5 questions and marked your answers.",
+   "because": "You drown in long clinical descriptions, miss the two numerical values needed, and pick an answer based on a guess.",
+   "tip": "Look at the question stem first to know what variable to search for before reading the passage text.",
+   "part": "Strip units and givens from stem",
+   "load": null
+  },
+  {
+   "title": "Extract data from chemistry graph stems",
+   "do": "Take 5 official ACER physical chemistry questions with tables or figures. For each, write down the target quantity and its unit. Extract the specific row, column, or curve values needed for that question, writing them as an equation of ratios. Solve all 5 untimed. Check against the key; for any miss, speak the missing data point aloud from memory.",
+   "rightWhen": "At least 3 of the 5 table-based chemistry questions are answered correctly on first attempt.",
+   "because": "You get lost switching between table rows and text, mix up concentrations, and substitute the wrong reactant value into your calculation.",
+   "tip": "",
+   "part": "Strip units and givens from stem",
+   "load": null
+  },
+  {
+   "title": "Set up mixed questions without notes",
+   "do": "Take 5 mixed physics and physical chemistry questions from a new official ACER paper. Without writing separate lists or underlining text, write only the direct mathematical relationship linking the givens to the target on scratch paper. Solve all 5. Check against the official key, then explain out loud from memory why the relationship holds for each question.",
+   "rightWhen": "All 5 questions have a single-line mathematical setup on paper and are marked against the key.",
+   "because": "You waste three minutes re-reading paragraphs because you cannot translate word descriptions into mathematical relationships without writing extensive notes.",
+   "tip": "",
+   "part": "Strip units and givens from stem",
+   "load": null
+  },
+  {
+   "title": "Solve calculation questions with scientific notation",
+   "do": "Take 5 calculation-heavy official ACER physics and chemistry questions. Convert every value into scientific notation with one non-zero digit before the decimal. Round coefficients to nearest simple integers. Calculate powers of ten separately from coefficients to find the magnitude before matching options. Mark against the key. Recalculate any missed question out loud on scratch paper until powers of ten match.",
+   "rightWhen": "You calculate all 5 questions using scientific notation and check your score out of 5.",
+   "because": "You make decimal errors in multi-step arithmetic, get an answer off by a factor of ten, and guess blindly.",
+   "tip": "Separate exponents from base numbers immediately; tally the powers of ten first before multiplying the remaining numbers.",
+   "part": "Round numbers and work in powers of ten",
+   "load": null
+  },
+  {
+   "title": "Convert metric units in five calculations",
+   "do": "Take 5 official ACER physics and chemistry questions with metric unit conversions. Immediately write each given in base SI units using powers of ten before calculating. Solve all 5 questions back-to-back without breaks. Mark against the key. For any wrong answer, say out loud the exact power-of-ten mistake that led to the wrong choice.",
+   "rightWhen": "At least 3 of the 5 conversion questions are correct with all SI exponents written out.",
+   "because": "A missed metric prefix shifts your exponent by three, making you pick the distractor that ACER placed for that exact error.",
+   "tip": "",
+   "part": "Round numbers and work in powers of ten",
+   "load": null
+  }
+ ],
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: ACER stems frequently do not provide the explicit formula in the passage text.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: ACER options rarely present differing units or mismatched dimensions that allow you to eliminate two options on units alone.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Complex ACER stems cannot all be reduced to a single simple directional rule without losing vital conditions needed to solve them.",
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": true
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Mark twenty baseline ACER Section Three questions",
+   "do": "Open your ACER practice paper. Select 20 questions: 10 physics and 10 physical chemistry. Work through all 20 untimed with a pencil and blank paper only. No notes, no searching formulas. Circle your final letter for each. Check answers against the key. Record your total correct out of 20.",
+   "rightWhen": "Exactly twenty questions are scored and you have written down the exact number correct.",
+   "because": "Without a baseline score, you hide behind perceived physics ignorance instead of facing the exact questions you actually miss.",
+   "tip": "Treat every stem like a patient chart: read only to extract what is happening right now, not textbook history.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Extract units and variables without solving",
+   "do": "Take 5 new ACER physics questions. Do not solve them. On scrap paper, write down only three things for each: the target variable asked, every given number with its unit, and the formula provided in the passage. Say out loud what each unit means. Check by matching against the stem text.",
+   "rightWhen": "Five questions have their target, numbers, and units written out without a single calculation attempted.",
+   "because": "When a stem has four lines of text, you freeze trying to remember high school physics instead of reading data.",
+   "tip": "If an answer choice has different units from your extracted values, convert before touching any arithmetic.",
+   "part": "Strip units and givens from stem",
+   "load": null
+  },
+  {
+   "title": "Eliminate absurd options using units alone",
+   "do": "Pick 5 new ACER physical chemistry questions. Before touching numbers, check the units in the four answer options. Write down the unit algebra needed to reach that final unit from your extracted givens. Cross off at least two options whose units or scales cannot match. Check against the answer explanations.",
+   "rightWhen": "At least two options are crossed off on all five questions before any calculations begin.",
+   "because": "You waste ten minutes computing numbers when checking unit dimensions eliminates two wrong answers in ten seconds.",
+   "tip": "",
+   "part": "Strip units and givens from stem",
+   "load": null
+  },
+  {
+   "title": "Translate five dense stems into shorthand",
+   "do": "Take 5 mixed physics and chemistry ACER questions. For each stem, write a single one-line summary: If X goes up, Y does Z because of the stem rule. Solve all 5 untimed using only your one-line summary. If stuck, reread only your one line, not the full stem. Mark them.",
+   "rightWhen": "All five questions have a one-line summary and an answer selected without re-reading the passage.",
+   "because": "When question stems run long, you lose the core relationship midway and guess wildly out of panic.",
+   "tip": "",
+   "part": "Strip units and givens from stem",
+   "load": null
+  },
+  {
+   "title": "Convert calculation values to scientific notation",
+   "do": "Pick 5 ACER physics questions involving arithmetic. Rewrite every given number into scientific notation rounded to one significant figure. Group powers of ten separately from whole numbers. Solve without long division or decimals. Compare your estimated result to the options and pick the closest.",
+   "rightWhen": "All calculations are done in powers of ten with no long division written on the page.",
+   "because": "You reach for long division on decimal fractions, run out of steam, and make simple arithmetic mistakes.",
+   "tip": "Round numbers generously; GAMSAT answer options are almost always separated by factors large enough to tolerate estimation.",
+   "part": "Round numbers and work in powers of ten",
+   "load": null
+  },
+  {
+   "title": "Solve five calculation questions by estimation",
+   "do": "Take 5 new ACER physical chemistry calculation questions. For each, strip the target variable, eliminate two absurd options, round all figures to simple fractions or powers of ten, and pick the closest option. Mark your work. Write a one-line rule for any question you missed.",
+   "rightWhen": "You score at least three out of five correct using rounded fractions and powers of ten.",
+   "because": "In the test, you stall on exact math instead of approximating between the two plausible options.",
+   "tip": "",
+   "part": "Round numbers and work in powers of ten",
+   "load": null
+  }
+ ]
+}

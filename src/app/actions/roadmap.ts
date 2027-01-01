@@ -57,6 +57,8 @@
  *
  * Contract: docs/life-plan/roadmap-contracts.md §R4, §23.
  */
+import { YEAR_HAS_THE_DAY } from "@/lib/goal-day-server";
+import { yearStands } from "@/lib/year-goal-day";
 import { after } from "next/server";
 import { cookies } from "next/headers";
 import { refresh } from "next/cache";
@@ -295,7 +297,7 @@ export async function applyRemedy(roadmapId: string, remedy: Remedy): Promise<Ro
 /** "Accept plan". */
 export async function acceptPlan(roadmapId: string, choices: AcceptChoices): Promise<RoadmapActionResult<{ version: number }>> {
   if (!isRef(roadmapId)) return { ok: false, error: NO_REF };
-  return act("acceptPlan", true, (userId, now) => acceptCore(userId, roadmapId, choices, now, depsOf()));
+  return act("acceptPlan", true, async (userId, now) => ((await yearStands(userId)) ? { ok: false, error: YEAR_HAS_THE_DAY } : acceptCore(userId, roadmapId, choices, now, depsOf())));
 }
 
 /** The accept toast's Undo. */
@@ -441,7 +443,7 @@ export async function resumeRoadmap(roadmapId: string, choices: ResumeChoices): 
   if (!isRef(roadmapId)) return { ok: false, error: NO_REF };
   const redate = choices && typeof choices === "object" && !Array.isArray(choices) ? (choices as Partial<Record<keyof ResumeChoices, unknown>>).redate : undefined;
   if (redate !== true && redate !== false) return { ok: false, error: NO_REF };
-  return act("resumeRoadmap", true, (userId, now) => resumeRoadmapCore(userId, roadmapId, { redate }, now, depsOf()));
+  return act("resumeRoadmap", true, async (userId, now) => ((await yearStands(userId)) ? { ok: false, error: YEAR_HAS_THE_DAY } : resumeRoadmapCore(userId, roadmapId, { redate }, now, depsOf())));
 }
 
 /** The goal's own label (≤ GOAL_LABEL_MAX, distinct among DRAFT, ACTIVE and PAUSED goals); null goes back to the Area's name. */

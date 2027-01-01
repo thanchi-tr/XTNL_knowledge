@@ -490,7 +490,7 @@ async function guards() {
   check("the migration only adds (two tables, their checks and indexes), in one transaction", /BEGIN;[\s\S]*COMMIT;/.test(body) && !/\b(DROP|DELETE|TRUNCATE|UPDATE|INSERT)\b/i.test(body) && (body.match(/CREATE TABLE/g) ?? []).length === 2 && [...body.matchAll(/ALTER TABLE "public"\."(\w+)"/g)].every((m) => m[1] === "GoalPlan"));
   check("…and names its own database", /xvlkujmtdcpaoxdftgpl/.test(sql) && /never XTNL_thesis/.test(sql));
   check("…its limits are the app's", sql.includes(`BETWEEN 1 AND ${V.GOAL_MAX}`) && sql.includes(`<= ${V.LEVEL_MAX}`) && sql.includes(`BETWEEN 1 AND ${V.HOURS_MAX}`) && sql.includes(`BETWEEN 1 AND ${V.WEEKS_MAX}`) && V.GOAL_PHASES.every((p) => sql.includes(`'${p}'`)));
-  for (const p of ["src/app/library/goals/page.tsx", "src/app/library/goals/[id]/page.tsx"]) check(`${p}: a title, no <main>, words for a missing table`, /export const metadata/.test(read(p)) && !/<main\b/.test(read(p)) && /GOALS_NOT_READY/.test(read(p)));
+  for (const p of ["src/app/library/goals/older/page.tsx", "src/app/library/goals/[id]/page.tsx"]) check(`${p}: a title, no <main>, words for a missing table`, /export const metadata/.test(read(p)) && !/<main\b/.test(read(p)) && /GOALS_NOT_READY/.test(read(p)));
   check("the pages have a skeleton", existsSync(join(ROOT, "src/app/library/goals/loading.tsx")));
   const css = read("src/components/goals/goals.css");
   const px = [...css.matchAll(/font: \d+ (\d+)px/g)].map((m) => Number(m[1]));

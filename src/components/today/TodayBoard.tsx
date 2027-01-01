@@ -1,6 +1,7 @@
 "use client";
 
 import type { YearBrief } from "@/lib/year-goal-page";
+import { yearTaskOf } from "@/lib/year-goal";
 import { TodayFooter } from "./TodayFooter";
 import "./today.css";
 import "@/components/reward/reward.css";
@@ -2197,6 +2198,7 @@ export function TodayBoard({ data, streak, nowIso, notices, footClock, launched 
     !!row.paid &&
     !row.paid.undone &&
     !row.auto &&
+    yearTaskOf(row.template.captureKey)?.kind !== "proof" &&
     canUndo(new Date(row.paid.occurredAt), new Date(clock));
 
   /** The steps of a task being written, as each was just set; null with none. */

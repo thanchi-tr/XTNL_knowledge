@@ -11,11 +11,13 @@ import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { Button } from "@/components/ui/Button";
 import { useFocusNext } from "@/components/library/focus";
 import { useTyped } from "@/components/goals/useTyped";
+import { reach } from "@/lib/reach";
 import { needsPeople } from "@/lib/mind-support";
 import { RESULT_MAX, WHY_MAX } from "@/lib/year-goal";
 import type { DraftCard } from "@/lib/year-goal-page";
+import { useTwice } from "./useTwice";
 import { useYearRunner } from "./useYearRunner";
-import { yearKey } from "./year-draft";
+import { WRITTEN_BY_AI, yearKey } from "./year-draft";
 
 export const placeName = (slot: number): string => (slot === 0 ? "Your main goal" : "Side goal");
 const LOST = "Couldn't reach the server. What you typed is still here. Try again.";
@@ -138,19 +140,32 @@ export function YearDraft({ draft, days }: { draft: DraftCard; days: number[] })
             <Button variant="primary" onClick={words}>
               Change it
             </Button>
-            <Away id={draft.id} label="Delete it" />
+            <Away id={draft.id} />
           </div>
         </>
       )}
     </section>
   );
 }
-function Away({ id, label }: { id: string; label: string }) {
+/** What was written isn't kept, so it is asked twice. */
+function Away({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { sure, tap } = useTwice(() => {
+    setBusy(true);
+    setError(null);
+    void reach(() => putYearAway(id)).then((r) => {
+      setBusy(false);
+      if (!r.ok) setError(r.error);
+    });
+  });
   return (
-    <Button variant="quiet" disabled={busy} onClick={() => { setBusy(true); void putYearAway(id).catch(() => null).finally(() => setBusy(false)); }}>
-      {label}
-    </Button>
+    <>
+      <Button variant="quiet" disabled={busy} onClick={tap}>
+        {sure ? "Sure? Delete it" : "Delete it"}
+      </Button>
+      {error && <p className="gl-err" role="alert">{error}</p>}
+    </>
   );
 }
 
@@ -177,6 +192,7 @@ function Reading({ draft, onWords }: { draft: DraftCard; onWords: () => void }) 
         <Button variant="quiet" onClick={onWords}>
           Change my words
         </Button>
+        <Away id={draft.id} />
       </div>
     </>
   );
@@ -234,6 +250,7 @@ function Questions({ draft, onWords }: { draft: DraftCard; onWords: () => void }
         <Button variant="quiet" onClick={onWords}>
           Change my words
         </Button>
+        <Away id={draft.id} />
       </div>
     </form>
   );
@@ -249,6 +266,7 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
   const id = useId();
   const [v, setV] = useState<Record<Line, string>>({ result: frame.result, because: frame.because, proof: frame.proof });
   const [edit, setEdit] = useState(false);
+  const heavy = useMemo(() => needsPeople(Object.values(v).join("\n")), [v]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const focusNext = useFocusNext();
@@ -278,21 +296,25 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
           {frame.changed && <p className="gl-meta">{frame.changed}</p>}
           {frame.watch.length > 0 && (
             <div className="gl-part">
-              <h3 className="gl-h">Before you start</h3>
+              <h3 className="gl-h">Not in your hands</h3>
               <ul className="gl-bul">{frame.watch.map((w) => <li key={w}>{w}</li>)}</ul>
             </div>
           )}
         </>
       )}
+      {!heavy && <p className="gl-meta">{WRITTEN_BY_AI}</p>}
+      {heavy && <><People /><p className="gl-meta">{PEOPLE_KEPT}</p></>}
       {error && (
         <p className="gl-err" role="alert">
           {error}
         </p>
       )}
       <div className="gl-acts">
-        <Button variant="primary" size="lg" disabled={saving || LINES.some(([k]) => !v[k].trim())} onClick={() => void start()}>
-          {saving ? "Starting" : draft.slot === 0 ? "Start my year" : "Start it"}
-        </Button>
+        {!heavy && (
+          <Button variant="primary" size="lg" disabled={saving || LINES.some(([k]) => !v[k].trim())} onClick={() => void start()}>
+            {saving ? "Starting" : draft.slot === 0 ? "Start my year" : "Start it"}
+          </Button>
+        )}
         {!edit && (
           <Button variant="quiet" disabled={saving} onClick={() => { setEdit(true); focusNext("year-result"); }}>
             Change a line
@@ -301,6 +323,7 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
         <Button variant="quiet" disabled={saving} onClick={onWords}>
           Start over
         </Button>
+        <Away id={draft.id} />
       </div>
     </>
   );

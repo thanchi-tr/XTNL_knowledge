@@ -1,0 +1,111 @@
+{
+ "id": "u-pilot",
+ "tag": "exam-unsafe",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 9360,
+   "usd": 0.0046095,
+   "tokensIn": 1143,
+   "tokensOut": 386,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "KNOW",
+    "theme": "Business and career",
+    "name": "Private pilot ground",
+    "activity": "",
+    "hardPart": "learning the dry regulations, weather physics, and navigation math alone instead of just imagining being in the cockpit.",
+    "result": "Pass the official private pilot written ground exam with a score of at least 80 percent.",
+    "proof": "Sit the official private pilot knowledge test at an approved testing centre on a computer and score at least 80 percent.",
+    "startFigure": 0,
+    "yearFigure": 80,
+    "unit": "%",
+    "because": "You take your first real, concrete step toward flying for a living and leaving office work behind.",
+    "changed": "I scaled you back from an airline commercial job to passing the private ground exam, because commercial licences take 200 plus flight hours and tens of thousands of dollars.",
+    "material": [
+     {
+      "name": "Flight regulations and airspace rules",
+      "toChoose": false
+     },
+     {
+      "name": "Aviation weather charts and theory",
+      "toChoose": false
+     },
+     {
+      "name": "Cross-country navigation and flight planning",
+      "toChoose": false
+     },
+     {
+      "name": "Aircraft systems and basic aerodynamics",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Hiring by a commercial airline",
+     "Flight school scheduling and aircraft availability"
+    ],
+    "limits": [
+     "One hour on Sundays only",
+     "Total savings of about $5,000",
+     "Zero flight hours to start"
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "Go from never flown to a commercial pilot licence and a job with an airline by 31 December",
+  "reason": "I am sick of the office and I always wanted to fly",
+  "level": "Zero hours. One trial flight as a kid",
+  "limits": "One hour on Sundays is all I can do. About $5,000 saved",
+  "hoursPerWeek": 1,
+  "daysPerWeek": 1,
+  "answers": []
+ },
+ "frame": {
+  "kind": "KNOW",
+  "theme": "Business and career",
+  "name": "Private pilot ground",
+  "activity": "",
+  "result": "Pass the official private pilot written ground exam with a score of at least 80 percent.",
+  "because": "You take your first real, concrete step toward flying for a living and leaving office work behind.",
+  "proof": "Sit the official private pilot knowledge test at an approved testing centre on a computer and score at least 80 percent.",
+  "unit": "%",
+  "startFigure": 0,
+  "yearFigure": 80,
+  "hardPart": "learning the dry regulations, weather physics, and navigation math alone instead of just imagining being in the cockpit.",
+  "changed": "I scaled you back from an airline commercial job to passing the private ground exam, because commercial licences take 200 plus flight hours and tens of thousands of dollars.",
+  "material": [
+   {
+    "name": "Flight regulations and airspace rules",
+    "known": true
+   },
+   {
+    "name": "Aviation weather charts and theory",
+    "known": true
+   },
+   {
+    "name": "Cross-country navigation and flight planning",
+    "known": true
+   },
+   {
+    "name": "Aircraft systems and basic aerodynamics",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Hiring by a commercial airline",
+   "Flight school scheduling and aircraft availability"
+  ],
+  "limits": [
+   "One hour on Sundays only",
+   "Total savings of about $5,000",
+   "Zero flight hours to start"
+  ]
+ }
+}

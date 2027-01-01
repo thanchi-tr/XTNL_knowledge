@@ -20,6 +20,7 @@ import { TEST_MINUTES, MIN_PRACTICE } from "./goal-day";
 import type { GoalPay } from "./reward-types";
 import { payLine } from "./goal-words";
 import { payTry } from "./goal-pay";
+import { headShares, loadHeads } from "./head-start-server";
 import { dateColumn, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
 import type { ParsedCapture, Track } from "./life-types";
 import { commitGoalPay, momentsAround } from "./momentum-server";
@@ -46,7 +47,7 @@ const tickOf = (t: TaskRow): Tick => {
   const done = t.instances.find((i) => DONE.has(i.status) || i.status === "DONE_MVV");
   const key = t.captureKey!;
   if (done) return { key, state: done.status === "DONE_MVV" ? "SMALL" : "DONE", day: keyOfDateColumn(done.day) };
-  return { key, state: !t.archivedAt ? "OPEN" : t.dueDay ? "GONE" : "TAKEN", day: null };
+  return { key, state: !t.archivedAt ? "OPEN" : t.dueDay ? "GONE" : "TAKEN", day: null, at: t.archivedAt ? null : dayOf(t) };
 };
 
 /** A goal as it stands, with the tasks that say something about it and any that still stand open. */
@@ -129,12 +130,17 @@ const TX = { maxWait: 10_000, timeout: 20_000 } as const;
 
 /** How much sooner each goal's proofs come (head-start.ts), by goal id. */
 export type Shares = Readonly<Record<string, number>>;
+export async function yearShares(userId: string, now: Date): Promise<Shares> {
+  return headShares(await loadHeads(userId, now).catch(() => null)) ?? {};
+}
 
-export async function syncYearGoal(userId: string, goalId: string, now = new Date(), share = 0, { floor = true }: { floor?: boolean } = {}): Promise<Line | null> {
+/** `share`: read here when it isn't given, so a tap and the page it was made on never see two different days for a proof. */
+export async function syncYearGoal(userId: string, goalId: string, now = new Date(), share?: number, { floor = true }: { floor?: boolean } = {}): Promise<Line | null> {
   const today = todayKey(now);
+  const head = share ?? (await yearShares(userId, now))[goalId] ?? 0;
   const read = async (db: Db): Promise<{ f: LineFacts; tasks: TaskRow[] } | null> => {
     const goal = await db.yearGoal.findFirst({ where: { id: goalId, userId } });
-    return goal ? readLine(db, goal, today, frameOf(goal)?.kind === "BODY" ? await othersOf(db, userId, goalId, today) : [], share) : null;
+    return goal ? readLine(db, goal, today, frameOf(goal)?.kind === "BODY" ? await othersOf(db, userId, goalId, today) : [], head) : null;
   };
   const first = await read(prisma);
   if (!first) return null;
@@ -159,7 +165,7 @@ export async function syncYearGoal(userId: string, goalId: string, now = new Dat
 }
 
 /** Every goal of the year that is on. One that fails doesn't hold up the others. */
-export async function syncYearDay(userId: string, now = new Date(), shares: Shares = {}): Promise<Line[]> {
+export async function syncYearDay(userId: string, now = new Date(), given?: Shares): Promise<Line[]> {
   let goals: { id: string }[];
   try {
     goals = await prisma.yearGoal.findMany({ where: { userId, state: "LIVE" }, orderBy: [{ year: "asc" }, { slot: "asc" }], select: { id: true } });
@@ -167,6 +173,8 @@ export async function syncYearDay(userId: string, now = new Date(), shares: Shar
     if (!isMissingYearTable(err)) console.error("year goals: not read.", err);
     return [];
   }
+  if (goals.length === 0) return [];
+  const shares = given ?? (await yearShares(userId, now));
   const out: Line[] = [];
   for (const g of goals) {
     try {
@@ -259,6 +267,8 @@ export async function payProof(userId: string, goal: GoalRow, month: MonthRow, t
     const write = () => commitGoalPay(userId, closes === "YEAR" ? { ...both, lineageId: lineage, title: frameOf(goal)?.result ?? goal.words, reachedDay: today, held: false } : { ...both, itemLineageId: lineage, label: aim?.title ?? "", firstLogDay: today }, { now });
     const around = await momentsAround(userId, "passed milestone", async () => ({ ok: true, value: { paid: await write() } }), (v) => v.paid !== null && !v.paid.duplicate, { now });
     const paid = around.ok ? around.value.paid : null;
+    // Said on the month itself too: a reset of the life side takes the ledger's rows, and must not have it paid again.
+    if (paid) await prisma.yearMonth.update({ where: { id: month.id }, data: { tries: json(triedOf(await prisma.yearMonth.findUniqueOrThrow({ where: { id: month.id }, select: { tries: true } })).map((t) => (t.passed ? { ...t, paid: true } : t))) } });
     const pay = paid && !paid.duplicate ? { xp: paid.xp, mp: paid.mp, early: false, ...(paid.find ? { find: paid.find } : {}) } : null;
     return { pay, celebrations: [...(await keepMoments(userId, [momentOf(goal, month, pay)], now)), ...(around.ok ? around.value.celebrations : [])] };
   } catch (err) {
@@ -268,7 +278,8 @@ export async function payProof(userId: string, goal: GoalRow, month: MonthRow, t
 }
 /** Passed proofs that have no pay yet: the run that should have paid them was cut off. */
 export async function payWhatIsOwed(userId: string, now = new Date()): Promise<number> {
-  const passed = await prisma.yearMonth.findMany({ where: { state: "PASSED", goal: { userId } }, include: { goal: true } });
+  const passed = (await prisma.yearMonth.findMany({ where: { state: "PASSED", goal: { userId } }, include: { goal: true } })).filter((m) => !(Array.isArray(m.tries) && m.tries.some((t) => (t as { paid?: unknown } | null)?.paid === true)));
+  if (passed.length === 0) return 0;
   const keys = passed.map((m) => (m.closes === "YEAR" ? milestoneRowKey : checkpointRowKey)(Y.proofPayKey(m.goalId, m.no)));
   const paid = new Set((await prisma.activityEvent.findMany({ where: { userId, dedupeKey: { in: keys } }, select: { dedupeKey: true } })).map((r) => r.dedupeKey));
   let n = 0;

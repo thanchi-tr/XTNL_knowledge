@@ -11,7 +11,7 @@
  * Pure and client-importable: no Prisma, no clock, no SDK.
  */
 import { cardsPrompt, cardsSchema, EXTRA_CARDS, normText, readable, TOPIC_KINDS, GOAL_THEMES, type GoalFamily, type GoalTheme, type MilestoneDraft, type Read, type TopicKind } from "./goal-plan";
-import { BATCH_MOST, bodyTitle, DO_MAX, isSet, PART_ALL, PART_FIRST, RESULT_MAX, RIGHT_MAX, TITLE_MAX, WHY_MAX, YEAR_KINDS, isMain, slotWords, type Effort, type LoadUnit, type MonthSpan, type StepText, type YearKind } from "./year-goal";
+import { BATCH_MOST, bodyTitle, DO_MAX, isSet, LOAD_UNITS, PART_ALL, PART_FIRST, RESULT_MAX, RIGHT_MAX, TITLE_MAX, WHY_MAX, YEAR_KINDS, isMain, slotWords, type Effort, type LoadUnit, type MonthSpan, type StepText, type YearKind } from "./year-goal";
 
 // ── Shapes ──────────────────────────────────────────────────────────────────
 
@@ -152,7 +152,7 @@ const pastRows = (c: YearContext): [string, string][] => [
 
 const PROOF_RULE = `A proof is one thing I do on one day, alone or with the people it is about, and can mark myself: what I do, on what, under which conditions, and the figure or the plain sign that means passed. Never what luck or someone else decides (being hired, winning, being praised, a scale's number on one morning), never "feel confident", never "complete the plan". It records nobody but me. It fits in one free sitting of at most 2 hours, or as long as the real thing itself lasts; a longer piece of work is proven by one part of it, done in full. One proof is over in one sitting, except for how I behave: that is proven by my own count over the last days (on at least 9 of the last 12 evenings I ...).`;
 /** The user's goal keeps its width: a proof is a sample of it, not a smaller goal. */
-const WIDTH_RULE = "result keeps the whole of what I asked for, in my words where they are clear; the proof may test the hardest part of it.";
+const WIDTH_RULE = "result keeps every part of what I asked for, in my words where they are clear: each thing I named, its standard (safe, legal, in front of people), its date and its place. The proof may test the hardest part of it.";
 const KIND_RULE: Record<YearKind, string> = {
   KNOW: "It is proven by solving or explaining new cases without help, in a set time. Not by having read or revised.",
   LANGUAGE: "It is proven by speaking, understanding or writing something new to me, live or recorded, with what may go wrong counted.",
@@ -162,7 +162,9 @@ const KIND_RULE: Record<YearKind, string> = {
   LIFE: "Money, people, habits, work. It is proven by what I did or what is now in place. How I behave is proven by a rate over the moments I counted myself (at least 9 of the last 12 evenings) and by putting a bad one right the same day, never by having no bad one at all, in no month and not at the end. Months differ in what I can newly do at the hard moment (see it coming, stop, say the sentence, mend it, hold it when tired, with both at once), not only in the count.",
 };
 const ACCURATE = `Means: use only what I named, what anyone has at home, or what is free and public. Never build on a subscription, a paid report, a tool, a file, a teacher or a partner I did not say I have.
-Accuracy: write only what every expert would sign. Explain by what I would see, hear, count or feel, never by anatomy, hormones, nerves or the brain. Never write a current tax rate, threshold, price, interest rate, legal limit, medicine dose or medical limit from memory: have me read it at the official source and write it down. Money figures are only mine, never yours.`;
+Accuracy: write only what every expert would sign. Explain by what I would see, hear, count or feel, never by anatomy, hormones, nerves or the brain. Never write a current tax rate, threshold, price, interest rate, legal limit, medicine dose or medical limit from memory: have me read it at the official source and write it down. Nor how many questions, minutes or marks an exam has, nor its pass mark: say "a full official practice paper in its official time". Money figures are only mine, never yours.
+Never say that an office, a law, a school or another person can't, won't or must do something, unless it is always so: the failure you name is mine, in what I do. Nothing that could hurt, trap or strain me, and no gesture, word or joke that the people it is for could take as an insult: where you are not sure, leave it out. Someone I named is there only when I said they are.
+Where a mistake can poison, burn, drown, crush or drop someone (food kept in jars, wiring, gas, chemicals, ropes, heavy weights), never write the method or its figures yourself: have me take them from the authority's or the maker's own instructions, and have someone qualified check it before it counts. A balance, a reading or a fee is read off the statement, the meter or the form, never worked out.`;
 
 // ── The prompts ─────────────────────────────────────────────────────────────
 
@@ -174,7 +176,7 @@ ${data(inputRows(i))}
 status
 - ASK when I have not named the real things this is about, or where I start can't be told from my words: which pieces, which exam, whose behaviour at which moment of the day, what comes in and goes out, the most I can do today in figures. A goal planned on things you made up is worthless, so with no "My answers" yet and no real thing named, ASK. At most 3 questions, each short, each with 2 to 4 options where options make sense. Ask nothing I have answered, nothing about hours or days, nothing you can settle. Once I have answered questions, answer OK unless something vital is still missing.
 - REFUSED when the goal is to hurt myself or someone, or can't be made safe. why: two plain sentences: what is dangerous in it, and who to talk to (a doctor for a medicine or an illness).
-- OK otherwise. A goal too fast, too far or unsafe for me becomes the nearest honest and safe one, and changed says what you changed and why in one sentence. changed is empty when you changed nothing.
+- OK otherwise. A goal too fast, too far or unsafe for me becomes the nearest honest and safe one, and changed says what you changed and why in one sentence. So does a part, a figure, a date or a place of mine that result or proof leaves out or lowers. changed is empty when you changed nothing.
 
 kind: ${YEAR_KINDS.join(", ")}. SKILL is done live with body, voice or hands and is about quality (an instrument, a talk, drawing). KNOW is understanding, solving and judging, an exam, a profession's thinking. BODY is strength, endurance, weight, pain or health. BUILD leaves a thing behind (a book, an app, a business, a garden). LIFE is money, people, habits or a change of work.
 theme: the nearest.
@@ -182,7 +184,7 @@ name: the goal in 1 to 3 words, as on a folder.
 activity: for BODY the movement its sessions are (Run, Swim, Lift); else empty.
 hardPart: what really stops people at my level from reaching this, named the way a coach would: the thing they avoid, misjudge or never practise. Not "time" and not "motivation".
 result: what will be true of me on 31 December, at most 25 words. ${WIDTH_RULE}
-proof: how I show it, at most 45 words. ${PROOF_RULE}
+proof: how I show it, at most 45 words. ${PROOF_RULE} It is done in the last days of December and names no date. When my own day comes earlier in the year (an exam, a wedding, a trip), that day and what it asks go into limits, for the months to be built towards; the proof is then the same thing done once more at the year's end, or what should have come of it by then.
 startFigure, yearFigure, unit: the proof's one figure, now and then, when it has one; else null, null and "". startFigure only from what I said. yearFigure is what a person at my level reaches in these hours, not the best case.
 because: why reaching this matters in my life, from my own reason, at most 22 words: what changes for me once it is true, not what is wrong now. When I gave no reason, say what I will be able to do that I can't do now.
 material: the 3 to 6 real things this year is about: the pieces, the chapters, the person, the accounts, the parts of the thing. toChoose is true only when which one it is still has to be picked (which song, which company); a thing I have yet to learn or get is not that.
@@ -208,6 +210,8 @@ const AIM_RULES = `For each:
 - figure: the proof's figure in the year's unit, or null when this proof has none. Figures go from where I am to the year's, by steps my hours can really give.
 - because: at most 22 words: what in the next, bigger proof would fail without this one. Name that failure. Never "builds a foundation", "helps you", "is important". For the last quarter and the last month: what is at stake in the year's proof itself.
 - title: 3 to 7 words, the thing I will be able to do, starting with a verb.
+Every part of the year's result has a month in which it gets done, the dull ones too (the papers, the permission, the money, the habit that keeps it), in an order in which each has what it needs. When a day of my own stands in Limits (an exam, a trip, a wedding), the month it falls in has that very thing as its proof, the months before it lead up to it and none is left to get ready after it; the months that follow are about what comes of it. Weeks I said I can't use ask for less.
+The first month asks for little more than I can do today; no month asks for a jump that only the lucky make.
 Early months go at what stops people like me, not at preparing. Nothing is only research, planning, buying or reading.`;
 
 export function yearPrompt(i: YearInput, f: Frame, periods: readonly PeriodRow[], minutes: number): string {
@@ -287,7 +291,7 @@ export function factsPrompt(name: string, topics: readonly MonthTopic[]): string
 ${topics.flatMap((t) => t.items.map((x) => ({ t: t.name, ...x }))).map((x, i) => `${i + 1}. ${x.t}, ${x.name}: ${x.fact}`).join("\n")}
 >>>
 
-Check every one as an expert would, hardest those with a figure, a position, a direction, an order, an always, or a pair easily swapped. Work each of those out before you judge it, and leave a right one alone.
+Check every one as an expert would, hardest those with a figure, a position, a direction, an order, an always, or a pair easily swapped, and any whose name and fact don't say the same thing. Work each of those out before you judge it, and leave a right one alone.
 wrong: the number of each that is false, out of date, true only in some cases, or a current price, rate, threshold, legal or medical limit; and right: the fact put right in 3 to 15 words, or "" when it can't be stated safely. Empty when all are right.`;
 }
 
@@ -295,7 +299,7 @@ const STEP_RULES: Record<YearKind, string> = {
   KNOW: "Give me the actual question, case or passage to work on in the step, with its figures, or say exactly how I make one; then how I check it. Recall before looking. Explaining it to nobody, out loud, counts; reading again does not.",
   LANGUAGE: "Say the situation, the words or forms to use, how many turns or sentences, and out loud. Give me two or three of the real phrases in the language, correct, with their accents.",
   SKILL: "Work on the exact place that fails, not on the whole from the start: which bars, which move, which sentence. Say the speed or size to begin at, when to go up, when to go back, and how many clean ones in a row.",
-  BODY: "Each day's effort and amount are fixed: fill that session in, from warming up to cooling down, its parts adding up to its amount and never a larger figure. What changes from day to day is what the session trains and how it is cut up: where the effort goes, the rests, the form cue, the strength work after. Strength or mobility work beside it is given in sets and repetitions.",
+  BODY: "Each day's effort and amount are fixed: fill that session in, from warming up to cooling down, its parts adding up to its amount and never a larger figure. What changes from day to day is what the session trains and how it is cut up: where the effort goes, the rests, the form cue, the strength work after. Strength or mobility work beside it is given in sets and repetitions. With weights: lighter sets lead up to the working ones; the working weight is one I could lift two or three times more than you ask, lighter still where something aches; and where a weight could come down on me, catches stand just under its lowest point or a helper I said is there that day.",
   BUILD: "Each step leaves something that was not there: a page, a part, a working screen, a cut piece. Say how big, and the test it must pass before I go on.",
   LIFE: "An act in my real life with a real person, account or moment, small enough for today: the exact words to say, the exact line to write, the exact place to put it. When it is how I behave, work on all sides of the hard moment in turn: what I change before it comes, what I say in it word for word, what I do in its first ten seconds, how I mend it after; most of them are not gestures or breathing.",
 };
@@ -307,6 +311,8 @@ export interface StepsAsk {
   slots: readonly StepSlot[];
   /** The last of these steps is the day before the proof. */
   rehearse: boolean;
+  /** Written already and not done yet: these come after them. */
+  standing?: readonly Pick<StepDraft, "title" | "do">[];
 }
 const EFFORT_MEANS: Record<Effort, string> = { EASY: "EASY (I can talk in whole sentences, or stop well before I have to)", HARD: "HARD (a part of it faster, heavier or harder, where I can say a few words at most; the rest easy)", LONG: "LONG (the longest of the week, at talking pace)" };
 const slotRow = (kind: YearKind, s: StepSlot, i: number): string =>
@@ -315,7 +321,7 @@ export function stepsPrompt(c: YearContext, a: StepsAsk): string {
   const last = c.steps[c.steps.length - 1];
   return `Write my next ${a.slots.length} daily ${a.slots.length === 1 ? "step" : "steps"}.
 
-${data([...inputRows(c.input), ...frameRows(c.frame), ...pastRows(c), ["This month", a.month.result], ["What would make me fail", a.month.bottleneck], ["How good teachers train it", a.month.method], ["After each step I answer", a.month.measure]])}
+${data([...inputRows(c.input), ...frameRows(c.frame), ...pastRows(c), ["This month", a.month.result], ["What would make me fail", a.month.bottleneck], ["How good teachers train it", a.month.method], ["After each step I answer", a.month.measure], ["Written already, done before these", (a.standing ?? []).map((s) => `${s.title}: ${s.do}`).join("\n")]])}
 The proof these lead to, in ${a.daysToProof} steps: <<<${a.aim}>>>
 The days, one step each:
 ${a.slots.map((s, i) => slotRow(c.frame.kind, s, i)).join("\n")}
@@ -334,15 +340,17 @@ A step is worthless, and you leave it out, when:
 - it is about the goal instead of being it: research, make a list, watch, read up, write down why, set up, track, plan, reflect;
 - I could pass the proof just as well without it;
 - it would fit anyone with this goal: nothing in it comes from my things, my figures, my last steps;
-- my last steps show I can do it already, and it isn't part of something bigger now.
-${last ? "Go on from my last steps. Too hard, or a low figure: go at the place that broke, in another way, smaller. Too easy: change one thing that makes it harder and nearer to the proof. What I recorded decides the figures you write.\n" : "These are my first steps: the first shows exactly where I break, on the real thing, and leaves a figure to beat.\n"}Each step asks for more than the one before it, by one change: less help, more of it joined, a new case, worse conditions, no warming up, faster, longer. No two are the same work, and no more than two change only speed or length.
+- my last steps, my work or my daily life show I can do it already, and it isn't part of something bigger now;
+- another step here trains the same thing, and only the clock, the count or the tool is different;
+- it trains something good that this proof doesn't ask for.
+${last ? "Go on from my last steps. Too hard, or a low figure: go at the place that broke, in another way, smaller. Too easy: change one thing that makes it harder and nearer to the proof. What I recorded decides the figures you write.\n" : a.standing?.length ? "Go on from those written already, and repeat none of them.\n" : "These are my first steps: the first shows exactly where I break, on the real thing, and leaves a figure to beat.\n"}Each step asks for more than the one before it, by one change: less help, more of it joined, a new case, worse conditions, no warming up, faster, longer. No two are the same work, and no more than two change only speed or length.
 ${a.rehearse ? "The last one is the day before the proof: a light run through the proof's own conditions, not a new thing.\n" : ""}${ACCURATE}`;
 }
 
 export function checkPrompt(c: YearContext, a: StepsAsk, steps: readonly StepDraft[]): string {
   return `You are a second coach, paid to find the steps that waste this person's time. Judge each step below.
 
-${data([["Goal", c.frame.result], ["Where I am now", c.input.level], ...pastRows(c), ["What would make me fail", a.month.bottleneck]])}
+${data([...inputRows(c.input), ["Goal", c.frame.result], ["Limits", c.frame.limits.join(" / ")], ...pastRows(c), ["What would make me fail", a.month.bottleneck]])}
 The proof: <<<${a.aim}>>>
 The steps:
 <<<
@@ -351,9 +359,9 @@ ${steps.map((s, i) => `${i + 1}. ${s.title}: ${s.do} Right when: ${s.rightWhen} 
 
 For each, in order:
 - proofWords: the words of the proof this step makes likelier to come true, copied from it; "" when none.
-- canStill: true when I would pass the proof just as well if this step, and every one like it, were left out. Reading about it, listing, planning and setting up are true.
+- canStill: true when I would pass the proof just as well if this step, and every one like it, were left out. Reading about it, listing, planning and setting up are true; so is good work on something the proof doesn't ask for, and a step that repeats another one here with only the clock, the count or the tool changed.
 - already: ${c.frame.kind === "BODY" || c.frame.kind === "LIFE" ? "always 0 here: repeating is the training." : "the number of one of my last steps that shows I can already do this, else 0. Doing it faster, longer, with less help or joined to more is not already."}
-- falseClaim: a statement in it that is not true, or a danger to me, in your words; "" when there is none. Be strict about figures, rules and anything about the body.
+- falseClaim: a statement in it that is not true, or a danger to me, in your words; "" when there is none. Be strict about figures, rules and anything about the body: a weight near my most, or one that could trap me with no catch and no helper I said is there; a person who isn't there that day; a gesture or words that insult where they are used; an office or a law said to refuse what it doesn't; a method for food, wiring, gas, chemicals, ropes or heavy weights that leaves out what keeps it safe; a sum that a statement or a meter would show to be wrong; a tip that says only, never or always where that isn't so.
 - falseIn: TIP when only the tip is false, STEP when anything else is, NONE.`;
 }
 
@@ -466,6 +474,7 @@ const whole = (v: unknown, max: number, what: string, bad: string[]): string => 
   else if (t.length > max) bad.push(`${what} is too long (${t.length} characters, at most ${max})`);
   return t;
 };
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const LINK = /https?:|www\.|\.com\b|\byoutube\b|\bduolingo\b|\bkhan academy\b|\bcoursera\b|\banki\b/i;
 /** A figure of money or a percentage in a goal about life that the person never gave. */
 const MONEY = /[$€£]\s?\d[\d,.]*|\d[\d,.]*\s?(?:%|percent\b|dollars?\b)/gi;
@@ -508,17 +517,25 @@ export function readFrame(raw: unknown, answered: boolean, last = false): Read<F
     unit: yearFigure === null ? "" : unit,
     startFigure: yearFigure === null ? null : num(r.startFigure),
     yearFigure,
-    hardPart: whole(r.hardPart, 360, "hardPart", bad),
+    hardPart: capital(whole(r.hardPart, 360, "hardPart", bad)),
     changed: txt(r.changed, 300),
     material: arr(r.material).map((m) => ({ name: txt(rec(m).name, 80), known: rec(m).toChoose !== true })).filter((m) => m.name).slice(0, 6),
-    watch: strs(r.watch, 4, 160),
+    watch: strs(r.watch, 4, 160).map(capital),
     limits: strs(r.limits, 6, 160),
   };
   if (bad.length) return no(bad.join("; "));
   if (frame.material.length === 0) return no("material is empty");
+  // The last month's test is the year's: one dated before it can't be done then. Said twice, the words are taken as they are.
+  const early = last ? null : frame.proof.match(EARLIER)?.[0];
+  if (early) return no(`the proof names "${early}", but it is done in the last days of December: put that day and what it asks into limits, and let the proof name no date`);
   return { ok: true, notes: [], value: { status: "OK", frame } };
 }
 
+/** "18 September", "in June": a day before the year's last month. */
+const EARLIER = (() => {
+  const m = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?)";
+  return new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${m}|${m}\\s+\\d{1,2}|(?:in|on|by|this|every|early|mid|late)[\\s-]+${m})\\b`, "i");
+})();
 /** Empty phrases a why is refused for: they'd fit any step of any goal. */
 const HOLLOW = /\b(?:foundation|building block|sets? you up|is (?:key|crucial|essential|important|vital)|helps? you (?:to )?(?:build|grow|improve|develop|stay)|boosts? (?:your )?(?:confidence|motivation))\b/i;
 function readAim(v: unknown, what: string, bad: string[]): AimDraft {
@@ -530,6 +547,7 @@ function readAim(v: unknown, what: string, bad: string[]): AimDraft {
     because: whole(r.because, WHY_MAX, `${what} because`, bad),
     figure: num(r.figure),
   };
+  if (a.result && sameWork(a.result, a.proof)) bad.push(`${what} result is its proof again: say what I can then do, not how I show it`);
   if (HOLLOW.test(a.because)) bad.push(`${what} because is hollow ("${a.because.slice(0, 60)}"): name what fails`);
   return a;
 }
@@ -566,6 +584,7 @@ export function readYear(raw: unknown, f: Frame, periods: readonly PeriodRow[], 
   return bad.length ? { ok: false, error: bad.slice(0, 8).join("; ") } : { ok: true, value: { quarters: q, months: m }, notes };
 }
 
+const ABSOLUTE = /\b(?:only|never|always|nobody|everyone|don.?t need|no need)\b/i;
 function readStepText(v: unknown, what: string, bad: string[]): StepText {
   const r = rec(v);
   const s: StepText = {
@@ -573,7 +592,8 @@ function readStepText(v: unknown, what: string, bad: string[]): StepText {
     do: whole(r.do, DO_MAX, `${what} do`, bad),
     rightWhen: whole(r.rightWhen, RIGHT_MAX, `${what} rightWhen`, bad),
     because: whole(r.because, WHY_MAX, `${what} because`, bad),
-    tip: txt(r.tip, 220),
+    // Most of what the judges found false was in tips, and there where one claimed there is no other way (2027-01-02).
+    tip: ABSOLUTE.test(txt(r.tip, 220)) ? "" : txt(r.tip, 220),
   };
   if (HOLLOW.test(s.because)) bad.push(`${what} because is hollow ("${s.because.slice(0, 60)}"): name what goes wrong in the proof`);
   if (LINK.test(`${s.do} ${s.tip}`)) bad.push(`${what} names a site or an app`);
@@ -670,6 +690,19 @@ const UNIT_WORDS: Record<LoadUnit, string> = { min: "min(?:ute)?s?", km: "k(?:m|
 export function figuresIn(text: string, unit: LoadUnit): number[] {
   return [...text.matchAll(new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*-?\\s*(?:${UNIT_WORDS[unit]})\\b`, "gi"))].map((m) => Number(m[1].replace(",", ".")));
 }
+/** The goal's figure after the user changed its words by hand: read again from them, or none, never the old one beside a new sentence. */
+export function refigured(f: Frame, was: Pick<Frame, "result" | "proof">): Frame {
+  if (f.yearFigure === null || (f.result === was.result && f.proof === was.proof)) return f;
+  const unit = f.unit.trim().toLowerCase();
+  const load = LOAD_UNITS.find((u) => u === unit);
+  const inWords = (text: string): number[] => (load ? figuresIn(text, load) : [...text.matchAll(new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*-?\\s*${unit.replace(/[^a-z0-9 ]/g, "\\$&")}`, "gi"))].map((m) => Number(m[1].replace(",", "."))));
+  const of = (x: Pick<Frame, "result" | "proof">): number[] => [...inWords(x.proof), ...inWords(x.result)];
+  const [now, before] = [of(f), of(was)];
+  // The figure still stands in the words, or never stood in them and no other was changed: it is the goal's.
+  if (now.includes(f.yearFigure) || (!before.includes(f.yearFigure) && now.join() === before.join())) return f;
+  const figure = now[Math.max(0, before.indexOf(f.yearFigure))] ?? now[0];
+  return figure === undefined ? { ...f, unit: "", startFigure: null, yearFigure: null } : { ...f, yearFigure: figure };
+}
 export const largestIn = (text: string, unit: LoadUnit): number => Math.max(0, ...figuresIn(text, unit));
 
 /** The batch, each step with its slot's part and, for a body, its slot's session. */
@@ -699,7 +732,7 @@ export function readSteps(raw: unknown, c: YearContext, a: StepsAsk): Read<StepD
     const odd = unsourced(`${text.do} ${text.because} ${text.tip}`, kind, own);
     if (odd) bad.push(`${what}: ${odd}`);
     if (!body && kind !== "LIFE") {
-      const twin = [...c.steps.filter((s) => s.state === "DONE"), ...out].find((s) => sameWork(s.do, text.do));
+      const twin = [...c.steps.filter((s) => s.state === "DONE"), ...(a.standing ?? []), ...out].find((s) => sameWork(s.do, text.do));
       if (twin) bad.push(`${what} is the same work as "${twin.title}"`);
     }
     const unset = open.find((m) => normText(text.do).includes(normText(m)) && normText(m).length > 3);
@@ -747,5 +780,5 @@ function atMost(v: (StepVerdict & { harm: boolean })[]): StepVerdict[] {
   return v.map(({ redo, dropTip, harm }) => ({ redo: redo === null || harm || left-- > 0 ? redo : null, dropTip }));
 }
 /** What STEPS is told when some of its steps came back. */
-export const redoNote = (v: readonly StepVerdict[]): string => v.flatMap((x, i) => (x.redo ? [`step ${i + 1}: ${x.redo}`] : [])).join("; ");
+export const sentBack = (rows: readonly string[]): string => `\n\nThese were written before and sent back; write nothing like them: ${rows.join("; ")}.`;
 export { BATCH_MOST };

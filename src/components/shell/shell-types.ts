@@ -64,6 +64,8 @@ export interface ShellData {
   work?: ShellWorkTabs | null;
   /** Credits are live today (credits.ts creditsOn), so Mall is one of the profile's rows (nav.ts profileSubs). Set by ShellDataSlot. */
   mall?: boolean;
+  /** A goal of the year stands: the older Roadmap is no tab then. */
+  year?: boolean;
 }
 
 /** The Tasks strip's work tabs (ShellData.work): work-boards.ts canAddWorkBoard decides `canAdd`. */

@@ -5,10 +5,11 @@
  * them calls Gemini: that is POST /api/year/run and the nightly run. Each refreshes the open page with its answer.
  */
 import { refresh } from "next/cache";
+import { syncGoalDaySafely } from "@/lib/goal-day-server";
 import { pauseRoadmapCore } from "@/lib/roadmap-server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/user";
-import { anotherStep, answerProof, clearHurt, nextStepNow, sayStep, type AnotherWhy, type ProofAnswer, type YearResult } from "@/lib/year-goal-day";
+import { anotherStep, answerProof, clearHurt, nextStepNow, sayStep, yearStands, type AnotherWhy, type ProofAnswer, type YearResult } from "@/lib/year-goal-day";
 import { sendYear } from "@/lib/year-goal-send";
 import { answerYearGoal, bringBack, changeYearGoal, confirmYearGoal, createYearGoal, putAway, setAway, type FrameEdit, type YearChange, type YearForm } from "@/lib/year-goal-server";
 
@@ -37,17 +38,23 @@ export async function answerYear(id: string, answers: string[]): Promise<YearRes
 export async function startYear(id: string, edit: FrameEdit): Promise<YearResult> {
   return on(id, "the start", async (userId, goal) => {
     const r = await confirmYearGoal(userId, goal, edit && typeof edit === "object" ? edit : {});
-    if (!r.ok) return r;
-    try {
-      for (const m of await prisma.roadmap.findMany({ where: { userId, status: "ACTIVE" }, select: { id: true } })) {
-        const paused = await pauseRoadmapCore(userId, m.id, { aftercare: "ARCHIVE", reason: "Your year's goals have the day now." }, new Date());
-        if (!paused.ok) console.warn(`year goals: a roadmap was not paused: ${paused.error}`);
-      }
-    } catch (err) {
-      console.error("year goals: the roadmap was not paused.", err);
-    }
+    if (r.ok) await yearHasTheDay(userId);
     return r;
   });
+}
+/** One goal system has the day: the older main goal and the roadmap leave it, kept as they are. */
+async function yearHasTheDay(userId: string): Promise<void> {
+  if (!(await yearStands(userId))) return;
+  try {
+    await prisma.goalPlan.updateMany({ where: { userId, mainAt: { not: null } }, data: { mainAt: null } });
+    await syncGoalDaySafely(userId, { restore: false });
+    for (const m of await prisma.roadmap.findMany({ where: { userId, status: "ACTIVE" }, select: { id: true } })) {
+      const paused = await pauseRoadmapCore(userId, m.id, { aftercare: "ARCHIVE", reason: "Your year's goals have the day now." }, new Date());
+      if (!paused.ok) console.warn(`year goals: a roadmap was not paused: ${paused.error}`);
+    }
+  } catch (err) {
+    console.error("year goals: what had the day before was not taken off it.", err);
+  }
 }
 export async function changeYear(id: string, change: YearChange): Promise<YearResult> {
   return on(id, "a change", (userId, goal) => changeYearGoal(userId, goal, change && typeof change === "object" ? change : {}));
@@ -60,7 +67,11 @@ export async function putYearAway(id: string): Promise<YearResult> {
   return on(id, "putting a goal away", (userId, goal) => putAway(userId, goal));
 }
 export async function bringYearBack(id: string): Promise<YearResult> {
-  return on(id, "bringing a goal back", (userId, goal) => bringBack(userId, goal));
+  return on(id, "bringing a goal back", async (userId, goal) => {
+    const r = await bringBack(userId, goal);
+    if (r.ok) await yearHasTheDay(userId);
+    return r;
+  });
 }
 /** How the month's proof went. */
 export async function proofYear(id: string, no: number, answer: { passed: boolean; figure?: string }): Promise<YearResult<ProofAnswer>> {

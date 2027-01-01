@@ -88,8 +88,11 @@ export async function currentLogin(cookie: (name: string) => string | undefined,
   return token && (await stands({ epoch: token.epoch })) ? { epoch: token.epoch } : null;
 }
 
-/** A new password: every other browser is signed out, and this one gets a new cookie. The phone app's key stays. */
-export async function changePassword(current: unknown, password: unknown, again: unknown, ip: string | null, now = new Date()): Promise<SignIn> {
+/** The same for one request that only needs yes or no; yes where there is no login. */
+export const stillSignedIn = async (cookie: (name: string) => string | undefined, https: boolean): Promise<boolean> => !loginEnforced(process.env) || (await currentLogin(cookie, https)) !== null;
+
+/** A new password: every other browser is signed out, and this one gets a new cookie. The phone app's key stays. `device`: this browser's push address, the only one that still gets messages. */
+export async function changePassword(current: unknown, password: unknown, again: unknown, ip: string | null, now = new Date(), device: string | null = null): Promise<SignIn> {
   const problem = passwordProblem(password, again);
   if (problem) return { ok: false, error: problem, status: 400 };
   const key = keyOf();
@@ -99,11 +102,13 @@ export async function changePassword(current: unknown, password: unknown, again:
   if (res.error) return { ok: false, error: res.status === 401 ? "The current password isn't right." : res.error, status: res.status };
   const epoch = newEpoch();
   const done = await prisma.siteLogin.updateMany({ where: { userId, passwordHash: res.row.passwordHash }, data: { passwordHash: await hashPassword(password as string), epoch } });
+  if (done.count === 1) await prisma.pushSubscription.deleteMany({ where: { userId, ...(device ? { endpoint: { not: device } } : {}) } });
   return done.count === 1 ? { ok: true, token: makeToken(key, epoch, now.getTime()) } : { ok: false, error: "The password was just changed somewhere else.", status: 409 };
 }
 
-/** Every browser and the phone app, this one too. */
+/** Every browser and the phone app, this one too. A device that is out gets no messages either: one in use asks for them again. */
 export async function signOutEverywhere(): Promise<void> {
+  await prisma.pushSubscription.deleteMany({ where: { userId: getCurrentUserId() } });
   await prisma.siteLogin.updateMany({ where: { userId: getCurrentUserId() }, data: { epoch: newEpoch(), phoneEpoch: null, phoneAt: null } });
 }
 

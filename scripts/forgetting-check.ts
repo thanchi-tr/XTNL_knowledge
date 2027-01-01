@@ -739,6 +739,7 @@ async function live(): Promise<void> {
     // A Field owes only once it has 10 cards, and a goal's never does: a first card, or a finished goal, opens no debt.
     fields = [{ ...old, added: 0, held: 9 }, { ...old, id: "ten", name: "Ten", added: 0, held: 10 }, { ...old, id: "g", name: "The goal's", added: 0, held: 40 }];
     let goalSet = after(lastWeek, -31);
+    mem.yearGoal = { findMany: async () => [] };
     mem.goalPlan = { findMany: async () => [{ fieldId: "g", createdAt: goalSet }] };
     const bell = async () => {
       invalidateAll();
@@ -766,6 +767,7 @@ async function live(): Promise<void> {
     check("quota: when the goals can't be read, the bell counts as it did before goals", unread === "g", unread);
     invalidateAll();
     delete mem.goalPlan;
+    delete mem.yearGoal;
     delete mem.domain;
     delete mem.field;
     // A gap costs a Field nothing: DOUBT is off, and one stored before is not read. SHAKEN, a Boss lost, stands.

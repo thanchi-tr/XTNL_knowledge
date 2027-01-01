@@ -13,6 +13,7 @@ import { SettingsView, type SettingsData } from "@/components/settings/SettingsV
 import { listArchivedWorkBoards, listOpenWorkBoards } from "@/lib/work-boards-server";
 import { momentumLive, nudgeOn } from "@/lib/momentum";
 import { prismaMomentumStore } from "@/lib/momentum-server";
+import { dispatchPossible } from "@/lib/reminders-server";
 import { vapidFor } from "@/lib/push-server";
 import { loadLoginFacts } from "@/lib/login-server";
 import type { WorkTabsData } from "@/components/settings/WorkTabsSection";
@@ -94,6 +95,7 @@ export default async function SettingsPage() {
     // Without the server's push keys no switch here could work: Notifications says so in one line.
     pushReady: vapid !== null,
     pushKey: vapid?.publicKey ?? null,
+    reminders: dispatchPossible(),
     ...(momentumOn ? { momentum: { nudge: nudgeOn(prefs?.nudge ?? null) } } : {}),
   };
 

@@ -30,7 +30,7 @@ export interface DroppedTask {
 }
 
 /** A goal's own task, or a roadmap's: its goal puts it on the list and takes it off, so it is never sorted or brought back by hand. */
-export const hasOwner = (captureKey: string | null | undefined): boolean => /^(?:gl|rm):/.test(captureKey ?? "");
+export const hasOwner = (captureKey: string | null | undefined): boolean => /^(?:gl|rm|yg):/.test(captureKey ?? "");
 
 /** At most this many things in one go: far over a day's list, and still one short request. */
 export const SORT_MAX = 100;

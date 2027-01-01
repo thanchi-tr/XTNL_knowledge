@@ -38,6 +38,8 @@ export interface YearToday {
   last: string | null;
   measure: string;
   body: boolean;
+  /** Its sending is turned off, under Change. */
+  muted: boolean;
 }
 export interface Ask { goalId: string; n: number; title: string; measure: string; body: boolean }
 export interface AimView { title: string; result: string; proof: string; because: string }
@@ -175,7 +177,7 @@ export function todayOf(l: Line, today: DayKey): YearToday | null {
   const frame = frameOf(goal);
   if (!frame || !want || want.day > today) return null;
   const month = want.kind === "proof" ? want.month : (months.find((m) => m.no === want.step.monthNo) ?? null);
-  const base = { goalId: goal.id, slot: goal.slot, goal: frame.name, month: month ? (monthAim(month)?.title ?? "") : "", key: want.key, day: want.day, measure: month ? (fullOf(month)?.measure ?? "") : "", body: frame.kind === "BODY" };
+  const base = { goalId: goal.id, slot: goal.slot, goal: frame.name, month: month ? (monthAim(month)?.title ?? "") : "", key: want.key, day: want.day, measure: month ? (fullOf(month)?.measure ?? "") : "", body: frame.kind === "BODY", muted: goal.muted };
   if (want.kind === "proof") {
     const a = monthAim(want.month);
     return a && { ...base, kind: "proof", n: want.month.no, title: "Show what you can do", do: a.proof, rightWhen: "", because: a.because, tip: "", extra: triedOf(want.month).length > 0 ? "Once more: last time it was not yet." : null, last: null };

@@ -824,13 +824,19 @@ export function weekEffortOf(rows: readonly { id: string; source: string; dedupe
   return Math.round(effort);
 }
 
+/** A practice of the main goal: an older goal's always is, and a step of the year's when it is that goal's. */
+const mainWork = (key: string | null | undefined, mainYear: string | null): boolean => goalWorkOf(key)?.practice === true && (yearTaskOf(key) === null || yearTaskOf(key)?.goalId === mainYear);
+/** The year's main goal under way, by id. None when there is none or it can't be read. */
+const mainYearOf = (userId: string, day: DayKey): Promise<string | null> =>
+  prisma.yearGoal.findFirst({ where: { userId, slot: 0, state: "LIVE", fromDay: { lte: day }, toDay: { gte: day } }, select: { id: true } }).then((g) => g?.id ?? null, () => null);
+
 /**
  * The personal Board's rows for `day` as quest candidates, each priced at rawBefore 0
  * (planCompletion with no momentum: priceTask(projected, rawBefore 0).raw). Yesterday's rows
  * are not candidates; a template keeps its first row. A row carrying a work board id is dropped, and
  * so is a side quest's (blueprint P31, D35: it asks nothing of the day, so it is never Today's quest).
  */
-export function questCandidatesOf(rows: readonly BoardRow[], ledger: DayLedger, day: DayKey): QuestCandidate[] {
+export function questCandidatesOf(rows: readonly BoardRow[], ledger: DayLedger, day: DayKey, mainYear: string | null = null): QuestCandidate[] {
   const out: QuestCandidate[] = [];
   const seen = new Set<string>();
   for (const r of rows) {
@@ -860,7 +866,7 @@ export function questCandidatesOf(rows: readonly BoardRow[], ledger: DayLedger, 
       dueDay: t.dueDay,
       recurring: t.recurrence != null,
       raw,
-      ...(goalWorkOf(t.captureKey)?.practice ? { goalPractice: true as const } : {}),
+      ...(mainWork(t.captureKey, mainYear) ? { goalPractice: true as const } : {}),
     });
   }
   return out;
@@ -2922,7 +2928,7 @@ export const prismaMomentumStore: MomentumStore = {
     const catOf = new Map(cats.map((c) => [c.id, c.category]));
     // On the read's own clock: a task deferred until later is off the board, so never a quest (task-decisions.ts).
     const board = buildBoard(data, [], now.getTime());
-    const candidates = questCandidatesOf([...board.must, ...board.todayRows, ...board.anytime], data.ledger.today, day);
+    const candidates = questCandidatesOf([...board.must, ...board.todayRows, ...board.anytime], data.ledger.today, day, await mainYearOf(userId, day));
     return {
       day,
       candidates,
@@ -2949,9 +2955,10 @@ export const prismaMomentumStore: MomentumStore = {
   },
 
   async goalSince(userId, since) {
-    // The year's main goal started since.
+    // A step of the year's main goal was put on the day since.
     const began = await prisma.taskTemplate.findMany({ where: { userId, captureKey: { startsWith: YEAR_TASK_PREFIX }, createdAt: { gte: since }, archivedAt: null, category: { not: "EXERCISE" } }, select: { captureKey: true } });
-    if (began.some((b) => { const y = yearTaskOf(b.captureKey); return y?.kind === "step" && y.n === 1; })) return true;
+    const main = began.length > 0 ? await mainYearOf(userId, todayKey(since)) : null;
+    if (began.some((b) => mainWork(b.captureKey, main))) return true;
     const t = await prisma.taskTemplate.findFirst({
       where: { userId, captureKey: { startsWith: GOAL_TASK_PREFIX, endsWith: ":p" }, archivedAt: null, completedAt: null, category: { not: "EXERCISE" } },
       select: { captureKey: true, createdAt: true },

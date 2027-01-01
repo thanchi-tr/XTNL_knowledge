@@ -387,7 +387,7 @@ check("a goal put away is no longer the main one", /archived \? \{ mainAt: null 
 check("the first goal claims the day only when no unfinished one is the main goal, and a failed read or a race changes nothing", /if \(!goalViewOf\(row, new Map\(\), now\)\.finished\) return false;/.test(server) && /err\.code === "P2002"\)[^\n]*\n\s*return false;/.test(server));
 check("…at confirm, after the save, which stands whatever comes of it; and for a goal of the user's own", /if \(r\.ok\) await claimMainGoal\(userId, id\);\s*return shown\(r\);/.test(goals) && /main: await claimMainGoal\(userId, r\.value\.id, now\)/.test(server));
 check("a practice has a small version and a test has none", /mvv: t\.kind === "p" \? `\$\{MIN_PRACTICE\} minutes of it` : null,/.test(server) && /practiceMinutesOf\(\{ \.\.\.i, estMinutes \}\)/.test(server) && /return practisedIn\(all, task\.estMinutes, today\);/.test(server));
-check("the goals page puts an earned test on Today too", /testOwed\) after\(\(\) => syncGoalDaySafely\(userId, \{ restore: false \}\)\);/.test(read("src/app/library/goals/page.tsx")));
+check("the goals page puts an earned test on Today too", /testOwed\) after\(\(\) => syncGoalDaySafely\(userId, \{ restore: false \}\)\);/.test(read("src/app/library/goals/older/page.tsx")));
 
 // ── the pay itself, on a ledger in memory ──
 class Ledger {

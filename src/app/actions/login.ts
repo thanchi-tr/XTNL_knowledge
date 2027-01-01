@@ -26,9 +26,9 @@ async function signedIn<T>(run: (at: Awaited<ReturnType<typeof here>>) => Promis
   }
 }
 
-export async function setNewPassword(input: { current: string; password: string; again: string }): Promise<LoginActionResult> {
+export async function setNewPassword(input: { current: string; password: string; again: string; device?: string | null }): Promise<LoginActionResult> {
   return signedIn(async ({ jar, https, name, ip }) => {
-    const res = await changePassword(input?.current, input?.password, input?.again, ip);
+    const res = await changePassword(input?.current, input?.password, input?.again, ip, new Date(), typeof input?.device === "string" ? input.device.slice(0, 2048) : null);
     if (!res.ok) return { ok: false, error: res.error };
     jar.set(name, res.token, cookieOptionsOf(https));
     return { ok: true, value: null };

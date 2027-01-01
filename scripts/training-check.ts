@@ -1715,7 +1715,9 @@ function walkRegionOf(src: string): string {
   const reduced = fn
     .replace(/\n {2}\/\*\* A record session's link[^\n]*\n {2}asTick\?: boolean;/, "")
     .replace(/\n {4}\/\/ A record session's tick is a manual tick[^\n]*\n {4}if \(input\.asTick\) \{\n[^\n]*\n[^\n]*\n {4}\}/, "")
-    .replace(/\n {6}input\.asTick\n {8}\? \{ day, today, slot: 0, minutes, now: at, countedBy: workoutId \}\n {8}: (\{ day, today, slot: 0, minutes, now: at, countsForStreak: true, detail: "completed by a walk", workoutId \}),/, "\n      $1,");
+    .replace(/\n {6}input\.asTick\n {8}\? \{ day, today, slot: 0, minutes, now: at, countedBy: workoutId \}\n {8}: (\{ day, today, slot: 0, minutes, now: at, countsForStreak: true, detail: "completed by a walk", workoutId \}),/, "\n      $1,")
+    .replace(/\n {4}if \(yearTaskOf\(row\.captureKey\)\?\.kind === "proof"\)[^\n]*/, "");
+  // A year goal's proof is never done by a session (2027-01-02): that one line is taken out too.
   check("completeLinkedCore with the record branch taken out is HEAD's byte for byte (a walk's 'Counts as' and its top-up unchanged)", fn !== reduced && sha(reduced) === "24e13054fc599686", sha(reduced));
   const soAt = tasks.indexOf("async function settleOnce(");
   const so = soAt < 0 ? "" : tasks.slice(soAt, tasks.indexOf("\n}\n", soAt) + 3);

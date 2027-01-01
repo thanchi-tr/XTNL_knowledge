@@ -190,6 +190,7 @@ async function filingWorld(): Promise<void> {
   let fieldWrite: unknown = null;
   /** The goals' Fields; "down" when they can't be read. */
   let goals: string[] | "down" = [];
+  let yearGoals: string[] | "down" = "down";
   /** When those goals were set: before their Fields, unless said. */
   let goalsAt = new Date(0);
   let lock: Promise<void> = Promise.resolve();
@@ -263,6 +264,8 @@ async function filingWorld(): Promise<void> {
         return db.fields.at(-1);
       },
     }),
+    // The year's goals own a Field as the older ones do; here they are a table that isn't there yet.
+    yearGoal: over("yearGoal", { findMany: async () => { if (yearGoals === "down") throw new Error("the YearGoal table isn't there"); return yearGoals.map((fieldId) => ({ fieldId, createdAt: goalsAt })); } }),
     goalPlan: over("goalPlan", {
       findMany: async () => {
         if (goals === "down") throw new Error("the GoalPlan table can't be read");
@@ -522,6 +525,12 @@ async function filingWorld(): Promise<void> {
       goals = ["f1"];
       const stray = await inRequest(() => saveIdeaCards(boxed("the price of tea")));
       check("the only Field is a goal's: an unrelated card goes to General", stray.status === "done" && stray.place?.fieldName === "General" && names() === "Finance,General", JSON.stringify([stray, names()]));
+      world(0);
+      goals = [];
+      yearGoals = ["f1"];
+      const ofYear = await inRequest(() => saveIdeaCards(boxed("the price of salt")));
+      check("…and the same when it is a goal of the year's", ofYear.status === "done" && ofYear.place?.fieldName === "General" && names() === "Finance,General", JSON.stringify([ofYear, names()]));
+      yearGoals = "down";
       world(0);
       const own = await inRequest(() => saveIdeaCards(boxed("the price of milk")));
       check("the only Field is your own: the card goes there, and no General is made", own.status === "done" && own.place?.fieldName === "Finance" && names() === "Finance", JSON.stringify([own, names()]));

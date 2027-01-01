@@ -443,6 +443,9 @@ const board = (must: BoardRow[], todayRows: BoardRow[]) => ({ today, must, today
 const base = { askMood: true, askWeigh: true, cards: 3, work: [], picked: [], nowMs: Date.parse("2026-12-29T01:00:00Z") };
 const items = itemsOf({ ...base, board: board([row({ id: "must", must: true })], [row({ id: "plan" }), row({ id: "late", late: true }), row({ id: "habit", habit: true })]) });
 same("the order: check-in, weigh-in, cards, late, must, planned, habits", items.map((i) => i.id), ["mood", "weigh", "cards", "t:late", "t:must", "t:plan", "t:habit"]);
+// The year's goals: the board's own order is its business, and the main one is asked first whichever way round it lists them.
+const yearRows = ["side", "main"].map((id) => { const r = row({ id }); return { ...r, template: { ...r.template, captureKey: `yg:${id}:3:0` } } as BoardRow; });
+same("the main goal's step is asked before a side goal's, in either order of the board", [yearRows, [...yearRows].reverse()].map((rows) => itemsOf({ ...base, askMood: false, askWeigh: false, cards: 0, board: board([], rows), first: ["yg:main:3:0", "yg:side:3:0"] }).map((x) => x.id)), [["t:main", "t:side"], ["t:main", "t:side"]]);
 same("late says by how much", items.find((i) => i.id === "t:late")?.note.split(", ").at(-1), "2 days late");
 const job = (id: string, dueAt: string, allDay = false) => ({ id, title: id, dueAt, allDay, boardName: "Acme", customer: null }) as never;
 same(
@@ -1659,12 +1662,12 @@ async function screenChecks() {
 
     // The year's steps on the screen: the main goal first whatever the board's order, its why above what to do, what was
     // said of it sent with its number, and a proof answered, never ticked.
-    const stepOf = (slot: number, more: object = {}) => ({ goalId: `y${slot}`, slot, goal: slot ? "Guitar" : "Calm father", month: "Quiet evenings", key: `yg:y${slot}:3:0`, day: board.today, kind: "step", n: 3, title: `Step of ${slot}`, do: "Crouch to eye level.", rightWhen: "No shout.", because: "You shout before you notice.", tip: "", extra: null, last: null, measure: "Evenings without a shout", body: false, ...more });
+    const stepOf = (slot: number, more: object = {}) => ({ goalId: `y${slot}`, slot, goal: slot ? "Guitar" : "Calm father", month: "Quiet evenings", key: `yg:y${slot}:3:0`, day: board.today, kind: "step", n: 3, title: slot ? "A side step" : "The main step", do: "Crouch to eye level.", rightWhen: "No shout.", because: "You shout before you notice.", tip: "", extra: null, last: null, measure: "Evenings without a shout", body: false, ...more });
     const rowFor = (y: { key: string; title: string }) => ({ ...plain, id: `t-${y.key}`, title: y.title, note: null, captureKey: y.key, kind: "TODO", recurrence: null, mvv: "5 min", dueDay: board.today, planDay: null, dueKind: "PLANNED", startDay: board.today, archivedAt: null, completedAt: null });
     const yearData = (...ys: ReturnType<typeof stepOf>[]) => dataOf({ templates: [...ys].reverse().map(rowFor), more: { mainGoal: null, cards: cards0, mood: { ask: false, done: true, goal: null }, year: { ...NO_YEAR, stands: true, main: "You are calm.", today: ys, open: { slot: 2, year: 2027 } } } });
     const both = html(yearData(stepOf(0), stepOf(1)));
-    check("the main goal's step comes before a side goal's that is first on the board", both.includes("<h1>Step of 0</h1>") || /<h1[^>]*>Step of 0</.test(both));
-    check("its why is above what to do, then when it is right", inOrder(both, "Your main goal", "You shout before you notice.", "Crouch to eye level.", "No shout."));
+    check("the main goal's step comes before a side goal's that is first on the board", /<h1[^>]*>The main step</.test(both));
+    check("its why is above what to do, then when it is right", inOrder(both, "Your main goal", "You shout before you notice.", "Crouch to eye level.", "no shout."));
     const sentY: unknown[][] = [];
     for (const k of ["sayYear", "anotherYear", "proofYear"]) replies[k] = (...v: unknown[]) => (sentY.push([k, ...v]), { ok: true, value: { passed: v[2] && (v[2] as { passed?: boolean }).passed, pay: null, xp: 0 } });
     const y1 = open(yearData(stepOf(0)));

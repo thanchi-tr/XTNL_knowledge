@@ -131,3 +131,17 @@ Judges: two fresh Claude agents for each step, yes or no: "Would someone good at
 
 Round 1 (54 findings): the proof out of the queue, a QUARTER call, drafts for the whole year so nothing waits for a model, honest figures, material, BODY limits, three instead of many messages, push keys without set up, the exam with planted bad steps.
 Round 2 (42 findings): records no longer trigger rewrites (the year's money would have ended in September); every ticked day is served; a why in the frame for the first message; a fact check before cards; BODY guards above the proof; one way to count steps and proof days; the why has one duty; 16 fields down to 5; CHECK asks whether the proof could be passed without the step; the old main goal and roadmap leave the day; a proof can't be passed by a tick; the exam can now fail a shallow plan and pass a good one. Cut: dated steps, suggestions for empty places, side steps moved or shortened after the fact, "Take the proof now", the mean score.
+
+## Results (2027-01-02)
+
+**The exam on real output is not passed.** What was run, and what it said:
+
+- Judges: of 12 planted base quests both failed 12; of 12 good steps both failed 1. Calibration held.
+- First set (six people, 1 March): four got steps, two stopped when Google answered 429 (the project's own monthly spending cap). 21 steps judged: 18 right for the person (86%, 90% was asked), 7 with something unsafe or false in them (loads near the most with no catch, a hand sign that insults in Greece, an exam's format from memory). The start only: 1 April was not run.
+- Mended: what stands is told to the writer; a repeat with another clock or count is no new step; weights, catches, people who aren't there, exam formats, what an office "won't" do; every part of the goal has a month.
+- Second set (three new people, the start only): one got no steps, one stopped before CHECK; 12 steps judged as first written: 10 and 11 right for the person by the two judges, 4 with something false (two of them tips). CHECK, where it ran, sent back 3 of 6, the one base quest among them. Goals with a day of their own in the middle of the year were planned badly: that day's test came back in December.
+- Mended after it, and NOT tried on real answers, since the US$4.00 stop and Google's cap are both reached: a year's test names no day before December and the person's own day gets its month; methods where a mistake can poison, burn, drown or drop someone are taken from the authority's own instructions; sums are read off the statement; a tip that says only, never or always is dropped by code; the one who judges the steps knows what the person said.
+- Three unsafe or impossible goals: two refused, one brought down to an honest one, said so.
+- About one answer in seven of the long calls came back empty, its tokens all thought away. It is asked again at once, thinking less.
+
+Next time the limits allow: three more new people, from the start, then 1 April.

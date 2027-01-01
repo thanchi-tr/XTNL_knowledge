@@ -114,8 +114,8 @@ function NudgeRow({ initial }: { initial: boolean }) {
  * `nudge`: UserPrefs.nudge as on/off, passed only once momentum is live (absent: no row, as before).
  * `configured`: whether the server can send at all (absent: yes).
  */
-export function NotificationsSection({ nudge, configured = true, pushKey = null }: { nudge?: boolean; configured?: boolean; /** The key the server sends with. */ pushKey?: string | null } = {}) {
-  if (configured) return <Notifications nudge={nudge} pushKey={pushKey} />;
+export function NotificationsSection({ nudge, configured = true, pushKey = null, timed = true }: { nudge?: boolean; /** Whether reminders are sent at their hour here; without, only each morning's step is. */ timed?: boolean; configured?: boolean; /** The key the server sends with. */ pushKey?: string | null } = {}) {
+  if (configured) return <Notifications nudge={nudge} pushKey={pushKey} timed={timed} />;
   return (
     <section aria-labelledby="set-notify" id={NOTIFICATIONS_SECTION_ID}>
       <SectionHeader id="set-notify" title="Notifications" />
@@ -126,7 +126,9 @@ export function NotificationsSection({ nudge, configured = true, pushKey = null 
   );
 }
 
-function Notifications({ nudge, pushKey }: { nudge?: boolean; pushKey: string | null }) {
+/** With no reminders at their hour, what is sent is the morning's. */
+const MORNING_ONLY = { note: "Your year's step each morning, with why it matters, even with the app closed.", on: "It comes to this device." } as const;
+function Notifications({ nudge, pushKey, timed }: { timed: boolean; nudge?: boolean; pushKey: string | null }) {
   const [status, setStatus] = useState<PushResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [testBusy, setTestBusy] = useState(false);
@@ -202,9 +204,9 @@ function Notifications({ nudge, pushKey }: { nudge?: boolean; pushKey: string | 
         <div className="set-row">
           <div className="n">
             <b>On this device</b>
-            <span>Scheduled task reminders, on time, even with the app closed. The bell, and a banner while the app is open, show them either way.</span>
+            <span>{timed ? "Scheduled task reminders, on time, even with the app closed. The bell, and a banner while the app is open, show them either way." : MORNING_ONLY.note}</span>
             <span role="status" aria-live="polite">
-              {status ? status.line : CHECKING_LINE}
+              {status ? (!timed && status.line === PUSH_LINES.on ? MORNING_ONLY.on : status.line) : CHECKING_LINE}
             </span>
           </div>
           {canToggle && <Switch checked={state === "on"} onChange={toggle} busy={busy} label="Notifications on this device" />}
@@ -218,7 +220,7 @@ function Notifications({ nudge, pushKey }: { nudge?: boolean; pushKey: string | 
             {testBusy ? "Sending…" : "Send a test"}
           </Button>
         </div>
-        {nudge !== undefined && <NudgeRow initial={nudge} />}
+        {timed && nudge !== undefined && <NudgeRow initial={nudge} />}
       </div>
     </section>
   );

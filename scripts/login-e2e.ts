@@ -70,7 +70,7 @@ async function main() {
     await chunk([...new Set([...paths, ...publicFiles, "/", "/nothing-here", "/now?x=1", "/workspace", "/chest/nope", "/chest/v1/nope.webp", "/api/mobile/nope"])], async (p) => {
       const r = await ask(p);
       const to = r.headers.get("location") ?? "";
-      const held = r.status === 401 || (r.status === 307 && (/\/login(\?|$)/.test(to) || p === "/")) || (r.status === 308 && RENAMED.has(p)) || (L.OWN_SECRET.includes(p) && [401, 503].includes(r.status));
+      const held = r.status === 401 || (r.status === 307 && (/\/login(\?|$)/.test(to) || p === "/")) || (r.status === 308 && RENAMED.has(p)) || (L.OWN_SECRET.includes(p) && [401, 503].includes(r.status)) || (p.startsWith("/api/cron/goals/") && r.status === 204 && (await r.text()) === "");
       if (!held && !mayRead.has(p)) open.push(`${p} ${r.status} ${to}`);
     });
     check(`signed out, all ${paths.length} addresses and every public file are held or on the short list`, open.length === 0, open);
@@ -178,11 +178,14 @@ async function main() {
 
     // 8. Changing it, and signing out everywhere.
     check("the current password is asked for", !(await S.changePassword("not the one at all", "blue boat by the pier", "blue boat by the pier", "192.0.2.1")).ok);
-    const changed = await S.changePassword(password, "blue boat by the pier", "blue boat by the pier", "192.0.2.1");
+    const device = (n: string) => prisma.pushSubscription.create({ data: { userId: USER, endpoint: `https://fcm.googleapis.com/fcm/send/${USER}-${n}`, p256dh: "x", auth: "x" } });
+    const [here] = [await device("here"), await device("tablet")];
+    const changed = await S.changePassword(password, "blue boat by the pier", "blue boat by the pier", "192.0.2.1", new Date(), here.endpoint);
+    check("…and only this browser still gets messages", JSON.stringify((await prisma.pushSubscription.findMany({ where: { userId: USER } })).map((x) => x.id)) === JSON.stringify([here.id]));
     check("changing it signs the others out and keeps this one", changed.ok && !(await S.stands({ epoch: L.readToken(key, cookie, Date.now())!.epoch })) && (await S.stands({ epoch: L.readToken(key, changed.token, Date.now())!.epoch })) && (await form({ password }, { "x-forwarded-for": "192.0.2.2" })).status === 401);
     await S.signOutEverywhere();
     const left = await prisma.siteLogin.findUniqueOrThrow({ where: { userId: USER } });
-    check("everywhere: this one, and the phone", changed.ok && !(await S.stands({ epoch: L.readToken(key, changed.token, Date.now())!.epoch })) && left.phoneEpoch === null && !(await S.stands({ phone: L.readPhoneKey(key, `Bearer ${k2}`)! })));
+    check("everywhere: this one, and the phone", (await prisma.pushSubscription.count({ where: { userId: USER } })) === 0 && changed.ok && !(await S.stands({ epoch: L.readToken(key, changed.token, Date.now())!.epoch })) && left.phoneEpoch === null && !(await S.stands({ phone: L.readPhoneKey(key, `Bearer ${k2}`)! })));
 
     // 9. With the database out of reach.
     const down = await serve(3218, { DATABASE_URL: NOWHERE, DIRECT_URL: NOWHERE });

@@ -18,7 +18,7 @@ import { prismaPushStore, sendToSubscriptions, type PushSubscriptionRow, type Se
 import { settlementWritesEnabled } from "./settlement";
 import { getCurrentUserId } from "./user";
 import * as Y from "./year-goal";
-import { isMissingYearTable, lockGoal, payWhatIsOwed, syncYearGoal, type Shares } from "./year-goal-day";
+import { isMissingYearTable, lockGoal, payWhatIsOwed, syncYearGoal, yearShares, type Shares } from "./year-goal-day";
 import { awayNow, servedOn, type Line } from "./year-goal-line";
 import { frameOf, monthAim, monthRowOn, quartersOf, stepOf } from "./year-goal-view";
 import { advanceGoal, type YearDeps } from "./year-goal-work";
@@ -37,6 +37,7 @@ const DAY_ENDS_HOUR = 22;
 const TAKEN_MS = 5 * 60_000;
 const hourOf = (now: Date, day: DayKey): number => 4 + (now.getTime() - dayStartOf(day).getTime()) / 3_600_000;
 
+const PROOF_TODAY = "Today: show what you can do";
 export interface Due { level: Level; period: string; title: string; body: string; because: string }
 /** What a goal has to say today. Pure: from the line as it stands. */
 export function dueOf(l: Line, today: DayKey): Due[] {
@@ -50,7 +51,7 @@ export function dueOf(l: Line, today: DayKey): Due[] {
       if (s) out.push({ level: "DAY", period: today, title: s.title, body: [s.do, s.rightWhen && `Right when: ${s.rightWhen}`].filter(Boolean).join("\n"), because: s.because });
     } else {
       const a = monthAim(want.month);
-      if (a) out.push({ level: "DAY", period: today, title: "Today: show what you can do", body: `${a.proof}\nThen open the app and say how it went.`, because: a.because });
+      if (a) out.push({ level: "DAY", period: today, title: PROOF_TODAY, body: `${a.proof}\nThen open the app and say how it went.`, because: a.because });
     }
   }
   const month = monthRowOn(months, today);
@@ -66,9 +67,11 @@ const yearDue = (year: number, f: { name: string; result: string; because: strin
 /** Each level of each period once for a version of the goal: a second run finds them there. */
 export async function writeMorning(userId: string, l: Line, today: DayKey): Promise<void> {
   const due = dueOf(l, today);
-  if (due.length === 0) return;
-  // The day's own may change until it is sent: another step was asked for, or the proof took its place.
+  // The day's own may change until it is sent: another step was asked for, the proof took its place, or it is done already.
   const day = due.find((d) => d.level === "DAY");
+  // What was done today stays in the list of what came; sendGoal doesn't send it.
+  if (!day && !servedOn(l, today)) await prisma.yearNote.deleteMany({ where: { goalId: l.goal.id, level: "DAY", period: today, sentAt: null } });
+  if (due.length === 0) return;
   if (day) await prisma.yearNote.updateMany({ where: { goalId: l.goal.id, level: "DAY", period: today, sentAt: null }, data: { title: day.title, body: day.body, because: day.because } });
   await prisma.yearNote.createMany({ data: due.map((d) => ({ userId, goalId: l.goal.id, rev: l.goal.rev, dueDay: today, ...d })), skipDuplicates: true });
 }
@@ -109,12 +112,17 @@ async function sendGoal(userId: string, goalId: string, device: PushSubscription
     await lockGoal(tx, goalId);
     const goal = await tx.yearGoal.findFirst({ where: { id: goalId, userId, state: "LIVE", muted: false } });
     const frame = goal && frameOf(goal);
-    if (!goal || !frame) return null;
-    const month = monthRowOn(await tx.yearMonth.findMany({ where: { goalId } }), today);
+    if (!goal || !frame || (!only && awayNow(goal, today))) return null;
+    const months = await tx.yearMonth.findMany({ where: { goalId } });
+    const month = monthRowOn(months, today);
+    const steps = await tx.yearStep.findMany({ where: { goalId, OR: [{ doneDay: today }, { state: "OPEN", openDay: today }] } });
+    const served = servedOn({ steps, months }, today);
+    // One device may have had a step that was swapped since, or taken off: another isn't sent it an hour later.
+    const stands = (n: NoteRow): boolean => n.period === today && !served && (n.title === PROOF_TODAY ? months.some((m) => m.openDay === today) : steps.some((s) => s.state === "OPEN" && stepOf(s)?.title === n.title));
     // A period's own, until it has gone to some device; then only what is new today, so a device added later isn't flooded.
     const periods = [String(goal.year), ...(month ? [`M${month.no}`, `Q${month.quarter}`] : [])];
     const all = await tx.yearNote.findMany({ where: { goalId, rev: goal.rev, OR: [{ dueDay: today }, { sentAt: null, level: { not: "DAY" }, period: { in: periods } }] } });
-    const rows = all.filter((n) => !has(n, device.id, now) && (!only || only.includes(n.level as Level)) && (n.level !== "DAY" || n.period === today));
+    const rows = all.filter((n) => !has(n, device.id, now) && (!only || only.includes(n.level as Level)) && (n.level !== "DAY" || stands(n)));
     const note = composeOf(goal, frame.name, (month && monthAim(month)?.title) ?? "", rows);
     if (!note) return null;
     for (const n of rows) await tx.yearNote.update({ where: { id: n.id }, data: { accepted: json({ ...acceptedOf(n), [device.id]: `>${now.toISOString()}` }) } });
@@ -181,12 +189,16 @@ export async function prepareYear(userId: string, opts: { until: Date; now?: Dat
   }
   if (goals.length === 0) return;
   await payWhatIsOwed(userId, now).catch((err) => console.error("year goals: what is owed was not paid.", err));
+  const shares = opts.shares ?? (await yearShares(userId, now));
+  // What nothing waits for comes last: a host may stop a run before it is through.
+  const after: (() => Promise<void>)[] = [];
+  const later = deps.later ?? ((work: () => Promise<void>) => void after.push(work));
   await Promise.all(
     goals.map(async (g) => {
-      const share = opts.shares?.[g.id] ?? 0;
+      const share = shares[g.id] ?? 0;
       try {
         await syncYearGoal(userId, g.id, now, share, { floor: false });
-        await advanceGoal(userId, g.id, { until: opts.until, share }, deps);
+        await advanceGoal(userId, g.id, { until: opts.until, share }, { ...deps, later });
       } catch (err) {
         console.error("year goals: a goal's work was not done.", err);
       }
@@ -198,6 +210,11 @@ export async function prepareYear(userId: string, opts: { until: Date; now?: Dat
       }
     })
   );
+  await allOf(after);
+}
+
+async function allOf(works: readonly (() => Promise<void>)[]): Promise<void> {
+  for (const work of works) await work().catch((err) => console.error("year goals: the work after a save failed (it is saved).", err));
 }
 
 /** As long as a function may run here, less the time to save what was asked last. */
@@ -223,8 +240,10 @@ export async function handleSend(request: Request, deps: CronDeps = {}): Promise
   const hour = hourOf(now, todayKey(now));
   if (hour < SEND_HOURS.from || hour >= SEND_HOURS.to) return nothing();
   const userId = getCurrentUserId();
-  // What is missing is prepared first; what is ready goes at once.
-  await prepareYear(userId, { now, until: new Date(now.getTime() + RUN_MS / 2), shares: await deps.shares?.(userId, now) }, deps);
+  // What is missing is prepared first; what is ready goes at once, before anything that can wait.
+  const after: (() => Promise<void>)[] = [];
+  await prepareYear(userId, { now, until: new Date(now.getTime() + RUN_MS / 2), shares: await deps.shares?.(userId, now) }, { later: (work) => void after.push(work), ...deps });
   await sendMorning(userId, now, deps.push);
+  await allOf(after);
   return nothing();
 }

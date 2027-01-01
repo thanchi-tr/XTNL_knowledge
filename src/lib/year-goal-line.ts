@@ -10,7 +10,7 @@
  */
 import { addDays, type DayKey } from "./life-day";
 import * as Y from "./year-goal";
-import type { StepDraft } from "./year-goal-plan";
+import type { Frame, StepDraft } from "./year-goal-plan";
 import { aimAhead, awayOf, frameOf, fullOf, bodyLoads, monthAim, monthRowOn, pacedOf, SMALL_ENDS, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type StepRow } from "./year-goal-view";
 
 /** A task as the board has it: TAKEN was archived by us (its day was cleared with it), GONE by the user's own hand. */
@@ -19,6 +19,8 @@ export interface Tick {
   state: "OPEN" | "DONE" | "SMALL" | "GONE" | "TAKEN";
   /** DONE and SMALL: the day it counts for. */
   day: DayKey | null;
+  /** OPEN: the day it stands on, which the user may have moved. */
+  at?: DayKey | null;
 }
 export interface LineFacts {
   goal: GoalRow;
@@ -77,6 +79,7 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
   const wait = (s: StepRow): void => void Object.assign(s, { state: "WAITING", openDay: null });
   const drop = (s: StepRow, note: string): void => void Object.assign(s, { state: "DROPPED", openDay: null, note: s.note || note });
 
+  let back: StepRow | null = null;
   /** What was open makes room: one of the plan waits for another day, one of code's own was for its day only. */
   const aside = (s: StepRow, note: string): void => (s.extra ? drop(s, note) : wait(s));
 
@@ -92,8 +95,14 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
           Object.assign(s, { state: "DONE", said: s.said ?? "HARD", openDay: null });
           goal.staleAt = now;
         } else wait(s);
-      } else if (t.state === "GONE") Object.assign(s, { state: "SKIPPED", openDay: null });
+      } else if (t.state === "GONE") Object.assign(s, { state: "SKIPPED", openDay: null, note: s.note || skippedOn(s.openDay && s.openDay < today ? s.openDay : today) });
       else if (t.state === "TAKEN") wait(s);
+    } else if (s.state === "SKIPPED" && t?.state === "OPEN") {
+      // Taken off by hand and brought back by hand: it stands again.
+      const later = steps.find((x) => x.state === "OPEN");
+      if (later) aside(later, "another was brought back");
+      Object.assign(s, { state: "OPEN", openDay: today, note: "" });
+      back = s;
     } else if (t?.state === "OPEN" && s.doneDay !== null && (s.state === "DONE" || s.state === "WAITING")) {
       // Its tick was undone: it is open again, and what was opened after it waits.
       const later = steps.find((x) => x.state === "OPEN");
@@ -131,10 +140,17 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
   // A day to come: an open step keeps standing, on the day it will be asked for, so it is never overdue.
   if (on !== today) {
     // "Do the next one now": the day has been served, and the user asked for more.
-    if (served && !skippedNow && isOpen?.openDay === today) return out({ kind: "step", key: Y.stepKey(goal.id, isOpen.n, isOpen.taskTry), day: today, step: isOpen });
+    // One brought back by hand wasn't asked for that way, and a body gets one session a day.
+    if (served && !skippedNow && isOpen?.openDay === today && !(frame.kind === "BODY" && isOpen === back)) return out({ kind: "step", key: Y.stepKey(goal.id, isOpen.n, isOpen.taskTry), day: today, step: isOpen });
     if (isOpen && !isOpen.extra && on !== null) isOpen.openDay = on;
     if (isOpen && !isOpen.extra && on !== null) return out({ kind: "step", key: Y.stepKey(goal.id, isOpen.n, isOpen.taskTry), day: on, step: isOpen });
     if (isOpen) aside(isOpen, "its day passed");
+    // A proof the user moved to a day the goal doesn't ask for stands there: not in days off, nor while something hurts.
+    const rests = awayNow(goal, today) !== null || (frame.kind === "BODY" && goal.hurtAt !== null);
+    for (const m of months) {
+      const t = !served && !rests && monthAim(m)?.proof && m.state === "OPEN" && m.taskTry > 0 ? tickOf(Y.proofKey(goal.id, m.no, m.taskTry)) : undefined;
+      if (t?.state === "OPEN" && t.at && t.at >= today && !awayNow(goal, t.at)) return out({ kind: "proof", key: t.key, day: t.at, month: m });
+    }
     return out(null);
   }
 
@@ -191,20 +207,22 @@ type Loose = Y.StepText & { part: string } & ({ load: StepDraft["load"] } | { am
 const withLoad = (b: Loose): StepDraft => ({ title: b.title, do: b.do, rightWhen: b.rightWhen, because: b.because, tip: b.tip, part: b.part, load: "load" in b ? b.load : { amount: b.amount, unit: b.unit, effort: b.effort } });
 
 /** Never an empty chosen day: the last one that went well once more, else the month's spare, else the proof as you are. */
-function floorStep(frame: { kind: Y.YearKind; activity: string; name: string }, cur: MonthRow, months: readonly MonthRow[], steps: readonly StepRow[], own: readonly Y.Load[], unit: Y.LoadUnit): { extra: Extra; body: Loose } {
+function floorStep(frame: Pick<Frame, "kind" | "activity" | "name" | "proof">, cur: MonthRow, months: readonly MonthRow[], steps: readonly StepRow[], own: readonly Y.Load[], unit: Y.LoadUnit): { extra: Extra; body: Loose } {
   if (frame.kind === "BODY") return { extra: own.length ? "SPARE" : "FIRST", body: { ...Y.easyStep(frame.activity || frame.name, unit, own.filter((o) => o.unit === unit).at(-1)?.amount ?? null, own.length ? "LIMIT" : "FIRST"), part: "easy" } };
   const good = steps.filter((s) => s.state === "DONE" && s.said === "RIGHT" && s.monthNo === cur.no && !s.extra).at(-1);
   const g = good && stepOf(good);
   if (g) return { extra: "AGAIN", body: { ...g, because: g.because } };
   const spare = fullOf(cur)?.spare;
   if (spare?.do && spare.because && steps.some((s) => s.state === "DONE")) return { extra: "SPARE", body: { ...spare, part: "spare", load: null } };
-  const { aim } = aimAhead(months, cur.no);
+  // Nothing is planned yet: the year's own proof. Once it is, the next one that isn't passed.
+  const planned = months.some((m) => m.no >= cur.no && monthAim(m)?.proof);
+  const aim = planned ? aimAhead(months, cur.no).aim : frame.proof;
   return {
     extra: "FIRST",
     body: {
       part: Y.PART_FIRST,
       load: null,
-      title: "Try this month's proof as you are",
+      title: planned ? "Try this month's proof as you are" : "Try the year's proof as you are",
       do: `${aim} Try it once, as far as it goes today, and write down where it breaks.`.slice(0, Y.DO_MAX),
       rightWhen: "You can name the first place it broke.",
       because: "The steps after this start at the place it breaks, not at the beginning.",

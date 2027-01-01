@@ -53,7 +53,7 @@ import type { NudgeFacts } from "./momentum-server";
 import {
   prismaPushStore,
   sendToSubscriptions,
-  vapidOf,
+  vapidFor,
   type PushEnv,
   type PushPayload,
   type PushSender,
@@ -80,6 +80,8 @@ function sameSecret(got: string, expected: string): boolean {
   return timingSafeEqual(a, b);
 }
 
+/** Whether anything runs the dispatch: its own secret is set for that alone. CRON_SECRET is the other routes' and says nothing of it. */
+export const dispatchPossible = (env: ReminderEnv = process.env): boolean => (env.REMINDER_DISPATCH_SECRET ?? "").trim().length >= MIN_SECRET;
 export function dispatchAuthorized(headers: Headers, env: ReminderEnv): boolean {
   const own = (env.REMINDER_DISPATCH_SECRET ?? "").trim();
   const cron = (env.CRON_SECRET ?? "").trim();
@@ -253,7 +255,8 @@ export interface NudgeDeps {
   store?: NudgeStore;
   push: PushStore;
   sender?: PushSender;
-  env: ReminderEnv;
+  /** Absent: this server's own. Given (a check's): that and nothing else. */
+  env?: ReminderEnv;
   /** The life zone (LIFE_TZ, Australia/Sydney) the window is read in. */
   timeZone?: string;
   /** The launch day (default momentum.ts momentumLaunchDay(): null keeps it inert). */
@@ -353,7 +356,8 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function runReminderDispatch(request: Request, deps: DispatchDeps = {}): Promise<Response> {
   const env: ReminderEnv = deps.env ?? process.env;
   if (!dispatchAuthorized(request.headers, env)) return Response.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
-  if (!vapidOf(env)) return Response.json({ error: "VAPID keys are not set; nothing was claimed" }, { status: 503, headers: NO_STORE });
+  // The same keys as every other sender: the environment's, else the site's own.
+  if (!(await vapidFor(deps.env))) return Response.json({ error: "VAPID keys are not set; nothing was claimed" }, { status: 503, headers: NO_STORE });
 
   const now = deps.now ? deps.now() : new Date();
   const limit = Math.max(1, Math.min(deps.limit ?? REMINDER_BATCH, REMINDER_BATCH));
@@ -399,7 +403,7 @@ export async function runReminderDispatch(request: Request, deps: DispatchDeps =
       report.noDevice++;
       continue;
     }
-    const sent = await sendToSubscriptions(subs, job.payload, { topic: job.topic, store: push, sender: deps.sender, env, now: () => now });
+    const sent = await sendToSubscriptions(subs, job.payload, { topic: job.topic, store: push, sender: deps.sender, env: deps.env, now: () => now });
     report.pushes.sent += sent.sent;
     report.pushes.removed += sent.removed;
     report.pushes.failed += sent.failed;
@@ -412,7 +416,7 @@ export async function runReminderDispatch(request: Request, deps: DispatchDeps =
     store: deps.nudgeStore,
     push,
     sender: deps.sender,
-    env,
+    env: deps.env,
     timeZone: tz,
     ...(deps.momentumLaunchDay !== undefined ? { launchDay: deps.momentumLaunchDay } : {}),
     subsOf,

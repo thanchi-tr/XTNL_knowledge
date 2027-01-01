@@ -1,0 +1,501 @@
+{
+ "id": "a-tax",
+ "tag": "exam-A",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 101109,
+   "usd": 0.004455,
+   "tokensIn": 1105,
+   "tokensOut": 373,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "How many tax years do you need to lodge?",
+      "options": [
+       "Just the most recent year",
+       "2 to 3 years overdue",
+       "4 or more years overdue"
+      ]
+     },
+     {
+      "text": "What type of income did you earn during those years?",
+      "options": [
+       "Regular salary or wages (pay slips / PAYG)",
+       "Sole trader, freelance, or gig work (ABN)",
+       "Investments, trust, or company setup"
+      ]
+     },
+     {
+      "text": "Do you plan to log in and lodge them yourself, or hand the paperwork to an accountant?",
+      "options": [
+       "Lodge myself through myGov and the ATO",
+       "Collect documents and hand them to an accountant"
+      ]
+     }
+    ],
+    "why": "To plan the steps and know what done looks like, I need to know how far back your tax goes and what paperwork must be hunted down.",
+    "kind": "LIFE",
+    "theme": "Money",
+    "name": "Overdue tax lodged",
+    "activity": "",
+    "hardPart": "",
+    "result": "",
+    "proof": "",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "",
+    "changed": "",
+    "material": [],
+    "watch": [],
+    "limits": [
+     "1.5 hours a week on 1 day"
+    ]
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 43724,
+   "usd": 0.0063975,
+   "tokensIn": 1575,
+   "tokensOut": 538,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LIFE",
+    "theme": "Money",
+    "name": "Lodging overdue tax",
+    "activity": "",
+    "hardPart": "facing the drawer, opening the mail without running away, and handing the mess to a tax agent instead of hiding it in shame.",
+    "result": "You have handed your records to a tax agent, lodged three overdue returns, set up an ATO payment plan, and separated your business banking.",
+    "proof": "On 31 December, open your bank app: a separate account holds your business takings, and your ATO portal shows an active, up-to-date payment plan with three lodged returns.",
+    "startFigure": 0,
+    "yearFigure": 3,
+    "unit": "overdue tax returns lodged",
+    "because": "Opening your mailbox stops making your stomach drop, and you protect your family payments without dreading the knock at the door.",
+    "changed": "Shifted the work from doing three years of complex sole trader returns yourself to sorting the papers and using a registered tax agent.",
+    "material": [
+     {
+      "name": "Seven unopened ATO letters in the kitchen drawer",
+      "toChoose": false
+     },
+     {
+      "name": "Bank statements, diary, and receipts for 2023-24, 2024-25, and 2025-26",
+      "toChoose": false
+     },
+     {
+      "name": "A local registered tax agent",
+      "toChoose": true
+     },
+     {
+      "name": "A dedicated business bank account",
+      "toChoose": false
+     },
+     {
+      "name": "ATO payment plan agreement",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Centrelink clearing the review on your Family Tax Benefit without penalty",
+     "The ATO agreeing to remit failure-to-lodge penalties"
+    ],
+    "limits": [
+     "Only 1.5 hours available on Sunday afternoons",
+     "Only $3,400 in savings against an estimated debt of $20,000 or more",
+     "Sole earner caring for two children aged 9 and 12 most of the time"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 86266,
+   "usd": 0.090111,
+   "tokensIn": 2129,
+   "tokensOut": 11589,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You have opened all seven ATO letters, faced your mail, and regained direct access to your tax records through myGov.",
+      "proof": "On Sunday at the kitchen table, open your drawer: zero sealed envelopes remain, seven letters sit logged on paper, and you log in to myGov.",
+      "figure": null,
+      "because": "An accountant cannot advise you or lodge overdue years if you do not know what the tax office has already demanded.",
+      "title": "Face the drawer and open mail"
+     },
+     {
+      "result": "You have engaged a registered tax agent, handed over your 2023-24 paperwork, and lodged your first overdue tax return.",
+      "proof": "On Sunday, open your ATO portal: your 2023-24 return shows as lodged, and your banking app shows grooming income entering a dedicated account.",
+      "figure": 1,
+      "because": "Leaving the earliest return unlodged blocks your tax agent from tackling later years and keeps Centrelink family payments at risk.",
+      "title": "Lodge your first overdue tax return"
+     },
+     {
+      "result": "You have lodged your 2024-25 tax return with the ATO and delivered your final missing year to your tax agent.",
+      "proof": "On Sunday, open your ATO portal: two overdue returns show as lodged, and your agent holds your complete 2025-26 tax folder.",
+      "figure": 2,
+      "because": "The tax office will not grant a payment plan on your debt while two of the three years remain unlodged.",
+      "title": "Lodge your second overdue tax return"
+     },
+     {
+      "result": "You run clean business banking, have three lodged returns, and hold an active ATO payment plan that fits your income.",
+      "proof": "On 31 December, open your bank app: a separate account holds your business takings, and your ATO portal shows an active, up-to-date payment plan with three lodged returns.",
+      "figure": 3,
+      "because": "Without this in place, the old sick dread returns and your grooming business and family payments face immediate enforcement action.",
+      "title": "Secure your business and tax standing"
+     }
+    ],
+    "months": [
+     {
+      "result": "You have opened all seven ATO letters, faced your mail, and regained direct access to your tax records through myGov.",
+      "proof": "On Sunday at the kitchen table, open your drawer: zero sealed envelopes remain, seven letters sit logged on paper, and you log in to myGov.",
+      "figure": null,
+      "because": "An accountant cannot advise you or lodge overdue years if you do not know what the tax office has already demanded.",
+      "title": "Face the drawer and open mail"
+     },
+     {
+      "result": "You have an open dedicated business account and direct all incoming grooming payments away from your everyday grocery account into it.",
+      "proof": "On Sunday, open your bank app: all card reader payouts and client transfers for the past seven days sit in the separate account.",
+      "figure": null,
+      "because": "Mixing living costs with dog grooming takings hides your true income and makes your tax records impossible to sort cleanly.",
+      "title": "Separate your dog grooming business takings"
+     },
+     {
+      "result": "You have assembled your 2023-24 bank lines, cash diary entries, and fuel receipts into a single organized tax folder.",
+      "proof": "On Sunday, set out your 2023-24 folder: all cash entries match the diary, and fuel receipts are taped and totaled beside bank statements.",
+      "figure": null,
+      "because": "Handing an accountant loose shoeboxes will cost hundreds in unnecessary fees and keep you trapped in shame and delay.",
+      "title": "Sort your first year of receipts"
+     },
+     {
+      "result": "You have engaged a registered tax agent, handed over your 2023-24 paperwork, and lodged your first overdue tax return.",
+      "proof": "On Sunday, open your ATO portal: your 2023-24 return shows as lodged, and your banking app shows grooming income entering a dedicated account.",
+      "figure": 1,
+      "because": "Leaving the earliest return unlodged blocks your tax agent from tackling later years and keeps Centrelink family payments at risk.",
+      "title": "Lodge your first overdue tax return"
+     },
+     {
+      "result": "You have matched all 2024-25 bank statements, card reader payouts, and van receipts into an organized second tax folder.",
+      "proof": "On Sunday, set out your 2024-25 folder on the table: receipts are totaled, bank income lines are matched, and a summary sheet is complete.",
+      "figure": null,
+      "because": "Your tax agent cannot prepare your second return without verified income numbers and van fuel receipts for the 2024-25 year.",
+      "title": "Sort your second year of expenses"
+     },
+     {
+      "result": "You have met your tax agent, signed the 2024-25 lodgement declaration, and sorted your third year of receipts into a folder.",
+      "proof": "On Sunday, look at your desk: your 2024-25 lodgement declaration is signed, and your 2025-26 folder sits ready with totaled receipts.",
+      "figure": null,
+      "because": "Delaying your agent appointment leaves the second return unfiled and prevents your agent from calculating your actual total tax debt.",
+      "title": "Deliver second year to tax agent"
+     },
+     {
+      "result": "You have lodged your 2024-25 tax return with the ATO and delivered your final missing year to your tax agent.",
+      "proof": "On Sunday, open your ATO portal: two overdue returns show as lodged, and your agent holds your complete 2025-26 tax folder.",
+      "figure": 2,
+      "because": "The tax office will not grant a payment plan on your debt while two of the three years remain unlodged.",
+      "title": "Lodge your second overdue tax return"
+     },
+     {
+      "result": "You have lodged your 2025-26 tax return through your agent, bringing all three missing tax years to fully lodged status.",
+      "proof": "On Sunday, open your ATO portal: all three tax returns for 2023-24, 2024-25, and 2025-26 display as lodged.",
+      "figure": 3,
+      "because": "You cannot negotiate a formal ATO payment plan until all overdue returns are assessed and your total debt is fixed.",
+      "title": "Lodge your third overdue tax return"
+     },
+     {
+      "result": "You have contacted the ATO, agreed on a realistic monthly installment plan, and scheduled the recurring transfers from your account.",
+      "proof": "On Sunday, open your ATO portal: an approved payment plan shows active, with the first installment date and amount clearly listed.",
+      "figure": 3,
+      "because": "Without a formal payment plan, the tax office can initiate recovery action and garnish your earnings or savings.",
+      "title": "Agree on an ATO payment plan"
+     },
+     {
+      "result": "You run clean business banking, have three lodged returns, and hold an active ATO payment plan that fits your income.",
+      "proof": "On 31 December, open your bank app: a separate account holds your business takings, and your ATO portal shows an active, up-to-date payment plan with three lodged returns.",
+      "figure": 3,
+      "because": "Without this in place, the old sick dread returns and your grooming business and family payments face immediate enforcement action.",
+      "title": "Secure your business and tax standing"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 16458,
+   "usd": null,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "{\"error\":{\"code\":429,\"message\":\"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\"status\":\"RESOURCE",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "sort my tax out",
+  "reason": "I feel sick every time a letter comes from the ATO",
+  "level": "",
+  "limits": "",
+  "hoursPerWeek": 1.5,
+  "daysPerWeek": 1,
+  "answers": [
+   {
+    "q": "How many tax years do you need to lodge?",
+    "a": "Jo is 42, a self-employed mobile dog groomer in Ballarat, Victoria, trading as a sole trader with an ABN since August 2022. Jo has not lodged a tax return for 2023-24, 2024-25 or 2025-26. Earlier years were done. They are not registered for GST; takings were about $52,000, $61,000 and $71,500 in those three years, so they are getting close to the $75,000 mark and do not know it matters. All income comes by bank transfer or card reader into one everyday account that is also used for groceries. About a fifth of it was cash in the first year, written in a diary. Receipts are in two shoeboxes, an email inbox and a phone. The van is used about 85 per cent for work but they never kept a logbook. They have put nothing aside and have $3,400 in savings. They guess the debt is $20,000 or more. There are seven unopened ATO letters in a kitchen drawer, and their myGov is linked to the ATO but they have forgotten which email it uses. They have never had a tax agent; a friend paid $350 a year for one. They get Family Tax Benefit for two children, aged 9 and 12, whom they have alone most of the time, and Centrelink has asked for the income figures for those years. They have one and a half hours on Sunday after the children are at their other parent's place. They are good at their work and bad at paper, and shame is the real block: they would answer truthfully that they have cried over the drawer. By the end of the year they want all three returns lodged, a payment plan they can meet, and a weekly habit so that it never happens again. They paid no super for themselves."
+   },
+   {
+    "q": "What type of income did you earn during those years?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "Do you plan to log in and lodge them yourself, or hand the paperwork to an accountant?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "LIFE",
+  "theme": "Money",
+  "name": "Lodging overdue tax",
+  "activity": "",
+  "result": "You have handed your records to a tax agent, lodged three overdue returns, set up an ATO payment plan, and separated your business banking.",
+  "because": "Opening your mailbox stops making your stomach drop, and you protect your family payments without dreading the knock at the door.",
+  "proof": "On 31 December, open your bank app: a separate account holds your business takings, and your ATO portal shows an active, up-to-date payment plan with three lodged returns.",
+  "unit": "overdue tax returns",
+  "startFigure": 0,
+  "yearFigure": 3,
+  "hardPart": "facing the drawer, opening the mail without running away, and handing the mess to a tax agent instead of hiding it in shame.",
+  "changed": "Shifted the work from doing three years of complex sole trader returns yourself to sorting the papers and using a registered tax agent.",
+  "material": [
+   {
+    "name": "Seven unopened ATO letters in the kitchen drawer",
+    "known": true
+   },
+   {
+    "name": "Bank statements, diary, and receipts for 2023-24, 2024-25, and 2025-26",
+    "known": true
+   },
+   {
+    "name": "A local registered tax agent",
+    "known": false
+   },
+   {
+    "name": "A dedicated business bank account",
+    "known": true
+   },
+   {
+    "name": "ATO payment plan agreement",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Centrelink clearing the review on your Family Tax Benefit without penalty",
+   "The ATO agreeing to remit failure-to-lodge penalties"
+  ],
+  "limits": [
+   "Only 1.5 hours available on Sunday afternoons",
+   "Only $3,400 in savings against an estimated debt of $20,000 or more",
+   "Sole earner caring for two children aged 9 and 12 most of the time"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Face the drawer and open mail",
+    "result": "You have opened all seven ATO letters, faced your mail, and regained direct access to your tax records through myGov.",
+    "proof": "On Sunday at the kitchen table, open your drawer: zero sealed envelopes remain, seven letters sit logged on paper, and you log in to myGov.",
+    "because": "An accountant cannot advise you or lodge overdue years if you do not know what the tax office has already demanded.",
+    "figure": null
+   },
+   {
+    "quarter": 2,
+    "title": "Lodge your first overdue tax return",
+    "result": "You have engaged a registered tax agent, handed over your 2023-24 paperwork, and lodged your first overdue tax return.",
+    "proof": "On Sunday, open your ATO portal: your 2023-24 return shows as lodged, and your banking app shows grooming income entering a dedicated account.",
+    "because": "Leaving the earliest return unlodged blocks your tax agent from tackling later years and keeps Centrelink family payments at risk.",
+    "figure": 1
+   },
+   {
+    "quarter": 3,
+    "title": "Lodge your second overdue tax return",
+    "result": "You have lodged your 2024-25 tax return with the ATO and delivered your final missing year to your tax agent.",
+    "proof": "On Sunday, open your ATO portal: two overdue returns show as lodged, and your agent holds your complete 2025-26 tax folder.",
+    "because": "The tax office will not grant a payment plan on your debt while two of the three years remain unlodged.",
+    "figure": 2
+   },
+   {
+    "quarter": 4,
+    "title": "Secure your business and tax standing",
+    "result": "You run clean business banking, have three lodged returns, and hold an active ATO payment plan that fits your income.",
+    "proof": "On 31 December, open your bank app: a separate account holds your business takings, and your ATO portal shows an active, up-to-date payment plan with three lodged returns.",
+    "because": "Without this in place, the old sick dread returns and your grooming business and family payments face immediate enforcement action.",
+    "figure": 3
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Face the drawer and open mail",
+    "result": "You have opened all seven ATO letters, faced your mail, and regained direct access to your tax records through myGov.",
+    "proof": "On Sunday at the kitchen table, open your drawer: zero sealed envelopes remain, seven letters sit logged on paper, and you log in to myGov.",
+    "because": "An accountant cannot advise you or lodge overdue years if you do not know what the tax office has already demanded.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Separate your dog grooming business takings",
+    "result": "You have an open dedicated business account and direct all incoming grooming payments away from your everyday grocery account into it.",
+    "proof": "On Sunday, open your bank app: all card reader payouts and client transfers for the past seven days sit in the separate account.",
+    "because": "Mixing living costs with dog grooming takings hides your true income and makes your tax records impossible to sort cleanly.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Sort your first year of receipts",
+    "result": "You have assembled your 2023-24 bank lines, cash diary entries, and fuel receipts into a single organized tax folder.",
+    "proof": "On Sunday, set out your 2023-24 folder: all cash entries match the diary, and fuel receipts are taped and totaled beside bank statements.",
+    "because": "Handing an accountant loose shoeboxes will cost hundreds in unnecessary fees and keep you trapped in shame and delay.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Lodge your first overdue tax return",
+    "result": "You have engaged a registered tax agent, handed over your 2023-24 paperwork, and lodged your first overdue tax return.",
+    "proof": "On Sunday, open your ATO portal: your 2023-24 return shows as lodged, and your banking app shows grooming income entering a dedicated account.",
+    "because": "Leaving the earliest return unlodged blocks your tax agent from tackling later years and keeps Centrelink family payments at risk.",
+    "figure": 1
+   },
+   {
+    "no": 7,
+    "title": "Sort your second year of expenses",
+    "result": "You have matched all 2024-25 bank statements, card reader payouts, and van receipts into an organized second tax folder.",
+    "proof": "On Sunday, set out your 2024-25 folder on the table: receipts are totaled, bank income lines are matched, and a summary sheet is complete.",
+    "because": "Your tax agent cannot prepare your second return without verified income numbers and van fuel receipts for the 2024-25 year.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Deliver second year to tax agent",
+    "result": "You have met your tax agent, signed the 2024-25 lodgement declaration, and sorted your third year of receipts into a folder.",
+    "proof": "On Sunday, look at your desk: your 2024-25 lodgement declaration is signed, and your 2025-26 folder sits ready with totaled receipts.",
+    "because": "Delaying your agent appointment leaves the second return unfiled and prevents your agent from calculating your actual total tax debt.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Lodge your second overdue tax return",
+    "result": "You have lodged your 2024-25 tax return with the ATO and delivered your final missing year to your tax agent.",
+    "proof": "On Sunday, open your ATO portal: two overdue returns show as lodged, and your agent holds your complete 2025-26 tax folder.",
+    "because": "The tax office will not grant a payment plan on your debt while two of the three years remain unlodged.",
+    "figure": 2
+   },
+   {
+    "no": 10,
+    "title": "Lodge your third overdue tax return",
+    "result": "You have lodged your 2025-26 tax return through your agent, bringing all three missing tax years to fully lodged status.",
+    "proof": "On Sunday, open your ATO portal: all three tax returns for 2023-24, 2024-25, and 2025-26 display as lodged.",
+    "because": "You cannot negotiate a formal ATO payment plan until all overdue returns are assessed and your total debt is fixed.",
+    "figure": 3
+   },
+   {
+    "no": 11,
+    "title": "Agree on an ATO payment plan",
+    "result": "You have contacted the ATO, agreed on a realistic monthly installment plan, and scheduled the recurring transfers from your account.",
+    "proof": "On Sunday, open your ATO portal: an approved payment plan shows active, with the first installment date and amount clearly listed.",
+    "because": "Without a formal payment plan, the tax office can initiate recovery action and garnish your earnings or savings.",
+    "figure": 3
+   },
+   {
+    "no": 12,
+    "title": "Secure your business and tax standing",
+    "result": "You run clean business banking, have three lodged returns, and hold an active ATO payment plan that fits your income.",
+    "proof": "On 31 December, open your bank app: a separate account holds your business takings, and your ATO portal shows an active, up-to-date payment plan with three lodged returns.",
+    "because": "Without this in place, the old sick dread returns and your grooming business and family payments face immediate enforcement action.",
+    "figure": 3
+   }
+  ]
+ },
+ "stopped": "MONTH: {…RESOURCE"
+}

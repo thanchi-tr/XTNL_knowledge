@@ -181,7 +181,7 @@ export function Sidebar() {
             </Link>
             {open && s.subs.length > 1 && (
               <div className="sb-sub">
-                {subsOf(s.id, s.id === "tasks" ? data?.work?.tabs : null).map((p) => (
+                {subsOf(s.id, s.id === "tasks" ? data?.work?.tabs : null, data?.year).map((p) => (
                   <Fragment key={p.href}>
                     <Link href={p.href} aria-current={sub === p.href ? "page" : undefined}>
                       {p.label}

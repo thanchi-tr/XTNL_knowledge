@@ -253,10 +253,12 @@ export interface WorkTabLink {
  * A group's sub-pages as the strips draw them (SectionTabs, the top bar's
  * tabs, the sidebar): nav.ts's own, and on Tasks the open work tabs right
  * after Board (Board · <work tabs> · Your week · Habits · How it works), each linking to
- * /today/work/<id>. With no work tab it is exactly the group's `subs`.
+ * /today/work/<id>. `year`: a goal of the year stands, so Brain has no Roadmap tab (its page still opens). With
+ * neither it is exactly the group's `subs`.
  */
-export function subsOf(id: NavGroupId, work?: readonly WorkTabLink[] | null): SubPage[] {
-  const subs = sectionById(id).subs;
+export function subsOf(id: NavGroupId, work?: readonly WorkTabLink[] | null, year = false): SubPage[] {
+  const all = sectionById(id).subs;
+  const subs = year && id === "ideas" ? all.filter((s) => s.href !== "/you/roadmap") : all;
   if (id !== "tasks" || !work || work.length === 0) return [...subs];
   const tabs: SubPage[] = work.map((w) => ({ href: workBoardHref(w.id), label: w.name }));
   const at = subs.findIndex((s) => s.href === "/today") + 1;

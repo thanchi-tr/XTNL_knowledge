@@ -14,12 +14,13 @@
  */
 import { LEFT_KEPT, LEFT_PER_DAY, LEFT_SHOWN, LIGHT_FROM, LIGHT_KEEP, WELCOME_AFTER, hasOwner } from "@/lib/lighter";
 import { AWAY_BACK_DAYS } from "@/lib/days";
-import { MIN_PRACTICE, goalTaskOf, goalWorkOf } from "@/lib/goal-day";
+import { MIN_PRACTICE, goalWorkOf } from "@/lib/goal-day";
 import { addDays, dayKeyOf, daysBetween, weekdayOf, type DayKey } from "@/lib/life-day";
 import { completesItself } from "@/lib/life-types";
 import type { ChestView, QuestView } from "@/lib/momentum-server";
 import { dateOf, many, spanOf } from "@/lib/now-box";
 import { parseRule } from "@/lib/recurrence";
+import { yearTaskOf } from "@/lib/year-goal";
 import type { DaysView } from "@/lib/reward-types";
 import { moveBlockOf, partDone, type Board, type BoardRow } from "@/lib/today-board";
 import { HARD_CHECK, HARD_DAY, askedAgain, isHardDay, skipped, tomorrowWay, type DueWork, type NowItem, type Put, type TaskItem } from "./now-model";
@@ -49,7 +50,7 @@ export const smallPractice = (items: readonly NowItem[]): string | null => items
  * Which of the day's three this row can close, as the server picks them (momentum-server planOptions, bodyOptions,
  * taskOptions): one whose own task left the day gives way to what is still on it. Null: none of them.
  */
-function slotOf(row: BoardRow, today: DayKey, three: LightThree): Slot | null {
+function slotOf(row: BoardRow, today: DayKey, three: LightThree, mainYear: string | null): Slot | null {
   const t = row.template;
   if (row.lane === "anytime" || row.lane === "yesterday") return null;
   const own = three.find((q) => q.quest.kind === "TEMPLATE" && q.quest.templateId === t.id);
@@ -58,7 +59,8 @@ function slotOf(row: BoardRow, today: DayKey, three: LightThree): Slot | null {
     const body = three.find((q) => q.slot === "BODY")?.quest;
     return t.intrinsic || (body?.kind === "MOVE" && row.estMinutes < body.minutes) ? null : "BODY";
   }
-  if (isPractice(row)) return "PLAN";
+  const year = yearTaskOf(t.captureKey);
+  if (isPractice(row) && (year === null || year.goalId === mainYear)) return "PLAN";
   const due = t.recurrence !== null || (t.dueDay !== null && t.dueDay <= today);
   return due && !t.inbox && !t.intrinsic && !completesItself(t.autoMetric) && (t.kind === "TASK" || t.kind === "HABIT") ? "TASK" : null;
 }
@@ -86,28 +88,29 @@ export interface Lighter {
  * What a lighter day keeps of everything still asked: what can't wait, then LIGHT_KEEP of the day's own things, or as many as the
  * chest still needs. The practice of the main goal goes first, in its small form, then the shortest, each closing another one
  * of the day's three where one can. Never a test, cards or new ideas. Work jobs never count as one of them: they open
- * no chest. The check-up is neither kept nor put away. `chest` null: it could not be read.
+ * no chest. The check-up is neither kept nor put away. `chest` null: it could not be read. `mainYear`: the year's main goal,
+ * whose step alone closes the plan's; a side goal's is a task like another.
  */
-export function lighterOf(asked: readonly NowItem[], today: DayKey, chest: Pick<ChestView, "state" | "need" | "done"> | null, three: LightThree = []): Lighter {
+export function lighterOf(asked: readonly NowItem[], today: DayKey, chest: Pick<ChestView, "state" | "need" | "done"> | null, three: LightThree = [], mainYear: string | null = null): Lighter {
   const list = asked.filter((i) => i.kind !== "mood");
   const kept = new Set(list.filter((i) => staysToday(i, today)));
   const own = () => [...kept].flatMap((i) => (i.kind === "task" ? [i.row] : []));
   const want = chest === null ? 1 : chest.state === "locked" ? Math.min(LIGHT_KEEP, Math.max(0, chest.need - chest.done)) : 0;
   const closed = new Set<Slot>(three.filter((q) => q.done).map((q) => q.slot));
   for (const row of own()) {
-    const slot = slotOf(row, today, three);
+    const slot = slotOf(row, today, three, mainYear);
     if (slot) closed.add(slot);
   }
   while (own().length < want) {
-    const can = list.filter((i): i is TaskItem => i.kind === "task" && !kept.has(i) && (i.row.lane === "must" || i.row.lane === "today") && (isPractice(i.row) || goalTaskOf(i.row.template.captureKey) === null));
+    const can = list.filter((i): i is TaskItem => i.kind === "task" && !kept.has(i) && (i.row.lane === "must" || i.row.lane === "today") && (isPractice(i.row) || goalWorkOf(i.row.template.captureKey) === null));
     const rank = (i: TaskItem) => {
-      const slot = slotOf(i.row, today, three);
+      const slot = slotOf(i.row, today, three, mainYear);
       return [slot !== null && !closed.has(slot) ? 0 : 1, isPractice(i.row) ? 0 : 1, lastChance(i.row, today) ? 0 : 1, i.minutes];
     };
     const [next] = can.map((i) => ({ i, r: rank(i) })).sort((a, b) => a.r.map((x, n) => x - b.r[n]).find((d) => d !== 0) ?? 0);
     if (!next) break;
     kept.add(next.i);
-    const slot = slotOf(next.i.row, today, three);
+    const slot = slotOf(next.i.row, today, three, mainYear);
     if (slot) closed.add(slot);
   }
   const keep = list.filter((i) => kept.has(i));

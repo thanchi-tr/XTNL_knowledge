@@ -697,8 +697,8 @@ function secrets() {
   const pushServerUsers = files.filter((p) => /from\s+["'](?:@\/lib\/|\.\/)push-server["']/.test(readFileSync(p, "utf8"))).map(rel).sort();
   check(
     // Round 3: Settings (a server page) asks it whether reminders can be sent from here at all, so a switch is never a promise.
-    "server: push-server is reached only from the subscribe and test routes, the Settings page and the dispatcher",
-    pushServerUsers.join() === "src/app/api/push/subscribe/route.ts,src/app/api/push/test/route.ts,src/app/settings/page.tsx,src/lib/reminders-server.ts",
+    "server: push-server is reached only from the subscribe and test routes, the Settings page, the dispatcher, and the year goals' morning message (its key and its sending)",
+    pushServerUsers.join() === "src/app/api/push/subscribe/route.ts,src/app/api/push/test/route.ts,src/app/settings/page.tsx,src/lib/reminders-server.ts,src/lib/year-goal-read.ts,src/lib/year-goal-send.ts",
     pushServerUsers.join(", ")
   );
   const publicSecrets = files.flatMap((p) => [...readFileSync(p, "utf8").matchAll(/NEXT_PUBLIC_\w*(PRIVATE|SECRET)\w*/g)].map((m) => `${rel(p)}: ${m[0]}`));
@@ -717,7 +717,7 @@ function secrets() {
 function wiring() {
   const exportsOf = (f: string) => [...code(read(f)).matchAll(/export\s+(?:async\s+)?(?:function|const)\s+(\w+)/g)].map((m) => m[1]).sort().join(",");
   const sub = read("src/app/api/push/subscribe/route.ts");
-  check("route /api/push/subscribe: exports POST, DELETE and dynamic only, delegating to push-server", exportsOf("src/app/api/push/subscribe/route.ts") === "DELETE,POST,dynamic" && /return handleSubscribe\(request\)/.test(sub) && /return handleUnsubscribe\(request\)/.test(sub));
+  check("route /api/push/subscribe: exports POST, DELETE and dynamic only, delegating to push-server", exportsOf("src/app/api/push/subscribe/route.ts") === "DELETE,POST,dynamic" && /return handleSubscribe\(request, \{ signedIn: \(\) => stillSignedIn\(/.test(sub) && /return handleUnsubscribe\(request\)/.test(sub));
   const testRoute = read("src/app/api/push/test/route.ts");
   check("route /api/push/test: exports POST and dynamic only, delegating to push-server", exportsOf("src/app/api/push/test/route.ts") === "POST,dynamic" && /return handleTestPush\(request\)/.test(testRoute) && /export const dynamic = "force-dynamic"/.test(testRoute));
   const disp = read("src/app/api/reminders/dispatch/route.ts");

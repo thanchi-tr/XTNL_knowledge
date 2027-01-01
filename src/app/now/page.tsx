@@ -132,12 +132,11 @@ export default async function NowPage({ searchParams }: { searchParams: Promise<
   const jar = await cookies();
   const lead = leadCardOf((await searchParams)[LEAD_PARAM]);
 
+  // The year's goals first: what each asks for today is on the list before the day's three are picked from it.
+  const year = await loadYearToday(userId, now);
   // With the collection: what was won by doing is written here, before the read below names it.
   const settled = await settleMomentum(userId, day, { now, collect: true });
   await settleForStreak(userId, now);
-
-  // The year's goals first: what each asks for today is on the list the board reads.
-  const year = await loadYearToday(userId, now);
 
   const [board, cards, { level, emblemWaits }, feed, weight, mind, work, workDone, moves, mainGoal, weekReview, notes, visited, goals, quotes, momentum, lastWeekMp, goalStands, dropped] = await Promise.all([
     loadTodayBoard(userId, day, now),

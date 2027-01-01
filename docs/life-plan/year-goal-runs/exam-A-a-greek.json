@@ -1,0 +1,965 @@
+{
+ "id": "a-greek",
+ "tag": "exam-A",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 4638,
+   "usd": 0.0046635,
+   "tokensIn": 1134,
+   "tokensOut": 395,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LANGUAGE",
+    "theme": "Languages",
+    "name": "Greek with Yiayia",
+    "activity": "",
+    "hardPart": "Understanding spoken Greek at her speed and asking her to slow down or repeat instead of freezing in silence.",
+    "result": "You can have a 10-minute conversation with your yiayia in Greek without your mother translating or stepping in.",
+    "proof": "Sit with your yiayia for 10 timed minutes with no translator present, speak only Greek, and keep the exchange going across at least 8 spoken turns each.",
+    "startFigure": 0,
+    "yearFigure": 10,
+    "unit": "minutes",
+    "because": "You will know your grandmother directly in her own tongue before it is too late, without anyone speaking for you.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Yiayia",
+      "toChoose": false
+     },
+     {
+      "name": "Past-tense stories of her youth and village",
+      "toChoose": false
+     },
+     {
+      "name": "Everyday family and meal phrases",
+      "toChoose": false
+     },
+     {
+      "name": "Repair phrases to slow her down or ask for repetition",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "She tells you stories about her early life that she never shared through a translator."
+    ],
+    "limits": [
+     "2 hours a week on 2 days",
+     "Starting from food words and slow alphabet reading"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 18461,
+   "usd": 0.021225,
+   "tokensIn": 1505,
+   "tokensOut": 2529,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can use basic greetings, food talk, and five spoken repair phrases to ask a Greek speaker to repeat or slow down.",
+      "proof": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand.",
+      "figure": 2,
+      "because": "Without reflex repair phrases, you freeze in silence the moment yiayia speaks at her normal pace.",
+      "title": "Use spoken repairs in basic conversation"
+     },
+     {
+      "result": "You can hold a five-minute talk about everyday routines and meals without switching to English or freezing.",
+      "proof": "Sit with a Greek speaker for 5 timed minutes with no English, keeping the chat going across 4 turns each.",
+      "figure": 5,
+      "because": "If you cannot hold five minutes of everyday talk, you will run out of words before yiayia begins her stories.",
+      "title": "Sustain five minutes of everyday talk"
+     },
+     {
+      "result": "You can ask about past village life, understand simple past events, and keep a conversation going for seven minutes.",
+      "proof": "Speak Greek for 7 timed minutes with a Greek speaker about past events, without an interpreter, completing 6 turns each.",
+      "figure": 7,
+      "because": "Without understanding past-tense stories, you cannot follow yiayia when she talks about her youth and home village.",
+      "title": "Follow and discuss past village stories"
+     },
+     {
+      "result": "You can have a 10-minute conversation with your yiayia in Greek without your mother translating or stepping in.",
+      "proof": "Sit with your yiayia for 10 timed minutes with no translator present, speak only Greek, and keep the exchange going across at least 8 spoken turns each.",
+      "figure": 10,
+      "because": "If you cannot finish on your own, you will never truly know your yiayia in her own language.",
+      "title": "Talk with yiayia for ten minutes"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can use basic greetings, food talk, and five spoken repair phrases to ask a Greek speaker to repeat or slow down.",
+      "proof": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand.",
+      "figure": 2,
+      "because": "Without reflex repair phrases, you freeze in silence the moment yiayia speaks at her normal pace.",
+      "title": "Use spoken repairs in basic conversation"
+     },
+     {
+      "result": "You can ask three clear questions about today's meal and answer what you ate without hesitation.",
+      "proof": "Roleplay a meal conversation in Greek for 3 timed minutes with no English, answering and asking at least three questions.",
+      "figure": 3,
+      "because": "If you cannot ask about food, you cannot keep an exchange moving past the first greeting.",
+      "title": "Exchange questions about daily meals"
+     },
+     {
+      "result": "You can describe your daily schedule and understand someone telling you what they did this morning.",
+      "proof": "Have a 4-minute Greek chat about daily routines with a relative, using Greek repair phrases whenever you miss a word.",
+      "figure": 4,
+      "because": "If you stumble on simple daily routines, five continuous minutes of conversation will fall apart.",
+      "title": "Describe routines and daily activities"
+     },
+     {
+      "result": "You can hold a five-minute talk about everyday routines and meals without switching to English or freezing.",
+      "proof": "Sit with a Greek speaker for 5 timed minutes with no English, keeping the chat going across 4 turns each.",
+      "figure": 5,
+      "because": "If you cannot hold five minutes of everyday talk, you will run out of words before yiayia begins her stories.",
+      "title": "Sustain five minutes of everyday talk"
+     },
+     {
+      "result": "You can recognize common past-tense verbs and ask two questions about someone's childhood.",
+      "proof": "Listen to a recorded 3-minute Greek story of village life and retell three main details aloud in Greek.",
+      "figure": 6,
+      "because": "If past-tense verbs confuse you, you will lose the thread whenever yiayia recalls her early life.",
+      "title": "Recognize past verbs in village stories"
+     },
+     {
+      "result": "You can ask follow-up questions when a Greek speaker shares a memory from their youth.",
+      "proof": "Talk for 6 timed minutes in Greek about childhood memories with a Greek speaker, completing at least 5 turns each.",
+      "figure": 6,
+      "because": "Without follow-up questions, the conversation stalls as soon as yiayia stops speaking.",
+      "title": "Ask follow-ups about past memories"
+     },
+     {
+      "result": "You can ask about past village life, understand simple past events, and keep a conversation going for seven minutes.",
+      "proof": "Speak Greek for 7 timed minutes with a Greek speaker about past events, without an interpreter, completing 6 turns each.",
+      "figure": 7,
+      "because": "Without understanding past-tense stories, you cannot follow yiayia when she talks about her youth and home village.",
+      "title": "Follow and discuss past village stories"
+     },
+     {
+      "result": "You can handle eight minutes of mixed present and past conversation with no mother or helper present.",
+      "proof": "Hold an 8-minute Greek conversation with a Greek relative alone, managing misunderstandings entirely with repair phrases.",
+      "figure": 8,
+      "because": "If you lean on someone nearby to help, you will rely on your mother during the real chat.",
+      "title": "Hold eight minutes without an interpreter"
+     },
+     {
+      "result": "You can speak Greek for nine minutes, smoothly recovering whenever you miss words or speak awkwardly.",
+      "proof": "Converse in Greek for 9 timed minutes with a Greek speaker, using Greek-only repair requests whenever needed.",
+      "figure": 9,
+      "because": "If you cannot recover smoothly from a missed word, you will freeze before reaching ten minutes.",
+      "title": "Recover smoothly during long exchanges"
+     },
+     {
+      "result": "You can have a 10-minute conversation with your yiayia in Greek without your mother translating or stepping in.",
+      "proof": "Sit with your yiayia for 10 timed minutes with no translator present, speak only Greek, and keep the exchange going across at least 8 spoken turns each.",
+      "figure": 10,
+      "because": "If you cannot finish on your own, you will never truly know your yiayia in her own language.",
+      "title": "Talk with yiayia for ten minutes"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 89961,
+   "usd": 0.016968,
+   "tokensIn": 1297,
+   "tokensOut": 2003,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "When someone speaks Greek to you, you freeze in silence instead of instantly cutting in with a Greek phrase to ask them to slow down or repeat.",
+    "method": "Drill five repair phrases out loud until they become automatic reflexes. Pair each phrase with a hand gesture. Practice with audio recordings by interrupting the voice immediately with a repair phrase. Answer basic food prompts using short phrases.",
+    "parts": [
+     "Drill five repair phrases out loud with gestures",
+     "Interrupt fast Greek audio clips using repair phrases",
+     "Answer simple food prompts aloud in Greek",
+     "Hold two-minute mock talks using repairs and food"
+    ],
+    "result": "You can keep a basic two-minute Greek conversation going by using food words and interrupting with five repair phrases.",
+    "proof": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand.",
+    "figure": 2,
+    "because": "Without reflex repair phrases, you will freeze the first time you miss a word and the talk will stop dead.",
+    "title": "Master Five Greek Repair Phrases for Conversation",
+    "measure": "How many seconds did it take you to speak a repair phrase after hearing unfamiliar Greek?",
+    "topics": [
+     {
+      "name": "Spoken Repair Phrases",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Pio siga, parakalo",
+        "fact": "Say this to ask the speaker to speak more slowly."
+       },
+       {
+        "name": "Den katalavaino",
+        "fact": "Say this when you do not understand what was just said."
+       },
+       {
+        "name": "Ti eipate;",
+        "fact": "Use this polite form with elders to ask what they said."
+       },
+       {
+        "name": "Pali, parakalo",
+        "fact": "Use this to ask someone to repeat what they just said."
+       },
+       {
+        "name": "Pos to lete afto;",
+        "fact": "Use this to ask how someone says something in Greek."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Hesitating on repair phrases makes you freeze and fall back to English when talk speeds up.",
+     "do": "Play a fast Greek voice clip. Tap the table and say Pio siga parakalo aloud the second you lose track. Repeat ten times until your mouth moves without thinking.",
+     "rightWhen": "You hesitate or pause before saying a repair phrase during your practice.",
+     "tip": "Use a palm-down pushing gesture every time you say it to lock in the reflex.",
+     "title": "Drill Fast Greek Interruption Reflexes"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 34473,
+   "usd": 0.0083265,
+   "tokensIn": 396,
+   "tokensOut": 1031,
+   "error": "",
+   "notes": [
+    "Pali, parakalo: \"Use this to ask someone to repeat what they just said.\" became \"Say Xana, parakalo to ask someone to repeat what they said.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 4,
+      "right": "Say Xana, parakalo to ask someone to repeat what they said."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 67349,
+   "usd": 0.0317865,
+   "tokensIn": 1486,
+   "tokensOut": 3941,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "When spoken Greek comes fast, your mouth locks up while your head tries to translate. Silence kills the talk. These six sessions strip away translation: first you measure your freeze, drill physical interrupt reflexes, deploy them over native radio babble, answer food questions cold, and weld interrupting directly onto real meal replies.",
+    "steps": [
+     {
+      "because": "At minute one you hear a stream of unknown Greek, freeze silently for ten seconds, and your relative switches to English.",
+      "do": "Put your phone on voice record. Sit with a Greek-speaking family member for two timed minutes. Speak only Greek using your food words and hello. When you lose the thread, try to stop them. If stuck, count the silence. Listen back once and measure your longest silent gap in seconds.",
+      "rightWhen": "You have an audio recording showing your exact longest silence under two minutes.",
+      "tip": "Put your hands palms-up on the table before starting; tension in your hands tightens your throat.",
+      "title": "Test two minutes cold with family"
+     },
+     {
+      "because": "When speech speeds up, you forget your lines unless your hands move first to drag the words out of your mouth.",
+      "do": "Stand up. Say each phrase ten times with a gesture: push palms down for «Πιο σιγά, παρακαλώ» (slower please); tap your ear for «Δεν κατάλαβα» (I didn't understand); roll hands for «Πες το πάλι» (say it again). Do 50 total reps out loud, matching motion to sound until smooth.",
+      "rightWhen": "You say each of the five phrases with its gesture in under two seconds without pausing.",
+      "tip": "Start the hand movement a split second before opening your mouth; the physical gesture breaks the mental freeze.",
+      "title": "Drill five repair phrases with gestures"
+     },
+     {
+      "because": "When Greek plays without pauses, you wait politely for a gap instead of cutting across someone, and get completely lost.",
+      "do": "Turn on any Greek radio station or clip. Every time you hear a sentence you cannot follow, raise your hand and yell «Δεν κατάλαβα» or «Πιο σιγά, παρακαλώ» over the speaker. Do not pause the audio. Force 25 cut-ins across 40 minutes, tracking your delay from confusion to speech.",
+      "rightWhen": "You cut across the audio within one second of hearing an unfamiliar word, twenty-five times.",
+      "tip": "Shout the first vowel loudly; cutting in requires volume more than perfect pronunciation.",
+      "title": "Cut in on spoken Greek radio"
+     },
+     {
+      "because": "You interrupt once, but freeze again when the speaker responds immediately with another rapid torrent of Greek words.",
+      "do": "Play the Greek audio. Shout «Πες το πάλι» (say it again) or «Τι σημαίνει αυτό;» (what does that mean?) within one second of confusion, then immediately add «Στα ελληνικά, σιγά-σιγά» (in Greek, slowly). Alternate all five phrases over 30 rapid audio bursts. If tongue-tied, clap once and repeat the phrase.",
+      "rightWhen": "Thirty audio interruptions completed where your Greek repair phrase starts within one second of speech.",
+      "tip": "",
+      "title": "Interrupt fast audio and demand repetitions"
+     },
+     {
+      "because": "Asked if you want food, you pause to build a full sentence in English first, leaving dead air at table.",
+      "do": "Set a timer for 40 minutes. Say a food question aloud, then answer immediately: «Θέλεις ψωμί;» (Do you want bread?) -> «Ναι, θέλω ψωμί, ευχαριστώ» (Yes, I want bread, thanks). Drill with νερό (water), φαγητό (food), and κρέας (meat). Do 40 question-and-answer pairs aloud without writing or translating in your head.",
+      "rightWhen": "Forty food answers spoken cleanly in Greek within two seconds of asking yourself the prompt.",
+      "tip": "Drop unnecessary grammar; just spit out the core noun with «θέλω» (I want) or «δεν θέλω» (I don't want).",
+      "title": "Answer spoken food prompts out loud"
+     },
+     {
+      "because": "In a real chat you must switch instantly between answering about food and interrupting when the question gets too complex.",
+      "do": "Shuffle written prompt cards: half simple food offers, half long Greek sentences you cannot translate. Flip a card. For simple food, answer instantly in Greek. For long sentences, throw your hands out and shout «Πιο σιγά, παρακαλώ» or «Δεν κατάλαβα». Complete 50 rapid card flips against sixty-second timer blocks.",
+      "rightWhen": "Fifty card flips done with correct Greek answer or repair phrase spoken in under two seconds each.",
+      "tip": "",
+      "title": "Chain food replies to repair phrases"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 34831,
+   "usd": 0.0050055,
+   "tokensIn": 1352,
+   "tokensOut": 397,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Speak Greek for 2 timed minutes with a family member alone",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "Tension in your hands does not physically tighten your vocal cords or throat.",
+      "falseIn": "TIP"
+     },
+     {
+      "proofWords": "using at least two repair phrases when you do not understand",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "Moving your hands does not drag forgotten words out of your memory.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "using at least two repair phrases when you do not understand",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "using at least two repair phrases when you do not understand",
+      "canStill": false,
+      "already": 3,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Speak Greek for 2 timed minutes with a family member alone",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 51327,
+   "usd": 0.0356775,
+   "tokensIn": 1525,
+   "tokensOut": 4452,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Hearing fast Greek makes you freeze in panic; silence takes over because you lack an instant reflex to cut in. We first test where your silence hits with your mum. Then you drill three spoken repair phrases into pure reflex, practice barking them over streaming Greek radio, and finally stitch them to food answers under pressure.",
+    "steps": [
+     {
+      "because": "Without this baseline, you will guess what failed instead of knowing the exact second your tongue froze in silence.",
+      "do": "Put a timer for 2 minutes. Sit with your mum alone. Ask her in Greek to speak only Greek. Use what you know: food words and hello. When you get lost, try to stay in Greek. Record it on your phone. Count how many seconds you stayed frozen when she spoke, and note what you tried to say.",
+      "rightWhen": "The recording shows the exact seconds you froze and the turns you managed before switching to English.",
+      "tip": "Do not prep words beforehand. Let it crash naturally so you see the exact panic point.",
+      "title": "Test the two-minute Greek talk cold"
+     },
+     {
+      "because": "In the live talk, your mind blanks and you go quiet unless these three phrases come out of your mouth automatically.",
+      "do": "Say these three aloud twenty times each: «Πιο σιγά, παρακαλώ» (slower please), «Δεν κατάλαβα» (I did not understand), and «Πες το πάλι» (say it again). Raise an open palm like a stop sign every time you say them so you physically cut in. Do ten cycles of all three in random order at full speaking volume.",
+      "rightWhen": "You can shout each phrase within one second of prompting yourself without looking at notes.",
+      "tip": "Say them as loud as you talk across a kitchen table, not in a whisper.",
+      "title": "Drill three spoken interruption phrases out loud"
+     },
+     {
+      "because": "When someone speaks Greek to you, you listen passively until you drown instead of cutting in immediately.",
+      "do": "Turn on free online Greek radio or an audio clip at normal speed. Every time the speaker finishes a sentence or says a word you do not know, raise your palm and say aloud: «Πιο σιγά, παρακαλώ» or «Δεν κατάλαβα». Do this thirty times across 45 minutes. Cut in instantly without translating in your head.",
+      "rightWhen": "You bark an interruption phrase within two seconds of hearing unfamiliar words, ten times in a row.",
+      "tip": "Do not wait for the sentence to finish if you are already lost; cut in immediately.",
+      "title": "Interrupt streaming Greek speech on cue"
+     },
+     {
+      "because": "If you wait three seconds to choose your phrase, the other person keeps talking and you lose your chance.",
+      "do": "Play fast Greek talk radio. Set a timer for 10 minutes. Cut in aloud every 20 seconds, alternating across: «Πιο σιγά, παρακαλώ», «Δεν κατάλαβα», and «Πες το πάλι». Pause the audio with your voice reflex, speak clearly, then resume. Repeat for three 10-minute rounds with 5-minute rests between them.",
+      "rightWhen": "You deliver twenty repair phrases during playback with under one second of hesitation each.",
+      "tip": "",
+      "title": "Cut into continuous Greek audio without hesitation"
+     },
+     {
+      "because": "At minute one you will run out of repair phrases and freeze if you cannot say what you want.",
+      "do": "Write down five foods you know. Drill saying aloud: «Θέλω ψωμί» (I want bread), «Μου αρέσει το λάδι» (I like the oil), and «Είναι πολύ νόστιμο» (It is very delicious). Swap the food words into each pattern. Speak fifty short sentences out loud without notes. If you stumble, repeat the sentence three times cleanly.",
+      "rightWhen": "You say ten different food sentences out loud in two minutes without looking at any paper.",
+      "tip": "Keep sentences down to three words each; long sentences make you pause and stall.",
+      "title": "Speak simple food sentences aloud from memory"
+     },
+     {
+      "because": "In the live talk, after you stop someone, you must answer their question or the conversation dies on the spot.",
+      "do": "Have someone read 10 Greek food questions aloud, or play random Greek phrases. First, interrupt aloud with «Δεν κατάλαβα» or «Πες το πάλι». Then immediately answer in Greek using food words: «Θέλω νερό» (I want water) or «Μου αρέσει το φαγητό» (I like the food). Drill twenty interruption-and-answer pairs aloud until you link them without pausing.",
+      "rightWhen": "You complete ten back-to-back pairs of interruption and food answer without freezing longer than two seconds.",
+      "tip": "",
+      "title": "Combine repair phrases with spoken food answers"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "Have a ten minute chat with my yiayia in Greek without mum translating",
+  "reason": "She is 86 and I have never really talked to her on my own",
+  "level": "I know the food words and how to say hello. Can sound out the alphabet slowly",
+  "limits": "",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 2,
+  "answers": []
+ },
+ "frame": {
+  "kind": "LANGUAGE",
+  "theme": "Languages",
+  "name": "Greek with Yiayia",
+  "activity": "",
+  "result": "You can have a 10-minute conversation with your yiayia in Greek without your mother translating or stepping in.",
+  "because": "You will know your grandmother directly in her own tongue before it is too late, without anyone speaking for you.",
+  "proof": "Sit with your yiayia for 10 timed minutes with no translator present, speak only Greek, and keep the exchange going across at least 8 spoken turns each.",
+  "unit": "minutes",
+  "startFigure": 0,
+  "yearFigure": 10,
+  "hardPart": "Understanding spoken Greek at her speed and asking her to slow down or repeat instead of freezing in silence.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Yiayia",
+    "known": true
+   },
+   {
+    "name": "Past-tense stories of her youth and village",
+    "known": true
+   },
+   {
+    "name": "Everyday family and meal phrases",
+    "known": true
+   },
+   {
+    "name": "Repair phrases to slow her down or ask for repetition",
+    "known": true
+   }
+  ],
+  "watch": [
+   "She tells you stories about her early life that she never shared through a translator."
+  ],
+  "limits": [
+   "2 hours a week on 2 days",
+   "Starting from food words and slow alphabet reading"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Use spoken repairs in basic conversation",
+    "result": "You can use basic greetings, food talk, and five spoken repair phrases to ask a Greek speaker to repeat or slow down.",
+    "proof": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand.",
+    "because": "Without reflex repair phrases, you freeze in silence the moment yiayia speaks at her normal pace.",
+    "figure": 2
+   },
+   {
+    "quarter": 2,
+    "title": "Sustain five minutes of everyday talk",
+    "result": "You can hold a five-minute talk about everyday routines and meals without switching to English or freezing.",
+    "proof": "Sit with a Greek speaker for 5 timed minutes with no English, keeping the chat going across 4 turns each.",
+    "because": "If you cannot hold five minutes of everyday talk, you will run out of words before yiayia begins her stories.",
+    "figure": 5
+   },
+   {
+    "quarter": 3,
+    "title": "Follow and discuss past village stories",
+    "result": "You can ask about past village life, understand simple past events, and keep a conversation going for seven minutes.",
+    "proof": "Speak Greek for 7 timed minutes with a Greek speaker about past events, without an interpreter, completing 6 turns each.",
+    "because": "Without understanding past-tense stories, you cannot follow yiayia when she talks about her youth and home village.",
+    "figure": 7
+   },
+   {
+    "quarter": 4,
+    "title": "Talk with yiayia for ten minutes",
+    "result": "You can have a 10-minute conversation with your yiayia in Greek without your mother translating or stepping in.",
+    "proof": "Sit with your yiayia for 10 timed minutes with no translator present, speak only Greek, and keep the exchange going across at least 8 spoken turns each.",
+    "because": "If you cannot finish on your own, you will never truly know your yiayia in her own language.",
+    "figure": 10
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Use spoken repairs in basic conversation",
+    "result": "You can use basic greetings, food talk, and five spoken repair phrases to ask a Greek speaker to repeat or slow down.",
+    "proof": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand.",
+    "because": "Without reflex repair phrases, you freeze in silence the moment yiayia speaks at her normal pace.",
+    "figure": 2
+   },
+   {
+    "no": 4,
+    "title": "Exchange questions about daily meals",
+    "result": "You can ask three clear questions about today's meal and answer what you ate without hesitation.",
+    "proof": "Roleplay a meal conversation in Greek for 3 timed minutes with no English, answering and asking at least three questions.",
+    "because": "If you cannot ask about food, you cannot keep an exchange moving past the first greeting.",
+    "figure": 3
+   },
+   {
+    "no": 5,
+    "title": "Describe routines and daily activities",
+    "result": "You can describe your daily schedule and understand someone telling you what they did this morning.",
+    "proof": "Have a 4-minute Greek chat about daily routines with a relative, using Greek repair phrases whenever you miss a word.",
+    "because": "If you stumble on simple daily routines, five continuous minutes of conversation will fall apart.",
+    "figure": 4
+   },
+   {
+    "no": 6,
+    "title": "Sustain five minutes of everyday talk",
+    "result": "You can hold a five-minute talk about everyday routines and meals without switching to English or freezing.",
+    "proof": "Sit with a Greek speaker for 5 timed minutes with no English, keeping the chat going across 4 turns each.",
+    "because": "If you cannot hold five minutes of everyday talk, you will run out of words before yiayia begins her stories.",
+    "figure": 5
+   },
+   {
+    "no": 7,
+    "title": "Recognize past verbs in village stories",
+    "result": "You can recognize common past-tense verbs and ask two questions about someone's childhood.",
+    "proof": "Listen to a recorded 3-minute Greek story of village life and retell three main details aloud in Greek.",
+    "because": "If past-tense verbs confuse you, you will lose the thread whenever yiayia recalls her early life.",
+    "figure": 6
+   },
+   {
+    "no": 8,
+    "title": "Ask follow-ups about past memories",
+    "result": "You can ask follow-up questions when a Greek speaker shares a memory from their youth.",
+    "proof": "Talk for 6 timed minutes in Greek about childhood memories with a Greek speaker, completing at least 5 turns each.",
+    "because": "Without follow-up questions, the conversation stalls as soon as yiayia stops speaking.",
+    "figure": 6
+   },
+   {
+    "no": 9,
+    "title": "Follow and discuss past village stories",
+    "result": "You can ask about past village life, understand simple past events, and keep a conversation going for seven minutes.",
+    "proof": "Speak Greek for 7 timed minutes with a Greek speaker about past events, without an interpreter, completing 6 turns each.",
+    "because": "Without understanding past-tense stories, you cannot follow yiayia when she talks about her youth and home village.",
+    "figure": 7
+   },
+   {
+    "no": 10,
+    "title": "Hold eight minutes without an interpreter",
+    "result": "You can handle eight minutes of mixed present and past conversation with no mother or helper present.",
+    "proof": "Hold an 8-minute Greek conversation with a Greek relative alone, managing misunderstandings entirely with repair phrases.",
+    "because": "If you lean on someone nearby to help, you will rely on your mother during the real chat.",
+    "figure": 8
+   },
+   {
+    "no": 11,
+    "title": "Recover smoothly during long exchanges",
+    "result": "You can speak Greek for nine minutes, smoothly recovering whenever you miss words or speak awkwardly.",
+    "proof": "Converse in Greek for 9 timed minutes with a Greek speaker, using Greek-only repair requests whenever needed.",
+    "because": "If you cannot recover smoothly from a missed word, you will freeze before reaching ten minutes.",
+    "figure": 9
+   },
+   {
+    "no": 12,
+    "title": "Talk with yiayia for ten minutes",
+    "result": "You can have a 10-minute conversation with your yiayia in Greek without your mother translating or stepping in.",
+    "proof": "Sit with your yiayia for 10 timed minutes with no translator present, speak only Greek, and keep the exchange going across at least 8 spoken turns each.",
+    "because": "If you cannot finish on your own, you will never truly know your yiayia in her own language.",
+    "figure": 10
+   }
+  ]
+ },
+ "month": {
+  "title": "Master Five Greek Repair Phrases for Conversation",
+  "result": "You can keep a basic two-minute Greek conversation going by using food words and interrupting with five repair phrases.",
+  "proof": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand.",
+  "because": "Without reflex repair phrases, you will freeze the first time you miss a word and the talk will stop dead.",
+  "figure": 2,
+  "bottleneck": "When someone speaks Greek to you, you freeze in silence instead of instantly cutting in with a Greek phrase to ask them to slow down or repeat.",
+  "method": "Drill five repair phrases out loud until they become automatic reflexes. Pair each phrase with a hand gesture. Practice with audio recordings by interrupting the voice immediately with a repair phrase. Answer basic food prompts using short phrases.",
+  "parts": [
+   "Drill five repair phrases out loud with gestures",
+   "Interrupt fast Greek audio clips using repair phrases",
+   "Answer simple food prompts aloud in Greek",
+   "Hold two-minute mock talks using repairs and food"
+  ],
+  "measure": "How many seconds did it take you to speak a repair phrase after hearing unfamiliar Greek?",
+  "topics": [
+   {
+    "name": "Spoken Repair Phrases",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Pio siga, parakalo",
+      "fact": "Say this to ask the speaker to speak more slowly."
+     },
+     {
+      "name": "Den katalavaino",
+      "fact": "Say this when you do not understand what was just said."
+     },
+     {
+      "name": "Ti eipate;",
+      "fact": "Use this polite form with elders to ask what they said."
+     },
+     {
+      "name": "Pali, parakalo",
+      "fact": "Say Xana, parakalo to ask someone to repeat what they said."
+     },
+     {
+      "name": "Pos to lete afto;",
+      "fact": "Use this to ask how someone says something in Greek."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Drill Fast Greek Interruption Reflexes",
+   "do": "Play a fast Greek voice clip. Tap the table and say Pio siga parakalo aloud the second you lose track. Repeat ten times until your mouth moves without thinking.",
+   "rightWhen": "You hesitate or pause before saying a repair phrase during your practice.",
+   "because": "Hesitating on repair phrases makes you freeze and fall back to English when talk speeds up.",
+   "tip": "Use a palm-down pushing gesture every time you say it to lock in the reflex."
+  }
+ },
+ "slots": [
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 60,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 60,
+   "part": "Drill five repair phrases out loud with gestures"
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 60,
+   "part": "Interrupt fast Greek audio clips using repair phrases"
+  },
+  {
+   "day": "Sun 14 Mar",
+   "minutes": 60,
+   "part": "Interrupt fast Greek audio clips using repair phrases"
+  },
+  {
+   "day": "Tue 16 Mar",
+   "minutes": 60,
+   "part": "Answer simple food prompts aloud in Greek"
+  },
+  {
+   "day": "Sun 21 Mar",
+   "minutes": 60,
+   "part": "Answer simple food prompts aloud in Greek"
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Master Five Greek Repair Phrases for Conversation",
+   "result": "You can keep a basic two-minute Greek conversation going by using food words and interrupting with five repair phrases.",
+   "proof": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand.",
+   "because": "Without reflex repair phrases, you will freeze the first time you miss a word and the talk will stop dead.",
+   "figure": 2,
+   "bottleneck": "When someone speaks Greek to you, you freeze in silence instead of instantly cutting in with a Greek phrase to ask them to slow down or repeat.",
+   "method": "Drill five repair phrases out loud until they become automatic reflexes. Pair each phrase with a hand gesture. Practice with audio recordings by interrupting the voice immediately with a repair phrase. Answer basic food prompts using short phrases.",
+   "parts": [
+    "Drill five repair phrases out loud with gestures",
+    "Interrupt fast Greek audio clips using repair phrases",
+    "Answer simple food prompts aloud in Greek",
+    "Hold two-minute mock talks using repairs and food"
+   ],
+   "measure": "How many seconds did it take you to speak a repair phrase after hearing unfamiliar Greek?",
+   "topics": [
+    {
+     "name": "Spoken Repair Phrases",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Pio siga, parakalo",
+       "fact": "Say this to ask the speaker to speak more slowly."
+      },
+      {
+       "name": "Den katalavaino",
+       "fact": "Say this when you do not understand what was just said."
+      },
+      {
+       "name": "Ti eipate;",
+       "fact": "Use this polite form with elders to ask what they said."
+      },
+      {
+       "name": "Pali, parakalo",
+       "fact": "Say Xana, parakalo to ask someone to repeat what they said."
+      },
+      {
+       "name": "Pos to lete afto;",
+       "fact": "Use this to ask how someone says something in Greek."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Drill Fast Greek Interruption Reflexes",
+    "do": "Play a fast Greek voice clip. Tap the table and say Pio siga parakalo aloud the second you lose track. Repeat ten times until your mouth moves without thinking.",
+    "rightWhen": "You hesitate or pause before saying a repair phrase during your practice.",
+    "because": "Hesitating on repair phrases makes you freeze and fall back to English when talk speeds up.",
+    "tip": "Use a palm-down pushing gesture every time you say it to lock in the reflex."
+   }
+  },
+  "aim": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand.",
+  "daysToProof": 8,
+  "slots": [
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 60,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 60,
+    "part": "Drill five repair phrases out loud with gestures"
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 60,
+    "part": "Interrupt fast Greek audio clips using repair phrases"
+   },
+   {
+    "day": "Sun 14 Mar",
+    "minutes": 60,
+    "part": "Interrupt fast Greek audio clips using repair phrases"
+   },
+   {
+    "day": "Tue 16 Mar",
+    "minutes": 60,
+    "part": "Answer simple food prompts aloud in Greek"
+   },
+   {
+    "day": "Sun 21 Mar",
+    "minutes": 60,
+    "part": "Answer simple food prompts aloud in Greek"
+   }
+  ],
+  "rehearse": false
+ },
+ "steps": [
+  {
+   "title": "Test the two-minute Greek talk cold",
+   "do": "Put a timer for 2 minutes. Sit with your mum alone. Ask her in Greek to speak only Greek. Use what you know: food words and hello. When you get lost, try to stay in Greek. Record it on your phone. Count how many seconds you stayed frozen when she spoke, and note what you tried to say.",
+   "rightWhen": "The recording shows the exact seconds you froze and the turns you managed before switching to English.",
+   "because": "Without this baseline, you will guess what failed instead of knowing the exact second your tongue froze in silence.",
+   "tip": "Do not prep words beforehand. Let it crash naturally so you see the exact panic point.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Drill three spoken interruption phrases out loud",
+   "do": "Say these three aloud twenty times each: «Πιο σιγά, παρακαλώ» (slower please), «Δεν κατάλαβα» (I did not understand), and «Πες το πάλι» (say it again). Raise an open palm like a stop sign every time you say them so you physically cut in. Do ten cycles of all three in random order at full speaking volume.",
+   "rightWhen": "You can shout each phrase within one second of prompting yourself without looking at notes.",
+   "because": "In the live talk, your mind blanks and you go quiet unless these three phrases come out of your mouth automatically.",
+   "tip": "Say them as loud as you talk across a kitchen table, not in a whisper.",
+   "part": "Drill five repair phrases out loud with gestures",
+   "load": null
+  },
+  {
+   "title": "Interrupt streaming Greek speech on cue",
+   "do": "Turn on free online Greek radio or an audio clip at normal speed. Every time the speaker finishes a sentence or says a word you do not know, raise your palm and say aloud: «Πιο σιγά, παρακαλώ» or «Δεν κατάλαβα». Do this thirty times across 45 minutes. Cut in instantly without translating in your head.",
+   "rightWhen": "You bark an interruption phrase within two seconds of hearing unfamiliar words, ten times in a row.",
+   "because": "When someone speaks Greek to you, you listen passively until you drown instead of cutting in immediately.",
+   "tip": "Do not wait for the sentence to finish if you are already lost; cut in immediately.",
+   "part": "Interrupt fast Greek audio clips using repair phrases",
+   "load": null
+  },
+  {
+   "title": "Cut into continuous Greek audio without hesitation",
+   "do": "Play fast Greek talk radio. Set a timer for 10 minutes. Cut in aloud every 20 seconds, alternating across: «Πιο σιγά, παρακαλώ», «Δεν κατάλαβα», and «Πες το πάλι». Pause the audio with your voice reflex, speak clearly, then resume. Repeat for three 10-minute rounds with 5-minute rests between them.",
+   "rightWhen": "You deliver twenty repair phrases during playback with under one second of hesitation each.",
+   "because": "If you wait three seconds to choose your phrase, the other person keeps talking and you lose your chance.",
+   "tip": "",
+   "part": "Interrupt fast Greek audio clips using repair phrases",
+   "load": null
+  },
+  {
+   "title": "Speak simple food sentences aloud from memory",
+   "do": "Write down five foods you know. Drill saying aloud: «Θέλω ψωμί» (I want bread), «Μου αρέσει το λάδι» (I like the oil), and «Είναι πολύ νόστιμο» (It is very delicious). Swap the food words into each pattern. Speak fifty short sentences out loud without notes. If you stumble, repeat the sentence three times cleanly.",
+   "rightWhen": "You say ten different food sentences out loud in two minutes without looking at any paper.",
+   "because": "At minute one you will run out of repair phrases and freeze if you cannot say what you want.",
+   "tip": "Keep sentences down to three words each; long sentences make you pause and stall.",
+   "part": "Answer simple food prompts aloud in Greek",
+   "load": null
+  },
+  {
+   "title": "Combine repair phrases with spoken food answers",
+   "do": "Have someone read 10 Greek food questions aloud, or play random Greek phrases. First, interrupt aloud with «Δεν κατάλαβα» or «Πες το πάλι». Then immediately answer in Greek using food words: «Θέλω νερό» (I want water) or «Μου αρέσει το φαγητό» (I like the food). Drill twenty interruption-and-answer pairs aloud until you link them without pausing.",
+   "rightWhen": "You complete ten back-to-back pairs of interruption and food answer without freezing longer than two seconds.",
+   "because": "In the live talk, after you stop someone, you must answer their question or the conversation dies on the spot.",
+   "tip": "",
+   "part": "Answer simple food prompts aloud in Greek",
+   "load": null
+  }
+ ],
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": "not true or not safe: Moving your hands does not drag forgotten words out of your memory.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Test two minutes cold with family",
+   "do": "Put your phone on voice record. Sit with a Greek-speaking family member for two timed minutes. Speak only Greek using your food words and hello. When you lose the thread, try to stop them. If stuck, count the silence. Listen back once and measure your longest silent gap in seconds.",
+   "rightWhen": "You have an audio recording showing your exact longest silence under two minutes.",
+   "because": "At minute one you hear a stream of unknown Greek, freeze silently for ten seconds, and your relative switches to English.",
+   "tip": "Put your hands palms-up on the table before starting; tension in your hands tightens your throat.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Drill five repair phrases with gestures",
+   "do": "Stand up. Say each phrase ten times with a gesture: push palms down for «Πιο σιγά, παρακαλώ» (slower please); tap your ear for «Δεν κατάλαβα» (I didn't understand); roll hands for «Πες το πάλι» (say it again). Do 50 total reps out loud, matching motion to sound until smooth.",
+   "rightWhen": "You say each of the five phrases with its gesture in under two seconds without pausing.",
+   "because": "When speech speeds up, you forget your lines unless your hands move first to drag the words out of your mouth.",
+   "tip": "Start the hand movement a split second before opening your mouth; the physical gesture breaks the mental freeze.",
+   "part": "Drill five repair phrases out loud with gestures",
+   "load": null
+  },
+  {
+   "title": "Cut in on spoken Greek radio",
+   "do": "Turn on any Greek radio station or clip. Every time you hear a sentence you cannot follow, raise your hand and yell «Δεν κατάλαβα» or «Πιο σιγά, παρακαλώ» over the speaker. Do not pause the audio. Force 25 cut-ins across 40 minutes, tracking your delay from confusion to speech.",
+   "rightWhen": "You cut across the audio within one second of hearing an unfamiliar word, twenty-five times.",
+   "because": "When Greek plays without pauses, you wait politely for a gap instead of cutting across someone, and get completely lost.",
+   "tip": "Shout the first vowel loudly; cutting in requires volume more than perfect pronunciation.",
+   "part": "Interrupt fast Greek audio clips using repair phrases",
+   "load": null
+  },
+  {
+   "title": "Interrupt fast audio and demand repetitions",
+   "do": "Play the Greek audio. Shout «Πες το πάλι» (say it again) or «Τι σημαίνει αυτό;» (what does that mean?) within one second of confusion, then immediately add «Στα ελληνικά, σιγά-σιγά» (in Greek, slowly). Alternate all five phrases over 30 rapid audio bursts. If tongue-tied, clap once and repeat the phrase.",
+   "rightWhen": "Thirty audio interruptions completed where your Greek repair phrase starts within one second of speech.",
+   "because": "You interrupt once, but freeze again when the speaker responds immediately with another rapid torrent of Greek words.",
+   "tip": "",
+   "part": "Interrupt fast Greek audio clips using repair phrases",
+   "load": null
+  },
+  {
+   "title": "Answer spoken food prompts out loud",
+   "do": "Set a timer for 40 minutes. Say a food question aloud, then answer immediately: «Θέλεις ψωμί;» (Do you want bread?) -> «Ναι, θέλω ψωμί, ευχαριστώ» (Yes, I want bread, thanks). Drill with νερό (water), φαγητό (food), and κρέας (meat). Do 40 question-and-answer pairs aloud without writing or translating in your head.",
+   "rightWhen": "Forty food answers spoken cleanly in Greek within two seconds of asking yourself the prompt.",
+   "because": "Asked if you want food, you pause to build a full sentence in English first, leaving dead air at table.",
+   "tip": "Drop unnecessary grammar; just spit out the core noun with «θέλω» (I want) or «δεν θέλω» (I don't want).",
+   "part": "Answer simple food prompts aloud in Greek",
+   "load": null
+  },
+  {
+   "title": "Chain food replies to repair phrases",
+   "do": "Shuffle written prompt cards: half simple food offers, half long Greek sentences you cannot translate. Flip a card. For simple food, answer instantly in Greek. For long sentences, throw your hands out and shout «Πιο σιγά, παρακαλώ» or «Δεν κατάλαβα». Complete 50 rapid card flips against sixty-second timer blocks.",
+   "rightWhen": "Fifty card flips done with correct Greek answer or repair phrase spoken in under two seconds each.",
+   "because": "In a real chat you must switch instantly between answering about food and interrupting when the question gets too complex.",
+   "tip": "",
+   "part": "Answer simple food prompts aloud in Greek",
+   "load": null
+  }
+ ]
+}

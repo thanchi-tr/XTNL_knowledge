@@ -119,15 +119,27 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: P.YearContex
   const session = Y.sessionUnit(frame);
   const loads = frame.kind === "BODY" ? Y.sessionsFor(days, [], [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), month.figure, false) : [];
   run.slots = days.map((d, i) => ({ day: dayWords(d), minutes, part: Y.partOn(months[0], p, month.parts, d, true), ...(loads[i] ? { load: loads[i] } : {}) }));
-  const sa: P.StepsAsk = { month, aim: month.proof, daysToProof: ask.period.steps, slots: run.slots, rehearse: false };
-  run.ask = sa;
-  const read = (raw: unknown) => P.readSteps(raw, c, sa);
-  run.steps = await one(run, P.REQUEST.steps(c, sa), read);
-  run.verdicts = await one(run, P.REQUEST.check(c, sa, run.steps), (raw) => P.readCheck(raw, c, run.steps!));
-  if (run.verdicts.some((v) => v.redo)) {
-    run.firstSteps = run.steps;
-    run.steps = await one(run, P.REQUEST.steps(c, sa), read, retryNote(P.redoNote(run.verdicts)));
+  // As the app does it: what CHECK sends back is dropped, and only as many are written again, three batches at most.
+  const kept: P.StepDraft[] = [];
+  const back: string[] = [];
+  run.firstSteps = [];
+  for (let batch = 0; batch < 3 && kept.length < days.length; batch++) {
+    const sa: P.StepsAsk = { month, aim: month.proof, daysToProof: ask.period.steps, slots: run.slots.slice(kept.length), rehearse: false, standing: kept.map((s) => ({ title: s.title, do: s.do })) };
+    run.ask ??= sa;
+    const note = back.length ? P.sentBack(back.slice(-4)) : "";
+    const made = await one(run, P.REQUEST.steps(c, sa), (raw) => P.readSteps(raw, c, sa), note);
+    const said = await one(run, P.REQUEST.check(c, sa, made), (raw) => P.readCheck(raw, c, made));
+    for (const [i, s] of made.entries()) {
+      if (!said[i].redo) kept.push(said[i].dropTip ? { ...s, tip: "" } : s);
+      else {
+        back.push(`"${s.title}" (${said[i].redo})`);
+        run.firstSteps.push(s);
+      }
+    }
+    run.verdicts = [...(run.verdicts ?? []), ...said];
+    save(run);
   }
+  run.steps = kept;
 }
 
 async function main() {

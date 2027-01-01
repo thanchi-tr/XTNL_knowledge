@@ -5,8 +5,9 @@
  *   npx tsx scripts/year-goal-check.ts
  */
 import "./_no-model";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import * as Y from "../src/lib/year-goal";
+import * as P from "../src/lib/year-goal-plan";
 import { FROZEN, promptHash } from "./_year-prompts";
 
 let passed = 0;
@@ -237,8 +238,36 @@ check("nothing goes without its why, on any level", throws(() => Y.morningNote({
 }
 check("hidden: no word of the goal", !/spanish/i.test(JSON.stringify(Y.hiddenNote(0))) && Y.hiddenNote(0).title !== Y.hiddenNote(1).title);
 
-// ── The prompts that were examined ──
-check("the prompts are the ones the exam was taken with: after a change, take it again (year-goal-exam.ts) and write the new hash", readFileSync(FROZEN, "utf8").trim() === promptHash());
+// ── Who reads the older goals ──
+// goalTaskOf knows only 'gl:' and GoalPlan only the older goals, so a file that asks them sees nothing of the year's. Each
+// of these was looked at and does the same for the year's, or is about the older ones alone. A new one: look, then add it.
+const OLDER = ["app/actions/reset.ts", "app/actions/taxonomy.ts", "app/actions/year.ts", "app/now/page.tsx", "components/now/NowScreen.tsx", "components/now/now-lighter.ts", "components/now/now-model.ts", "components/now/use-now-tasks.ts", "components/today/TaskDrawer.tsx", "lib/collect-server.ts", "lib/field-create.ts", "lib/goal-day-server.ts", "lib/goal-day.ts", "lib/goal-plan-server.ts", "lib/goal-words.ts", "lib/growth-server.ts", "lib/growth.ts", "lib/mind-goal.ts", "lib/mobile-api.ts", "lib/momentum-server.ts", "lib/now-server.ts", "lib/tasks.ts", "lib/week-view-server.ts", "lib/year-goal-read.ts", "lib/year-goal-server.ts"];
+const readers = (readdirSync("src", { recursive: true }) as string[]).map((f) => f.replaceAll("\\", "/")).filter((f) => /\.tsx?$/.test(f) && /goalTaskOf\b|GOAL_TASK_PREFIX|'gl:|(prisma|tx)\.goalPlan\b/.test(readFileSync(`src/${f}`, "utf8"))).sort();
+eq("no file reads the older goals without being known to", readers.filter((f) => !OLDER.includes(f)), []);
+
+// ── What the second exam found in real answers (2027-01-02) ──
+{
+  const raw = { status: "OK", kind: "LANGUAGE", theme: "Other", name: "A speech", activity: "", hardPart: "You stop at the first word you forget.", result: "You gave your speech without notes.", because: "You are no longer silent at the table.", unit: "", startFigure: null, yearFigure: null, changed: "", material: [{ name: "The speech", toChoose: false }], watch: [], limits: [] };
+  const of = (proof: string, last = false) => { const r = P.readFrame({ ...raw, proof }, true, last); return r.ok ? "ok" : r.error; };
+  check("the year's test can't be dated before December: it is sent back with the day named", ["On 18 September in Chennai, give the speech.", "Give it on September 18 at the party.", "Give it in early June, whole.", "Sit the paper on the 3rd of May."].every((p) => /put that day/.test(of(p))), of("On 18 September in Chennai, give the speech."));
+  eq("…December, no date, and words that only look like months go through", ["Give it on 30 December, whole.", "Give it whole, with no notes.", "You may stop once. March on the spot while you say it.", "Give it in Maryland."].map((p) => of(p)), ["ok", "ok", "ok", "ok"]);
+  const low = P.readFrame({ ...raw, proof: "Give it whole.", hardPart: "stopping at the first word", watch: ["they clap"] }, true);
+  eq("a line that began small begins as a sentence", low.ok && low.value.status === "OK" && [low.value.frame.hardPart, low.value.frame.watch], ["Stopping at the first word", ["They clap"]]);
+  eq("…and the second time the words are taken as they are", of("On 18 September in Chennai, give the speech.", true), "ok");
+  const f = { ...raw, proof: "Give the whole speech once with no notes.", kind: "LANGUAGE" } as unknown as P.Frame;
+  const input: P.YearInput = { slot: 0, words: "give a speech", reason: "", level: "", limits: "I start work at 5.30", hoursPerWeek: 3, daysPerWeek: 3, answers: [{ q: "When do you finish?", a: "At 3.30 each day" }] };
+  const aim = (n: number, more: object = {}) => ({ title: `Say part ${n}`, result: `You can say part ${n} aloud to anyone.`, proof: `Record part ${n} once with at most ${n} stops.`, because: `Without part ${n} the speech stops halfway.`, figure: null, ...more });
+  const periods: P.PeriodRow[] = [{ no: 11, quarter: 4, from: "2027-11-01", to: "2027-11-30", closes: "MONTH", steps: 9 }, { no: 12, quarter: 4, from: "2027-12-01", to: "2027-12-31", closes: "YEAR", steps: 9 }];
+  const year = (more: object) => { const r = P.readYear({ quarters: [aim(1)], months: [aim(2, more), aim(3)] }, f, periods, input); return r.ok ? "ok" : r.error; };
+  eq("a month whose result is its own test again is sent back", [year({}), /its proof again/.test(year({ result: "Record part 2 once with at most 2 stops." }))], ["ok", true]);
+  const batch = P.readSteps({ steps: [{ because: "You stop at the second line there.", do: "Say the second line twelve times aloud, then the first two together.", rightWhen: "Both lines came out whole twice.", tip: "Judges only care about how loud you are.", title: "Join the first two lines" }] }, { input, frame: f, months: [], steps: [] }, { month: { title: "", result: "", proof: "", figure: null, bottleneck: "b", method: "", measure: "", parts: [] }, aim: "a", daysToProof: 3, slots: [{ day: "Mon", minutes: 30, part: "p" }], rehearse: false });
+  eq("a tip that says there is no other way is left out, and its step stays", [batch.ok, batch.ok && batch.value[0].tip], [true, ""]);
+  const told = P.REQUEST.check({ input, frame: { ...f, limits: ["Nothing after 8.30"] }, months: [], steps: [] }, { month: { title: "", result: "", proof: "", figure: null, bottleneck: "b", method: "", measure: "", parts: [] }, aim: "a", daysToProof: 3, slots: [], rehearse: false }, [{ title: "t", do: "d", rightWhen: "r", because: "b", tip: "", part: "p", load: null }]).prompt;
+  check("who judges the steps knows what the person said, so their own facts aren't called made up", ["5.30", "At 3.30 each day", "Nothing after 8.30"].every((x) => told.includes(x)));
+}
+
+// ── The prompts that were written down ──
+check("the prompts are the frozen ones: after a change, take the exam again (year-goal-exam.ts), write down how it went (year-goals-plan-2027-01-02.md, Results) and the new hash", readFileSync(FROZEN, "utf8").trim() === promptHash());
 
 console.log(`year-goal-check: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

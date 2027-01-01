@@ -4,21 +4,24 @@
  * Brain › Goals: the year. One main goal, large, with today's step and why, this month and its proof, and the four quarters
  * it is made of; two smaller goals; and everything that was sent. A place with no goal asks for one.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { awayYear, bringYearBack, changeYear, clearYearHurt, nextYearStep, putYearAway, sendYearNow } from "@/app/actions/year";
+import { awayYear, bringYearBack, changeYear, clearYearHurt, nextYearStep, putYearAway } from "@/app/actions/year";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Meter } from "@/components/ui/Meter";
 import { Switch } from "@/components/ui/Switch";
 import { useFocusNext } from "@/components/library/focus";
-import { confirmPush, enablePush, pushStatus, setPushKey } from "@/lib/push-client";
 import { dayName, shortDate, weekdayName } from "@/lib/today-board";
 import type { DayKey } from "@/lib/life-day";
 import type { GoalCard, MonthView, PartState, QuarterView } from "@/lib/year-goal-page";
 import type { SentView, YearPageView, YearPlace } from "@/lib/year-goal-read";
 import { Days, Field, placeName, YearDraft, YearForm } from "./YearSetup";
+import { needsPeople } from "@/lib/mind-support";
+import { People, PEOPLE_KEPT } from "@/components/mind/People";
+import { Mornings } from "./Mornings";
 import { useYearRunner } from "./useYearRunner";
+import { lower, WRITTEN_BY_AI } from "./year-draft";
 
 type Did = { ok: true } | { ok: false; error: string };
 const LOST: Did = { ok: false, error: "That didn't save. Try again." };
@@ -46,14 +49,17 @@ export function YearHome({ view, set = null }: { view: YearPageView; set?: numbe
   const [main, ...sides] = view.places;
   const live = view.places.some((p) => p.live);
   const main1 = main.live !== null || main.draft !== null;
+  const shown = sides.filter((p, i) => p.live || p.draft || p.slot === set || (main1 && !sides.slice(0, i).some((x) => x.open && !x.live)));
+  const on = view.places.flatMap((p) => p.live ?? []);
+  const mornings = <Mornings pushKey={view.pushKey} muted={main.live?.muted ?? false} none={on.length > 0 && on.every((g) => g.muted)} />;
   return (
     <>
       {!view.canPlan && !live && <p className="gl-text">Planning a year needs the Gemini key, which isn&apos;t set on this server.</p>}
-      <Place place={main} today={view.today} start={set === 0} mornings={<Mornings pushKey={view.pushKey} />} />
-      {live && !main.live && <Mornings pushKey={view.pushKey} />}
-      {main1 && (
+      <Place place={main} today={view.today} start={set === 0} mornings={mornings} />
+      {live && !main.live && mornings}
+      {shown.length > 0 && (
         <div className="yr-sides">
-          {sides.filter((p, i) => p.live || p.draft || p.slot === set || !sides.slice(0, i).some((x) => x.open && !x.live)).map((p) => <Place key={p.slot} place={p} today={view.today} start={set === p.slot} />)}
+          {shown.map((p) => <Place key={p.slot} place={p} today={view.today} start={set === p.slot} />)}
         </div>
       )}
       {view.sent.length > 0 && <Sent list={view.sent} today={view.today} />}
@@ -69,7 +75,8 @@ function Place({ place, today, start, mornings }: { place: YearPlace; today: Day
   const form = (onCancel?: () => void) => <YearForm key={place.year} slot={place.slot} year={place.year} days={place.days} onCancel={onCancel} />;
   return (
     <>
-      {place.live && <Goal goal={place.live} today={today} mornings={mornings} />}
+      {place.live && <Goal key={place.live.id} goal={place.live} today={today} mornings={mornings} />}
+      {place.next && <Goal key={place.next.id} goal={place.next} today={today} />}
       {place.draft && <YearDraft key={place.draft.id} draft={place.draft} days={place.days} />}
       {place.open && (main && !place.live ? form() : open ? form(() => setOpen(false)) : (
         <Button variant={place.live ? "quiet" : "secondary"} icon="plus" onClick={() => { setOpen(true); focusNext(`year-form-${place.slot}`); }}>
@@ -143,18 +150,18 @@ function Goal({ goal: g, today, mornings }: { goal: GoalCard; today: DayKey; /**
             <li>
               <details className="gl-topic">
                 <summary><span>The end of the year <span className="gl-meta yr-sub">What you show</span></span><Icon name="chev" /></summary>
-                <div className="gl-in"><p className="gl-text">{g.proof}</p>{g.hardPart && <p className="gl-text"><b>Where people get stuck</b> {g.hardPart}</p>}{g.watch.length > 0 && <ul className="gl-bul">{g.watch.map((w) => <li key={w}>{w}</li>)}</ul>}</div>
+                <div className="gl-in"><p className="gl-text">{g.proof}</p>{g.hardPart && <p className="gl-text"><b>Where people get stuck</b> {g.hardPart}</p>}{g.watch.length > 0 && <p className="gl-text"><b>Not in your hands</b></p>}{g.watch.length > 0 && <ul className="gl-bul">{g.watch.map((w) => <li key={w}>{w}</li>)}</ul>}</div>
               </details>
             </li>
           </ul>
         </div>
       )}
+      {!g.planning && <p className="gl-meta">{WRITTEN_BY_AI}</p>}
       <Said error={s.error} />
       <Manage goal={g} today={today} />
     </section>
   );
 }
-const lower = (s: string): string => (/^(I|I'm|[A-Z]{2})/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 const dateWords = (d: DayKey): string => `${weekdayName(d)} ${shortDate(d)}`;
 const dayWords = (d: DayKey, today: DayKey): string => { const n = dayName(d, today); return n === "today" || n === "tomorrow" ? n : `on ${n.length === 3 ? dateWords(d) : n}`; };
 
@@ -224,7 +231,7 @@ function Manage({ goal: g, today }: { goal: GoalCard; today: DayKey }) {
           <p className="gl-text">Its steps stop coming. The plan is kept, and you can bring it back this year.</p>
           <Said error={s.error} />
           <div className="gl-acts">
-            <Button variant="primary" disabled={s.busy} onClick={() => void s.save(() => putYearAway(g.id))}>Put it away</Button>
+            <Button variant="primary" disabled={s.busy} onClick={() => void s.save(() => putYearAway(g.id)).then((ok) => ok && close())}>Put it away</Button>
             <Button variant="quiet" disabled={s.busy} onClick={close}>Keep it</Button>
           </div>
         </div>
@@ -238,6 +245,7 @@ function Change({ goal: g, onClose }: { goal: GoalCard; onClose: () => void }) {
   const [days, setDays] = useState(g.days);
   const [muted, setMuted] = useState(g.muted);
   const [hide, setHide] = useState(g.hideWords);
+  const heavy = useMemo(() => needsPeople([v.result, v.because, v.proof, v.limits].join("\n")), [v]);
   const aim = v.result.trim() !== g.result || v.proof.trim() !== g.proof || v.limits.trim() !== g.limits;
   const box = (k: "result" | "because" | "proof" | "limits", label: string, max: number) => (
     <Field label={label} id={`yr-${g.id}-${k}`}>
@@ -245,7 +253,7 @@ function Change({ goal: g, onClose }: { goal: GoalCard; onClose: () => void }) {
     </Field>
   );
   return (
-    <form className="gl-form" aria-label="Change the goal" onSubmit={(e) => { e.preventDefault(); void s.save(() => changeYear(g.id, { result: v.result, because: v.because, proof: v.proof, limits: v.limits, hoursPerWeek: Number(v.hours), days, muted, hideWords: hide })).then((ok) => ok && onClose()); }}>
+    <form className="gl-form" aria-label="Change the goal" onSubmit={(e) => { e.preventDefault(); if (!heavy) void s.save(() => changeYear(g.id, { result: v.result, because: v.because, proof: v.proof, limits: v.limits, hoursPerWeek: Number(v.hours), days, muted, hideWords: hide })).then((ok) => ok && onClose()); }}>
       {box("result", "By the end of the year", 190)}
       {box("because", "Why", 170)}
       {box("proof", "How you show it", 330)}
@@ -256,10 +264,11 @@ function Change({ goal: g, onClose }: { goal: GoalCard; onClose: () => void }) {
       </Field>
       <div className="yr-switch"><span>Send it each morning</span><Switch label="Send it each morning" checked={!muted} onChange={(on) => setMuted(!on)} /></div>
       <div className="yr-switch"><span>Hide its words on the lock screen</span><Switch label="Hide its words on the lock screen" checked={hide} onChange={setHide} /></div>
-      {aim && <p className="gl-meta">The rest of the year is planned again from this. What you did stays.</p>}
+      {heavy && <><People /><p className="gl-meta">{PEOPLE_KEPT}</p></>}
+      {aim && !heavy && <p className="gl-meta">The rest of the year is planned again from this. What you did stays.</p>}
       <Said error={s.error} />
       <div className="gl-acts">
-        <Button type="submit" variant="primary" disabled={s.busy || days.length === 0}>{s.busy ? "Saving" : "Save"}</Button>
+        {!heavy && <Button type="submit" variant="primary" disabled={s.busy || days.length === 0}>{s.busy ? "Saving" : "Save"}</Button>}
         <Button variant="quiet" disabled={s.busy} onClick={onClose}>Cancel</Button>
       </div>
     </form>
@@ -267,7 +276,7 @@ function Change({ goal: g, onClose }: { goal: GoalCard; onClose: () => void }) {
 }
 function DaysOff({ goal: g, today, onClose }: { goal: GoalCard; today: DayKey; onClose: () => void }) {
   const s = useSave();
-  const [from, setFrom] = useState<string>(g.away?.from ?? today);
+  const [from, setFrom] = useState<string>(g.away && g.away.from > today ? g.away.from : today);
   const [to, setTo] = useState<string>(g.away?.to ?? "");
   return (
     <form className="gl-form" aria-label="Days off" onSubmit={(e) => { e.preventDefault(); void s.save(() => awayYear(g.id, from, to)).then((ok) => ok && onClose()); }}>
@@ -283,48 +292,6 @@ function DaysOff({ goal: g, today, onClose }: { goal: GoalCard; today: DayKey; o
         <Button variant="quiet" disabled={s.busy} onClick={onClose}>Cancel</Button>
       </div>
     </form>
-  );
-}
-
-/** Each morning, on this device: asked for once, by a tap. */
-function Mornings({ pushKey }: { pushKey: string | null }) {
-  const [state, setState] = useState<"asking" | "on" | "off" | "never">("asking");
-  const [line, setLine] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    if (pushKey) setPushKey(pushKey);
-    void (async () => {
-      const r = await pushStatus();
-      const sure = r.state === "on" ? await confirmPush() : r;
-      if (alive) setState(sure.state === "on" ? "on" : sure.state === "unsupported" || sure.state === "not-configured" ? "never" : "off");
-    })();
-    return () => { alive = false; };
-  }, [pushKey]);
-  async function turnOn() {
-    setBusy(true);
-    setLine(null);
-    const r = await enablePush();
-    if (r.state !== "on") setLine(r.line);
-    else {
-      const sent = await sendYearNow().catch(() => null);
-      setState("on");
-      setLine(sent?.ok && sent.value.sent > 0 ? "Your year is on its way to this device." : "It comes tomorrow morning.");
-    }
-    setBusy(false);
-  }
-  if (state === "asking" || state === "never") return null;
-  return (
-    <section className="gl-part" aria-label="Each morning">
-      {state === "off" && (
-        <>
-          <p className="gl-text">Get the day&apos;s step each morning at 7, with why it matters. Each month and quarter comes the day it starts.</p>
-          <div className="gl-acts"><Button variant="primary" disabled={busy} onClick={() => void turnOn()}>{busy ? "Turning on" : "Send it to this device"}</Button></div>
-        </>
-      )}
-      {state === "on" && !line && <p className="gl-meta">It comes to this device each morning.</p>}
-      {line && <p className="gl-meta" role="status">{line}</p>}
-    </section>
   );
 }
 

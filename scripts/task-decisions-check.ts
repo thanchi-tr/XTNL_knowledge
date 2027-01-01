@@ -587,7 +587,7 @@ function boardChecks() {
   const control = buildBoard(data([yMust]), [], NOW.getTime());
   check("a must deferred yesterday: no Yesterday row and no 'Did it yesterday' (the control has both)", b3.yesterdayRows.length === 0 && !b3.must[0]?.recordYesterday && control.yesterdayRows.length === 1);
   check("completion: a record of a must decided on that day is refused on the server", /if \(read\.decidedNotKept\) return fail\(DECIDED_NOT_KEPT\);/.test(fnBody(code("src/lib/tasks.ts"), "completeInstanceCore")) && /prisma\.taskDecision\.findFirst\(\{ where: \{ userId, templateId, day: dateColumn\(day\), undoneAt: null, compulsory: true \}/.test(fnBody(code("src/lib/tasks.ts"), "readForCompletion")));
-  check("completion: a tick (or Again) on a task deferred now is refused until it is back", /completableReason\(t, row\) \?\? deferredRefusalOf\(t, now\)/.test(code("src/lib/tasks.ts")) && /completableReason\(read\.t, read\.row\) \?\? deferredRefusalOf\(read\.t, now\)/.test(code("src/lib/tasks.ts")));
+  check("completion: a tick (or Again) on a task deferred now is refused until it is back", /completableReason\(t, row, opts\.yearProof\) \?\? deferredRefusalOf\(t, now\)/.test(code("src/lib/tasks.ts")) && /completableReason\(read\.t, read\.row\) \?\? deferredRefusalOf\(read\.t, now\)/.test(code("src/lib/tasks.ts")));
 
   // A one-off deferred to a later day, back: planned for that day (Today lane), carried after.
   const book = T({ id: "book", planDay: today });

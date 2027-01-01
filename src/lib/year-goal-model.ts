@@ -36,7 +36,8 @@ export async function askYear(client: GoogleGenAI, r: YearRequest, note: string,
     }),
     timeoutMs
   );
-  if (!res.ok) return { ok: false, raw: null, error: res.error.slice(0, 200), used: null };
+  // An error Google answered with isn't billed; one that never answered may have been, so it stays at its most.
+  if (!res.ok) return { ok: false, raw: null, error: res.error.slice(0, 200), used: /"code":\s*[45]\d\d\b/.test(res.error) ? { tokensIn: 0, tokensOut: 0 } : null };
   const u = res.value.usageMetadata;
   const used = u?.promptTokenCount && u.candidatesTokenCount !== undefined ? { tokensIn: u.promptTokenCount, tokensOut: u.candidatesTokenCount + (u.thoughtsTokenCount ?? 0) } : null;
   const text = (res.value.candidates?.[0]?.content?.parts ?? []).filter((p) => p.text && !p.thought).map((p) => p.text).join("");

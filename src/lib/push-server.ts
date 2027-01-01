@@ -54,11 +54,12 @@ export interface SubscriptionInput {
 
 export interface PushStore {
   listFor(userId: string): Promise<PushSubscriptionRow[]>;
+  /** Its address is dead: nothing is sent to it again, and a browser that saves it again is told (save answers "gone"). */
   remove(id: string): Promise<void>;
   markUsed(id: string, at: Date): Promise<void>;
   markFailed(id: string, at: Date): Promise<void>;
   /** Upsert by endpoint: a browser re-subscribing replaces its keys and clears failedAt. */
-  save(userId: string, sub: SubscriptionInput, userAgent: string | null): Promise<void>;
+  save(userId: string, sub: SubscriptionInput, userAgent: string | null): Promise<void | "gone">;
   /** Deletes the user's row for this endpoint; the count deleted (0 or 1). */
   removeEndpoint(userId: string, endpoint: string): Promise<number>;
 }
@@ -260,10 +261,10 @@ export async function sendToUser(userId: string, payload: PushPayload, opts: Sen
 
 export const prismaPushStore: PushStore = {
   async listFor(userId) {
-    return prisma.pushSubscription.findMany({ where: { userId }, select: { id: true, endpoint: true, p256dh: true, auth: true }, orderBy: { createdAt: "asc" } });
+    return prisma.pushSubscription.findMany({ where: { userId, goneAt: null }, select: { id: true, endpoint: true, p256dh: true, auth: true }, orderBy: { createdAt: "asc" } });
   },
   async remove(id) {
-    await prisma.pushSubscription.deleteMany({ where: { id } });
+    await prisma.pushSubscription.updateMany({ where: { id }, data: { goneAt: new Date() } });
   },
   async markUsed(id, at) {
     await prisma.pushSubscription.updateMany({ where: { id }, data: { lastUsedAt: at, failedAt: null } });
@@ -272,6 +273,7 @@ export const prismaPushStore: PushStore = {
     await prisma.pushSubscription.updateMany({ where: { id }, data: { failedAt: at } });
   },
   async save(userId, sub, userAgent) {
+    if (await prisma.pushSubscription.findFirst({ where: { endpoint: sub.endpoint, goneAt: { not: null } }, select: { id: true } })) return "gone";
     await prisma.pushSubscription.upsert({
       where: { endpoint: sub.endpoint },
       create: { userId, endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth, userAgent },
@@ -328,6 +330,8 @@ export function parseSubscriptionInput(body: unknown): SubscriptionInput | null 
 export interface SubscribeDeps {
   store?: PushStore;
   userId?: () => string;
+  /** Asked of the database: the gate lets a cookie it saw a moment ago through, and a device signed out meanwhile must not ask for messages again. */
+  signedIn?: () => Promise<boolean>;
 }
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -352,16 +356,17 @@ async function readJson(request: Request): Promise<{ ok: true; body: unknown } |
   }
 }
 
-/** POST: save (upsert by endpoint) this browser's subscription for the current user. */
+/** POST: save (upsert by endpoint) this browser's subscription for the current user. 410: the push service has said this address is dead. 401: this browser was signed out. */
 export async function handleSubscribe(request: Request, deps: SubscribeDeps = {}): Promise<Response> {
   const read = await readJson(request);
   if (!read.ok) return read.res;
   const sub = parseSubscriptionInput(read.body);
+  if (deps.signedIn && !(await deps.signedIn().catch(() => false))) return json({ error: "Signed out" }, 401);
   if (!sub) return json({ error: "Not a push subscription" }, 400);
   try {
     const userId = (deps.userId ?? getCurrentUserId)();
     const ua = request.headers.get("user-agent");
-    await (deps.store ?? prismaPushStore).save(userId, sub, ua ? ua.slice(0, 300) : null);
+    if ((await (deps.store ?? prismaPushStore).save(userId, sub, ua ? ua.slice(0, 300) : null)) === "gone") return json({ error: "This address is dead. Subscribe again." }, 410);
     return json({ saved: true });
   } catch (err) {
     console.error("[push] subscribe failed", errorText(err));
@@ -377,7 +382,7 @@ export const TEST_PUSH_GAP_MS = 60_000;
 /** The test notification: what a reminder looks like, and a tap back to Settings. */
 export const TEST_PUSH_PAYLOAD: PushPayload = {
   title: "Test notification",
-  body: "Scheduled task reminders will arrive like this.",
+  body: "Messages from this app will arrive like this.",
   tag: "test-push",
   url: "/settings#notifications",
 };

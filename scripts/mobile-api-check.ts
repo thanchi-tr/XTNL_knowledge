@@ -4118,7 +4118,7 @@ function wiring() {
     /const walletRead = loadWallet\(userId, now\)\.catch\(\(\) => null\);/.test(code("src/app/you/page.tsx")) &&
       /credits=\{wallet\?\.live \? \{ balance: wallet\.balance, today: wallet\.today \} : null\}/.test(code("src/app/you/page.tsx"))
   );
-  bind("the owed writes: recordDayOpen, autoCompleteStudyTasks, maybeMaintainLife, settleMomentum", /recordDayOpen: \(userId, dueCount, now\) => recordDayOpen\(userId, dueCount, now\),\s*autoCompleteStudyTasks: \(userId, now\) => autoCompleteStudyTasks\(userId, now\),\s*maybeMaintainLife: \(userId\) => maybeMaintainLife\(userId\),\s*settleMomentum: \(userId, day, now\) => settleMomentum\(userId, day, \{ now \}\),/);
+  bind("the owed writes: recordDayOpen, autoCompleteStudyTasks, maybeMaintainLife, and settleMomentum once the year's goals are on the day", /recordDayOpen: \(userId, dueCount, now\) => recordDayOpen\(userId, dueCount, now\),\s*autoCompleteStudyTasks: \(userId, now\) => autoCompleteStudyTasks\(userId, now\),\s*maybeMaintainLife: \(userId\) => maybeMaintainLife\(userId\),\s*(?:\/\/[^\n]*\s*)*settleMomentum: async \(userId, day, now\) => \{\s*await syncYearDay\(userId, now\);\s*return settleMomentum\(userId, day, \{ now \}\);\s*\},/);
   bind(
     "the streak's settle (P29): settlement settleForStreak(userId, now), the one Today awaits before its board read (at once with no read while the multiplier is off)",
     /import \{ maybeMaintainLife, settleForStreak \} from "\.\/settlement";[\s\S]*settleForStreak: \(userId, now\) => settleForStreak\(userId, now\),/
@@ -4159,7 +4159,7 @@ function wiring() {
   bind(
     // Re-pinned for the P15 review: Today's own reads are main-quest-server's (the pick and the quest's own week).
     "quests (P15): Today's own reads: main-quest-server loadMainQuestCard (the pick over loadAimCards), loadMainQuestWeek for that card (its goal's week), momentum-server loadMomentum(userId, day, { now })",
-    /loadMainQuest: \(userId, now\) => loadMainQuestCard\(userId, now\),\s*loadSprintWeek: \(userId, now, card\) => loadMainQuestWeek\(userId, now, card\),\s*loadMomentum: \(userId, day, now\) => loadMomentum\(userId, day, \{ now \}\),/
+    /loadMainQuest: async \(userId, now\) => \(\(await yearStands\(userId\)\) \? null : loadMainQuestCard\(userId, now\)\),\s*loadSprintWeek: \(userId, now, card\) => loadMainQuestWeek\(userId, now, card\),\s*loadMomentum: \(userId, day, now\) => loadMomentum\(userId, day, \{ now \}\),/
   );
   bind(
     "status (P1): the /you Status card's own reads: life-tracks-server loadLifeTracks(userId, now), status-panel-server loadKnowledgeRow() (Knowledge as the sheet builds it) and loadCapitalDeals(userId, day) (the won Deals)",

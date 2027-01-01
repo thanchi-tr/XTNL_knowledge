@@ -4,7 +4,7 @@
  * Asks for the pieces of a goal's plan that are due until none is (POST /api/year/run), refreshing the page after each.
  * What another tab or the nightly run has in hand is waited for a while; then the page says that it goes on by itself.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Ran } from "@/lib/year-goal-read";
 
@@ -19,14 +19,14 @@ export function useYearRunner(goalId: string | null): { state: RunState; error: 
   const [state, setState] = useState<RunState>(goalId ? "running" : "idle");
   const [error, setError] = useState<string | null>(null);
   const [turn, setTurn] = useState(0);
-  const on = useRef(false);
 
   useEffect(() => {
     if (!goalId) return;
+    // Each run is its own: one left by another goal ends at its next answer, and holds up nothing.
     let alive = true;
     const run = async () => {
-      if (on.current) return;
-      on.current = true;
+      setState("running");
+      setError(null);
       let waits = 0;
       let fails = 0;
       let end: { state: RunState; error: string | null } = { state: "idle", error: null };
@@ -47,7 +47,6 @@ export function useYearRunner(goalId: string | null): { state: RunState; error: 
         }
         if (r.wait) await new Promise((done) => setTimeout(done, WAIT_MS));
       }
-      on.current = false;
       if (alive) {
         setState(end.state);
         setError(end.error);

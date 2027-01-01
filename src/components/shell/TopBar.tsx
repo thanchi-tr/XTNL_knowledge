@@ -37,6 +37,7 @@ export function TopBar() {
   const character = useShell((s) => s.data?.character ?? null);
   const work = useShell((s) => s.data?.work ?? null);
   const mall = useShell((s) => s.data?.mall ?? false);
+  const year = useShell((s) => s.data?.year ?? false);
   const profile = useProfileButton();
   const [scrolled, setScrolled] = useState(false);
 
@@ -79,7 +80,7 @@ export function TopBar() {
           </h1>
         )}
       </div>
-      {group && sectionById(group).subs.length > 1 && <TabLinks className="tb-tabs" items={group === "you" ? profileSubs(mall) : subsOf(group, tasks ? work?.tabs : null)} current={sub} label={`${sectionById(group).label} pages`} after={add} />}
+      {group && sectionById(group).subs.length > 1 && <TabLinks className="tb-tabs" items={group === "you" ? profileSubs(mall) : subsOf(group, tasks ? work?.tabs : null, year)} current={sub} label={`${sectionById(group).label} pages`} after={add} />}
       <div className="tb-end">
         {/* The way back to the opening screen (/now), one thing at a time. */}
         <Link href="/now" className="tb-now" prefetch={false}>

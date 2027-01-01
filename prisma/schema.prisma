@@ -2214,6 +2214,8 @@ model PushSubscription {
   createdAt  DateTime  @default(now())
   lastUsedAt DateTime?
   failedAt   DateTime?
+  /// The push service said this address is dead: kept, so a browser that still holds it is told to make another.
+  goneAt     DateTime? @db.Timestamptz(3)
 
   @@index([userId])
   @@schema("public")
@@ -2707,7 +2709,10 @@ model YearWork {
   /// Its holder's own word: a save names it.
   lease      String?
   leaseUntil DateTime? @db.Timestamptz(3)
+  /// Answers that came back and were refused.
   tries      Int       @default(0)
+  /// Calls in a row with no answer at all: Google down, out of quota, a dropped line. They never use up the tries.
+  misses     Int       @default(0)
   /// Not before this, after a failure.
   nextAt     DateTime? @db.Timestamptz(3)
   doneAt     DateTime? @db.Timestamptz(3)

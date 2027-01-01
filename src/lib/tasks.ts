@@ -2562,6 +2562,8 @@ async function goalPracticesDone(userId: string, today: DayKey, onBoard: readonl
 const GOAL_PLAN_FIRST = "Open the goal and plan the stage. That takes this off your day.";
 /** A year goal's proof is answered, not ticked: passed or not yet, with its figure (year-goal-day.ts answerProof). */
 export const YEAR_PROOF_FIRST = "Open the goal and say how the proof went: passed, or not yet.";
+/** What was said of a proof closed its month and was paid: it isn't taken back with a tick. */
+export const YEAR_PROOF_STANDS = "That was your month's test. Your answer stands.";
 function completableReason(t: BoardTemplate, row: TemplateRow, proof = false): string | null {
   if (row.archivedAt) return "That task is archived.";
   if (t.kind === "GOAL") return "Goals move through their steps, not a tick.";
@@ -3116,7 +3118,7 @@ export async function undoCompletionCore(
   const [inst, events, settings] = await Promise.all([
     prisma.taskInstance.findFirst({
       where: { id: instanceId, userId },
-      select: { id: true, templateId: true, day: true, status: true, source: true, completedAt: true, template: { select: { recurrence: true, boardId: true } } },
+      select: { id: true, templateId: true, day: true, status: true, source: true, completedAt: true, template: { select: { recurrence: true, boardId: true, captureKey: true } } },
     }),
     prisma.activityEvent.findMany({
       where: { userId, sourceId: instanceId, source: { in: ["TASK", "UNDO"] } },
@@ -3130,6 +3132,7 @@ export async function undoCompletionCore(
   if (inst.template.boardId) return undoWorkCore(userId, inst, now);
   if (!isDoneStatus(inst.status)) return ok({ instanceId, xp: 0, templateId: inst.templateId });
   if (inst.source === "auto:workout") return fail("Your walk completed this one; it can't be undone.");
+  if (yearTaskOf(inst.template.captureKey)?.kind === "proof") return fail(YEAR_PROOF_STANDS);
   if (inst.source.startsWith("auto:")) return fail("Your reviews completed this one; it can't be undone.");
   if (inst.source === "make-up") return fail(MAKE_UP_UNDO_ELSEWHERE);
   const instDay = keyOfDateColumn(inst.day);

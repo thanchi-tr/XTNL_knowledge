@@ -426,7 +426,7 @@ check(
   const sectionTabs = /export function SectionTabs\(\)[\s\S]*?\n\}/.exec(tabs)?.[0] ?? "";
   check(
     "phone strip: SectionTabs is the current section's sub-pages from nav.ts (subsOf: Tasks adds its work tabs after Board), nothing on a profile page (sectionOf null) or a one-page section, part of the chrome",
-    /const id = sectionOf\(pathname\);\s*if \(!id\) return null;/.test(sectionTabs) && /if \(section\.subs\.length < 2\) return null;/.test(sectionTabs) && /items=\{subsOf\(id, tasks \? work\?\.tabs : null\)\} current=\{activeSub\(pathname\)\}/.test(sectionTabs) && /\bchrome\b/.test(sectionTabs),
+    /const id = sectionOf\(pathname\);\s*if \(!id\) return null;/.test(sectionTabs) && /if \(section\.subs\.length < 2\) return null;/.test(sectionTabs) && /items=\{subsOf\(id, tasks \? work\?\.tabs : null, year\)\} current=\{activeSub\(pathname\)\}/.test(sectionTabs) && /\bchrome\b/.test(sectionTabs),
     sectionTabs.slice(0, 160)
   );
   check("phone strip: AppShell mounts SectionTabs once, right under the top bar", /<TopBar \/>\s*<SectionTabs \/>\s*<main /.test(strip("src/components/shell/AppShell.tsx")));
@@ -483,7 +483,7 @@ check(
   check("sidebar: the owed pill sits on Tasks", /const owed = s\.id === "tasks" \? data\?\.owed\.count \?\? 0 : 0;/.test(sidebar));
   check("badges: reviews due on Brain, today's board on Tasks, Body's own count", /if \(id === "ideas"\) return data\.badges\.study;/.test(chrome) && /if \(id === "tasks"\) return data\.badges\.today;/.test(chrome) && /return data\.badges\.train;/.test(chrome));
   check("top bar: the crest is a button that opens the profile menu (data-tour='you-crest'), not a link", /<button type="button" className="crest-btn" aria-label=\{crestLabel\(character\)\} data-tour="you-crest" \{\.\.\.profile\}>/.test(topbar) && !/<Link className="crest-btn"/.test(topbar));
-  check("top bar: from 600 the tabs are the group's (a section's, or the profile's on a profile page; Tasks with its work tabs, nav.ts subsOf)", /const group = groupOf\(pathname\);/.test(topbar) && /items=\{group === "you" \? profileSubs\(mall\) : subsOf\(group, tasks \? work\?\.tabs : null\)\}/.test(topbar) && /const tasks = group === "tasks";/.test(topbar));
+  check("top bar: from 600 the tabs are the group's (a section's, or the profile's on a profile page; Tasks with its work tabs, nav.ts subsOf)", /const group = groupOf\(pathname\);/.test(topbar) && /items=\{group === "you" \? profileSubs\(mall\) : subsOf\(group, tasks \? work\?\.tabs : null, year\)\}/.test(topbar) && /const tasks = group === "tasks";/.test(topbar));
   check("chrome: no link to /you is left in the chromes (the profile buttons open the menu)", !/href="\/you"|href=\{you\.href\}/.test(chrome + topbar));
   check(
     "capture: every Capture starts the section's mode (captureModeOf) and is named for it (CAPTURE_LABEL); on Places it goes to the check-in, says so, claims no key (C is still a task) and no mark for lines waiting to save",

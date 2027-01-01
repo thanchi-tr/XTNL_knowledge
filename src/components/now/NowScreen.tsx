@@ -402,8 +402,13 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   useEffect(() => {
     awaited.current = passed?.id ?? null;
   }, [passed]);
+  /** Ticks that didn't save, so that an answer given before that was known isn't asked for again. */
+  const unsaved = useRef(new Set<string>());
   const onAnswered = useCallback((id: string, words: PassedWords | null, back: string | null) => {
     if (!words) setTries((t) => t.filter((x) => x !== id));
+    if (!words && back) unsaved.current.add(id);
+    // The tick didn't save: nothing was done yet to ask about.
+    if (!words && back) setYearHow((h) => (h?.id === id ? null : h));
     if (awaited.current !== id) return;
     setPassed((was) => words && { ...was, id, words });
     if (back) setFront(back);
@@ -562,7 +567,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const dueKey = (i: NowItem | null) => (i?.kind === "work" && new Date(i.work.dueAt).getTime() <= clock + CLOCK_MS ? `${i.work.id}@${i.work.dueAt}` : null);
   const asked = [...queue, ...waiting];
   // A list that got short by itself asks nothing, now or later: both are judged once nothing is over them.
-  const lighter = lighterOf(asked, today, data.chest, data.three);
+  const lighter = lighterOf(asked, today, data.chest, data.three, data.year.today.find((y) => y.slot === 0)?.goalId ?? null);
   const lightUp = askLight !== null && canLighten(lighter);
   const leftovers = leftoversOf(board, tasks.work, today);
   const leftShown = leftUp !== null && leftovers.length >= LEFT_MIN && !(heavy && leftUp.days !== null);
@@ -1045,8 +1050,9 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
     );
   const anotherOf = (y: YearToday, why: Another) => askYear(() => anotherYear(y.goalId, y.n, why), () => { addUndo(noUndo(`year:${y.key}`)); say("Here is another one"); });
   const tellYear = (y: YearToday, told: ToldYear | null) => {
+    const was = yearHow;
     setYearHow(null);
-    if (told) askYear(() => sayYear(y.goalId, y.n, told), () => say("Kept. What comes next follows it"), () => setYearHow((h) => h ?? { id: "", of: y }));
+    if (told) askYear(() => sayYear(y.goalId, y.n, told), () => say("Kept. What comes next follows it"), () => setYearHow((h) => h ?? (was && unsaved.current.has(was.id) ? null : was)));
   };
   const notYet = (row: BoardRow) => {
     if (stale()) return;
@@ -1662,7 +1668,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
               <Card key={shownKey} {...frame} cards={cards} today={today} answer={typed?.of === shownKey ? typed.text : null} onAnswer={(text) => setTyped({ of: shownKey, text })} onShow={clearCardLine} onRate={rate} onPick={pickOption} onNext={nextCard} onLater={() => armed(() => later(current))} armed={armed} onTyping={setTyping} sheetOpen={open !== null} />
             )}
             {current?.kind === "task" && yearNow && (
-              <YearTask key={current.id} {...frame} of={yearNow} minutes={spanOf(current.row.estMinutes)} small={smallId === current.id} busy={yearBusy} yesLine={doneLine(current.row, smallId === current.id)} onDone={(opts) => armed(() => tick(current.row, opts))} onLater={() => armed(() => later(current))} onProof={(ok, figure) => armed(() => proofOf(yearNow, ok, figure))} onAnother={(why) => armed(() => anotherOf(yearNow, why))} />
+              <YearTask key={current.id} {...frame} of={yearNow} minutes={spanOf(current.row.estMinutes)} small={smallId === current.id} busy={yearBusy} yesLine={doneLine(current.row, smallId === current.id)} onDone={(opts) => armed(() => tick(current.row, opts))} onLater={() => armed(() => later(current))} onProof={(ok, figure) => armed(() => proofOf(yearNow, ok, figure))} onAnother={(why) => armed(() => anotherOf(yearNow, why))} pushKey={yearNow.muted ? null : data.year.pushKey} />
             )}
             {((current?.kind === "task" && !yearNow) || current?.kind === "ideas") && (
               <Task key={current.id} {...frame} item={current} tasks={tasks} mainGoal={data.mainGoal} small={smallId === current.id} yesLine={doneLine(current.row, smallId === current.id)} onDone={(opts) => armed(() => tick(current.row, opts))} onStep={(id, on) => !stale() && tasks.step(current.row, id, on)} onLater={() => armed(() => later(current))} onDay={() => setOpen("day")} trying={!heavy} onNotYet={() => armed(() => notYet(current.row))} onSkip={() => armed(() => !stale() && tasks.skip(current.row))} onBox={() => openBox()} today={today} />

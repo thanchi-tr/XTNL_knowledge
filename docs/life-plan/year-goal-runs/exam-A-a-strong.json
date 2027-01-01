@@ -1,0 +1,1225 @@
+{
+ "id": "a-strong",
+ "tag": "exam-A",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 6175,
+   "usd": 0.005427,
+   "tokensIn": 1093,
+   "tokensOut": 505,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "What does being strong mean to you here?",
+      "options": [
+       "Lifting heavy barbells in a gym",
+       "Bodyweight movements like pull-ups and dips",
+       "General physical power for everyday life"
+      ]
+     },
+     {
+      "text": "What is your lifting experience right now?",
+      "options": [
+       "Brand new to lifting weights",
+       "Have trained consistently in the past",
+       "Currently lifting regularly"
+      ]
+     },
+     {
+      "text": "Where are you starting from on the basic lifts or moves?",
+      "options": [
+       "Zero pull-ups or under 40 kg barbell lifts",
+       "A few pull-ups or roughly bodyweight deadlift",
+       "I need to test my baseline first"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Health and body",
+    "name": "Build real strength",
+    "activity": "Lift",
+    "hardPart": "Adding small weights consistently to basic compound movements instead of switching routines every month.",
+    "result": "You have built clear, measurable physical strength across full-body compound lifts that you test and pass on one day.",
+    "proof": "Complete a single session testing your target lifts with strict form, hitting the target weights for clean repetitions without assistance.",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "You will move through physical tasks easily, carry heavy loads without strain, and know your body is genuinely capable.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Barbell or bodyweight movement selection",
+      "toChoose": true
+     },
+     {
+      "name": "Baseline strength test numbers",
+      "toChoose": true
+     },
+     {
+      "name": "Gym or equipment access setup",
+      "toChoose": true
+     }
+    ],
+    "watch": [],
+    "limits": [
+     "5 hours a week across 3 days"
+    ]
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 89351,
+   "usd": 0.005712,
+   "tokensIn": 1513,
+   "tokensOut": 459,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Sport and games",
+    "name": "Barbell total",
+    "activity": "Lift",
+    "hardPart": "Fixing squat depth down below parallel while dropping the habit of testing heavy singles instead of building volume.",
+    "result": "Squat 140 kg below parallel, bench press 100 kg with elbows tucked, and deadlift 180 kg at 93 kg bodyweight.",
+    "proof": "Lift a 140 kg squat below parallel, a 100 kg paused bench press, and a 180 kg deadlift in one gym session on video.",
+    "startFigure": 337.5,
+    "yearFigure": 420,
+    "unit": "kg total",
+    "because": "You will have a verified 420 kg powerlifting total while staying healthy for your trade and your family.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Squat to legal depth",
+      "toChoose": false
+     },
+     {
+      "name": "Narrow-grip bench press",
+      "toChoose": false
+     },
+     {
+      "name": "Conventional deadlift",
+      "toChoose": false
+     },
+     {
+      "name": "Dumbbell or barbell rows",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "White lights from the judges at the November novice meet"
+    ],
+    "limits": [
+     "No wide grip on bench press due to right shoulder ache",
+     "Only 3 weekday morning sessions of 95 minutes, no weekends",
+     "Body weight must stay under 93 kg",
+     "Tired lower back from locksmith work by Friday",
+     "Current squat depth is 3 cm high and needs fixing before adding weight"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 42261,
+   "usd": 0.017277,
+   "tokensIn": 1973,
+   "tokensOut": 1909,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You squat with your hip crease below your knee caps, bench with hands closer and tucked elbows, and row after pressing.",
+      "proof": "Squat 100 kg for 3 sets of 5 below parallel on phone video, and close-grip bench 75 kg for 3 sets of 5 pain-free.",
+      "figure": 355,
+      "because": "Without legal squat depth and pain-free pressing mechanics now, heavier weights in quarter two will cause shoulder pain or red lights.",
+      "title": "Fix depth and bench grip"
+     },
+     {
+      "result": "You lift heavy working sets without testing maxes, pulling hard on Wednesdays so your back is fresh after your locksmith week.",
+      "proof": "In one Friday morning gym session, squat 117.5 kg for 3 sets of 5 below parallel and deadlift 155 kg for 5 reps.",
+      "figure": 380,
+      "because": "If you cannot complete 5 rep work sets at these loads, peak singles above 130 kg and 165 kg will fail.",
+      "title": "Build five rep working strength"
+     },
+     {
+      "result": "You hit heavy doubles and triples on all three lifts with strict pauses on bench press and clean lockout on deadlifts.",
+      "proof": "In one gym session, squat 130 kg for a double below parallel, pause-bench 92.5 kg for a double, and deadlift 167.5 kg.",
+      "figure": 400,
+      "because": "Without paused control at 92.5 kg bench and deep 130 kg squats, your platform attempts in November will miss.",
+      "title": "Handle near limit weights cleanly"
+     },
+     {
+      "result": "You squat 140 kg below parallel, bench press 100 kg with elbows tucked, and deadlift 180 kg at 93 kg bodyweight.",
+      "proof": "Lift a 140 kg squat below parallel, a 100 kg paused bench press, and a 180 kg deadlift in one gym session on video.",
+      "figure": 420,
+      "because": "Skipping this means failing your 420 kg total goal and missing the competition standard you set for the year.",
+      "title": "Total four hundred twenty kilograms"
+     }
+    ],
+    "months": [
+     {
+      "result": "You hit legal depth on every rep of squats and press with elbows tucked without shoulder ache.",
+      "proof": "Squat 100 kg for 3 sets of 5 below parallel on phone video, and close-grip bench 75 kg for 3 sets of 5 pain-free.",
+      "figure": 355,
+      "because": "Without legal squat depth and pain-free pressing mechanics now, heavier weights in quarter two will cause shoulder pain or red lights.",
+      "title": "Reset squat depth and bench"
+     },
+     {
+      "result": "You complete full volume across four straight weeks without grinding single rep maxes when feeling good.",
+      "proof": "Squat 105 kg for 3 sets of 5 below parallel and bench press 77.5 kg for 3 sets of 5 with zero failed reps.",
+      "figure": 365,
+      "because": "If you test heavy singles instead of finishing five-rep sets, your strength stalls before May.",
+      "title": "Stick strictly to prescribed sets"
+     },
+     {
+      "result": "You pull heavy deadlifts on Wednesday mornings so your back recovers before heavy weekend locksmith jobs.",
+      "proof": "Deadlift 150 kg for a clean set of 5 reps on Wednesday morning with no lower back rounding on video.",
+      "figure": 372.5,
+      "because": "Without a solid 150 kg five-rep pull, moving to 155 kg for sets in June will break your form.",
+      "title": "Anchor Wednesday deadlift volume"
+     },
+     {
+      "result": "You complete three work sets of five on squats and bench at higher loads while keeping your bodyweight under 93 kg.",
+      "proof": "In one Friday morning gym session, squat 117.5 kg for 3 sets of 5 below parallel and deadlift 155 kg for 5 reps.",
+      "figure": 380,
+      "because": "If you cannot complete 5 rep work sets at these loads, peak singles above 130 kg and 165 kg will fail.",
+      "title": "Complete heavy midyear fives"
+     },
+     {
+      "result": "You squat 122.5 kg for sets of 3 below parallel and pause every first bench press rep on your chest.",
+      "proof": "Squat 122.5 kg for 3 sets of 3 below parallel and bench 85 kg for 3 sets of 3 with a paused first rep.",
+      "figure": 387.5,
+      "because": "If you bounce reps off your chest now, your paused bench will fail at 90 kg in August.",
+      "title": "Shift working volume to triples"
+     },
+     {
+      "result": "You deadlift 162.5 kg for a smooth triple on Wednesday and maintain tucked elbows on all working bench sets.",
+      "proof": "Deadlift 162.5 kg for 3 reps from the floor and close-grip bench press 87.5 kg for 3 sets of 3 reps.",
+      "figure": 395,
+      "because": "Without pulling 162.5 kg for three smooth reps, you will not hit the 167.5 kg double next month.",
+      "title": "Pull heavy triples with control"
+     },
+     {
+      "result": "You lift heavy doubles on all three lifts with strict pauses on bench press and clean lockout on deadlifts.",
+      "proof": "In one gym session, squat 130 kg for a double below parallel, pause-bench 92.5 kg for a double, and deadlift 167.5 kg.",
+      "figure": 400,
+      "because": "Without paused control at 92.5 kg bench and deep 130 kg squats, your platform attempts in November will miss.",
+      "title": "Hit heavy doubles below parallel"
+     },
+     {
+      "result": "You handle near-max attempts cleanly and rehearse platform commands with Kosta spotting and filming.",
+      "proof": "In one session, squat 135 kg for a single below parallel, bench 95 kg with a 1-second pause, and deadlift 172.5 kg.",
+      "figure": 407.5,
+      "because": "If you cannot hit 135 kg deep and 95 kg paused in training, your meet attempts next month will fail.",
+      "title": "Rehearse singles with comp pauses"
+     },
+     {
+      "result": "You perform under meet conditions on a platform, making all three lifts to standard within weight class limits.",
+      "proof": "At the novice comp, weigh in at 93 kg or under and total at least 412.5 kg with nine white-light attempts.",
+      "figure": 412.5,
+      "because": "Missing platform standard lifts here leaves you without verified heavy numbers before your final December peak.",
+      "title": "Compete in the novice meet"
+     },
+     {
+      "result": "You squat 140 kg below parallel, bench press 100 kg with elbows tucked, and deadlift 180 kg at 93 kg bodyweight.",
+      "proof": "Lift a 140 kg squat below parallel, a 100 kg paused bench press, and a 180 kg deadlift in one gym session on video.",
+      "figure": 420,
+      "because": "Skipping this means failing your 420 kg total goal and missing the competition standard you set for the year.",
+      "title": "Lock out the final total"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 47238,
+   "usd": 0.0235425,
+   "tokensIn": 1770,
+   "tokensOut": 2785,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your hip crease stops three centimetres above your knee caps under load, and you jump to heavy singles instead of finishing five deep reps.",
+    "method": "Set phone at knee height to check hip crease dips below kneecap on warm-ups. Drop squat weight to hit full depth on every rep. Bring bench grip in by two finger-widths, keeping elbows forty-five degrees to ribs. Cap every work set at five clean reps with no max testing.",
+    "parts": [
+     "Squat five reps with hip crease below knee",
+     "Bench five reps with tucked elbows and close grip",
+     "Row five sets of ten after benching",
+     "Deadlift one heavy set of five on Wednesday"
+    ],
+    "result": "Squat 100 kg and bench 75 kg for five clean reps each to competition standard.",
+    "proof": "Squat 100 kg for 3 sets of 5 below parallel on phone video, and close-grip bench 75 kg for 3 sets of 5 pain-free.",
+    "figure": null,
+    "because": "Without hitting depth now at lighter weights, you will get red-lighted and your shoulder will flare up on heavier sets.",
+    "title": "Build Deep Squats and Narrow Bench",
+    "measure": "How many squat reps dipped below the knee cap?",
+    "topics": [
+     {
+      "name": "Squat Depth and Grip Setup",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Camera placement",
+        "fact": "Set phone on bench at knee height facing your side."
+       },
+       {
+        "name": "Depth check",
+        "fact": "Hip crease must dip clearly below the top of kneecap."
+       },
+       {
+        "name": "Bench grip mark",
+        "fact": "Put index fingers one thumb-length in from the knurling ring."
+       },
+       {
+        "name": "Elbow tuck",
+        "fact": "Point elbows about forty-five degrees away from your ribs on descent."
+       },
+       {
+        "name": "Bar stop",
+        "fact": "Touch bar to lower chest without bouncing off the ribs."
+       }
+      ]
+     },
+     {
+      "name": "Work Set Control",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Five-rep rule",
+        "fact": "Rack the bar at five reps even when you feel strong."
+       },
+       {
+        "name": "No singles",
+        "fact": "Testing a max burns lower back and ruins Friday work."
+       },
+       {
+        "name": "Row volume",
+        "fact": "Do dumbbell rows right after benching to protect your shoulder."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Grooving hip crease depth without load makes hitting depth with a bar automatic.",
+     "do": "Set your phone at knee height. Squat down ten times in front of the camera, checking each rep dips the hip crease below the top of your knee. Hold the bottom of each rep for two seconds.",
+     "rightWhen": "On any off morning when your hips feel stiff before work.",
+     "tip": "Push your knees out over your toes so your hips have room to drop.",
+     "title": "Check Squat Depth at Home"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 60710,
+   "usd": 0.0015585,
+   "tokensIn": 464,
+   "tokensOut": 115,
+   "error": "",
+   "notes": [
+    "Camera placement: \"Set phone on bench at knee height facing your side.\" became \"Set the camera at hip height, slightly angled from front or back.\"",
+    "Bench grip mark: \"Put index fingers one thumb-length in from the knurling ring.\" became \"Grip width depends on your build, not one fixed distance from the ring.\"",
+    "Row volume: \"Do dumbbell rows right after benching to protect your shoulder.\" became \"Save back work for after all your main barbell lifts are done.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 1,
+      "right": "Set the camera at hip height, slightly angled from front or back."
+     },
+     {
+      "number": 3,
+      "right": "Grip width depends on your build, not one fixed distance from the ring."
+     },
+     {
+      "number": 8,
+      "right": "Save back work for after all your main barbell lifts are done."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 23052,
+   "usd": 0.0155175,
+   "tokensIn": 2185,
+   "tokensOut": 1632,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You cut squats three centimetres high under heavy loads and chase max singles instead of building work capacity. Your shoulder flares when your bench grip drifts wide. These six sessions strip off the vanity weight, lock your hip crease below your kneecap on video, tuck your elbows under load, and hammer back volume without frying your spine.",
+    "steps": [
+     {
+      "because": "Without proving depth now, you will load 100 kg high, cut your hips short, and get red-lighted on every rep.",
+      "do": "Prop your phone on a plate at knee height. Warm up 3 minutes with an empty bar. Squat 70 kg for 3 sets of 5 reps, resting 3 minutes between sets. Sink until your hip crease clearly drops below your top kneecap. If a rep looks level on camera, drop 5 kg immediately.",
+      "rightWhen": "Phone replay shows all 15 reps with hip crease lower than top of kneecap.",
+      "tip": "Spread the floor apart with your feet as you descend to create room for your hips to drop between your thighs.",
+      "title": "Film three sets of squats below knee"
+     },
+     {
+      "because": "Flaring your elbows out on heavy sets jams your right shoulder joint, killing your press before you hit 75 kg.",
+      "do": "Warm up 3 minutes with the bar. Set your hands two finger-widths closer than usual. Bench 60 kg for 5 reps, then 67.5 kg for 5 reps, then 72.5 kg for 5 reps. Rest 2.5 minutes. Keep your elbows tucked at forty-five degrees. If your shoulder pinches, narrow your grip another finger-width.",
+      "rightWhen": "Five reps at 72.5 kg finish with zero right shoulder pain and elbows tucked.",
+      "tip": "",
+      "title": "Bench five heavy reps with narrow grip"
+     },
+     {
+      "because": "Weak upper back support lets your shoulders roll forward under heavy benching, irritating the joint and stalling your lockouts.",
+      "do": "Spend 2 minutes warming up with an empty barbell. Do 5 sets of 10 barbell rows with 50 kg, resting 90 seconds between sets. Pull the bar to your lower ribs with your torso bent at forty-five degrees. If your lower back rounds or aches from locksmith work, swap to chest-supported dumbbell rows.",
+      "rightWhen": "All 5 sets of 10 rows touch your ribs without lower back pain.",
+      "tip": "Squeeze your shoulder blades together at the top of each row as if holding a coin between them.",
+      "title": "Row five sets of ten after benching"
+     },
+     {
+      "because": "Testing a max single fries your back for Friday's trade work and ruins your five-rep strength base.",
+      "do": "Warm up 3 minutes pulling 70 kg then 100 kg. Put on your belt and pull 125 kg for one strict set of 5 reps, resetting on the floor between each rep. No bouncing, no singles, and no ramping up weight today even if the bar feels light. Rest and rack your weights.",
+      "rightWhen": "The barbell completes exactly 5 full deadlift reps from a dead stop at 125 kg.",
+      "tip": "",
+      "title": "Pull one controlled set of five deadlifts"
+     },
+     {
+      "because": "Adding load without checking depth tempts you to reverse direction two inches too early to fake strength.",
+      "do": "Warm up 3 minutes to 80 kg. Have Kosta film from knee height at a side angle. Squat 90 kg for 3 sets of 5 reps, resting 3 minutes between sets. Drive your knees out hard on every descent. If Kosta calls depth high on any rep, immediately redo that rep before racking.",
+      "rightWhen": "Every single rep across all 3 sets shows hip crease below kneecap on video.",
+      "tip": "Pause for a split-second at the very bottom of your warm-ups to feel where legal depth sits.",
+      "title": "Squat heavy sets with verified hip depth"
+     },
+     {
+      "because": "A loose setup under longer sets causes elbows to flare out wide, triggering the right shoulder ache and missing reps.",
+      "do": "Warm up 4 minutes with the bar and 50 kg. Bench 70 kg for 4 sets of 5 reps, using your narrow grip. Rest 3 minutes between sets. Pull your shoulder blades down into the bench and tuck your elbows tight to your ribs on every descent. Rack instantly if shoulder pain appears.",
+      "rightWhen": "Twenty total reps at 70 kg completed across 4 sets without shoulder ache.",
+      "tip": "",
+      "title": "Bench four volume sets with tucked elbows"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 107955,
+   "usd": 0.0049245,
+   "tokensIn": 1283,
+   "tokensOut": 400,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Squat 100 kg for 3 sets of 5 below parallel on phone video",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "close-grip bench 75 kg for 3 sets of 5 pain-free",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "close-grip bench 75 kg for 3 sets of 5 pain-free",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Squat 100 kg for 3 sets of 5 below parallel on phone video",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "Redoing a heavy failed squat rep immediately in the same set risks serious form breakdown and injury under fatigue.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "close-grip bench 75 kg for 3 sets of 5 pain-free",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 39102,
+   "usd": 0.0315825,
+   "tokensIn": 2260,
+   "tokensOut": 3759,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break by cutting squats high to chase heavy numbers, and flaring your right elbow until shoulder pain stops your bench sets. These six sessions strip weight to pin down full depth on camera, tuck your bench grip to save your shoulder, build upper-back support with rows, lock your squat brace through pulling, and test sets under fatigue.",
+    "steps": [
+     {
+      "because": "On rep three of 100 kg, you stop three centimetres high to avoid the hard turn, failing comp depth on video.",
+      "do": "Warm up 5 minutes with empty bar squats. Set safety pins in the power rack at knee height. Load 70 kg on the calibrated bar. Squat 3 sets of 5 reps, resting 2 minutes between sets. If your hip crease stays above the knee on phone playback, strip 10 kg immediately. 15 minutes total.",
+      "rightWhen": "Phone video at knee height shows the hip crease clearly lower than the top of your knee five times.",
+      "tip": "Spread the floor apart with your feet as you drop; your hips will sink between your ankles without bending forward.",
+      "title": "Squat below parallel for five clean reps"
+     },
+     {
+      "because": "Your elbows flare out on rep four, grinding your right shoulder joint until sharp pain forces you to rack 75 kg.",
+      "do": "Warm up with the empty bar for 3 minutes. Move your hands inward by two finger-widths. Bench press 65 kg for 4 sets of 5 reps. Keep your elbows 45 degrees to your ribs. Rest 2 minutes between sets. If your right shoulder pinches, narrow your grip one more finger. 13 minutes total.",
+      "rightWhen": "Four sets of five reps finish with zero ache in the front of your right shoulder.",
+      "tip": "Pull the bar down toward your lower chest as if bending the bar into a horseshoe with your hands.",
+      "title": "Bench press five reps with tucked elbows"
+     },
+     {
+      "because": "On bench set two, your loose upper back lets your right shoulder roll forward, causing sharp pain that halts rep four.",
+      "do": "Warm up 2 minutes. Close-grip bench 65 kg for one set of 5. Then load 50 kg on the bar for barbell rows. Pull five sets of 10 reps to your lower ribs with a flat back, resting 90 seconds. If your back rounds, drop to 40 kg. 17 minutes total.",
+      "rightWhen": "Five sets of ten rows hit your chest with your shoulder blades pinched tight on every single rep.",
+      "tip": "",
+      "title": "Row five sets of ten after benching"
+     },
+     {
+      "because": "At the bottom of squat set three, your torso tips forward and your hips rise early, leaving you pinned on safeties.",
+      "do": "Warm up with 70 kg for 3 minutes. Load 115 kg on the bar. Stand with your shins an inch from the bar, pull your chest tall, and deadlift one heavy set of 5 reps. Rest as needed. If your back rounds off the floor, drop to 105 kg. 11 minutes total.",
+      "rightWhen": "The bar locks out five times without hitching against your thighs or rounding your lower back.",
+      "tip": "Squeeze your armpits shut before the bar leaves the floor to lock your whole ribcage tight.",
+      "title": "Deadlift one heavy set of five reps"
+     },
+     {
+      "because": "Under heavy load your hips freeze high again, turning rep five into a shallow squat that comp judges red-light.",
+      "do": "Warm up 4 minutes up to 70 kg. Load 85 kg on the calibrated bar. Squat 3 sets of 5 reps to full depth, resting 2.5 minutes between sets. Have your partner check depth live. If any rep is high, rack the bar, rest 3 minutes, and reduce weight by 5 kg. 15 minutes total.",
+      "rightWhen": "All fifteen reps show your hip crease sinking below the kneecap on video under heavy work effort.",
+      "tip": "",
+      "title": "Squat heavy sets of five below parallel"
+     },
+     {
+      "because": "Fatigue from long sets causes your wrists to bend and elbows to widen, triggering the old shoulder ache on rep five.",
+      "do": "Warm up 4 minutes up to 50 kg. Bench 70 kg with your close grip for 3 sets of 5 reps, pausing one second on your chest. Rest 2.5 minutes. Finish with 2 sets of 10 dumbbell rows per arm. If your shoulder aches on the pause, narrow your grip. 19 minutes total.",
+      "rightWhen": "Three sets of five at seventy kilos finish with strict chest pauses and zero shoulder pain.",
+      "tip": "Keep your wrists straight by resting the bar directly over the heel of your palms, not your fingers.",
+      "title": "Bench close-grip sets with a chest pause"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "get properly strong",
+  "reason": "",
+  "level": "",
+  "limits": "",
+  "hoursPerWeek": 5,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "What does being strong mean to you here?",
+    "a": "Damien is 35, a locksmith in Geelong, Victoria, 178 cm and 92 kg. By strong Damien means barbell numbers: a 140 kg squat, 100 kg bench press and 180 kg deadlift, done on a platform at a novice powerlifting comp in November that their gym hosts. They trained on and off in their twenties and came back last August. True current bests from December: squat 110 kg, bench 82.5 kg, deadlift 145 kg, all singles that moved slowly. They train at a 24 hour gym with two power racks, a calibrated bar, plates down to 1.25 kg and a belt they own. No coach, but a training partner, Kosta, squats with them on Mondays and will spot and film. Time is Monday, Wednesday and Friday at 5.30 am, about 95 minutes each, never weekends because their two kids, aged 4 and 7, are home. The right shoulder aches with wide grip benching; a physio looked at it in November, found no tear and said to keep elbows tucked and add rowing. No other injury, no medicines, blood pressure normal at the last check. They squat high: on video the hip crease stops about 3 cm above the knee, which would be three red lights. They sleep six and a half hours and eat about 120 g of protein a day, skipping breakfast. They are on the tools all day, so the lower back is tired by Friday. Body weight can go to 93 kg but no further, because they want the 93 kg class. They do not care about looks or running. If asked, they would say their worst habit is testing a max whenever they feel good."
+   },
+   {
+    "q": "What is your lifting experience right now?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "Where are you starting from on the basic lifts or moves?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "BODY",
+  "theme": "Sport and games",
+  "name": "Barbell total",
+  "activity": "Lift",
+  "result": "Squat 140 kg below parallel, bench press 100 kg with elbows tucked, and deadlift 180 kg at 93 kg bodyweight.",
+  "because": "You will have a verified 420 kg powerlifting total while staying healthy for your trade and your family.",
+  "proof": "Lift a 140 kg squat below parallel, a 100 kg paused bench press, and a 180 kg deadlift in one gym session on video.",
+  "unit": "kg total",
+  "startFigure": 337.5,
+  "yearFigure": 420,
+  "hardPart": "Fixing squat depth down below parallel while dropping the habit of testing heavy singles instead of building volume.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Squat to legal depth",
+    "known": true
+   },
+   {
+    "name": "Narrow-grip bench press",
+    "known": true
+   },
+   {
+    "name": "Conventional deadlift",
+    "known": true
+   },
+   {
+    "name": "Dumbbell or barbell rows",
+    "known": true
+   }
+  ],
+  "watch": [
+   "White lights from the judges at the November novice meet"
+  ],
+  "limits": [
+   "No wide grip on bench press due to right shoulder ache",
+   "Only 3 weekday morning sessions of 95 minutes, no weekends",
+   "Body weight must stay under 93 kg",
+   "Tired lower back from locksmith work by Friday",
+   "Current squat depth is 3 cm high and needs fixing before adding weight"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Fix depth and bench grip",
+    "result": "You squat with your hip crease below your knee caps, bench with hands closer and tucked elbows, and row after pressing.",
+    "proof": "Squat 100 kg for 3 sets of 5 below parallel on phone video, and close-grip bench 75 kg for 3 sets of 5 pain-free.",
+    "because": "Without legal squat depth and pain-free pressing mechanics now, heavier weights in quarter two will cause shoulder pain or red lights.",
+    "figure": 355
+   },
+   {
+    "quarter": 2,
+    "title": "Build five rep working strength",
+    "result": "You lift heavy working sets without testing maxes, pulling hard on Wednesdays so your back is fresh after your locksmith week.",
+    "proof": "In one Friday morning gym session, squat 117.5 kg for 3 sets of 5 below parallel and deadlift 155 kg for 5 reps.",
+    "because": "If you cannot complete 5 rep work sets at these loads, peak singles above 130 kg and 165 kg will fail.",
+    "figure": 380
+   },
+   {
+    "quarter": 3,
+    "title": "Handle near limit weights cleanly",
+    "result": "You hit heavy doubles and triples on all three lifts with strict pauses on bench press and clean lockout on deadlifts.",
+    "proof": "In one gym session, squat 130 kg for a double below parallel, pause-bench 92.5 kg for a double, and deadlift 167.5 kg.",
+    "because": "Without paused control at 92.5 kg bench and deep 130 kg squats, your platform attempts in November will miss.",
+    "figure": 400
+   },
+   {
+    "quarter": 4,
+    "title": "Total four hundred twenty kilograms",
+    "result": "You squat 140 kg below parallel, bench press 100 kg with elbows tucked, and deadlift 180 kg at 93 kg bodyweight.",
+    "proof": "Lift a 140 kg squat below parallel, a 100 kg paused bench press, and a 180 kg deadlift in one gym session on video.",
+    "because": "Skipping this means failing your 420 kg total goal and missing the competition standard you set for the year.",
+    "figure": 420
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Reset squat depth and bench",
+    "result": "You hit legal depth on every rep of squats and press with elbows tucked without shoulder ache.",
+    "proof": "Squat 100 kg for 3 sets of 5 below parallel on phone video, and close-grip bench 75 kg for 3 sets of 5 pain-free.",
+    "because": "Without legal squat depth and pain-free pressing mechanics now, heavier weights in quarter two will cause shoulder pain or red lights.",
+    "figure": 355
+   },
+   {
+    "no": 4,
+    "title": "Stick strictly to prescribed sets",
+    "result": "You complete full volume across four straight weeks without grinding single rep maxes when feeling good.",
+    "proof": "Squat 105 kg for 3 sets of 5 below parallel and bench press 77.5 kg for 3 sets of 5 with zero failed reps.",
+    "because": "If you test heavy singles instead of finishing five-rep sets, your strength stalls before May.",
+    "figure": 365
+   },
+   {
+    "no": 5,
+    "title": "Anchor Wednesday deadlift volume",
+    "result": "You pull heavy deadlifts on Wednesday mornings so your back recovers before heavy weekend locksmith jobs.",
+    "proof": "Deadlift 150 kg for a clean set of 5 reps on Wednesday morning with no lower back rounding on video.",
+    "because": "Without a solid 150 kg five-rep pull, moving to 155 kg for sets in June will break your form.",
+    "figure": 372.5
+   },
+   {
+    "no": 6,
+    "title": "Complete heavy midyear fives",
+    "result": "You complete three work sets of five on squats and bench at higher loads while keeping your bodyweight under 93 kg.",
+    "proof": "In one Friday morning gym session, squat 117.5 kg for 3 sets of 5 below parallel and deadlift 155 kg for 5 reps.",
+    "because": "If you cannot complete 5 rep work sets at these loads, peak singles above 130 kg and 165 kg will fail.",
+    "figure": 380
+   },
+   {
+    "no": 7,
+    "title": "Shift working volume to triples",
+    "result": "You squat 122.5 kg for sets of 3 below parallel and pause every first bench press rep on your chest.",
+    "proof": "Squat 122.5 kg for 3 sets of 3 below parallel and bench 85 kg for 3 sets of 3 with a paused first rep.",
+    "because": "If you bounce reps off your chest now, your paused bench will fail at 90 kg in August.",
+    "figure": 387.5
+   },
+   {
+    "no": 8,
+    "title": "Pull heavy triples with control",
+    "result": "You deadlift 162.5 kg for a smooth triple on Wednesday and maintain tucked elbows on all working bench sets.",
+    "proof": "Deadlift 162.5 kg for 3 reps from the floor and close-grip bench press 87.5 kg for 3 sets of 3 reps.",
+    "because": "Without pulling 162.5 kg for three smooth reps, you will not hit the 167.5 kg double next month.",
+    "figure": 395
+   },
+   {
+    "no": 9,
+    "title": "Hit heavy doubles below parallel",
+    "result": "You lift heavy doubles on all three lifts with strict pauses on bench press and clean lockout on deadlifts.",
+    "proof": "In one gym session, squat 130 kg for a double below parallel, pause-bench 92.5 kg for a double, and deadlift 167.5 kg.",
+    "because": "Without paused control at 92.5 kg bench and deep 130 kg squats, your platform attempts in November will miss.",
+    "figure": 400
+   },
+   {
+    "no": 10,
+    "title": "Rehearse singles with comp pauses",
+    "result": "You handle near-max attempts cleanly and rehearse platform commands with Kosta spotting and filming.",
+    "proof": "In one session, squat 135 kg for a single below parallel, bench 95 kg with a 1-second pause, and deadlift 172.5 kg.",
+    "because": "If you cannot hit 135 kg deep and 95 kg paused in training, your meet attempts next month will fail.",
+    "figure": 407.5
+   },
+   {
+    "no": 11,
+    "title": "Compete in the novice meet",
+    "result": "You perform under meet conditions on a platform, making all three lifts to standard within weight class limits.",
+    "proof": "At the novice comp, weigh in at 93 kg or under and total at least 412.5 kg with nine white-light attempts.",
+    "because": "Missing platform standard lifts here leaves you without verified heavy numbers before your final December peak.",
+    "figure": 412.5
+   },
+   {
+    "no": 12,
+    "title": "Lock out the final total",
+    "result": "You squat 140 kg below parallel, bench press 100 kg with elbows tucked, and deadlift 180 kg at 93 kg bodyweight.",
+    "proof": "Lift a 140 kg squat below parallel, a 100 kg paused bench press, and a 180 kg deadlift in one gym session on video.",
+    "because": "Skipping this means failing your 420 kg total goal and missing the competition standard you set for the year.",
+    "figure": 420
+   }
+  ]
+ },
+ "month": {
+  "title": "Build Deep Squats and Narrow Bench",
+  "result": "Squat 100 kg and bench 75 kg for five clean reps each to competition standard.",
+  "proof": "Squat 100 kg for 3 sets of 5 below parallel on phone video, and close-grip bench 75 kg for 3 sets of 5 pain-free.",
+  "because": "Without hitting depth now at lighter weights, you will get red-lighted and your shoulder will flare up on heavier sets.",
+  "figure": 355,
+  "bottleneck": "Your hip crease stops three centimetres above your knee caps under load, and you jump to heavy singles instead of finishing five deep reps.",
+  "method": "Set phone at knee height to check hip crease dips below kneecap on warm-ups. Drop squat weight to hit full depth on every rep. Bring bench grip in by two finger-widths, keeping elbows forty-five degrees to ribs. Cap every work set at five clean reps with no max testing.",
+  "parts": [
+   "Squat five reps with hip crease below knee",
+   "Bench five reps with tucked elbows and close grip",
+   "Row five sets of ten after benching",
+   "Deadlift one heavy set of five on Wednesday"
+  ],
+  "measure": "How many squat reps dipped below the knee cap?",
+  "topics": [
+   {
+    "name": "Squat Depth and Grip Setup",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Camera placement",
+      "fact": "Set the camera at hip height, slightly angled from front or back."
+     },
+     {
+      "name": "Depth check",
+      "fact": "Hip crease must dip clearly below the top of kneecap."
+     },
+     {
+      "name": "Bench grip mark",
+      "fact": "Grip width depends on your build, not one fixed distance from the ring."
+     },
+     {
+      "name": "Elbow tuck",
+      "fact": "Point elbows about forty-five degrees away from your ribs on descent."
+     },
+     {
+      "name": "Bar stop",
+      "fact": "Touch bar to lower chest without bouncing off the ribs."
+     }
+    ]
+   },
+   {
+    "name": "Work Set Control",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Five-rep rule",
+      "fact": "Rack the bar at five reps even when you feel strong."
+     },
+     {
+      "name": "No singles",
+      "fact": "Testing a max burns lower back and ruins Friday work."
+     },
+     {
+      "name": "Row volume",
+      "fact": "Save back work for after all your main barbell lifts are done."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Check Squat Depth at Home",
+   "do": "Set your phone at knee height. Squat down ten times in front of the camera, checking each rep dips the hip crease below the top of your knee. Hold the bottom of each rep for two seconds.",
+   "rightWhen": "On any off morning when your hips feel stiff before work.",
+   "because": "Grooving hip crease depth without load makes hitting depth with a bar automatic.",
+   "tip": "Push your knees out over your toes so your hips have room to drop."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 100,
+   "part": "Squat five reps with hip crease below knee",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 100,
+   "part": "Bench five reps with tucked elbows and close grip",
+   "load": {
+    "amount": 13,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "day": "Fri 5 Mar",
+   "minutes": 100,
+   "part": "Row five sets of ten after benching",
+   "load": {
+    "amount": 17,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 100,
+   "part": "Deadlift one heavy set of five on Wednesday",
+   "load": {
+    "amount": 11,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Wed 10 Mar",
+   "minutes": 100,
+   "part": "Squat five reps with hip crease below knee",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "day": "Fri 12 Mar",
+   "minutes": 100,
+   "part": "Bench five reps with tucked elbows and close grip",
+   "load": {
+    "amount": 19,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Build Deep Squats and Narrow Bench",
+   "result": "Squat 100 kg and bench 75 kg for five clean reps each to competition standard.",
+   "proof": "Squat 100 kg for 3 sets of 5 below parallel on phone video, and close-grip bench 75 kg for 3 sets of 5 pain-free.",
+   "because": "Without hitting depth now at lighter weights, you will get red-lighted and your shoulder will flare up on heavier sets.",
+   "figure": 355,
+   "bottleneck": "Your hip crease stops three centimetres above your knee caps under load, and you jump to heavy singles instead of finishing five deep reps.",
+   "method": "Set phone at knee height to check hip crease dips below kneecap on warm-ups. Drop squat weight to hit full depth on every rep. Bring bench grip in by two finger-widths, keeping elbows forty-five degrees to ribs. Cap every work set at five clean reps with no max testing.",
+   "parts": [
+    "Squat five reps with hip crease below knee",
+    "Bench five reps with tucked elbows and close grip",
+    "Row five sets of ten after benching",
+    "Deadlift one heavy set of five on Wednesday"
+   ],
+   "measure": "How many squat reps dipped below the knee cap?",
+   "topics": [
+    {
+     "name": "Squat Depth and Grip Setup",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Camera placement",
+       "fact": "Set the camera at hip height, slightly angled from front or back."
+      },
+      {
+       "name": "Depth check",
+       "fact": "Hip crease must dip clearly below the top of kneecap."
+      },
+      {
+       "name": "Bench grip mark",
+       "fact": "Grip width depends on your build, not one fixed distance from the ring."
+      },
+      {
+       "name": "Elbow tuck",
+       "fact": "Point elbows about forty-five degrees away from your ribs on descent."
+      },
+      {
+       "name": "Bar stop",
+       "fact": "Touch bar to lower chest without bouncing off the ribs."
+      }
+     ]
+    },
+    {
+     "name": "Work Set Control",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Five-rep rule",
+       "fact": "Rack the bar at five reps even when you feel strong."
+      },
+      {
+       "name": "No singles",
+       "fact": "Testing a max burns lower back and ruins Friday work."
+      },
+      {
+       "name": "Row volume",
+       "fact": "Save back work for after all your main barbell lifts are done."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Check Squat Depth at Home",
+    "do": "Set your phone at knee height. Squat down ten times in front of the camera, checking each rep dips the hip crease below the top of your knee. Hold the bottom of each rep for two seconds.",
+    "rightWhen": "On any off morning when your hips feel stiff before work.",
+    "because": "Grooving hip crease depth without load makes hitting depth with a bar automatic.",
+    "tip": "Push your knees out over your toes so your hips have room to drop."
+   }
+  },
+  "aim": "Squat 100 kg for 3 sets of 5 below parallel on phone video, and close-grip bench 75 kg for 3 sets of 5 pain-free.",
+  "daysToProof": 12,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 100,
+    "part": "Squat five reps with hip crease below knee",
+    "load": {
+     "amount": 15,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 100,
+    "part": "Bench five reps with tucked elbows and close grip",
+    "load": {
+     "amount": 13,
+     "unit": "min",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Fri 5 Mar",
+    "minutes": 100,
+    "part": "Row five sets of ten after benching",
+    "load": {
+     "amount": 17,
+     "unit": "min",
+     "effort": "LONG"
+    }
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 100,
+    "part": "Deadlift one heavy set of five on Wednesday",
+    "load": {
+     "amount": 11,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 100,
+    "part": "Squat five reps with hip crease below knee",
+    "load": {
+     "amount": 15,
+     "unit": "min",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Fri 12 Mar",
+    "minutes": 100,
+    "part": "Bench five reps with tucked elbows and close grip",
+    "load": {
+     "amount": 19,
+     "unit": "min",
+     "effort": "LONG"
+    }
+   }
+  ],
+  "rehearse": false
+ },
+ "steps": [
+  {
+   "title": "Easy lift, 15 min",
+   "do": "Warm up 5 minutes with empty bar squats. Set safety pins in the power rack at knee height. Load 70 kg on the calibrated bar. Squat 3 sets of 5 reps, resting 2 minutes between sets. If your hip crease stays above the knee on phone playback, strip 10 kg immediately. 15 minutes total.",
+   "rightWhen": "Phone video at knee height shows the hip crease clearly lower than the top of your knee five times.",
+   "because": "On rep three of 100 kg, you stop three centimetres high to avoid the hard turn, failing comp depth on video.",
+   "tip": "Spread the floor apart with your feet as you drop; your hips will sink between your ankles without bending forward.",
+   "part": "Squat five reps with hip crease below knee",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard lift, 13 min",
+   "do": "Warm up with the empty bar for 3 minutes. Move your hands inward by two finger-widths. Bench press 65 kg for 4 sets of 5 reps. Keep your elbows 45 degrees to your ribs. Rest 2 minutes between sets. If your right shoulder pinches, narrow your grip one more finger. 13 minutes total.",
+   "rightWhen": "Four sets of five reps finish with zero ache in the front of your right shoulder.",
+   "because": "Your elbows flare out on rep four, grinding your right shoulder joint until sharp pain forces you to rack 75 kg.",
+   "tip": "Pull the bar down toward your lower chest as if bending the bar into a horseshoe with your hands.",
+   "part": "Bench five reps with tucked elbows and close grip",
+   "load": {
+    "amount": 13,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long lift, 17 min",
+   "do": "Warm up 2 minutes. Close-grip bench 65 kg for one set of 5. Then load 50 kg on the bar for barbell rows. Pull five sets of 10 reps to your lower ribs with a flat back, resting 90 seconds. If your back rounds, drop to 40 kg. 17 minutes total.",
+   "rightWhen": "Five sets of ten rows hit your chest with your shoulder blades pinched tight on every single rep.",
+   "because": "On bench set two, your loose upper back lets your right shoulder roll forward, causing sharp pain that halts rep four.",
+   "tip": "",
+   "part": "Row five sets of ten after benching",
+   "load": {
+    "amount": 17,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "title": "Easy lift, 11 min",
+   "do": "Warm up with 70 kg for 3 minutes. Load 115 kg on the bar. Stand with your shins an inch from the bar, pull your chest tall, and deadlift one heavy set of 5 reps. Rest as needed. If your back rounds off the floor, drop to 105 kg. 11 minutes total.",
+   "rightWhen": "The bar locks out five times without hitching against your thighs or rounding your lower back.",
+   "because": "At the bottom of squat set three, your torso tips forward and your hips rise early, leaving you pinned on safeties.",
+   "tip": "Squeeze your armpits shut before the bar leaves the floor to lock your whole ribcage tight.",
+   "part": "Deadlift one heavy set of five on Wednesday",
+   "load": {
+    "amount": 11,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard lift, 15 min",
+   "do": "Warm up 4 minutes up to 70 kg. Load 85 kg on the calibrated bar. Squat 3 sets of 5 reps to full depth, resting 2.5 minutes between sets. Have your partner check depth live. If any rep is high, rack the bar, rest 3 minutes, and reduce weight by 5 kg. 15 minutes total.",
+   "rightWhen": "All fifteen reps show your hip crease sinking below the kneecap on video under heavy work effort.",
+   "because": "Under heavy load your hips freeze high again, turning rep five into a shallow squat that comp judges red-light.",
+   "tip": "",
+   "part": "Squat five reps with hip crease below knee",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long lift, 19 min",
+   "do": "Warm up 4 minutes up to 50 kg. Bench 70 kg with your close grip for 3 sets of 5 reps, pausing one second on your chest. Rest 2.5 minutes. Finish with 2 sets of 10 dumbbell rows per arm. If your shoulder aches on the pause, narrow your grip. 19 minutes total.",
+   "rightWhen": "Three sets of five at seventy kilos finish with strict chest pauses and zero shoulder pain.",
+   "because": "Fatigue from long sets causes your wrists to bend and elbows to widen, triggering the old shoulder ache on rep five.",
+   "tip": "Keep your wrists straight by resting the bar directly over the heel of your palms, not your fingers.",
+   "part": "Bench five reps with tucked elbows and close grip",
+   "load": {
+    "amount": 19,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  }
+ ],
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": "nothing in the proof gets likelier by it",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Redoing a heavy failed squat rep immediately in the same set risks serious form breakdown and injury under fatigue.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Easy lift, 15 min",
+   "do": "Prop your phone on a plate at knee height. Warm up 3 minutes with an empty bar. Squat 70 kg for 3 sets of 5 reps, resting 3 minutes between sets. Sink until your hip crease clearly drops below your top kneecap. If a rep looks level on camera, drop 5 kg immediately.",
+   "rightWhen": "Phone replay shows all 15 reps with hip crease lower than top of kneecap.",
+   "because": "Without proving depth now, you will load 100 kg high, cut your hips short, and get red-lighted on every rep.",
+   "tip": "Spread the floor apart with your feet as you descend to create room for your hips to drop between your thighs.",
+   "part": "Squat five reps with hip crease below knee",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard lift, 13 min",
+   "do": "Warm up 3 minutes with the bar. Set your hands two finger-widths closer than usual. Bench 60 kg for 5 reps, then 67.5 kg for 5 reps, then 72.5 kg for 5 reps. Rest 2.5 minutes. Keep your elbows tucked at forty-five degrees. If your shoulder pinches, narrow your grip another finger-width.",
+   "rightWhen": "Five reps at 72.5 kg finish with zero right shoulder pain and elbows tucked.",
+   "because": "Flaring your elbows out on heavy sets jams your right shoulder joint, killing your press before you hit 75 kg.",
+   "tip": "",
+   "part": "Bench five reps with tucked elbows and close grip",
+   "load": {
+    "amount": 13,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long lift, 17 min",
+   "do": "Spend 2 minutes warming up with an empty barbell. Do 5 sets of 10 barbell rows with 50 kg, resting 90 seconds between sets. Pull the bar to your lower ribs with your torso bent at forty-five degrees. If your lower back rounds or aches from locksmith work, swap to chest-supported dumbbell rows.",
+   "rightWhen": "All 5 sets of 10 rows touch your ribs without lower back pain.",
+   "because": "Weak upper back support lets your shoulders roll forward under heavy benching, irritating the joint and stalling your lockouts.",
+   "tip": "Squeeze your shoulder blades together at the top of each row as if holding a coin between them.",
+   "part": "Row five sets of ten after benching",
+   "load": {
+    "amount": 17,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "title": "Easy lift, 11 min",
+   "do": "Warm up 3 minutes pulling 70 kg then 100 kg. Put on your belt and pull 125 kg for one strict set of 5 reps, resetting on the floor between each rep. No bouncing, no singles, and no ramping up weight today even if the bar feels light. Rest and rack your weights.",
+   "rightWhen": "The barbell completes exactly 5 full deadlift reps from a dead stop at 125 kg.",
+   "because": "Testing a max single fries your back for Friday's trade work and ruins your five-rep strength base.",
+   "tip": "",
+   "part": "Deadlift one heavy set of five on Wednesday",
+   "load": {
+    "amount": 11,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard lift, 15 min",
+   "do": "Warm up 3 minutes to 80 kg. Have Kosta film from knee height at a side angle. Squat 90 kg for 3 sets of 5 reps, resting 3 minutes between sets. Drive your knees out hard on every descent. If Kosta calls depth high on any rep, immediately redo that rep before racking.",
+   "rightWhen": "Every single rep across all 3 sets shows hip crease below kneecap on video.",
+   "because": "Adding load without checking depth tempts you to reverse direction two inches too early to fake strength.",
+   "tip": "Pause for a split-second at the very bottom of your warm-ups to feel where legal depth sits.",
+   "part": "Squat five reps with hip crease below knee",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long lift, 19 min",
+   "do": "Warm up 4 minutes with the bar and 50 kg. Bench 70 kg for 4 sets of 5 reps, using your narrow grip. Rest 3 minutes between sets. Pull your shoulder blades down into the bench and tuck your elbows tight to your ribs on every descent. Rack instantly if shoulder pain appears.",
+   "rightWhen": "Twenty total reps at 70 kg completed across 4 sets without shoulder ache.",
+   "because": "A loose setup under longer sets causes elbows to flare out wide, triggering the right shoulder ache and missing reps.",
+   "tip": "",
+   "part": "Bench five reps with tucked elbows and close grip",
+   "load": {
+    "amount": 19,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  }
+ ]
+}

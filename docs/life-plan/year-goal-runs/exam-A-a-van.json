@@ -1,0 +1,687 @@
+{
+ "id": "a-van",
+ "tag": "exam-A",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 13377,
+   "usd": 0.005013,
+   "tokensIn": 1167,
+   "tokensOut": 435,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BUILD",
+    "theme": "Practical skills",
+    "name": "Van build",
+    "activity": "",
+    "hardPart": "Wiring the 12V electrics safely and cutting holes in the van's steel body for ventilation without leaks.",
+    "result": "You will have a road-legal campervan built within budget, sleeping and cooking in it on your two-week December road trip.",
+    "proof": "Sleep one full night inside the parked van, power the fridge and lights off the house battery, and cook breakfast on the stove without tripping fuses or seeing water leaks.",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "You can spend your long service leave freely travelling on the road, fulfilling a goal you have held since university.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Subfloor, insulation, and wall panelling",
+      "toChoose": false
+     },
+     {
+      "name": "12V auxiliary electrical system (battery, fuses, wiring)",
+      "toChoose": false
+     },
+     {
+      "name": "Bed platform and storage cabinetry",
+      "toChoose": false
+     },
+     {
+      "name": "Kitchen setup with stove and fresh water container",
+      "toChoose": false
+     },
+     {
+      "name": "Roof vent fan and window installation",
+      "toChoose": false
+     }
+    ],
+    "watch": [],
+    "limits": [
+     "Remaining budget is $9,000",
+     "Must work outdoors in a driveway, weather permitting",
+     "No loud power tools before 9 am or after 5 pm",
+     "Maximum 8 hours per week across 2 days"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 126560,
+   "usd": 0.0516975,
+   "tokensIn": 1590,
+   "tokensOut": 6575,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "A weatherproof roof vent fan installed through the van roof that brings fresh air in and keeps rain out.",
+      "proof": "Spray a garden hose directly at the roof vent seal for 10 minutes at full pressure, then check inside for any drops of water.",
+      "figure": null,
+      "because": "Water entering through an unsealed roof hole will rot insulation and short out wall wiring behind closed panels.",
+      "title": "Cut and seal the roof vent"
+     },
+     {
+      "result": "A working 12V electrical setup with house battery, fuse block, and wired ceiling lights and vent fan.",
+      "proof": "Switch on all ceiling lights and the roof fan together for 30 minutes off the house battery with zero blown fuses.",
+      "figure": null,
+      "because": "Loose or undersized wiring under load can overheat, melt insulation, or spark a fire behind finished interior walls.",
+      "title": "Power lights and fan safely"
+     },
+     {
+      "result": "A fixed bed frame and a kitchen unit with working fresh water tap and sink drain.",
+      "proof": "Run 5 litres of water through the sink tap into the waste tank without leaks, then lie on the bed for 30 minutes.",
+      "figure": null,
+      "because": "Unanchored frames can shift while driving, and loose plumbing lines will spill grey water under your subfloor.",
+      "title": "Build the bed and sink"
+     },
+     {
+      "result": "A road-ready campervan with working fridge, bed, stove, and sealed interior ready for your two-week road trip.",
+      "proof": "Sleep one full night inside the parked van, power the fridge and lights off the house battery, and cook breakfast on the stove without tripping fuses or seeing water leaks.",
+      "figure": 1,
+      "because": "Failures on remote holiday roads leave you without food, lighting, or dry bedding far away from your tools.",
+      "title": "Camp overnight in the driveway"
+     }
+    ],
+    "months": [
+     {
+      "result": "A mounted and powered roof fan cut into the steel roof without leaving leaks or bare metal edges.",
+      "proof": "Spray a garden hose directly at the roof vent seal for 10 minutes at full pressure, then check inside for any drops of water.",
+      "figure": null,
+      "because": "Water leaks ruin the subfloor and wall insulation before you even start building cabinets.",
+      "title": "Install the sealed roof vent"
+     },
+     {
+      "result": "A solid wooden subfloor laid over sound-deadened and insulated steel ribs, giving you a flat base to build on.",
+      "proof": "Walk firmly across all sections of the installed plywood subfloor and check that no panels creak, flex, or lift.",
+      "figure": null,
+      "because": "A flexing floor loosens your cabinet anchor bolts and squeaks constantly on highway drives.",
+      "title": "Lay insulation and subfloor"
+     },
+     {
+      "result": "Heavy gauge wiring runs pulled through conduits behind wall ribs to your kitchen, fridge, and lighting spots.",
+      "proof": "Tug each cable end firmly with your hand to confirm it stays clipped in place without rubbing sharp steel edges.",
+      "figure": null,
+      "because": "Chafed wire against raw van metal will create a dead short and kill your auxiliary battery.",
+      "title": "Run protected twelve volt cables"
+     },
+     {
+      "result": "A house battery connected through a master switch and fuse block, powering your roof fan and ceiling LED pucks.",
+      "proof": "Switch on all ceiling lights and the roof fan together for 30 minutes off the house battery with zero blown fuses.",
+      "figure": null,
+      "because": "An unverified electrical circuit buried behind timber wall panelling is nearly impossible to fix without tearing walls apart.",
+      "title": "Wire the main fuse block"
+     },
+     {
+      "result": "A sturdy timber or steel bed platform bolted to the van chassis, holding your mattress off the floor.",
+      "proof": "Put your mattress on the frame and bounce on it with your full body weight across four corners without squeaks or shifting.",
+      "figure": null,
+      "because": "A weak bed frame will sag, break your storage boxes underneath, or slide under heavy braking.",
+      "title": "Frame the raised bed platform"
+     },
+     {
+      "result": "Lined interior walls and a kitchen cabinet frame securely bolted to the van floor and wall ribs.",
+      "proof": "Pull hard on the cabinet frame from the top edge with both hands to ensure zero movement at the anchor bolts.",
+      "figure": null,
+      "because": "Cabinets that move under hand pressure will rip out of wall studs during hard emergency stops.",
+      "title": "Bolt walls and kitchen frame"
+     },
+     {
+      "result": "A working water system with freshwater supply, tap, sink, and sealed grey waste tank inside your kitchen cabinet.",
+      "proof": "Run 5 litres of water through the sink tap into the waste tank without leaks, then lie on the bed for 30 minutes.",
+      "figure": null,
+      "because": "Undetected sink drain leaks will rot your floorboards and breed mould under the kitchen cabinet.",
+      "title": "Plumb the sink and tap"
+     },
+     {
+      "result": "A mounted 12V fridge wired to its dedicated fuse, keeping drinks cold on auxiliary battery power.",
+      "proof": "Run the fridge for 4 hours on battery power and check that the internal thermometer drops below 4 degrees Celsius.",
+      "figure": null,
+      "because": "A failing fridge circuit spoils food on day one of a remote trip and drains your battery bank.",
+      "title": "Mount and wire the fridge"
+     },
+     {
+      "result": "A safe cooking station with secured stove, fire extinguisher, and carbon monoxide detector mounted in the living space.",
+      "proof": "Boil one litre of water on the stove with the vent fan running, verifying that smoke and gas clear quickly.",
+      "figure": null,
+      "because": "Poor ventilation while boiling water causes heavy condensation on metal walls and sets off alarms.",
+      "title": "Fit stove and safety gear"
+     },
+     {
+      "result": "A complete, safe campervan tested under real camp conditions, ready to depart on your two-week holiday drive.",
+      "proof": "Sleep one full night inside the parked van, power the fridge and lights off the house battery, and cook breakfast on the stove without tripping fuses or seeing water leaks.",
+      "figure": 1,
+      "because": "Discovering broken electrics, wet bedding, or cooking fumes far from home ruins your long service leave trip.",
+      "title": "Test the fully fitted van"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 42214,
+   "usd": 0.0164385,
+   "tokensIn": 1369,
+   "tokensOut": 1918,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Cutting the roof steel out of square or warping the sheet metal, leaving gaps that sealant cannot bridge against high-pressure water.",
+    "method": "Tape the cut lines to stop scratches. Drill corner starter holes. Cut the opening slowly with a fine-toothed metal jigsaw blade. File raw edges smooth and paint with rust primer. Bed the flange on butyl tape and screw down into a timber backing frame.",
+    "parts": [
+     "Cut the square roof opening with a jigsaw",
+     "Deburr and paint cut edges with rust primer",
+     "Build and glue a timber roof support frame",
+     "Bed outer flange in butyl tape and screw",
+     "Cover screw heads and edges with lap sealant"
+    ],
+    "result": "A sealed, mounted roof vent fan cut through the steel roof that stops water intrusion under direct pressure.",
+    "proof": "Spray a garden hose directly at the roof vent seal for 10 minutes at full pressure, then check inside for any drops of water.",
+    "figure": 0,
+    "because": "A leaking roof cut soaks insulation and rots your framing before you can build the bed or wire electrics.",
+    "title": "Install and weatherproof the roof vent fan",
+    "measure": "How many water drops leaked through the roof seal?",
+    "topics": [
+     {
+      "name": "Roof cut and seal methods",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Corner holes",
+        "fact": "Drill half-inch holes inside each corner just large enough for the jigsaw blade."
+       },
+       {
+        "name": "Metal cutting",
+        "fact": "Run the jigsaw at medium speed with fine metal teeth without forcing forward pressure."
+       },
+       {
+        "name": "Edge protection",
+        "fact": "File metal burrs smooth and paint every cut edge with metal primer against rust."
+       },
+       {
+        "name": "Timber frame",
+        "fact": "Glue a square wooden frame underneath to keep the roof metal from bowing inward."
+       },
+       {
+        "name": "Butyl tape",
+        "fact": "Press butyl tape flat around the flange underside without stretching or leaving seam gaps."
+       },
+       {
+        "name": "Lap sealant",
+        "fact": "Lay a self-levelling bead over each screw head and across the entire flange joint."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Uneven jigsaw pressure warps the thin van roof and opens leak paths under the plastic flange.",
+     "do": "Clamp a scrap piece of sheet metal firmly to your bench. Tape a marked cut line. Drill a corner hole and cut a straight 30-centimetre line using your metal jigsaw blade. Check the edge with a straight edge to confirm the sheet stayed flat.",
+     "rightWhen": "Rain or wind keeps you out of the driveway on a scheduled build day.",
+     "tip": "Keep the jigsaw foot flat on the sheet so the blade cannot bounce or ripple the steel.",
+     "title": "Practice cutting thin steel without warping"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 16323,
+   "usd": 0.0007185,
+   "tokensIn": 434,
+   "tokensOut": 9,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 92061,
+   "usd": null,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "{\"error\":{\"code\":429,\"message\":\"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\"status\":\"RESOURCE",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "Van finished and two weeks on the road in it over Christmas, safe and legal",
+  "reason": "My long service leave starts in December and I have wanted this since uni",
+  "level": "Bought the van in November. It is an empty steel box. I can use basic power tools",
+  "limits": "Budget $9,000 left. I rent, so I work in the driveway and not when it rains. No loud tools before 9 or after 5",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 2,
+  "answers": []
+ },
+ "frame": {
+  "kind": "BUILD",
+  "theme": "Practical skills",
+  "name": "Van build",
+  "activity": "",
+  "result": "You will have a road-legal campervan built within budget, sleeping and cooking in it on your two-week December road trip.",
+  "because": "You can spend your long service leave freely travelling on the road, fulfilling a goal you have held since university.",
+  "proof": "Sleep one full night inside the parked van, power the fridge and lights off the house battery, and cook breakfast on the stove without tripping fuses or seeing water leaks.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "Wiring the 12V electrics safely and cutting holes in the van's steel body for ventilation without leaks.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Subfloor, insulation, and wall panelling",
+    "known": true
+   },
+   {
+    "name": "12V auxiliary electrical system (battery, fuses, wiring)",
+    "known": true
+   },
+   {
+    "name": "Bed platform and storage cabinetry",
+    "known": true
+   },
+   {
+    "name": "Kitchen setup with stove and fresh water container",
+    "known": true
+   },
+   {
+    "name": "Roof vent fan and window installation",
+    "known": true
+   }
+  ],
+  "watch": [],
+  "limits": [
+   "Remaining budget is $9,000",
+   "Must work outdoors in a driveway, weather permitting",
+   "No loud power tools before 9 am or after 5 pm",
+   "Maximum 8 hours per week across 2 days"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Cut and seal the roof vent",
+    "result": "A weatherproof roof vent fan installed through the van roof that brings fresh air in and keeps rain out.",
+    "proof": "Spray a garden hose directly at the roof vent seal for 10 minutes at full pressure, then check inside for any drops of water.",
+    "because": "Water entering through an unsealed roof hole will rot insulation and short out wall wiring behind closed panels.",
+    "figure": null
+   },
+   {
+    "quarter": 2,
+    "title": "Power lights and fan safely",
+    "result": "A working 12V electrical setup with house battery, fuse block, and wired ceiling lights and vent fan.",
+    "proof": "Switch on all ceiling lights and the roof fan together for 30 minutes off the house battery with zero blown fuses.",
+    "because": "Loose or undersized wiring under load can overheat, melt insulation, or spark a fire behind finished interior walls.",
+    "figure": null
+   },
+   {
+    "quarter": 3,
+    "title": "Build the bed and sink",
+    "result": "A fixed bed frame and a kitchen unit with working fresh water tap and sink drain.",
+    "proof": "Run 5 litres of water through the sink tap into the waste tank without leaks, then lie on the bed for 30 minutes.",
+    "because": "Unanchored frames can shift while driving, and loose plumbing lines will spill grey water under your subfloor.",
+    "figure": null
+   },
+   {
+    "quarter": 4,
+    "title": "Camp overnight in the driveway",
+    "result": "A road-ready campervan with working fridge, bed, stove, and sealed interior ready for your two-week road trip.",
+    "proof": "Sleep one full night inside the parked van, power the fridge and lights off the house battery, and cook breakfast on the stove without tripping fuses or seeing water leaks.",
+    "because": "Failures on remote holiday roads leave you without food, lighting, or dry bedding far away from your tools.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Install the sealed roof vent",
+    "result": "A mounted and powered roof fan cut into the steel roof without leaving leaks or bare metal edges.",
+    "proof": "Spray a garden hose directly at the roof vent seal for 10 minutes at full pressure, then check inside for any drops of water.",
+    "because": "Water leaks ruin the subfloor and wall insulation before you even start building cabinets.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Lay insulation and subfloor",
+    "result": "A solid wooden subfloor laid over sound-deadened and insulated steel ribs, giving you a flat base to build on.",
+    "proof": "Walk firmly across all sections of the installed plywood subfloor and check that no panels creak, flex, or lift.",
+    "because": "A flexing floor loosens your cabinet anchor bolts and squeaks constantly on highway drives.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Run protected twelve volt cables",
+    "result": "Heavy gauge wiring runs pulled through conduits behind wall ribs to your kitchen, fridge, and lighting spots.",
+    "proof": "Tug each cable end firmly with your hand to confirm it stays clipped in place without rubbing sharp steel edges.",
+    "because": "Chafed wire against raw van metal will create a dead short and kill your auxiliary battery.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Wire the main fuse block",
+    "result": "A house battery connected through a master switch and fuse block, powering your roof fan and ceiling LED pucks.",
+    "proof": "Switch on all ceiling lights and the roof fan together for 30 minutes off the house battery with zero blown fuses.",
+    "because": "An unverified electrical circuit buried behind timber wall panelling is nearly impossible to fix without tearing walls apart.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Frame the raised bed platform",
+    "result": "A sturdy timber or steel bed platform bolted to the van chassis, holding your mattress off the floor.",
+    "proof": "Put your mattress on the frame and bounce on it with your full body weight across four corners without squeaks or shifting.",
+    "because": "A weak bed frame will sag, break your storage boxes underneath, or slide under heavy braking.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Bolt walls and kitchen frame",
+    "result": "Lined interior walls and a kitchen cabinet frame securely bolted to the van floor and wall ribs.",
+    "proof": "Pull hard on the cabinet frame from the top edge with both hands to ensure zero movement at the anchor bolts.",
+    "because": "Cabinets that move under hand pressure will rip out of wall studs during hard emergency stops.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Plumb the sink and tap",
+    "result": "A working water system with freshwater supply, tap, sink, and sealed grey waste tank inside your kitchen cabinet.",
+    "proof": "Run 5 litres of water through the sink tap into the waste tank without leaks, then lie on the bed for 30 minutes.",
+    "because": "Undetected sink drain leaks will rot your floorboards and breed mould under the kitchen cabinet.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Mount and wire the fridge",
+    "result": "A mounted 12V fridge wired to its dedicated fuse, keeping drinks cold on auxiliary battery power.",
+    "proof": "Run the fridge for 4 hours on battery power and check that the internal thermometer drops below 4 degrees Celsius.",
+    "because": "A failing fridge circuit spoils food on day one of a remote trip and drains your battery bank.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Fit stove and safety gear",
+    "result": "A safe cooking station with secured stove, fire extinguisher, and carbon monoxide detector mounted in the living space.",
+    "proof": "Boil one litre of water on the stove with the vent fan running, verifying that smoke and gas clear quickly.",
+    "because": "Poor ventilation while boiling water causes heavy condensation on metal walls and sets off alarms.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Test the fully fitted van",
+    "result": "A complete, safe campervan tested under real camp conditions, ready to depart on your two-week holiday drive.",
+    "proof": "Sleep one full night inside the parked van, power the fridge and lights off the house battery, and cook breakfast on the stove without tripping fuses or seeing water leaks.",
+    "because": "Discovering broken electrics, wet bedding, or cooking fumes far from home ruins your long service leave trip.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Install and weatherproof the roof vent fan",
+  "result": "A sealed, mounted roof vent fan cut through the steel roof that stops water intrusion under direct pressure.",
+  "proof": "Spray a garden hose directly at the roof vent seal for 10 minutes at full pressure, then check inside for any drops of water.",
+  "because": "A leaking roof cut soaks insulation and rots your framing before you can build the bed or wire electrics.",
+  "figure": null,
+  "bottleneck": "Cutting the roof steel out of square or warping the sheet metal, leaving gaps that sealant cannot bridge against high-pressure water.",
+  "method": "Tape the cut lines to stop scratches. Drill corner starter holes. Cut the opening slowly with a fine-toothed metal jigsaw blade. File raw edges smooth and paint with rust primer. Bed the flange on butyl tape and screw down into a timber backing frame.",
+  "parts": [
+   "Cut the square roof opening with a jigsaw",
+   "Deburr and paint cut edges with rust primer",
+   "Build and glue a timber roof support frame",
+   "Bed outer flange in butyl tape and screw",
+   "Cover screw heads and edges with lap sealant"
+  ],
+  "measure": "How many water drops leaked through the roof seal?",
+  "topics": [
+   {
+    "name": "Roof cut and seal methods",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Corner holes",
+      "fact": "Drill half-inch holes inside each corner just large enough for the jigsaw blade."
+     },
+     {
+      "name": "Metal cutting",
+      "fact": "Run the jigsaw at medium speed with fine metal teeth without forcing forward pressure."
+     },
+     {
+      "name": "Edge protection",
+      "fact": "File metal burrs smooth and paint every cut edge with metal primer against rust."
+     },
+     {
+      "name": "Timber frame",
+      "fact": "Glue a square wooden frame underneath to keep the roof metal from bowing inward."
+     },
+     {
+      "name": "Butyl tape",
+      "fact": "Press butyl tape flat around the flange underside without stretching or leaving seam gaps."
+     },
+     {
+      "name": "Lap sealant",
+      "fact": "Lay a self-levelling bead over each screw head and across the entire flange joint."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Practice cutting thin steel without warping",
+   "do": "Clamp a scrap piece of sheet metal firmly to your bench. Tape a marked cut line. Drill a corner hole and cut a straight 30-centimetre line using your metal jigsaw blade. Check the edge with a straight edge to confirm the sheet stayed flat.",
+   "rightWhen": "Rain or wind keeps you out of the driveway on a scheduled build day.",
+   "because": "Uneven jigsaw pressure warps the thin van roof and opens leak paths under the plastic flange.",
+   "tip": "Keep the jigsaw foot flat on the sheet so the blade cannot bounce or ripple the steel."
+  }
+ },
+ "slots": [
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 120,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 120,
+   "part": "Cut the square roof opening with a jigsaw"
+  },
+  {
+   "day": "Sat 13 Mar",
+   "minutes": 120,
+   "part": "Deburr and paint cut edges with rust primer"
+  },
+  {
+   "day": "Sun 14 Mar",
+   "minutes": 120,
+   "part": "Build and glue a timber roof support frame"
+  },
+  {
+   "day": "Sat 20 Mar",
+   "minutes": 120,
+   "part": "Bed outer flange in butyl tape and screw"
+  },
+  {
+   "day": "Sun 21 Mar",
+   "minutes": 120,
+   "part": "Bed outer flange in butyl tape and screw"
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Install and weatherproof the roof vent fan",
+   "result": "A sealed, mounted roof vent fan cut through the steel roof that stops water intrusion under direct pressure.",
+   "proof": "Spray a garden hose directly at the roof vent seal for 10 minutes at full pressure, then check inside for any drops of water.",
+   "because": "A leaking roof cut soaks insulation and rots your framing before you can build the bed or wire electrics.",
+   "figure": null,
+   "bottleneck": "Cutting the roof steel out of square or warping the sheet metal, leaving gaps that sealant cannot bridge against high-pressure water.",
+   "method": "Tape the cut lines to stop scratches. Drill corner starter holes. Cut the opening slowly with a fine-toothed metal jigsaw blade. File raw edges smooth and paint with rust primer. Bed the flange on butyl tape and screw down into a timber backing frame.",
+   "parts": [
+    "Cut the square roof opening with a jigsaw",
+    "Deburr and paint cut edges with rust primer",
+    "Build and glue a timber roof support frame",
+    "Bed outer flange in butyl tape and screw",
+    "Cover screw heads and edges with lap sealant"
+   ],
+   "measure": "How many water drops leaked through the roof seal?",
+   "topics": [
+    {
+     "name": "Roof cut and seal methods",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Corner holes",
+       "fact": "Drill half-inch holes inside each corner just large enough for the jigsaw blade."
+      },
+      {
+       "name": "Metal cutting",
+       "fact": "Run the jigsaw at medium speed with fine metal teeth without forcing forward pressure."
+      },
+      {
+       "name": "Edge protection",
+       "fact": "File metal burrs smooth and paint every cut edge with metal primer against rust."
+      },
+      {
+       "name": "Timber frame",
+       "fact": "Glue a square wooden frame underneath to keep the roof metal from bowing inward."
+      },
+      {
+       "name": "Butyl tape",
+       "fact": "Press butyl tape flat around the flange underside without stretching or leaving seam gaps."
+      },
+      {
+       "name": "Lap sealant",
+       "fact": "Lay a self-levelling bead over each screw head and across the entire flange joint."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Practice cutting thin steel without warping",
+    "do": "Clamp a scrap piece of sheet metal firmly to your bench. Tape a marked cut line. Drill a corner hole and cut a straight 30-centimetre line using your metal jigsaw blade. Check the edge with a straight edge to confirm the sheet stayed flat.",
+    "rightWhen": "Rain or wind keeps you out of the driveway on a scheduled build day.",
+    "because": "Uneven jigsaw pressure warps the thin van roof and opens leak paths under the plastic flange.",
+    "tip": "Keep the jigsaw foot flat on the sheet so the blade cannot bounce or ripple the steel."
+   }
+  },
+  "aim": "Spray a garden hose directly at the roof vent seal for 10 minutes at full pressure, then check inside for any drops of water.",
+  "daysToProof": 6,
+  "slots": [
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 120,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 120,
+    "part": "Cut the square roof opening with a jigsaw"
+   },
+   {
+    "day": "Sat 13 Mar",
+    "minutes": 120,
+    "part": "Deburr and paint cut edges with rust primer"
+   },
+   {
+    "day": "Sun 14 Mar",
+    "minutes": 120,
+    "part": "Build and glue a timber roof support frame"
+   },
+   {
+    "day": "Sat 20 Mar",
+    "minutes": 120,
+    "part": "Bed outer flange in butyl tape and screw"
+   },
+   {
+    "day": "Sun 21 Mar",
+    "minutes": 120,
+    "part": "Bed outer flange in butyl tape and screw"
+   }
+  ],
+  "rehearse": false
+ },
+ "stopped": "STEPS: {…RESOURCE"
+}

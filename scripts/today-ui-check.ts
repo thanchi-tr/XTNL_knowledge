@@ -3520,7 +3520,7 @@ asyncChecks.push(
   const slotLines = boardSrc.split(/\r?\n/).filter((l) => l.includes("elsewhere"));
   // Re-pinned for blueprint P32: the props line now also takes the week's calibration slot (nextWeek), after mainQuest;
   // and then the main goal the Goals strip draws (mainGoal).
-  const allowed = [/^\s*elsewhere\?: ReactNode;\s*$/, /elsewhere = null, mainQuest = null(?:, nextWeek = null)?(?:, mainGoal)? \}: Props\) \{\s*$/, /^\s*\{elsewhere != null && elsewhere !== false && <div className="o2">\{elsewhere\}<\/div>\}\s*$/];
+  const allowed = [/^\s*elsewhere\?: ReactNode;\s*$/, /elsewhere = null, mainQuest = null(?:, nextWeek = null)?(?:, mainGoal)?(?:, year)? \}: Props\) \{\s*$/, /^\s*\{elsewhere != null && elsewhere !== false && <div className="o2">\{elsewhere\}<\/div>\}\s*$/];
   check(
     "due elsewhere: the board's strip slot is only typed, received and drawn (no count, no Ask, no buildBoard input)",
     slotLines.length === 3 && slotLines.every((l) => allowed.some((r) => r.test(l))),
@@ -5714,7 +5714,7 @@ asyncChecks.push(
       /import \{ loadMainQuestCard, loadMainQuestWeek \} from "@\/lib\/main-quest-server";/.test(page) &&
       /const questWeek = await loadMainQuestWeek\(userId, now, questCard, quests\?\.view \?\? null\)\.catch\(\(\) => null\);/.test(page) &&
       /const mainQuest = mainQuestOf\(questCard, questWeek, day\);/.test(page) &&
-      /const mainQuestView = questCard && mainQuest\.state !== "NONE" \? mainQuestCardOf\(mainQuest, questWeek\?\.rows \?\? null\) : null;/.test(page) &&
+      /const mainQuestView = questCard && year\.length === 0 && mainQuest\.state !== "NONE" \? mainQuestCardOf\(mainQuest, questWeek\?\.rows \?\? null\) : null;/.test(page) &&
       /mainQuest=\{mainQuestView \? <MainQuestCard view=\{mainQuestView\} \/> : null\}/.test(page) &&
       !/<AimCard\b|<AimLine\b|<WeekQuests\b/.test(page)
   );
@@ -5758,7 +5758,7 @@ asyncChecks.push(
       /^\s*mainQuest\?: ReactNode;\s*$/.test(slot[0]) &&
       // Re-pinned for blueprint P32: the props line now also takes the week's calibration slot (nextWeek), after it, and
       // then the main goal (mainGoal).
-      /mainQuest = null(?:, nextWeek = null)?(?:, mainGoal)? \}: Props\) \{\s*$/.test(slot[1]) &&
+      /mainQuest = null(?:, nextWeek = null)?(?:, mainGoal)?(?:, year)? \}: Props\) \{\s*$/.test(slot[1]) &&
       /^\s*\{!isWork && mainQuest != null && mainQuest !== false && <div className="o9">\{mainQuest\}<\/div>\}\s*$/.test(slot[2]) &&
       board.indexOf("<div className=\"o9\">{mainQuest}</div>") > board.indexOf('<div className="c3">') &&
       board.indexOf("<div className=\"o9\">{mainQuest}</div>") < board.indexOf("<GoalsStrip"),
