@@ -1,0 +1,90 @@
+/**
+ * The stop on paid test calls for the year's goals: the user gave A$7 (2027-01-02), held here to US$4.00 in all, so that tax can't take it over.
+ * One append-only file, in one place whatever folder or process asks. A call is written down at the most it could cost
+ * BEFORE it is sent, and brought down to its real cost after; one that never answered stays at its most, since it may have
+ * been billed. No file, a line that can't be read, or a lock that won't come: no call.
+ */
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+
+export const SPEND_CAP_USD = 4;
+export const SPEND_FILE = "C:/Users/Thanc/OneDrive/Desktop/XTNL-idea/docs/life-plan/year-goal-runs/spend.jsonl";
+/** US$ a million tokens from 1 January 2027, thinking counted as output (checked on Google's page, 2027-01-02). */
+export const USD_IN = 1.5;
+export const USD_OUT = 7.5;
+export const costOf = (tokensIn: number, tokensOut: number): number => (tokensIn * USD_IN + tokensOut * USD_OUT) / 1e6;
+
+interface Line {
+  id: string;
+  kind: "start" | "reserve" | "settle";
+  usd: number;
+  work?: string;
+  at: string;
+}
+const wait = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+function locked<T>(file: string, run: () => T, lock = true): T {
+  const dir = `${file}.lock`;
+  if (lock) {
+    for (let i = 0; ; i++) {
+      try {
+        mkdirSync(dir);
+        break;
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== "EEXIST" && (err as NodeJS.ErrnoException).code !== "EPERM") throw err;
+        // A lock left by a killed process is never broken by guesswork: look, then remove it by hand.
+        if (i > 600) throw new Error(`The spending file is locked (${dir}). No paid call is made.`);
+        wait(25 + Math.floor(Math.random() * 25));
+      }
+    }
+  }
+  try {
+    return run();
+  } finally {
+    if (lock) rmdirSync(dir);
+  }
+}
+
+/** What is spent or held, in US$. Throws when the file isn't there or can't be read in full. */
+export function spentUsd(file = SPEND_FILE): number {
+  if (!existsSync(file)) throw new Error(`No spending file at ${file}. No paid call is made.`);
+  const calls = new Map<string, number>();
+  const lines = readFileSync(file, "utf8").split("\n").filter((l) => l.trim());
+  if (lines.length === 0) throw new Error("The spending file is empty. No paid call is made.");
+  for (const l of lines) {
+    const x = JSON.parse(l) as Line;
+    if (typeof x.id !== "string" || typeof x.usd !== "number" || !(x.usd >= 0)) throw new Error("A line of the spending file can't be read. No paid call is made.");
+    if (x.kind === "settle" && !calls.has(x.id)) throw new Error("The spending file settles a call it never held. No paid call is made.");
+    calls.set(x.id, x.usd);
+  }
+  return [...calls.values()].reduce((a, b) => a + b, 0);
+}
+
+export function startSpend(file = SPEND_FILE, at = new Date()): void {
+  if (existsSync(file)) throw new Error("The spending file is already there");
+  appendFileSync(file, JSON.stringify({ id: "start", kind: "start", usd: 0, at: at.toISOString() } satisfies Line) + "\n");
+}
+
+/** Holds the most a call could cost, or throws when that would pass the cap. */
+export function reserveUsd(work: string, most: number, file = SPEND_FILE, cap = SPEND_CAP_USD, lock = true): string {
+  if (!(most > 0)) throw new Error("A call costs something");
+  return locked(
+    file,
+    () => {
+      const spent = spentUsd(file);
+      if (spent + most > cap + 1e-9) throw new Error(`This call could bring the total to US$${(spent + most).toFixed(3)}, past US$${cap.toFixed(2)}. It is not made.`);
+      if (!lock) wait(30);
+      const id = randomUUID();
+      appendFileSync(file, JSON.stringify({ id, kind: "reserve", usd: most, work, at: new Date().toISOString() } satisfies Line) + "\n");
+      return id;
+    },
+    lock
+  );
+}
+
+/** The real cost, once the answer is in. */
+export function settleUsd(id: string, usd: number, file = SPEND_FILE): void {
+  // An answer that doesn't say what it used stays at its most.
+  if (!(usd > 0)) throw new Error("A call that answered cost something");
+  locked(file, () => appendFileSync(file, JSON.stringify({ id, kind: "settle", usd, at: new Date().toISOString() } satisfies Line) + "\n"));
+}
