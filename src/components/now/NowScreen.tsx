@@ -80,7 +80,7 @@ import { useRefresh, useStaleRefresh } from "@/components/workspace/use-refresh"
 import { FIX_LABEL, fixHref } from "@/lib/fix-card";
 import { MIN_PRACTICE, goalTaskOf, isGoalTaskKey, practiceMinutesOf, practiceNow } from "@/lib/goal-day";
 import { goalHref, type MainGoal, type MainGoalView } from "@/lib/goal-view";
-import { goalTodayWords, mainPracticeOf, payLine, placeWords, practiceLine, practisedShare, practisedWords, type PassedWords } from "@/lib/goal-words";
+import { fewerWords, goalTodayWords, mainPracticeOf, payLine, placeWords, practiceLine, practisedShare, practisedWords, type PassedWords } from "@/lib/goal-words";
 import type { OwnGoalInput } from "@/app/actions/goals";
 import { OWN_KEY, OWN_START } from "@/components/goals/OwnGoalForm";
 import { readTyped, writeTyped } from "@/components/goals/useTyped";
@@ -2050,7 +2050,7 @@ function HowFar({ g, adds, done, title }: { g: MainGoal; adds: number; done: boo
       {!title.includes(g.goal) && <p className="nw-note nw-far-g">{g.goal}</p>}
       {share !== null && <Meter value={share} gain={under ? { value: practisedShare(after) ?? share, kind: "xp" } : undefined} thin label="Practised" valueText={practisedWords(shown) ?? "Hours done"} />}
       {/* The hours are what a tap moves; where it is on the road is on the goal's own page. */}
-      <p className="nw-note">{under ? (done ? (after.practised < g.needed ? hours : "Hours done") : `${g.practised > 0 ? hours : `${spanOf(g.needed)} to do`}. This adds ${spanOf(adds)}.`) : [placeWords(g), practiceLine(g)].filter(Boolean).join(". ")}</p>
+      <p className="nw-note">{under ? (done ? (after.practised < g.needed ? hours : "Hours done") : `${g.practised > 0 ? hours : `${spanOf(g.needed)} to do${g.head?.fewer ? `, ${fewerWords(g.head.fewer)}: ${g.head.why[0]}` : ""}`}. This adds ${spanOf(adds)}.`) : [placeWords(g), practiceLine(g)].filter(Boolean).join(". ")}</p>
     </div>
   );
 }

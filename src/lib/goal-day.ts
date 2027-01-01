@@ -11,7 +11,7 @@
  *   payAfter(…)         the minutes of practice after which passing a milestone pays (goal-pay.ts); lastOf(…) it is the goal's last
  *   practiceNow(…)      a practice written week by week, cut to the week you are in: one that was practised, not only waited for
  */
-import { HOURS_DEFAULT, rhythmWords, type GoalView, type MilestoneView, type OwnPlan } from "./goal-view";
+import { HOURS_DEFAULT, rhythmWords, type GoalView, type HeadStart, type MilestoneView, type OwnPlan } from "./goal-view";
 import { isBody, type GoalFamily } from "./goal-plan";
 import { addDays, daysBetween, type DayKey } from "./life-day";
 import type { Track } from "./life-types";
@@ -64,11 +64,38 @@ export const sessionWords = (s: Session): string => rhythmWords(s);
  */
 export const practiceMinutesOf = (t: { status: string; minutes: number | null; estMinutes: number }): number => (t.status === "DONE_MVV" ? MIN_PRACTICE : t.minutes !== null && t.minutes > 0 ? t.minutes : t.estMinutes);
 
-/** The minutes of practice a milestone asks for. */
-export const practiceMinutes = (m: Pick<MilestoneView, "practice">): number => Math.ceil(m.practice.hours * 60 - 1e-9);
+/** The minutes of practice a milestone asks for, less the head start. */
+export const practiceMinutes = (m: Pick<MilestoneView, "practice" | "less">): number => Math.ceil(m.practice.hours * 60 - 1e-9) - (m.less?.minutes ?? 0);
+/**
+ * The goal with its head start. Practice comes in whole times, so a few percent off the minutes of each step would save
+ * none of them: the share is counted over all steps so far and taken off in whole practices, the first in the first step
+ * that has one to spare. A step keeps at least one. How long a practice is, and the test, stay.
+ */
+export function withHead(g: GoalView, head: HeadStart | null | undefined): GoalView {
+  if (!head) return g;
+  let times = 0;
+  let off = 0;
+  let fewer = 0;
+  const stages = g.stages.map((s) => ({
+    ...s,
+    milestones:
+      s.milestones?.map((m) => {
+        if (m.skipped) return m;
+        const { minutes } = sessionOf(g, m);
+        const own = Math.ceil(practiceMinutes({ practice: m.practice }) / minutes);
+        times += own;
+        const n = Math.min(Math.max(0, own - 1), Math.max(1, Math.round(head.share * times + 1e-9)) - off);
+        if (n <= 0) return m;
+        off += n;
+        if (m.state !== "done") fewer += n;
+        return { ...m, less: { times: n, minutes: n * minutes } };
+      }) ?? null,
+  }));
+  return { ...g, head: { ...head, fewer }, stages };
+}
 
 /** The hours are in, and every card it has is learned: nothing is left but the test. */
-export function testEarned(m: Pick<MilestoneView, "practice" | "added" | "learned">, practised: number): boolean {
+export function testEarned(m: Pick<MilestoneView, "practice" | "less" | "added" | "learned">, practised: number): boolean {
   return practised >= practiceMinutes(m) && m.learned >= m.added;
 }
 

@@ -1535,7 +1535,7 @@ async function collection(): Promise<void> {
   {
     const sql = collectFactsSql(USER, TODAY);
     const text = sql.sql;
-    check("one statement: every part once, the user and the days only as values", (text.match(/json_build_object\(\s*'tasks'/g) ?? []).length === 1 && !text.includes(USER) && !text.includes(TODAY) && sql.values.filter((v) => v === USER).length === 8, j([text.length, sql.values]));
+    check("one statement: every part once, the user and the days only as values", (text.match(/json_build_object\(\s*'tasks'/g) ?? []).length === 1 && !text.includes(USER) && !text.includes(TODAY) && sql.values.filter((v) => v === USER).length === 10, j([text.length, sql.values]));
     check("its brackets close", (text.match(/\(/g) ?? []).length === (text.match(/\)/g) ?? []).length);
     check("it never selects a photo's bytes, a rating's or a check-up's words, or how a day felt", !/"(bytes|data|summary|note|address|lat|lng|valence|energy|stress|word|tags|trigger|life|text|author)"/.test(text) && !/SELECT \*/.test(text));
     const facts = collectFactsOf({ ...noFacts(), quotes: [{ key: "a", kept: true, hidden: false, seen: "2026-10-20T16:30:00+00:00" }, { key: "b", kept: false, hidden: true, seen: null }] } as CollectRaw);

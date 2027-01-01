@@ -17,7 +17,7 @@ import type { GoalResult } from "@/lib/goal-plan-server";
 import { GOALS_PATH, HOURS_MAX, STEP_WORDS, isOneStep, isRunning, kindLine, paceWords, type GoalPhase, type GoalView, type MilestoneView, type StageView, goalHref } from "@/lib/goal-view";
 import { ownFormOf, type OwnForm } from "@/lib/goal-own";
 import { comesWords, practiceMinutes, sessionOf, sessionWords, testEarned, type GoalDay } from "@/lib/goal-day";
-import { paidIn, payBeforeLine, payLine, practisedShare, practisedWords, spanOf } from "@/lib/goal-words";
+import { headWords, paidIn, payBeforeLine, payLine, practisedShare, practisedWords, spanOf } from "@/lib/goal-words";
 import type { CelebrationEvent } from "@/lib/celebration-types";
 import { presentAll } from "@/components/celebrate/stage";
 import { playSmall } from "@/components/reward/moments";
@@ -634,7 +634,7 @@ function stopsOf(s: StageView, n: number, goal: GoalView, onTaken: () => void): 
 /** The line under a milestone's name: its hours, weeks and cards; a step of the user's own has only its practice. */
 function underOf(m: MilestoneView, own: boolean): string {
   const parts = own
-    ? [STATE_WORDS[m.state], spanOf(practiceMinutes(m))]
+    ? [STATE_WORDS[m.state], spanOf(practiceMinutes(m.state === "done" ? { practice: m.practice } : m))]
     : [m.skipped ? "Already known" : STATE_WORDS[m.state], plural(m.hours, "hour"), m.weeks, m.skipped ? null : m.hasCards ? plural(m.added, "card") : m.state === "done" ? "No cards" : m.planned > 0 ? plural(m.planned, "card") : null];
   return parts.filter(Boolean).join(" · ");
 }
@@ -725,7 +725,7 @@ function Inside({ m }: { m: MilestoneView }) {
         </ul>
       )}
       <div className="gl-part">
-        <h4 className="gl-h">Practise, {plural(m.practice.hours, "hour")}</h4>
+        <h4 className="gl-h">Practise, {m.less && m.state !== "done" ? spanOf(practiceMinutes(m)) : plural(m.practice.hours, "hour")}</h4>
         <Task text={m.practice.task} />
         {m.practice.check && <p className="gl-meta">Right when: {m.practice.check}</p>}
       </div>
@@ -756,6 +756,7 @@ function InDay({ goal, m, day, main }: { goal: GoalView; m: MilestoneView } & In
           Puts its practice on Today, {words}
           {main ? `, in place of “${main}”.` : "."}
         </p>
+        {goal.head && <p className="gl-meta">{headWords(goal.head)}</p>}
         <Err text={error} />
       </div>
     );
@@ -763,6 +764,7 @@ function InDay({ goal, m, day, main }: { goal: GoalView; m: MilestoneView } & In
   return (
     <div className="gl-part">
       <p className="gl-h">Your main goal, {words}</p>
+      {goal.head && <p className="gl-meta gl-ease">{headWords(goal.head)}</p>}
       {day && (
         <>
           {all > 0 && <Meter value={Math.min(1, day.practised / all)} thin label="Practised" valueText={said ?? `${spanOf(all)}, done`} />}

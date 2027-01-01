@@ -702,6 +702,8 @@ console.log("— momentum: S, the perks (§B.3) —");
   const practice = (captureKey: string) => mPlan({ template: mTpl({ captureKey }), momentum: mom({ perks: ["P_PRACTICE"], roll: null }) }).receipt;
   check("Practice makes: a roadmap practice or step ('rm:<id>:p0', ':s1') pays ×1.06; the goal ('rm:<id>') and a plain task do not", practice("rm:ms2:p0").raw === 10.6 && practice("rm:ms2:s1").raw === 10.6 && factor(practice("rm:ms2"), "S") === undefined && factor(practice("q:abc"), "S") === undefined);
   check("Practice makes: a goal's practice too ('gl:<goal>:<milestone>:p'), not its test", practice("gl:g1:0-1:p").raw === 10.6 && factor(practice("gl:g1:0-1:t"), "S") === undefined);
+  const headed = (captureKey: string, perks: PlanMomentum["perks"] = []) => mPlan({ template: mTpl({ captureKey }), momentum: mom({ perks, heads: { g1: 0.06 }, roll: null }) }).receipt;
+  check("Head start: the practice of a goal that has one pays that much more, beside Practice makes; its test and another goal's practice do not", headed("gl:g1:0-1:p").raw === 10.6 && headed("gl:g1:0-1:p").factors.some((x) => x.key === "S" && x.label === "Head start") && headed("gl:g1:0-1:p", ["P_PRACTICE"]).raw === 11.2 && factor(headed("gl:g1:0-1:t"), "S") === undefined && factor(headed("gl:g2:0-1:p"), "S") === undefined, JSON.stringify([headed("gl:g1:0-1:p").raw, headed("gl:g1:0-1:p", ["P_PRACTICE"]).raw]));
   const mvvS = mPlan({ template: mTpl({ mvv: "5 min" }), mvv: true, momentum: mom({ perks: ["D_STEADY"] }) }).receipt;
   check("S never reaches the minimum version, #play or a study-linked task", factor(mvvS, "S") === undefined && mvvS.v === "life-1" && factor(mPlan({ template: mTpl({ intrinsic: true }), momentum: mom({ perks: ["D_STEADY"] }) }).receipt, "S") === undefined && factor(mPlan({ template: mTpl({ autoMetric: "REVIEWS" }), momentum: mom({ perks: ["D_STEADY"] }) }).receipt, "S") === undefined);
 }
@@ -870,6 +872,12 @@ console.log("— momentum: the worst case and the projection —");
     !!optReceipt && factor(optReceipt, "S")?.value === 1.04 && factor(optReceipt, "M")?.value === 1.03 && !optReceipt.factors.some((f) => f.key === "X") && optLedger?.momentum?.at === tap && optLedger.momentum.crit === false,
     JSON.stringify(optLedger)
   );
+  {
+    const d = data("2026-10-19T00:50:00.000Z");
+    const headed = { ...d, templates: d.templates.map((x) => (x.id === "a" ? { ...x, captureKey: "gl:g1:0-0:p" } : x)), momentum: { ...d.momentum!, heads: { g1: 0.06 } } };
+    const atTap = applyOps(headed, [{ id: "op1", kind: "complete", templateId: "a", day: M_DAY, slot: 0, at: tap }]).paid["opt:op1"]?.receipt;
+    check("…and with the goal's head start, as its row said", !!atTap && atTap.factors.some((f) => f.key === "S" && f.label.includes("Head start")), atTap ? describeReceipt(atTap) ?? "" : "none");
+  }
   const confirmed = applyOps(data("2026-10-19T00:50:00.000Z"), [{ id: "op1", kind: "complete", templateId: "a", day: M_DAY, slot: 0, at: tap, instanceId: "i9", receipt: mPlan({}).receipt }]);
   check("…and once the server's receipt is back, its crit is what the day's ledger counts", confirmed.ledger.today.completions[confirmed.ledger.today.completions.length - 1]?.momentum?.crit === true);
 }

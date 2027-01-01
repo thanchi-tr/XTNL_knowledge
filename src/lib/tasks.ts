@@ -94,6 +94,7 @@ import { loadTaskStyles } from "./task-style-server";
 import { isMissingSubtaskTable, loadSubtasks } from "./subtasks-server";
 import { STEPS_NOT_READY, isPartPaid, nextTicks, paidByStepsOf, paidShareOf, partPaidRefusal, restShareOf, stepPayOf, stepsAllowed, wholeTickReceipt } from "./subtasks";
 import { GOAL_TASK_PREFIX, goalTaskOf, isGoalTaskKey } from "./goal-day";
+import { headShares, loadHeads, type Heads } from "./head-start-server";
 import { isMissingRoadmapTable, isRoadmapCaptureKey, isSupersededRow, type PositionRow } from "./roadmap-types";
 import { PERSONAL_BOARD, WORK_CLARIFY_REFUSAL, WORK_NO_SIZE, workClarifyAllowed, workKindRefusalOf, type BoardScope } from "./work-boards";
 import { templateDecisionsOf, untilLabelOf, type TemplateDecisions } from "./task-decisions";
@@ -615,6 +616,11 @@ async function readMomentumFacts(userId: string, today: DayKey, now: Date): Prom
   return momentumFactsOf(rows, today, now);
 }
 
+const withHeads = <T extends object>(f: T, h: Heads | null): T & { heads?: Record<string, number> } => {
+  const heads = headShares(h);
+  return heads ? { ...f, heads } : f;
+};
+
 /**
  * A completion's momentum context (today-board PlanMomentum) on the server:
  * the facts read in its wave, the tick's own instant, and the sealed roll
@@ -628,6 +634,7 @@ function planMomentumOf(userId: string, facts: MomentumFacts | null | undefined,
     launchDay,
     perks: facts.perks,
     frogTemplateId: facts.frogTemplateId,
+    ...(facts.heads ? { heads: facts.heads } : {}),
     at: now,
     roll: (day, normTitle, k) => momentumRoll(critKey(userId, day, normTitle, k)),
   };
@@ -675,7 +682,7 @@ async function readBoardCore(userId: string, today: DayKey, now: Date): Promise<
   const restoreFrom = dayStartOf(addDays(today, -(MAKEUP_RESTORE_EVERY_DAYS - 1)));
   // Momentum (lane A): the perks and today's frog, read only once momentum is live today (BoardData.momentum).
   const momentumOn = momentumLive(today);
-  const [settings, templateRows, instanceRows, totals, events, goalQtyRows, debtRows, restRows, dutyRows, momentumFacts, decisions, restTokens, streak] = await Promise.all([
+  const [settings, templateRows, instanceRows, totals, events, goalQtyRows, debtRows, restRows, dutyRows, momentumFacts, decisions, restTokens, streak, heads] = await Promise.all([
     prisma.lifeSettings.findUnique({
       where: { userId },
       select: { dailyCapacityMin: true, capacitySetAt: true, settledThroughDay: true, epochDay: true, debtWriteOff: true },
@@ -775,6 +782,8 @@ async function readBoardCore(userId: string, today: DayKey, now: Date): Promise<
       console.error("Today board: the Full-day streak couldn't be read; projecting without the multiplier.", err);
       return null;
     }),
+    // The head start of each goal (head-start.ts): its practice is priced with it, here and by the tick.
+    momentumOn ? loadHeads(userId, now) : Promise.resolve(null),
   ]);
 
   const templates = [...templateRows, ...(await goalPracticesDone(userId, today, templateRows, instanceRows))].map((r) => toBoardTemplate(r, now));
@@ -874,7 +883,7 @@ async function readBoardCore(userId: string, today: DayKey, now: Date): Promise<
   const { goalQty, goalDays } = goalProgressOf(goalQtyRows, templates);
   const launch = momentumLaunchDay();
   const momentum: BoardMomentum | null =
-    momentumFacts && launch != null ? { launchDay: launch, perks: momentumFacts.perks, frogTemplateId: momentumFacts.frogTemplateId, asOf: now.toISOString() } : null;
+    momentumFacts && launch != null ? withHeads({ launchDay: launch, perks: momentumFacts.perks, frogTemplateId: momentumFacts.frogTemplateId, asOf: now.toISOString() }, heads) : null;
 
   const core: BoardCore = {
     today,
@@ -2040,8 +2049,9 @@ async function readForCompletion(
   day: DayKey,
   now: Date
 ): Promise<(CompletionRead & { row: TemplateRow }) | null> {
-  const [row, instances, totals, events, settings, debts, frozen, momentum, decided, proof, streak] = await Promise.all([
-    prisma.taskTemplate.findFirst({ where: { id: templateId, userId }, select: TEMPLATE_SELECT }),
+  const found = prisma.taskTemplate.findFirst({ where: { id: templateId, userId }, select: TEMPLATE_SELECT }).then((r) => r);
+  const [row, instances, totals, events, settings, debts, frozen, momentum, decided, proof, streak, heads] = await Promise.all([
+    found,
     prisma.taskInstance.findMany({
       where: { templateId, userId, day: { gte: dateColumn(addDays(today, -HISTORY_DAYS)) } },
       select: INSTANCE_SELECT,
@@ -2062,6 +2072,8 @@ async function readForCompletion(
     readCompletionProof(userId, templateId, day),
     // The streak multiplier (P29): null, with no read, while it is not in force today.
     loadStreakFacts(prisma, userId, today),
+    // The head start, for a goal's practice alone: asked for as soon as the row says it is one.
+    momentumLive(day) ? found.then((r) => (goalTaskOf(r?.captureKey)?.kind === "p" ? loadHeads(userId, now) : null)) : Promise.resolve(null),
   ]);
   if (!row) return null;
   return {
@@ -2075,7 +2087,7 @@ async function readForCompletion(
     epochDay: settings?.epochDay ? keyOfDateColumn(settings.epochDay) : null,
     debited: debts > 0,
     frozen: !!frozen,
-    ...(momentum ? { momentum } : {}),
+    ...(momentum ? { momentum: withHeads(momentum, heads) } : {}),
     decidedNotKept: !!decided,
     ...(proof ? { proof } : {}),
     ...(streak ? { streak } : {}),

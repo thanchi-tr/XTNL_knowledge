@@ -280,6 +280,55 @@ async function main() {
     eq("pay: …no roadmap moment is kept for it", (await momentsOf(oid)).filter((k) => !k.startsWith("goal-step:")), []);
     await S.syncGoalDay(U, { restore: true });
 
+    // The head start: a goal reached makes the next one of its topic ask for less and pay more, on the board and by the tick.
+    const C = await import("../src/lib/collection-server");
+    const TB = await import("../src/lib/today-board");
+    const second = await S.startOwnGoal(U, { ...form, goal: "Rehearsal second", steps: "", minutes: "20", often: "DAILY" });
+    if (!second.ok) throw new Error(second.error);
+    const nid = second.value.id;
+    ids.push(nid);
+    const asks = async () => { const g = (await mainNow())!; return [g.needed, g.head?.why ?? null]; };
+    const [whole] = (await asks()) as [number, unknown];
+    for (const id of [oid, nid]) if (!(await C.setTopicCore(U, { of: "goal", id }, "language")).ok) throw new Error("topic");
+    const [less, why] = (await asks()) as [number, string[] | null];
+    const share = (await mainNow())!.head!.share;
+    eq("head start: the next goal of the topic asks for a whole practice less, and says why", [less === whole - 20, share >= 0.04 && share <= 0.1, why?.includes(`you reached “${(await prisma.goalPlan.findUniqueOrThrow({ where: { id: oid } })).goal}”`)], [true, true, true]);
+    const board = await T.loadTodayBoard(U, today);
+    const nt = board.templates.find((t) => t.captureKey === `gl:${nid}:0-0:p`)!;
+    eq("…the board prices it with it", [board.momentum?.heads?.[nid], TB.projectionMomentumOf(board, nt, board.ledger.today)?.heads?.[nid]], [share, share]);
+    const nextTick = await T.completeInstanceCore(U, nt.id, {});
+    if (!nextTick.ok) throw new Error(nextTick.error);
+    const fs = (nextTick.value.receipt as unknown as { factors: { key: string; label: string; value: number }[] }).factors;
+    eq("…and the tick pays it", fs.filter((x) => x.key === "S" && x.label.includes("Head start")).length, 1);
+    eq("…the tick's own line counts to the same end as the page", [(await S.afterGoalTick(U, nt.id))?.goal?.needed, (await S.loadGoalDay(U, await P.loadGoal(U, nid).then((r) => (r.state === "ready" ? r.goal : Promise.reject(new Error(r.state)))))).practised], [less, 20]);
+    // A run that was its practice carries its name, so it gives its own goal nothing.
+    const { readCollectFacts } = await import("../src/lib/collect-server");
+    const { invalidateAll } = await import("../src/lib/cache");
+    const runs = await Promise.all([0, 1].map(() => prisma.exerciseSession.create({ data: { kind: "RUN", userId: U, day: new Date(`${today}T00:00:00Z`), durationMin: 30, distanceKm: 4 } })));
+    const link = (workoutId: string | null) => prisma.taskInstance.update({ where: { id: nextTick.value.instanceId }, data: { workoutId } });
+    await link(runs[0].id);
+    invalidateAll();
+    const ran = (await readCollectFacts(U, today))?.sessions.filter((x) => x.kind === "RUN") ?? [];
+    await link(null);
+    const was = (await prisma.taskTemplate.findUniqueOrThrow({ where: { id: nt.id } })).category;
+    await prisma.taskTemplate.update({ where: { id: nt.id }, data: { category: "EXERCISE" } });
+    invalidateAll();
+    const unlinked = (await readCollectFacts(U, today))?.sessions.filter((x) => x.kind === "RUN") ?? [];
+    await prisma.taskTemplate.update({ where: { id: nt.id }, data: { category: was } });
+    await prisma.exerciseSession.deleteMany({ where: { id: { in: runs.map((r) => r.id) } } });
+    invalidateAll();
+    eq("…a run that was its practice is known as its own, another run is nobody's", [ran.find((x) => x.goal === nid)?.deeds, (ran.find((x) => !x.goal)?.deeds ?? 0) >= 3], [3, true]);
+    eq("…and so is an unlinked run on a day its exercise was ticked", unlinked.find((x) => x.goal === nid)?.deeds, 6);
+    const unnext = await T.undoCompletionCore(U, nextTick.value.instanceId);
+    if (!unnext.ok) throw new Error(unnext.error);
+    // Taken back, the reached goal gives nothing until it is done again.
+    await P.markMilestoneCore(U, oid, "0.1", "undo");
+    eq("…the reached goal taken back gives none", (await asks())[0], whole);
+    await P.markMilestoneCore(U, oid, "0.1", "passed");
+    eq("…and passed again, it does", (await asks())[0], less);
+    await S.setMainGoalCore(U, nid, false);
+    await S.setMainGoalCore(U, oid, true);
+
     // Which goal is the main one, by itself.
     const typed = await P.createGoalCore(U, { goal: "Rehearsal typed", level: "", hoursPerWeek: "5", weeks: "" });
     if (!typed.ok) throw new Error(typed.error);
@@ -298,6 +347,7 @@ async function main() {
     const made = (await prisma.taskTemplate.findMany({ where: mine, select: { id: true } })).map((x) => x.id);
     await prisma.activityEvent.deleteMany({ where: { userId: U, templateId: { in: made } } });
     // The pay of these goals, its MP, and the levels it caused.
+    await prisma.activityEvent.deleteMany({ where: { userId: U, source: "COLLECT", dedupeKey: { in: ids.map((id) => `topic:goal:${id}`) } } });
     const lineages = ids.map((id) => goalLineage(id, ""));
     await prisma.activityEvent.deleteMany({ where: { userId: U, OR: lineages.flatMap((l) => ["cp:", "ms:", "mp:LIFE_CHECKPOINT:", "mp:LIFE_MILESTONE:"].map((k) => ({ dedupeKey: { startsWith: `${k}${l}` } }))) } });
     await prisma.masteryLedgerEntry.deleteMany({ where: { userId: U, reason: { in: ["LIFE_CHECKPOINT", "LIFE_MILESTONE"] }, createdAt: { gte: startedAt } } });

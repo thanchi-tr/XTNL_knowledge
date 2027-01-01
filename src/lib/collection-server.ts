@@ -14,6 +14,7 @@
  * `{ok: false}` for a refusal and throws only when the database does.
  */
 import { Prisma } from "@prisma/client";
+import { headsByTopic } from "./head-start";
 import { activityData, invalidateActivity, isDuplicateActivity } from "./activity";
 import { NO_TALLY, chestShow, collectionView, lookOf, wonOf } from "./collection";
 import type { CollectFacts, CollectResult, CollectionView, PickFindValue, SetTopicValue, TookTreatValue, TopicId, TopicRowView, TopicTarget, TreatValue, WearChestValue } from "./collection-types";
@@ -70,7 +71,7 @@ export async function loadCollection(userId: string, now: Date = new Date(), dep
   const [L, facts] = await Promise.all([readLedger(ctx, userId, ctx.launch, today), readCounts(ctx, userId, today)]);
   const w = wonIn(L);
   const counted = countedOf(facts ?? null, w, today)!;
-  return collectionView({ today, w, t: counted.facts ? counted.tally : null, f: counted.facts, total: weekOf(daysInputOf(L, today, runOf(L, today))).total, boosts: L.boosts ?? [] });
+  return collectionView({ today, w, t: counted.facts ? counted.tally : null, f: counted.facts, total: weekOf(daysInputOf(L, today, runOf(L, today))).total, boosts: L.boosts ?? [], heads: counted.facts ? headsByTopic(counted.facts, counted.tally, L.paid.map((r) => r.dedupeKey), w.topics) : {} });
 }
 
 /** `name`: the field's. */

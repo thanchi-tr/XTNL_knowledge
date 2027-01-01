@@ -76,6 +76,7 @@ import { SKY_LADDER } from "@/lib/sky";
 import { AWAY_BACK_DAYS, needOf, smallStart } from "@/lib/days";
 import { BACK_AFTER, BOOST_GAP, BOOST_XP, FIND_WEIGHTS, MAIN_WEIGHT, NEAR_FROM, NEAR_SHARE, NEAR_SHARE_FULL, RECENT_DAYS, TREATS_OPEN } from "@/lib/finds";
 import { BOOSTS_A_WEEK, WOODS } from "@/lib/collection";
+import { HEAD_DEEDS, HEAD_MOST, headShare } from "@/lib/head-start";
 import { DOING_AT, SHELF_SIZE, TOPIC_IDS } from "@/lib/topics";
 import { deedWords } from "@/components/collection/collection-words";
 import { COLLECTION_PATH } from "@/components/shell/nav";
@@ -1062,8 +1063,14 @@ function FindRules() {
           {deedWords("places")}
         </li>
         <li>
-          What you have stays, whatever you undo, rename or delete. But for the boost none of it pays XP, MP or a day. All of it is
-          in <Link href={COLLECTION_PATH}>your collection</Link>.
+          The head start: what you reached makes the next goal close to it easier, as a third language comes easier after two. A
+          goal reached with its practice done counts one, and so do {HEAD_DEEDS.join(" and ")} things done in a topic; half in a
+          topic near it. One adds {pctOf(headShare(1))}{" "}to the XP of the goal&apos;s practice and takes about as much off it, in whole
+          practices, at least one for a goal that starts with it; two {pctOf(headShare(2))}, three {pctOf(headShare(3))}, never more than {pctOf(HEAD_MOST)}. The test stays the same.
+        </li>
+        <li>
+          What you have stays, whatever you undo, rename or delete. But for the boost no object, coin or chest pays XP, MP or a
+          day. All of it is in <Link href={COLLECTION_PATH}>your collection</Link>.
         </li>
       </ul>
       <div className="rules-scroll">
@@ -1241,7 +1248,8 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
           <li>
             S: your perks that apply to the tick: Steady hand × {withPerk("D_STEADY").taskFullMult}, Deep work ×{" "}
             {withPerk("D_DEEP").deepMult} on Demanding and Severe, Frog eater × {withPerk("D_FROG").frogMult}{" "}on the one task
-            named in today&apos;s three, Practice makes × {withPerk("P_PRACTICE").practiceMult} on goal and roadmap practice.
+            named in today&apos;s three, Practice makes × {withPerk("P_PRACTICE").practiceMult} on goal and roadmap practice, and the head start on
+            the practice of a goal that has one.
           </li>
           <li>
             M, the chain: a full tick links to the one before when it was started within {MOMENTUM.CHAIN_WINDOW_MIN} minutes of

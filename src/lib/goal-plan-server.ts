@@ -25,6 +25,8 @@ import { escapeShortAnswer } from "./short-answer";
 import { loadModifiers } from "./skill-effects";
 import { XP_BASE, graceEndsAt } from "./xp";
 import * as G from "./goal-plan";
+import { withHead } from "./goal-day";
+import { loadHeads } from "./head-start-server";
 import { cleanOwn, GOAL_NEEDS_PEOPLE, ownPlanOf, sameOwn } from "./goal-own";
 import { needsPeople } from "./mind-support";
 import {
@@ -155,12 +157,13 @@ export type GoalRead = { state: "ready"; goal: GoalView; usd: number } | { state
 export async function loadGoal(userId: string, id: string, now = new Date()): Promise<GoalRead> {
   if (!isId(id)) return { state: "gone" };
   try {
-    const [row, spent] = await Promise.all([
+    const [row, spent, heads] = await Promise.all([
       prisma.goalPlan.findFirst({ where: { id, userId } }),
       prisma.goalPlanCall.aggregate({ where: { goalId: id, userId }, _sum: { usd: true } }),
+      loadHeads(userId, now),
     ]);
     if (!row) return { state: "gone" };
-    return { state: "ready", goal: goalViewOf(row, await levelsOf([row]), now), usd: spent._sum.usd ?? 0 };
+    return { state: "ready", goal: withHead(goalViewOf(row, await levelsOf([row]), now), heads?.starts.get(id)), usd: spent._sum.usd ?? 0 };
   } catch (err) {
     if (isMissingGoalTable(err)) return { state: "missing" };
     console.error("goal plan: a goal failed to load.", err);

@@ -12,7 +12,7 @@ import { useId, useState, type CSSProperties } from "react";
 import type { Finish, PieceView, ShelfView } from "@/lib/collection-types";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { FINISHES, FINISH_WORD, countWords, foundWords, pieceHow, pieceSays, rankLine } from "./collection-words";
+import { FINISHES, FINISH_WORD, countWords, foundWords, pieceHow, headLine, pieceSays, rankLine } from "./collection-words";
 
 const ACROSS = 4;
 export function Piece({ sheets, i, finish, size, className }: { sheets: ShelfView["sheets"]; i: number; finish: Finish | null; size?: number; className?: string }) {
@@ -122,6 +122,7 @@ export function Shelf({ shelf, partial, open, onOpen }: { shelf: ShelfView; part
             ))}
           </ul>
           {line && <p className="co-meta co-rank">{line}</p>}
+          {shelf.head > 0 && <p className="co-meta co-rank">{headLine(shelf)}</p>}
         </div>
       )}
       <Sheet open={up} onClose={() => setUp(false)} title={piece?.name ?? ""}>

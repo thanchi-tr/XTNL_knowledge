@@ -26,7 +26,7 @@ import type { DayKey } from "./life-day";
 import type { CelebrationEvent } from "./celebration-types";
 import { comesWords, goalTaskOf, type GoalPays } from "./goal-day";
 import type { GoalPay } from "./reward-types";
-import { GOALS_PATH, goalHref, isOneStep, placeOf, rhythmWords, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
+import { GOALS_PATH, goalHref, isOneStep, placeOf, rhythmWords, type GoalTick, type GoalView, type HeadStart, type MainGoal, type MainGoalView } from "./goal-view";
 
 const plural = (n: number, one: string): string => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
 
@@ -35,6 +35,10 @@ export const spanOf = (minutes: number): string => {
   const h = Math.floor(minutes / 60);
   return [h > 0 && `${h} h`, (minutes % 60 > 0 || h === 0) && `${minutes % 60} min`].filter(Boolean).join(" ");
 };
+
+/** "2 practices fewer and 6% more XP: you reached “Speak Spanish” and you know Music." */
+export const headWords = (h: HeadStart): string => `${h.fewer ? `${fewerWords(h.fewer)} and ` : ""}${Math.round(h.share * 100)}% more XP: ${h.why.join(" and ")}.`;
+export const fewerWords = (n: number): string => `${plural(n, "practice")} fewer`;
 
 type Hours = Pick<MainGoal, "practised" | "needed">;
 export type GoalFigures = Hours & Pick<MainGoal, "cards" | "test" | "today" | "earned">;
@@ -177,12 +181,15 @@ export const goalMomentKey = (goalId: string, milestone: string, words = ""): st
 /** FNV-1a: a few letters that stand for the words in a key. */
 const shortHash = (s: string): string => [...s].reduce((h, c) => Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0, 2166136261).toString(36);
 
+/** What a reached goal gives the next one (head-start.ts). Not said of one passed too early to count. */
+export const HEAD_NEXT = "A goal close to it now takes a little less practice.";
+
 /**
  * The Ascension a passed test plays: the milestone by name, or the goal itself when it was the last one. It states what
- * was practised and learned, then what the milestone paid (`pay`), never the tick's own XP. Null when that milestone is
+ * was practised and learned, then what the milestone paid (`pay`), never the tick's own XP. `helps`: a next goal close to it gets a head start from it. Null when that milestone is
  * not passed.
  */
-export function goalMomentOf(g: GoalView, key: string, practised: number, pay: GoalPay | null = null): CelebrationDraft | null {
+export function goalMomentOf(g: GoalView, key: string, practised: number, pay: GoalPay | null = null, helps = false): CelebrationDraft | null {
   const at = placeOf(g, key);
   if (!at || at.m.state !== "done" || at.m.skipped) return null;
   const known = g.stages.some((s) => s.milestones?.some((m) => m.skipped));
@@ -201,7 +208,7 @@ export function goalMomentOf(g: GoalView, key: string, practised: number, pay: G
       kicker: what,
       title: g.finished ? g.goal : at.m.name,
       epithet: g.finished ? last : g.goal,
-      lines: [...(place ? [place] : []), ...(did.length > 0 ? [did.join(", ")] : []), ...(paid ? [paid] : [])],
+      lines: [...(place ? [place] : []), ...(did.length > 0 ? [did.join(", ")] : []), ...(helps && g.finished && pay && !pay.early ? [HEAD_NEXT] : []), ...(paid ? [paid] : [])],
       numeral: { from: at.n - 1, to: at.n },
       material: "gold",
       cause: g.own ? "You did it for real." : "You passed its test.",

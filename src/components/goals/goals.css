@@ -9,6 +9,7 @@
   .gl-lead { margin: 0; font: 350 26px/32px var(--font-ui); letter-spacing: -.016em; color: var(--ink-0); overflow-wrap: anywhere; text-wrap: balance; }
   .gl-text { margin: 0; font: 400 16px/24px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; text-wrap: pretty; }
   .gl-meta { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
+  .gl-ease { margin-bottom: 8px; }
   .gl-err { margin: 0; font: 600 14px/20px var(--font-ui); color: var(--ink-0); }
   .gl-h { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
   .gl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

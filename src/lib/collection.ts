@@ -14,6 +14,7 @@
  * place). Won things never go: an undo or a renamed goal moves the counts, not the shelf.
  *
  * What a place adds here is a count on a shelf, and a kept quote a coin. Neither pays XP or MP; a check-up adds nothing.
+ * What was done also makes a goal of its topic a little easier (head-start.ts); what a chest gave never does.
  */
 import type { CelebrationDraft } from "./celebration-detect";
 import type {
@@ -715,7 +716,7 @@ export function collectView(p: { today: DayKey; w: Won; t: Tally; f: CollectFact
   };
 }
 
-function shelfOf(id: TopicId, w: Won, t: Tally | null): ShelfView {
+function shelfOf(id: TopicId, w: Won, t: Tally | null, head: number): ShelfView {
   const topic = topicById(id);
   const deeds = Math.floor(t?.deeds[id] ?? 0);
   const have = ownedIn(w, id);
@@ -731,6 +732,7 @@ function shelfOf(id: TopicId, w: Won, t: Tally | null): ShelfView {
     deeds,
     have,
     full,
+    head,
     crest: full ? crestArt(id) : null,
     sheets: { 1: art(`shelf-${id}`), 2: art(`shelf-${id}-s`), 3: art(`shelf-${id}-g`) },
     pieces: objectsOf(id).map((o): PieceView => {
@@ -751,7 +753,7 @@ function markView(id: MarkId, n: number | null, w: Won): MarkView | null {
 }
 
 /** `t` and `f` null: the counts could not be read, and what is won is shown without them. `total`: DaysView.total. */
-export function collectionView(p: { today: DayKey; w: Won; t: Tally | null; f: CollectFacts | null; total: number; boosts: readonly CollectRow[] }): CollectionView {
+export function collectionView(p: { today: DayKey; w: Won; t: Tally | null; f: CollectFacts | null; total: number; boosts: readonly CollectRow[]; heads?: Partial<Record<TopicId, number>> }): CollectionView {
   const { today, w, t, f } = p;
   const met = new Set(metTopics(w, t));
   const wearing = lookOf(w) ?? "plain";
@@ -762,7 +764,7 @@ export function collectionView(p: { today: DayKey; w: Won; t: Tally | null; f: C
   const months = w.claims.filter((c) => c.id.startsWith("month-"));
   return {
     partial: t === null,
-    shelves: TOPIC_IDS.filter((id) => met.has(id)).map((id) => shelfOf(id, w, t)).sort((a, b) => b.deeds - a.deeds || b.have - a.have),
+    shelves: TOPIC_IDS.filter((id) => met.has(id)).map((id) => shelfOf(id, w, t, p.heads?.[id] ?? 0)).sort((a, b) => b.deeds - a.deeds || b.have - a.have),
     others: TOPICS.filter((x) => !met.has(x.id)).map((x) => ({ id: x.id, name: x.name })),
     looks: [
       look("plain", "Walnut", "Yours from the start", "/chest/v1/plain-s.webp"),

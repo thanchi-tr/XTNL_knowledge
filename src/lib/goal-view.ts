@@ -114,6 +114,16 @@ export interface MilestoneView {
   hasCards: boolean;
   skipped: boolean;
   state: MilestoneState;
+  /** The practices the head start takes off it, and their minutes (goal-day.ts withHead); absent: none. */
+  less?: { times: number; minutes: number };
+}
+/** What was reached before makes this goal a little easier (head-start.ts): 0.04 is 4% more XP for its practice and about 4% fewer practices. */
+export interface HeadStart {
+  share: number;
+  /** "you reached “Speak Spanish”", "you know Music": the strongest first, two at most. */
+  why: string[];
+  /** The whole practices it takes off: of the steps still to pass, or of the step under way on a MainGoal. Absent before withHead. */
+  fewer?: number;
 }
 export interface StageView {
   name: string;
@@ -154,6 +164,8 @@ export interface GoalView {
   milestonesDone: number;
   milestonesKnown: number;
   finished: boolean;
+  /** Absent: none, or it was not asked for (goal-day.ts withHead). */
+  head?: HeadStart;
 }
 
 /** Where the main goal stands, for the pages that show it outside its own page (goal-day-server.ts loadMainGoal; the words: goal-words.ts). */
@@ -191,6 +203,8 @@ export interface MainGoal {
   pays?: GoalPays | null;
   /** The names just before and just after the milestone under way, for a short road (components/goals/GoalRoad.tsx). */
   near?: { before: string | null; after: string | null };
+  /** Already taken off `needed`; `fewer` is of the milestone under way. */
+  head?: HeadStart;
   today: DayKey;
   finished: boolean;
 }

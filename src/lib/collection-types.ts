@@ -85,9 +85,9 @@ export interface CollectFacts {
   tasks: readonly { title: string; category: string; key: string | null; n: number; deeds: number; minutes: number; days: DayDeeds | null }[];
   /** `gone`: the card was deleted since. It stays in the count of cards and is of no topic. */
   cards: readonly { domain: string | null; field: string | null; fieldId: string | null; gone: boolean; n: number; days: DayDeeds | null }[];
-  sessions: readonly { kind: string; n: number; deeds: number; days: DayDeeds | null }[];
+  sessions: readonly { kind: string; /** The goal whose practice the sessions were; absent or null: none's. */ goal?: string | null; n: number; deeds: number; days: DayDeeds | null }[];
   /** `names`: the milestones' names by their mark key ("0.2"), for a look back on one. Absent: it says which goal instead. */
-  goals: readonly { id: string; fieldId: string | null; goal: string; field: string | null; family: string | null; theme: string | null; own: string | null; main: boolean; /** A practice of it stands in Today; absent: not asked. */ ready?: boolean; marks: unknown; names?: Readonly<Record<string, string>> }[];
+  goals: readonly { id: string; fieldId: string | null; goal: string; field: string | null; family: string | null; theme: string | null; own: string | null; main: boolean; /** A practice of it stands in Today; absent: not asked. */ ready?: boolean; /** Every milestone of every stage is passed; absent: not asked. */ finished?: boolean; marks: unknown; names?: Readonly<Record<string, string>> }[];
   /** `n`: different places. */
   places: { n: number; deeds: number; days: DayDeeds | null };
   backs: readonly { id: string; name: string; day: DayKey; photo: string | null }[];
@@ -231,6 +231,8 @@ export interface ShelfView {
   /** The shelf's three pictures, by finish: a piece is the cell of its place in `pieces`, from the sheet of its own finish. */
   sheets: Readonly<Record<Finish, string>>;
   pieces: readonly PieceView[];
+  /** The head start of a new goal of this topic (head-start.ts); 0: none yet. */
+  head: number;
 }
 export interface WoodView {
   /** "plain", a trim's COSMETICS id or a WoodId. */

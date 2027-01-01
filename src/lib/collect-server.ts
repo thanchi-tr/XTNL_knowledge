@@ -86,26 +86,47 @@ const cardsSql = (userId: string, today: DayKey, from: DayKey): Sql => Prisma.sq
   ) c
   GROUP BY c."domain", c."field", c."fieldId", c."gone"`;
 
-/** Finished sessions; a lift still open is the logger's. A day with under ten minutes in all is not among the days: it is no day moved. */
+/**
+ * Finished sessions, with the goal whose practice they were: the one they are linked to, or, as an import never is, the one
+ * whose exercise was ticked that day. It only keeps a goal from helping itself (head-start.ts). A lift still open is the logger's. A day with under ten minutes in all is not among the days: it is no day moved.
+ */
 const sessionsSql = (userId: string, today: DayKey, from: DayKey): Sql => Prisma.sql`
-  SELECT s."kind", SUM(s."n")::int AS "n", SUM(s."deeds")::int AS "deeds",
+  SELECT s."kind", s."goal", SUM(s."n")::int AS "n", SUM(s."deeds")::int AS "deeds",
          json_object_agg(${dayText(Prisma.sql`s."day"`)}, s."deeds") FILTER (WHERE s."day" >= ${from}::date AND s."minutes" >= ${TIMED_DEED}::int) AS "days"
   FROM (
-    SELECT "kind", "day", COUNT(*)::int AS "n", SUM("durationMin") AS "minutes",
-           SUM(GREATEST(1, FLOOR(LEAST("durationMin", ${TIMED_MOST}::int) / ${TIMED_DEED}::int)))::int AS "deeds"
-    FROM "ExerciseSession"
-    WHERE "userId" = ${userId} AND "day" <= ${today}::date AND "kind" <> 'DELETED' AND "durationMin" > 0
-      AND NOT ("kind" = 'LIFT' AND "startedAt" IS NOT NULL AND "endedAt" IS NULL)
-    GROUP BY "kind", "day"
+    SELECT e."kind", e."day", COALESCE(p."goal", q."goal") AS "goal", COUNT(*)::int AS "n", SUM(SUM(e."durationMin")) OVER (PARTITION BY e."kind", e."day") AS "minutes",
+           SUM(GREATEST(1, FLOOR(LEAST(e."durationMin", ${TIMED_MOST}::int) / ${TIMED_DEED}::int)))::int AS "deeds"
+    FROM "ExerciseSession" e
+    LEFT JOIN (
+      SELECT i."workoutId" AS "id", MIN(split_part(t."captureKey", ':', 2)) AS "goal"
+      FROM "TaskInstance" i JOIN "TaskTemplate" t ON t."id" = i."templateId"
+      WHERE i."userId" = ${userId} AND i."workoutId" IS NOT NULL AND t."captureKey" LIKE 'gl:%:p'
+      GROUP BY i."workoutId"
+    ) p ON p."id" = e."id"
+    LEFT JOIN (
+      SELECT i."day", MIN(split_part(t."captureKey", ':', 2)) AS "goal"
+      FROM "TaskInstance" i JOIN "TaskTemplate" t ON t."id" = i."templateId"
+      WHERE i."userId" = ${userId} AND t."category" = 'EXERCISE' AND t."captureKey" LIKE 'gl:%:p' AND i."status" IN (${Prisma.join([...DONE_MARK_STATUSES])})
+      GROUP BY i."day"
+    ) q ON q."day" = e."day"
+    WHERE e."userId" = ${userId} AND e."day" <= ${today}::date AND e."kind" <> 'DELETED' AND e."durationMin" > 0
+      AND NOT (e."kind" = 'LIFT' AND e."startedAt" IS NOT NULL AND e."endedAt" IS NULL)
+    GROUP BY e."kind", e."day", COALESCE(p."goal", q."goal")
   ) s
-  GROUP BY s."kind"`;
+  GROUP BY s."kind", s."goal"`;
 
 /** Every goal there is, archived ones too: what was done for them was done. Of its plan only what says what it is, and the names of the milestones passed. */
 const goalsSql = (userId: string): Sql => Prisma.sql`
   SELECT g."id", g."fieldId", g."goal", g."fieldName" AS "field",
          g."plan"->'size'->>'family' AS "family", g."plan"->'size'->>'theme' AS "theme", g."plan"->'own'->>'as' AS "own",
          (g."mainAt" IS NOT NULL AND g."archivedAt" IS NULL) AS "main",
-         EXISTS (SELECT 1 FROM "TaskTemplate" p WHERE p."userId" = g."userId" AND p."captureKey" LIKE 'gl:' || g."id" || ':%:p' AND p."archivedAt" IS NULL AND p."completedAt" IS NULL) AS "ready", m."marks", m."names"
+         EXISTS (SELECT 1 FROM "TaskTemplate" p WHERE p."userId" = g."userId" AND p."captureKey" LIKE 'gl:' || g."id" || ':%:p' AND p."archivedAt" IS NULL AND p."completedAt" IS NULL) AS "ready",
+         CASE WHEN g."phase" = 'READY' AND jsonb_typeof(g."plan"->'stages') = 'array' THEN
+           jsonb_array_length(g."plan"->'stages') > 0 AND NOT EXISTS (
+             SELECT 1 FROM generate_series(0, jsonb_array_length(g."plan"->'stages') - 1) s
+             CROSS JOIN LATERAL (SELECT CASE WHEN jsonb_typeof(g."plan"->'ladders'->s->'milestones') = 'array' THEN jsonb_array_length(g."plan"->'ladders'->s->'milestones') ELSE 0 END AS "n") l
+             WHERE l."n" = 0 OR EXISTS (SELECT 1 FROM generate_series(0, l."n" - 1) k WHERE g."marks"->(s || '.' || k)->>'passedAt' IS NULL))
+         ELSE false END AS "finished", m."marks", m."names"
   FROM "GoalPlan" g
   LEFT JOIN LATERAL (
     SELECT jsonb_object_agg(k."key", jsonb_build_object('passedAt', k."value"->'passedAt', 'skipped', k."value"->'skipped')) AS "marks",

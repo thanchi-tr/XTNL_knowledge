@@ -430,6 +430,8 @@ export interface BoardMomentum {
   perks: PerkCode[];
   /** Today's frozen TASK quest's template (Frog eater pays ×1.15 on it), or null. */
   frogTemplateId: string | null;
+  /** The head start of each goal that has one, by its id. */
+  heads?: Record<string, number>;
   /**
    * The read's instant (ISO). A projection prices a tick of a task started
    * then and finished at its est_eff, so M is the chain it would extend
@@ -633,6 +635,8 @@ export interface PlanMomentum {
   perks: readonly string[];
   /** Today's frozen TASK quest's template (Frog eater), or null. */
   frogTemplateId?: string | null;
+  /** The head start of each goal that has one, by its id (head-start.ts): its practice pays that much more. */
+  heads?: Readonly<Record<string, number>>;
   /** When the completion lands: the tick's time on the server; a projection's assumed finish (projectionMomentumOf). */
   at: Date | string;
   /**
@@ -692,13 +696,16 @@ function momentumOf(p: PlanInput, mom: PlanMomentum, mode: LifePayMode): { price
 
   // S (§B.3): Steady hand on every paying tick; Deep work on DEMANDING and SEVERE; Frog eater on today's TASK quest
   // when it completes it; Practice makes on a roadmap practice or step, and on a goal's practice.
-  const parts: [PerkCode, number][] = [];
+  const parts: [PerkCode | "HEAD", number][] = [];
   if (mods.taskFullMult !== 1) parts.push(["D_STEADY", mods.taskFullMult]);
   const band = effBand(t.band, t.bandOverride);
   if ((band === "DEMANDING" || band === "SEVERE") && mods.deepMult !== 1) parts.push(["D_DEEP", mods.deepMult]);
   if (reach.qualifies && p.day === p.today && p.slot === 0 && !!mom.frogTemplateId && mom.frogTemplateId === t.id && mods.frogMult !== 1) parts.push(["D_FROG", mods.frogMult]);
   if (mods.practiceMult !== 1 && (isRoadmapItemKey(t.captureKey) || goalTaskOf(t.captureKey)?.kind === "p")) parts.push(["P_PRACTICE", mods.practiceMult]);
-  const perks = parts.length > 0 ? { mult: parts.reduce((m, [, x]) => m * x, 1), names: parts.map(([code]) => perkOf(code)?.name ?? code) } : null;
+  const goal = goalTaskOf(t.captureKey);
+  const head = goal?.kind === "p" ? (mom.heads?.[goal.goalId] ?? 0) : 0;
+  if (head > 0) parts.push(["HEAD", 1 + head]);
+  const perks = parts.length > 0 ? { mult: parts.reduce((m, [, x]) => m * x, 1), names: parts.map(([code]) => (code === "HEAD" ? "Head start" : (perkOf(code)?.name ?? code))) } : null;
   if (!reach.qualifies) return { price: perks ? { perks } : null, ledger: undefined };
 
   // M (§A.4): the day's qualifying completions and this one, in time order.
@@ -823,7 +830,7 @@ export function projectionMomentumOf(data: Pick<BoardData, "momentum">, t: Pick<
     if (Number.isFinite(at) && (!Number.isFinite(start) || at > start)) start = at;
   }
   const at = (Number.isFinite(start) ? start : 0) + estEff(t.estMinutes, t.machineMinutes) * 60_000;
-  return { launchDay: m.launchDay, perks: m.perks, frogTemplateId: m.frogTemplateId, at: new Date(at).toISOString() };
+  return { launchDay: m.launchDay, perks: m.perks, frogTemplateId: m.frogTemplateId, ...(m.heads ? { heads: m.heads } : {}), at: new Date(at).toISOString() };
 }
 
 /**
@@ -853,6 +860,7 @@ export function liveChainOf(ledger: DayLedger, perks: readonly string[], at: Dat
 export interface MomentumFacts {
   perks: PerkCode[];
   frogTemplateId: string | null;
+  heads?: Record<string, number>;
 }
 
 /** The ledger rows MomentumFacts folds: PERK and RESPEC (all of them) and the day's QUEST_SET rows. */
@@ -2694,7 +2702,7 @@ export function applyOps(data: BoardData, ops: readonly BoardOp[]): BoardData {
       streakDays: stats ? (op.day === d.today ? stats.streak.before.days : stats.streakDaysYesterday) : 0,
       ...restStepsOf(d, t),
       // Momentum: priced at the tap (S and M; a crit only ever comes back on the server's receipt).
-      ...(d.momentum ? { momentum: { launchDay: d.momentum.launchDay, perks: d.momentum.perks, frogTemplateId: d.momentum.frogTemplateId, at: op.at } } : {}),
+      ...(d.momentum ? { momentum: { launchDay: d.momentum.launchDay, perks: d.momentum.perks, frogTemplateId: d.momentum.frogTemplateId, ...(d.momentum.heads ? { heads: d.momentum.heads } : {}), at: op.at } } : {}),
       // The streak multiplier (P29): the same d the row projected.
       ...(d.streak ? { streak: planStreakOf(d, op.day) } : {}),
     });

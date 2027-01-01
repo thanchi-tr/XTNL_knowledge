@@ -25,11 +25,12 @@ import { captureSnapshot, detectCelebrations, hideMoment, keepMoments } from "./
 import type { CelebrationDraft } from "./celebration-detect";
 import type { CelebrationEvent } from "./celebration-types";
 import { fieldNameOf, goalViewOf, isReady, placeOf, planOf, standingOf, type GoalPassed, type GoalTick, type GoalView, type MainGoal, type MainGoalView } from "./goal-view";
-import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf, milestoneNow, milestoneTasks, MIN_PRACTICE, practiceMinutes, practiceMinutesOf, rhythmStart, sessionOf, testEarned, wantedOf, type GoalDay, type GoalTask } from "./goal-day";
+import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf, milestoneNow, milestoneTasks, MIN_PRACTICE, practiceMinutes, practiceMinutesOf, rhythmStart, sessionOf, testEarned, wantedOf, withHead, type GoalDay, type GoalTask } from "./goal-day";
 import { changedOwn, cleanOwn, ownFormOf, sameOwn, type OwnForm } from "./goal-own";
 import { goalPaysOf, loadPayFacts, paidBefore, payMilestone } from "./goal-pay";
 import { goalMomentKey, goalMomentOf } from "./goal-words";
 import { momentsAround } from "./momentum-server";
+import { loadHeads } from "./head-start-server";
 import type { GoalPay } from "./reward-types";
 import { invalidate } from "./cache";
 import { addDays, dateColumn, dayKeyOf, keyOfDateColumn, todayKey, type DayKey } from "./life-day";
@@ -116,18 +117,21 @@ const captureOf = (t: GoalTask, day: DayKey): ParsedCapture => ({
 export async function syncGoalDay(userId: string, opts: { restore: boolean; now?: Date }): Promise<SyncedGoal | null> {
   const now = opts.now ?? new Date();
   const today = todayKey(now);
-  const [row, rows] = await Promise.all([prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null } }), tasksOf(userId)]);
+  const [row, rows, heads] = await Promise.all([prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null } }), tasksOf(userId), loadHeads(userId, now)]);
   let wanted: GoalTask[] = [];
   let view: GoalView | null = null;
   let practised = NOT_PRACTISED;
   if (row) {
-    view = goalViewOf(row, await levelsOf([row]), now);
+    view = withHead(goalViewOf(row, await levelsOf([row]), now), heads?.starts.get(row.id));
     const m = milestoneNow(view);
     const practice = m ? rows.find((r) => r.captureKey === goalTaskKey(row.id, m.key, "p")) : undefined;
     practised = await practisedOf(userId, practice, now);
     wanted = wantedOf(view, practised.minutes);
   }
-  const over = rows.filter((r) => !r.archivedAt && !r.completedAt && !wanted.some((w) => w.key === r.captureKey));
+  // With the head start unread more is asked for than it should be: a test that stands already is left standing.
+  const at = view && milestoneNow(view);
+  const unsure = view && at ? goalTaskKey(view.id, at.key, "t") : null;
+  const over = rows.filter((r) => !r.archivedAt && !r.completedAt && !wanted.some((w) => w.key === r.captureKey) && !(heads === null && r.captureKey === unsure));
   for (const r of over) await archiveCore(userId, r.id, now);
   // Marked as taken off by this run, not by hand (takenOffBySync).
   const tests = over.filter((r) => goalTaskOf(r.captureKey)?.kind === "t").map((r) => r.id);
@@ -379,15 +383,16 @@ export async function goalStepMoments(userId: string, goalId: string, key: strin
  */
 export async function passStep(userId: string, goalId: string, key: string, now = new Date()): Promise<{ pay: GoalPay | null; celebrations: CelebrationEvent[] }> {
   try {
-    const [row, practice] = await Promise.all([
+    const [row, practice, heads] = await Promise.all([
       prisma.goalPlan.findFirst({ where: { id: goalId, userId } }),
       prisma.taskTemplate.findFirst({ where: { userId, captureKey: goalTaskKey(goalId, key, "p") }, select: TASK }),
+      loadHeads(userId, now),
     ]);
     if (!row) return { pay: null, celebrations: [] };
     const [levels, practised] = await Promise.all([levelsOf([row]), practisedOf(userId, practice ?? undefined, now)]);
-    const goal = goalViewOf(row, levels, now);
+    const goal = withHead(goalViewOf(row, levels, now), heads?.starts.get(row.id));
     const paid = await payWithMoments(userId, { goal, key, practised: practised.minutes }, now);
-    const draft = goalMomentOf(goal, key, practised.minutes, paid.pay);
+    const draft = goalMomentOf(goal, key, practised.minutes, paid.pay, heads?.helps.has(goalId));
     if (draft) await ownWords(userId, goalId, key, draft);
     return { pay: paid.pay, celebrations: [...(draft ? await keepMoments(userId, [draft], now) : []), ...paid.celebrations] };
   } catch (err) {
@@ -497,8 +502,8 @@ export async function loadGoalDay(userId: string, g: GoalView, now = new Date())
  */
 export async function loadMainGoal(userId: string, now = new Date()): Promise<MainGoalView | null> {
   try {
-    const row = await prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null } });
-    const view = row ? goalViewOf(row, await levelsOf([row]), now) : null;
+    const [row, heads] = await Promise.all([prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null } }), loadHeads(userId, now)]);
+    const view = row ? withHead(goalViewOf(row, await levelsOf([row]), now), heads?.starts.get(row.id)) : null;
     const main = view ? await mainGoalOf(userId, view, now) : null;
     if (main && !main.finished) return { main, ready: 0, any: true };
     const rest = await prisma.goalPlan.findMany({ where: { userId, ...(row ? { id: { not: row.id } } : {}), OR: [{ archivedAt: null }, { phase: "READY" }, { stage: { gt: 0 } }] }, orderBy: { createdAt: "desc" }, take: 100 });
@@ -542,6 +547,7 @@ async function mainGoalOf(userId: string, g: GoalView, now: Date): Promise<MainG
     testOwed: day.testOwed,
     pays: day.pays,
     near: nearOf(all, at?.m.key),
+    ...(g.head ? { head: { ...g.head, fewer: at?.m.less?.times ?? 0 } } : {}),
     today: day.today,
     finished: g.finished,
   };
