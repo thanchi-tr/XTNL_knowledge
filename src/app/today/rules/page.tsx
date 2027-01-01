@@ -77,7 +77,8 @@ import { AWAY_BACK_DAYS, needOf, smallStart } from "@/lib/days";
 import { BACK_AFTER, BOOST_GAP, BOOST_XP, FIND_WEIGHTS, MAIN_WEIGHT, NEAR_FROM, NEAR_SHARE, NEAR_SHARE_FULL, RECENT_DAYS, TREATS_OPEN } from "@/lib/finds";
 import { BOOSTS_A_WEEK, WOODS } from "@/lib/collection";
 import { HEAD_DEEDS, HEAD_MOST, headShare } from "@/lib/head-start";
-import { DOING_AT, SHELF_SIZE, TOPIC_IDS } from "@/lib/topics";
+import { kinOf, kinOfTopic } from "@/lib/topic-kin";
+import { DOING_AT, SHELF_SIZE, TOPIC_IDS, topicName } from "@/lib/topics";
 import { deedWords } from "@/components/collection/collection-words";
 import { COLLECTION_PATH } from "@/components/shell/nav";
 import { longDayLabel, mpFigure } from "@/components/home/sheet-math";
@@ -1063,10 +1064,12 @@ function FindRules() {
           {deedWords("places")}
         </li>
         <li>
-          The head start: what you reached makes the next goal close to it easier, as a third language comes easier after two. A
-          goal reached with its practice done counts one, and so do {HEAD_DEEDS.join(" and ")} things done in a topic; half in a
-          topic near it. One adds {pctOf(headShare(1))}{" "}to the XP of the goal&apos;s practice and takes about as much off it, in whole
-          practices, at least one for a goal that starts with it; two {pctOf(headShare(2))}, three {pctOf(headShare(3))}, never more than {pctOf(HEAD_MOST)}. The test stays the same.
+          The head start: what you reached makes the next related goal easier, as a third language comes easier after two. A
+          goal reached with its practice done counts one, and so do {HEAD_DEEDS.join(" and ")}{" "}
+          things done in a topic, times how closely that topic is related to the goal&apos;s, as listed below. One of the same topic adds {pctOf(headShare(1))}{" "}
+          to the XP of the goal&apos;s practice and takes about as much off the practice, in whole times and from
+          its first step on; one of a topic {pctOf(kinOf("running", "sport"))} related, as running and sport are, adds {pctOf(headShare(kinOf("running", "sport")))}. Two of the same topic add {pctOf(headShare(2))}, three {pctOf(headShare(3))}, never more than{" "}
+          {pctOf(HEAD_MOST)}. The test stays the same.
         </li>
         <li>
           What you have stays, whatever you undo, rename or delete. But for the boost no object, coin or chest pays XP, MP or a
@@ -1088,6 +1091,26 @@ function FindRules() {
               <tr key={w.id}>
                 <td className="b">{w.name}</td>
                 <td className="ink-1">{w.how}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="rules-scroll">
+        <table className="rules-table">
+          <tbody>
+            <tr>
+              <th scope="col" className="t-eyebrow">
+                Topic
+              </th>
+              <th scope="col" className="t-eyebrow">
+                Related, for the head start
+              </th>
+            </tr>
+            {TOPIC_IDS.filter((id) => id !== "path").map((id) => (
+              <tr key={id}>
+                <td className="b">{topicName(id)}</td>
+                <td className="ink-1">{kinOfTopic(id).map((k) => `${topicName(k.id)} ${pctOf(k.kin)}`).join(", ") || "Only itself"}</td>
               </tr>
             ))}
           </tbody>

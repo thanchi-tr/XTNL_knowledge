@@ -28,6 +28,7 @@ import { addDays, dayKeyOf, daysBetween, weekStartKeyOf, type DayKey } from "./l
 import { COSMETICS, GOAL_LINEAGE, MOMENT_KEYS, WEAR_KEY, boostRowKey, gotKey, type ChestReceipt } from "./momentum";
 import { QUOTES } from "./quotes-library";
 import type { Quote } from "./quotes";
+import { kinOfTopic } from "./topic-kin";
 import { DOING_AT, NEAR, NO_CHOICES, OBJECTS, RANK_AT, SHELF_SIZE, TOPICS, TOPIC_IDS, cardTopic, fieldKnown, isTopicId, objectById, objectsOf, rankNoOf, sessionTopic, taskTopic, topicById, topicName, topicOfGoal } from "./topics";
 
 export const COLLECTION_PATH = "/you/collection";
@@ -733,6 +734,7 @@ function shelfOf(id: TopicId, w: Won, t: Tally | null, head: number): ShelfView 
     have,
     full,
     head,
+    kin: kinOfTopic(id).map((k) => ({ name: topicName(k.id), pct: Math.round(k.kin * 100) })),
     crest: full ? crestArt(id) : null,
     sheets: { 1: art(`shelf-${id}`), 2: art(`shelf-${id}-s`), 3: art(`shelf-${id}-g`) },
     pieces: objectsOf(id).map((o): PieceView => {

@@ -36,8 +36,10 @@ export const spanOf = (minutes: number): string => {
   return [h > 0 && `${h} h`, (minutes % 60 > 0 || h === 0) && `${minutes % 60} min`].filter(Boolean).join(" ");
 };
 
-/** "2 practices fewer and 6% more XP: you reached “Speak Spanish” and you know Music." */
-export const headWords = (h: HeadStart): string => `${h.fewer ? `${fewerWords(h.fewer)} and ` : ""}${Math.round(h.share * 100)}% more XP: ${h.why.join(" and ")}.`;
+/** "2 practices fewer and 6.5% more XP: you reached “Speak Spanish” and you know Writing, 35% related." */
+export const headWords = (h: HeadStart): string => `${h.fewer ? `${fewerWords(h.fewer)} and ` : ""}${sharePct(h.share)} more XP: ${h.why.join(" and ")}.`;
+/** "4%", "2.5%". */
+export const sharePct = (share: number): string => `${Math.round(share * 1000) / 10}%`;
 export const fewerWords = (n: number): string => `${plural(n, "practice")} fewer`;
 
 type Hours = Pick<MainGoal, "practised" | "needed">;
@@ -182,7 +184,7 @@ export const goalMomentKey = (goalId: string, milestone: string, words = ""): st
 const shortHash = (s: string): string => [...s].reduce((h, c) => Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0, 2166136261).toString(36);
 
 /** What a reached goal gives the next one (head-start.ts). Not said of one passed too early to count. */
-export const HEAD_NEXT = "A goal close to it now takes a little less practice.";
+export const HEAD_NEXT = "A goal related to it now gets a head start.";
 
 /**
  * The Ascension a passed test plays: the milestone by name, or the goal itself when it was the last one. It states what

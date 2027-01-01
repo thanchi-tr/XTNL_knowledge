@@ -6,9 +6,9 @@
  *   headOfGoal(goal, facts, …)           the same for one goal: what was done for the goal itself never helps it
  *   reachedOf(facts, keys, …)            the goals that are finished now, with the practice of their last step done
  *
- * A point for each goal reached, and one each for 120 and 300 things done in a topic: whole for the same topic, half for a
- * near one (topics.ts NEAR, either way round), none for the rest. Each next point adds less than the one before: 4, 6, 8
- * 9%, never more than 10. The share comes off the goal's practices, in whole ones (goal-day.ts withHead), and goes on top of
+ * A point for each goal reached, and one each for 120 and 300 things done in a topic, times how closely that topic is related
+ * to the goal's (topic-kin.ts): whole for the same topic, 0.45 from running to sport, none from music to maths. Each next
+ * point adds less than the one before: 4, 6.5, 8, 8.5, 9%, never more than 10. The share comes off the goal's practices, in whole ones (goal-day.ts withHead), and goes on top of
  * their XP. The test stays as it is, and nothing a chest gave counts.
  */
 import { tallyOf } from "./collection";
@@ -17,20 +17,20 @@ import { marksOf, parseKey, type HeadStart } from "./goal-view";
 import { goalTaskOf } from "./goal-day";
 import type { DayKey } from "./life-day";
 import { GOAL_LINEAGE, checkpointRowKey, milestoneRowKey } from "./momentum";
-import { NEAR, RANK_AT, TOPIC_IDS, topicName, topicOfGoal } from "./topics";
+import { kinOf } from "./topic-kin";
+import { RANK_AT, TOPIC_IDS, topicName, topicOfGoal } from "./topics";
 
 export const HEAD_MOST = 0.1;
 const HEAD_LEFT = 0.6;
-export const HEAD_NEAR = 0.5;
 /** The things done in one topic that count as knowing it: its last two ranks. */
 export const HEAD_DEEDS: readonly number[] = RANK_AT.slice(-2);
 const NAMED = 2;
 
-/** In whole percents, as it is said. */
-export const headShare = (points: number): number => Math.min(HEAD_MOST, Math.round(100 * HEAD_MOST * (1 - HEAD_LEFT ** points)) / 100);
+/** In half percents, as it is said: fine enough for a topic's relation to show. */
+export const headShare = (points: number): number => Math.min(HEAD_MOST, Math.round(200 * HEAD_MOST * (1 - HEAD_LEFT ** points)) / 200);
 
-/** "path" is where a goal goes whose words say nothing of a topic: two of those have nothing in common. */
-export const nearness = (a: TopicId, b: TopicId): number => (a === "path" || b === "path" ? 0 : a === b ? 1 : NEAR[a].includes(b) || NEAR[b].includes(a) ? HEAD_NEAR : 0);
+/** "you reached “Run 5 km”, 45% related": of the same topic it goes without saying. */
+const related = (kin: number): string => (kin < 1 ? `, ${Math.round(kin * 100)}% related` : "");
 
 export interface Reached {
   id: string;
@@ -39,8 +39,8 @@ export interface Reached {
 }
 export function headOf(topic: TopicId, deeds: Partial<Record<TopicId, number>>, reached: readonly Reached[]): HeadStart | null {
   const why = [
-    ...reached.map((g) => ({ n: nearness(topic, g.topic), text: `you reached “${g.goal}”` })),
-    ...TOPIC_IDS.map((id) => ({ n: nearness(topic, id) * HEAD_DEEDS.filter((at) => (deeds[id] ?? 0) >= at).length, text: `you know ${topicName(id)}` })),
+    ...reached.map((g) => ({ n: kinOf(topic, g.topic), text: `you reached “${g.goal}”${related(kinOf(topic, g.topic))}` })),
+    ...TOPIC_IDS.map((id) => ({ n: kinOf(topic, id) * HEAD_DEEDS.filter((at) => (deeds[id] ?? 0) >= at).length, text: `you know ${topicName(id)}${related(kinOf(topic, id))}` })),
   ].filter((x) => x.n > 0);
   const share = headShare(why.reduce((n, x) => n + x.n, 0));
   return share > 0 ? { share, why: why.sort((a, b) => b.n - a.n).slice(0, NAMED).map((x) => x.text) } : null;

@@ -233,6 +233,8 @@ export interface ShelfView {
   pieces: readonly PieceView[];
   /** The head start of a new goal of this topic (head-start.ts); 0: none yet. */
   head: number;
+  /** The topics a head start goes to and comes from, the closest first (topic-kin.ts). */
+  kin: readonly { name: string; pct: number }[];
 }
 export interface WoodView {
   /** "plain", a trim's COSMETICS id or a WoodId. */

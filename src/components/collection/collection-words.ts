@@ -11,6 +11,7 @@
  *   boostWords(boost)         the boost that waits
  */
 import type { CollectionView, Finish, PieceView, ShelfView, TopicId } from "@/lib/collection-types";
+import { sharePct } from "@/lib/goal-words";
 import type { DayKey } from "@/lib/life-day";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -32,8 +33,9 @@ export const FINISH_WORD: Readonly<Record<Finish, string>> = { 1: "Rare wood", 2
 
 export const rankLine = (s: Pick<ShelfView, "nextRank" | "deeds">, partial: boolean): string | null => (partial || !s.nextRank ? null : `${s.nextRank.name} at ${s.nextRank.at}. Now ${s.deeds}.`);
 
-/** A goal of this topic is a little easier for what was done (head-start.ts). */
-export const headLine = (s: Pick<ShelfView, "head" | "name">): string => `A new goal in ${s.name} takes a little less practice and pays ${Math.round(s.head * 100)}% more XP.`;
+/** A goal of this topic is a little easier for what was done (head-start.ts), here or in a related topic. */
+export const headLine = (s: Pick<ShelfView, "head" | "name">): string => `A new goal in ${s.name} gets a ${sharePct(s.head)} head start.`;
+export const kinLine = (s: Pick<ShelfView, "kin">): string => `Related: ${s.kin.map((k) => `${k.name} ${k.pct}%`).join(", ")}.`;
 
 /** What one thing done is; two topics have one more way of their own. */
 const ALSO: Partial<Record<TopicId, string>> = { places: " A new place counts three." };

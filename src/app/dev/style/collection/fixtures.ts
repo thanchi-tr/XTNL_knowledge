@@ -122,7 +122,8 @@ function shelf(id: TopicId, deeds: number, has: string): ShelfView {
     crest: have === 8 ? `${V2}/crest-${id}.webp` : null,
     sheets: { 1: `${V2}/shelf-${id}.webp`, 2: `${V2}/shelf-${id}-s.webp`, 3: `${V2}/shelf-${id}-g.webp` },
     pieces,
-    head: deeds >= 300 ? 0.06 : deeds >= 120 ? 0.04 : 0,
+    head: deeds >= 300 ? 0.065 : deeds >= 120 ? 0.04 : 0,
+    kin: id === "running" ? [{ name: "Sport and games", pct: 45 }, { name: "Strength", pct: 30 }] : [],
   };
 }
 const othersOf = (met: readonly ShelfView[]) => TOPICS.filter(([id]) => !met.some((s) => s.id === id)).map(([id, name]) => ({ id, name }));

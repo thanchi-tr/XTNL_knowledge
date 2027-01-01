@@ -66,31 +66,45 @@ export const practiceMinutesOf = (t: { status: string; minutes: number | null; e
 
 /** The minutes of practice a milestone asks for, less the head start. */
 export const practiceMinutes = (m: Pick<MilestoneView, "practice" | "less">): number => Math.ceil(m.practice.hours * 60 - 1e-9) - (m.less?.minutes ?? 0);
+/** `most` whole practices over steps of `times` each: one a step from the first on, then round again. Each step keeps one. */
+function spread(times: readonly number[], most: number): number[] {
+  const off = times.map(() => 0);
+  let left = most;
+  for (let gave = true; left > 0 && gave; ) {
+    gave = false;
+    for (let i = 0; i < times.length && left > 0; i++) {
+      if (off[i] >= times[i] - 1) continue;
+      off[i]++;
+      left--;
+      gave = true;
+    }
+  }
+  return off;
+}
 /**
  * The goal with its head start. Practice comes in whole times, so a few percent off the minutes of each step would save
- * none of them: the share is counted over all steps so far and taken off in whole practices, the first in the first step
- * that has one to spare. A step keeps at least one. How long a practice is, and the test, stay.
+ * none of them: the share is of all the practices of a stage, rounded to whole ones and given to its steps from the first
+ * on. So a larger share never makes a step longer, and a stage planned later changes nothing before it. A small share of a
+ * short goal rounds to none, and then only the XP says it: a weakly related topic must not save as much as a close one. How
+ * long a practice is, and the test, stay.
  */
 export function withHead(g: GoalView, head: HeadStart | null | undefined): GoalView {
   if (!head) return g;
-  let times = 0;
-  let off = 0;
   let fewer = 0;
-  const stages = g.stages.map((s) => ({
-    ...s,
-    milestones:
-      s.milestones?.map((m) => {
-        if (m.skipped) return m;
-        const { minutes } = sessionOf(g, m);
-        const own = Math.ceil(practiceMinutes({ practice: m.practice }) / minutes);
-        times += own;
-        const n = Math.min(Math.max(0, own - 1), Math.max(1, Math.round(head.share * times + 1e-9)) - off);
-        if (n <= 0) return m;
-        off += n;
-        if (m.state !== "done") fewer += n;
-        return { ...m, less: { times: n, minutes: n * minutes } };
-      }) ?? null,
-  }));
+  const stages = g.stages.map((s) => {
+    const steps = s.milestones ?? [];
+    const times = steps.map((m) => (m.skipped ? 0 : Math.ceil(practiceMinutes({ practice: m.practice }) / sessionOf(g, m).minutes)));
+    const off = spread(times, Math.round(head.share * times.reduce((n, x) => n + x, 0) + 1e-9));
+    return {
+      ...s,
+      milestones:
+        s.milestones?.map((m, i) => {
+          if (off[i] === 0) return m;
+          if (m.state !== "done") fewer += off[i];
+          return { ...m, less: { times: off[i], minutes: off[i] * sessionOf(g, m).minutes } };
+        }) ?? null,
+    };
+  });
   return { ...g, head: { ...head, fewer }, stages };
 }
 
