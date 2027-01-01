@@ -16,6 +16,7 @@ import { HOURS_DEFAULT, rhythmWords, type GoalView, type HeadStart, type Milesto
 import { isBody, type GoalFamily } from "./goal-plan";
 import { addDays, daysBetween, type DayKey } from "./life-day";
 import type { Track } from "./life-types";
+import { yearTaskOf } from "./year-goal";
 
 /** p: the practice, done again and again. t: the milestone's test. n: the next stage waits to be planned. */
 export type GoalTaskKind = "p" | "t" | "n";
@@ -31,7 +32,15 @@ export function goalTaskOf(captureKey: string | null | undefined): GoalTaskRef |
   const m = typeof captureKey === "string" ? /^gl:([A-Za-z0-9_]{1,40}):(\d{1,2})-(\d{1,2}):([ptn])$/.exec(captureKey) : null;
   return m ? { goalId: m[1], milestone: `${m[2]}.${m[3]}`, kind: m[4] as GoalTaskKind } : null;
 }
-export const isGoalTaskKey = (captureKey: string | null | undefined): boolean => goalTaskOf(captureKey) !== null;
+/** A task of a goal of either kind, the year's ("yg:", year-goal.ts) too: whose it is, and whether it is practice (not a test, a proof or planning). */
+export function goalWorkOf(captureKey: string | null | undefined): { goalId: string; practice: boolean } | null {
+  const year = yearTaskOf(captureKey);
+  if (year) return { goalId: year.goalId, practice: year.kind === "step" };
+  const ref = goalTaskOf(captureKey);
+  return ref && { goalId: ref.goalId, practice: ref.kind === "p" };
+}
+/** Any goal's own task: made by the app, so never sized or renamed by it. */
+export const isGoalTaskKey = (captureKey: string | null | undefined): boolean => goalWorkOf(captureKey) !== null;
 
 /** One practice is never shorter or longer than this, in minutes. */
 export const SESSION_MIN = 10;

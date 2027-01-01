@@ -20,7 +20,7 @@
  * Endpoints are an allow-list of the real push services (FCM, Mozilla, Windows, Apple): the server POSTs to every
  * saved endpoint, so an arbitrary URL saved here would be a request the server makes for whoever saved it.
  */
-import { sendNotification, type PushSubscription as WebPushSubscription, type RequestOptions } from "web-push";
+import { generateVAPIDKeys, sendNotification, type PushSubscription as WebPushSubscription, type RequestOptions } from "web-push";
 import { prisma } from "./prisma";
 import { getCurrentUserId } from "./user";
 
@@ -34,6 +34,8 @@ export interface PushPayload {
   tag?: string;
   /** A same-origin path the notification opens on a tap. */
   url?: string;
+  /** Longest body sent, when it is not a reminder's: the year's goals say their why in full (at most BODY_MOST). */
+  bodyMax?: number;
 }
 
 export interface PushSubscriptionRow {
@@ -113,6 +115,31 @@ export function vapidOf(env: PushEnv = process.env): { subject: string; publicKe
   return { subject, publicKey, privateKey };
 }
 
+/** The site's own address stands for the sender when no contact is set: a push service asks for one. */
+const siteSubject = (): string => `https://${(process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "").trim() || "localhost"}`;
+let kept: { publicKey: string; privateKey: string } | null = null;
+/**
+ * The pair every sender and every page uses: the environment's when all its values are set, else the site's own, made once
+ * and kept in the database, so notifications need no setting up. `env` given (a check's): that and nothing else.
+ */
+export async function vapidFor(env?: PushEnv): Promise<ReturnType<typeof vapidOf>> {
+  const set = vapidOf(env ?? process.env);
+  if (set || env) return set;
+  try {
+    if (!kept) {
+      const made = generateVAPIDKeys();
+      // Two at once: the first one's row stands, and both read it.
+      if (!(await prisma.pushKey.findUnique({ where: { id: 1 } }))) await prisma.pushKey.createMany({ data: [{ id: 1, ...made }], skipDuplicates: true });
+      const row = await prisma.pushKey.findUniqueOrThrow({ where: { id: 1 } });
+      kept = { publicKey: row.publicKey, privateKey: row.privateKey };
+    }
+    return { subject: siteSubject(), ...kept };
+  } catch (err) {
+    console.error("[push] the site's own keys were not read", errorText(err));
+    return null;
+  }
+}
+
 // ── Sending ───────────────────────────────────────────────────────────────
 
 const TTL_DEFAULT = 12 * 60 * 60;
@@ -134,11 +161,13 @@ export function safePath(url: string | undefined | null): string {
   }
 }
 
+/** A push message carries 4 KB, encrypted; a letter outside ASCII takes more than one byte. */
+const BODY_MOST = 2200;
 /** The JSON the service worker parses; clipped so it stays far under the 4 KB a push message may carry. */
 export function payloadJson(p: PushPayload): string {
   return JSON.stringify({
     title: clip(String(p.title ?? ""), 120),
-    body: clip(String(p.body ?? ""), 400),
+    body: clip(String(p.body ?? ""), Math.min(p.bodyMax ?? 400, BODY_MOST)),
     ...(p.tag ? { tag: clip(String(p.tag), 64) } : {}),
     url: safePath(p.url),
   });
@@ -163,7 +192,7 @@ const emptyReport = (skipped: SendReport["skipped"], subscriptions = 0): SendRep
 /** Sends one payload to each subscription in parallel. Never throws. */
 export async function sendToSubscriptions(subs: readonly PushSubscriptionRow[], payload: PushPayload, opts: SendOptions = {}): Promise<SendReport> {
   try {
-    const vapid = vapidOf(opts.env ?? process.env);
+    const vapid = await vapidFor(opts.env);
     if (!vapid) return emptyReport("no-vapid", subs.length);
     if (subs.length === 0) return emptyReport("no-subscriptions");
     const store = opts.store ?? prismaPushStore;
@@ -216,7 +245,7 @@ export async function sendToSubscriptions(subs: readonly PushSubscriptionRow[], 
 
 /** Sends one payload to every subscription the user has. Never throws. */
 export async function sendToUser(userId: string, payload: PushPayload, opts: SendOptions = {}): Promise<SendReport> {
-  if (!vapidOf(opts.env ?? process.env)) return emptyReport("no-vapid");
+  if (!(await vapidFor(opts.env))) return emptyReport("no-vapid");
   let subs: PushSubscriptionRow[];
   try {
     subs = await (opts.store ?? prismaPushStore).listFor(userId);

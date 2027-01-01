@@ -159,7 +159,7 @@ import { restTokenFold, restTokenInputsOf, restTokenSpendFrom } from "./rest-tok
 import { dutyLaunchDay } from "./duty-economy";
 import { heldDaysOf, type RestRow } from "./duty-rule";
 import { isMissingRestDayTable } from "./rest-rules";
-import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf } from "./goal-day";
+import { GOAL_TASK_PREFIX, goalTaskKey, goalTaskOf, goalWorkOf } from "./goal-day";
 import { AWAY_BACK_DAYS, lastWeekGold, smallStart, weekAt, weekOf, type DaysInput } from "./days";
 import { levelOf } from "./level";
 import { loadLevel, readLevelXp } from "./level-server";
@@ -605,6 +605,8 @@ export interface MilestoneFact {
   startedDay: DayKey | null;
   /** Held when you began (HELD_AT_START): it never pays. */
   held: boolean;
+  /** A year goal's own pay (year-goal.ts proofPay), in the place of the usual one and outside its monthly window: a year has few. */
+  pay?: { xp: number; mp: number };
 }
 
 export interface CheckpointFact {
@@ -616,6 +618,8 @@ export interface CheckpointFact {
   firstLogDay: DayKey;
   /** The earliest Start of a milestone holding the item, or null when none was started. */
   startedDay: DayKey | null;
+  /** As in MilestoneFact. */
+  pay?: { xp: number; mp: number };
 }
 
 export interface RoadmapPayFacts {
@@ -855,7 +859,7 @@ export function questCandidatesOf(rows: readonly BoardRow[], ledger: DayLedger, 
       dueDay: t.dueDay,
       recurring: t.recurrence != null,
       raw,
-      ...(goalTaskOf(t.captureKey)?.kind === "p" ? { goalPractice: true as const } : {}),
+      ...(goalWorkOf(t.captureKey)?.practice ? { goalPractice: true as const } : {}),
     });
   }
   return out;
@@ -1416,16 +1420,16 @@ export function planChest(p: ChestPlanInput): { write: MomentumWrite; receipt: C
 }
 
 /** A roadmap mint within its rolling window (§A.8): 50 / 12 MP while fewer than 2 paid in (day − 30, day], else a 0 decision row. */
-function windowMint(L: MomentumLedger, reason: "LIFE_MILESTONE" | "LIFE_CHECKPOINT", day: DayKey, key: string, track: Track, now: Date): { mint: LifeMint; guard: MomentumGuard; paid: number } {
+function windowMint(L: MomentumLedger, reason: "LIFE_MILESTONE" | "LIFE_CHECKPOINT", day: DayKey, key: string, track: Track, now: Date, own?: number): { mint: LifeMint; guard: MomentumGuard; paid: number } {
   const rule = ROADMAP_MP_WINDOWS[reason];
   const from = addDays(day, -(rule.windowDays - 1));
   const paying = mintPaying(L, reason, from, day);
-  const pays = paying < rule.maxPaying;
+  const pays = own !== undefined || paying < rule.maxPaying;
   const what = reason === "LIFE_MILESTONE" ? "milestones" : "checkpoints";
   return {
-    mint: { reason, delta: pays ? rule.mp : 0, why: pays ? null : `${paying} ${what} paid in the last ${rule.windowDays} days`, dedupeKey: key, day, track, now },
+    mint: { reason, delta: pays ? (own ?? rule.mp) : 0, why: pays ? null : `${paying} ${what} paid in the last ${rule.windowDays} days`, dedupeKey: key, day, track, now },
     guard: { kind: "mintPaying", reason, from, to: day, paying },
-    paid: pays ? rule.mp : 0,
+    paid: pays ? (own ?? rule.mp) : 0,
   };
 }
 
@@ -1440,14 +1444,14 @@ export function planMilestone(userId: string, m: MilestoneFact, L: MomentumLedge
     day: m.reachedDay,
     occurredAt: now,
     sourceId: m.roadmapId,
-    xp: mods.milestoneXp,
+    xp: m.pay?.xp ?? mods.milestoneXp,
     rawXp: null,
     // A goal's last one is paid as it is passed, a deed of its day; a roadmap's is written later, by settlement.
     countsForStreak: m.lineageId.startsWith(GOAL_LINEAGE),
     detail: m.title,
     dedupeKey: milestoneRowKey(m.lineageId),
   };
-  const mp = windowMint(L, "LIFE_MILESTONE", m.reachedDay, milestoneMintKey(m.lineageId), m.track, now);
+  const mp = windowMint(L, "LIFE_MILESTONE", m.reachedDay, milestoneMintKey(m.lineageId), m.track, now, m.pay?.mp);
   const write: MomentumWrite = { lock: true, guards: [mp.guard], events: [event], mints: [mp.mint] };
   if (mods.summitChest) {
     const chest = planChest({ userId, day: m.reachedDay, now, L, inForce: [], auto: false, roll, summit: { lineageId: m.lineageId, track: m.track } });
@@ -1469,13 +1473,13 @@ export function planCheckpoint(c: CheckpointFact, L: MomentumLedger, now: Date):
     day: c.firstLogDay,
     occurredAt: now,
     sourceId: c.roadmapId,
-    xp: mods.checkpointXp,
+    xp: c.pay?.xp ?? mods.checkpointXp,
     rawXp: null,
     countsForStreak: true,
     detail: c.label,
     dedupeKey: checkpointRowKey(c.itemLineageId),
   };
-  const mp = windowMint(L, "LIFE_CHECKPOINT", c.firstLogDay, checkpointMintKey(c.itemLineageId), c.track, now);
+  const mp = windowMint(L, "LIFE_CHECKPOINT", c.firstLogDay, checkpointMintKey(c.itemLineageId), c.track, now, c.pay?.mp);
   return { lock: true, guards: [mp.guard], events: [event], mints: [mp.mint] };
 }
 
@@ -2805,11 +2809,12 @@ async function readPlanFacts(userId: string, day: DayKey): Promise<PlanFacts> {
 
 /** A habit or an open task anywhere on the personal Board (one not due today is on no lane), or a main goal. */
 async function hasSomethingToDo(userId: string): Promise<boolean> {
-  const [task, goal] = await Promise.all([
+  const [task, goal, year] = await Promise.all([
     prisma.taskTemplate.findFirst({ where: { userId, archivedAt: null, kind: { in: ["TASK", "HABIT"] }, OR: [{ recurrence: { not: null } }, { completedAt: null }], ...PERSONAL_BOARD }, select: { id: true } }),
     prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null }, select: { id: true } }),
+    prisma.yearGoal.findFirst({ where: { userId, state: "LIVE" }, select: { id: true } }).catch(() => null),
   ]);
-  return task !== null || goal !== null;
+  return task !== null || goal !== null || year !== null;
 }
 
 /** The default store: Prisma, the personal Board (loadTodayBoard with PERSONAL_SCOPE) and the roadmap tables, read only. */

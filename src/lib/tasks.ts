@@ -93,7 +93,8 @@ import { loadRoadmapGoalSeries } from "./roadmap-readings";
 import { loadTaskStyles } from "./task-style-server";
 import { isMissingSubtaskTable, loadSubtasks } from "./subtasks-server";
 import { STEPS_NOT_READY, isPartPaid, nextTicks, paidByStepsOf, paidShareOf, partPaidRefusal, restShareOf, stepPayOf, stepsAllowed, wholeTickReceipt } from "./subtasks";
-import { GOAL_TASK_PREFIX, goalTaskOf, isGoalTaskKey } from "./goal-day";
+import { GOAL_TASK_PREFIX, goalTaskOf, goalWorkOf, isGoalTaskKey } from "./goal-day";
+import { yearTaskOf } from "./year-goal";
 import { headShares, loadHeads, type Heads } from "./head-start-server";
 import { isMissingRoadmapTable, isRoadmapCaptureKey, isSupersededRow, type PositionRow } from "./roadmap-types";
 import { PERSONAL_BOARD, WORK_CLARIFY_REFUSAL, WORK_NO_SIZE, workClarifyAllowed, workKindRefusalOf, type BoardScope } from "./work-boards";
@@ -1970,6 +1971,8 @@ export interface CompleteOptions {
    * in force, and only for a pages task; recorded on the instance and the receipt, never priced.
    */
   proof?: TickProofInput | null;
+  /** Said by answerProof alone: the one way a year goal's proof is completed. */
+  yearProof?: boolean;
 }
 
 export interface Completion {
@@ -2073,7 +2076,7 @@ async function readForCompletion(
     // The streak multiplier (P29): null, with no read, while it is not in force today.
     loadStreakFacts(prisma, userId, today),
     // The head start, for a goal's practice alone: asked for as soon as the row says it is one.
-    momentumLive(day) ? found.then((r) => (goalTaskOf(r?.captureKey)?.kind === "p" ? loadHeads(userId, now) : null)) : Promise.resolve(null),
+    momentumLive(day) ? found.then((r) => (goalWorkOf(r?.captureKey)?.practice ? loadHeads(userId, now) : null)) : Promise.resolve(null),
   ]);
   if (!row) return null;
   return {
@@ -2557,11 +2560,14 @@ async function goalPracticesDone(userId: string, today: DayKey, onBoard: readonl
 
 /** A main goal's "Plan stage N" (goal-day.ts) is done by planning the stage, which takes it off the board. */
 const GOAL_PLAN_FIRST = "Open the goal and plan the stage. That takes this off your day.";
-function completableReason(t: BoardTemplate, row: TemplateRow): string | null {
+/** A year goal's proof is answered, not ticked: passed or not yet, with its figure (year-goal-day.ts answerProof). */
+export const YEAR_PROOF_FIRST = "Open the goal and say how the proof went: passed, or not yet.";
+function completableReason(t: BoardTemplate, row: TemplateRow, proof = false): string | null {
   if (row.archivedAt) return "That task is archived.";
   if (t.kind === "GOAL") return "Goals move through their steps, not a tick.";
   if (t.kind === "IDEA_DRAFT") return "An idea draft is finished on the Add page.";
   if (goalTaskOf(row.captureKey)?.kind === "n") return GOAL_PLAN_FIRST;
+  if (!proof && yearTaskOf(row.captureKey)?.kind === "proof") return YEAR_PROOF_FIRST;
   return null;
 }
 
@@ -2587,7 +2593,7 @@ export async function completeInstanceCore(userId: string, templateId: string, o
   const read = await load();
   if (!read) return fail("That task no longer exists.");
   const { t, row } = read;
-  const reason = completableReason(t, row) ?? deferredRefusalOf(t, now);
+  const reason = completableReason(t, row, opts.yearProof) ?? deferredRefusalOf(t, now);
   if (reason) return fail(reason);
 
   // A work tab's task (work-boards.ts): recorded, never paid. No ledger row, no Duty, no price (completeWorkCore).
@@ -2743,6 +2749,7 @@ export async function completeLinkedCore(input: {
     if (!read) return { ok: false, error: "That task no longer exists." };
     const { t, row } = read;
     if (row.archivedAt) return { ok: false, error: "That task is archived." };
+    if (yearTaskOf(row.captureKey)?.kind === "proof") return { ok: false, error: YEAR_PROOF_FIRST };
 
     // The day's done instances of the template, with the walk each carries and the raw its live TASK rows paid.
     const doneOnTheDay = read.history.filter((i) => i.day === day && isDoneStatus(i.status));

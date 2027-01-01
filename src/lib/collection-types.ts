@@ -87,7 +87,7 @@ export interface CollectFacts {
   cards: readonly { domain: string | null; field: string | null; fieldId: string | null; gone: boolean; n: number; days: DayDeeds | null }[];
   sessions: readonly { kind: string; /** The goal whose practice the sessions were; absent or null: none's. */ goal?: string | null; n: number; deeds: number; days: DayDeeds | null }[];
   /** `names`: the milestones' names by their mark key ("0.2"), for a look back on one. Absent: it says which goal instead. */
-  goals: readonly { id: string; fieldId: string | null; goal: string; field: string | null; family: string | null; theme: string | null; own: string | null; main: boolean; /** A practice of it stands in Today; absent: not asked. */ ready?: boolean; /** Every milestone of every stage is passed; absent: not asked. */ finished?: boolean; marks: unknown; names?: Readonly<Record<string, string>> }[];
+  goals: readonly { id: string; fieldId: string | null; goal: string; field: string | null; family: string | null; theme: string | null; own: string | null; main: boolean; /** A practice of it stands in Today; absent: not asked. */ ready?: boolean; /** Every milestone of every stage is passed; absent: not asked. */ finished?: boolean; /** One of the year's goals (year-goal.ts). */ year?: boolean; /** What its last, paid proof is called in the ledger; only a year's goal that is finished. */ last?: string | null; marks: unknown; names?: Readonly<Record<string, string>> }[];
   /** `n`: different places. */
   places: { n: number; deeds: number; days: DayDeeds | null };
   backs: readonly { id: string; name: string; day: DayKey; photo: string | null }[];

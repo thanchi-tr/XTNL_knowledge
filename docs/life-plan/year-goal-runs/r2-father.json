@@ -1,0 +1,959 @@
+{
+ "id": "father",
+ "tag": "r2",
+ "start": "2027-01-04",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 3928,
+   "usd": 0.003564,
+   "tokensIn": 931,
+   "tokensOut": 289,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "How old is your son?",
+      "options": [
+       "Toddler (1 to 3)",
+       "Young child (4 to 7)",
+       "Older child (8 to 12)",
+       "Teenager (13+)"
+      ]
+     },
+     {
+      "text": "What evening moment triggers your shouting most often?",
+      "options": [
+       "Dinner time and eating",
+       "Screen time transition",
+       "Bedtime and getting to sleep",
+       "Homework or cleaning up"
+      ]
+     },
+     {
+      "text": "About how many evenings out of 7 do you shout right now?",
+      "options": [
+       "3 to 4 evenings",
+       "5 to 6 evenings",
+       "Every evening (7)"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "LIFE",
+    "theme": "Mind and habits",
+    "name": "",
+    "activity": "",
+    "hardPart": "",
+    "result": "",
+    "proof": "",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "",
+    "changed": "",
+    "material": [],
+    "watch": [],
+    "limits": []
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 14885,
+   "usd": 0.004329,
+   "tokensIn": 1011,
+   "tokensOut": 375,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LIFE",
+    "theme": "Mind and habits",
+    "name": "Calm bedtime routine",
+    "activity": "",
+    "hardPart": "pausing to regulate your own physical arousal before speaking when feeling exhausted and defied",
+    "result": "You handle your son's entire evening bedtime routine without raising your voice above conversational volume across a full week.",
+    "proof": "Across the final seven consecutive evenings, you record each bedtime routine on an audio recorder. You play them back and count zero instances of raised voices or shouting from you.",
+    "startFigure": 5,
+    "yearFigure": 0,
+    "unit": "shouted bedtimes per week",
+    "because": "Your son feels secure and relaxed around you at home, ending his days feeling safe instead of afraid.",
+    "changed": "",
+    "material": [
+     {
+      "name": "6-year-old son",
+      "known": true
+     },
+     {
+      "name": "Evening bedtime routine",
+      "known": true
+     },
+     {
+      "name": "Morning departure routine",
+      "known": true
+     },
+     {
+      "name": "Solo evening parenting time",
+      "known": true
+     }
+    ],
+    "watch": [
+     "Your son stops feeling scared of you",
+     "Your son cooperates more quickly at bedtime"
+    ],
+    "limits": [
+     "Partner works evenings",
+     "Handles both bedtime and morning rushes solo"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 99993,
+   "usd": 0.0262335,
+   "tokensIn": 1464,
+   "tokensOut": 3205,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You pause physical arousal during bedtime friction and repair any voice-raising with your son on the same evening.",
+      "proof": "Across seven recorded consecutive evenings, you play back audio logs and count no more than three shouted bedtimes, with every shout followed by a recorded verbal repair.",
+      "figure": 3,
+      "because": "Without pausing physical arousal first, fatigue will trigger automatic shouting before you can use any calmer responses.",
+      "title": "Pause arousal during evening bedtime friction"
+     },
+     {
+      "result": "You guide solo bedtimes through defiance without shouting on five out of seven nights, keeping volume conversational.",
+      "proof": "Across seven recorded consecutive evenings, you play back bedtime audio and count no more than two shouted bedtimes, each repaired within ten minutes.",
+      "figure": 2,
+      "because": "If you cannot hold conversational volume during defiance, multi-step bedtime stalls will trigger repeated shouting spirals.",
+      "title": "Hold conversational volume through bedtime defiance"
+     },
+     {
+      "result": "You de-escalate morning departures and evening bedtimes solo, keeping your voice calm through delayed routines almost every night.",
+      "proof": "Across seven recorded consecutive evenings, audio playback confirms no more than one shouted bedtime, with an immediate calm repair recorded.",
+      "figure": 1,
+      "because": "Without handling both morning and evening solo rushes calmly, bedtime stress carries over and breaks your restraint.",
+      "title": "Maintain calm during solo routines daily"
+     },
+     {
+      "result": "You handle your son's entire evening bedtime routine without raising your voice above conversational volume across a full week.",
+      "proof": "Across the final seven consecutive evenings, you record each bedtime routine on an audio recorder. You play them back and count zero instances of raised voices or shouting from you.",
+      "figure": 0,
+      "because": "Your son will continue fearing bedtime and your reactions unless you prove complete, consistent vocal safety across seven consecutive evenings.",
+      "title": "Complete bedtime routine with zero shouting"
+     }
+    ],
+    "months": [
+     {
+      "result": "You recognize bodily tension before shouting and execute a ten-second physical pause during bedtime resistance.",
+      "proof": "On seven consecutive evenings, audio recordings show you paused speaking for ten seconds when defied, keeping shouted bedtimes to four or fewer.",
+      "figure": 4,
+      "because": "Without catching bodily tension early, shouting happens automatically before your rational mind can choose silence.",
+      "title": "Execute ten second physical pause daily"
+     },
+     {
+      "result": "You speak in a quiet tone during bedtime stalls and verbally repair within fifteen minutes if you shout.",
+      "proof": "Across seven consecutive recorded evenings, bedtime audio confirms four or fewer shouted routines, with recorded calm repairs for every slip.",
+      "figure": 4,
+      "because": "Without immediate repair, lingering guilt increases your stress, making you shout again the following evening.",
+      "title": "Repair raised voice immediately after slips"
+     },
+     {
+      "result": "You pause physical arousal during bedtime friction and repair any voice-raising with your son on the same evening.",
+      "proof": "Across seven recorded consecutive evenings, you play back audio logs and count no more than three shouted bedtimes, with every shout followed by a recorded verbal repair.",
+      "figure": 3,
+      "because": "If you shout on four or more evenings, bedtime defiance accelerates and breaks your calm.",
+      "title": "Lower shouted bedtimes to three evenings"
+     },
+     {
+      "result": "You manage evening meal-to-bath transitions without raising your voice, keeping breathing steady despite resistance.",
+      "proof": "Across seven consecutive recorded evenings, audio of bath and pajamas confirms no more than three shouted routines, with zero yelling before bed.",
+      "figure": 3,
+      "because": "Without calm transitions before bed, late-night exhaustion compounds and triggers shouting at lights out.",
+      "title": "Stabilize early evening transition routines calmly"
+     },
+     {
+      "result": "You handle refusal to stay in bed using quiet physical escorting rather than repeated verbal warnings.",
+      "proof": "Across seven recorded consecutive evenings, audio logs show no more than two shouted bedtimes when your son leaves his bed repeatedly.",
+      "figure": 2,
+      "because": "Repeated verbal warnings raise physical agitation, inevitably leading to yelling when your son leaves bed.",
+      "title": "Escort back to bed without yelling"
+     },
+     {
+      "result": "You guide solo bedtimes through defiance without shouting on five out of seven nights, keeping volume conversational.",
+      "proof": "Across seven recorded consecutive evenings, you play back bedtime audio and count no more than two shouted bedtimes, each repaired within ten minutes.",
+      "figure": 2,
+      "because": "Unless you master solo evenings at two slips or fewer, higher morning stress will shatter your evening restraint.",
+      "title": "Cap weekly shouting at two bedtimes"
+     },
+     {
+      "result": "You stay at conversational volume during both morning departure delays and evening bedtime stalls on six days.",
+      "proof": "Across seven consecutive recorded days, morning and evening audio recordings show no more than two shouted incidents combined across all routines.",
+      "figure": 2,
+      "because": "Morning shouting spills emotional distress into the evening, making single-digit evening shouting impossible to sustain.",
+      "title": "Control vocal volume across all routines"
+     },
+     {
+      "result": "You navigate intense refusal at bedtime using whispering and physical resets, shouting on at most one evening.",
+      "proof": "Across seven recorded consecutive evenings, audio verification shows no more than one shouted bedtime, with immediate calm reconnection logged.",
+      "figure": 1,
+      "because": "Without whispering during intense refusal, your voice naturally escalates to match your child's loud volume.",
+      "title": "Whisper during moments of intense refusal"
+     },
+     {
+      "result": "You de-escalate morning departures and evening bedtimes solo, keeping your voice calm through delayed routines almost every night.",
+      "proof": "Across seven recorded consecutive evenings, audio playback confirms no more than one shouted bedtime, with an immediate calm repair recorded.",
+      "figure": 1,
+      "because": "You cannot reach zero shouted evenings if you still allow multiple weekly outbursts during solo parenting.",
+      "title": "Reduce shouting to one single evening"
+     },
+     {
+      "result": "You complete solo bedtime without shouting across six consecutive evenings, even when your son refuses sleep.",
+      "proof": "Across seven recorded consecutive evenings, audio playback confirms at most one shouted bedtime and zero shouting on six consecutive nights.",
+      "figure": 1,
+      "because": "Without chaining six consecutive quiet evenings, a full week of calm remains outside your proven ability.",
+      "title": "Chain six quiet evenings in sequence"
+     },
+     {
+      "result": "You complete seven consecutive evenings with zero raised voices on six nights and under two minutes of tension on one.",
+      "proof": "Across seven recorded consecutive evenings, audio logs confirm zero shouted bedtimes and conversational volume maintained across at least six nights.",
+      "figure": 0,
+      "because": "Without achieving seven days of vocal control, unexpected bedtime defiance will still trigger shouting.",
+      "title": "Eliminate shouted bedtimes across seven days"
+     },
+     {
+      "result": "You handle your son's entire evening bedtime routine without raising your voice above conversational volume across a full week.",
+      "proof": "Across the final seven consecutive evenings, you record each bedtime routine on an audio recorder. You play them back and count zero instances of raised voices or shouting from you.",
+      "figure": 0,
+      "because": "Your son will continue fearing bedtime and your reactions unless you prove complete, consistent vocal safety across seven consecutive evenings.",
+      "title": "Prove zero shouting across final week"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 56914,
+   "usd": 0.0069105,
+   "tokensIn": 1107,
+   "tokensOut": 700,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "When your son stalls or defies you at bedtime, your throat tightens and you speak before you notice the physical surge, turning exhaustion into an automatic shout.",
+    "parts": [
+     "Spot physical tension before saying a word",
+     "Step back and breathe out for ten seconds",
+     "Deliver the instruction in a low monotone voice",
+     "Record audio and log your pauses each night"
+    ],
+    "result": "You recognize bodily tension before shouting and execute a ten-second physical pause during bedtime resistance.",
+    "proof": "On seven consecutive evenings, audio recordings show you paused speaking for ten seconds when defied, keeping shouted bedtimes to four or fewer.",
+    "figure": 4,
+    "because": "Without catching bodily tension and pausing first, you cannot limit shouts to three or deliver calm verbal repairs this quarter.",
+    "title": "Pause physical tension during evening routines",
+    "measure": "How many seconds did you pause when first defied tonight?",
+    "topics": [
+     {
+      "name": "Somatic anger cues",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Clenched jaw",
+        "fact": "Masseter muscles tighten involuntarily before vocal pitch and volume rise."
+       },
+       {
+        "name": "Shallow breath",
+        "fact": "Chest breathing replaces belly breathing right before vocal cords constrict."
+       },
+       {
+        "name": "Elevated shoulders",
+        "fact": "Trapezius muscles hike toward the ears as the fight response activates."
+       },
+       {
+        "name": "Abdominal grip",
+        "fact": "Stomach wall hardens to prepare your body to assert physical dominance."
+       }
+      ]
+     },
+     {
+      "name": "Down-regulation pause protocol",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Step back",
+        "fact": "Move both feet back one full step from your child immediately."
+       },
+       {
+        "name": "Drop tongue",
+        "fact": "Release tongue from the roof of your mouth to soften jaw tension."
+       },
+       {
+        "name": "Exhale longer",
+        "fact": "Breathe out through lips twice as long as the inhale to slow heart."
+       },
+       {
+        "name": "Silent ten count",
+        "fact": "Count to ten mentally before forming or speaking the next command."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Practicing the physical pause without conflict builds the reflex before the bedtime stress spike hits.",
+     "do": "Drop your jaw, drop your shoulders, exhale through parted lips for six seconds, and stay silent for ten seconds while looking at a kitchen timer.",
+     "rightWhen": "Right as you enter the house after school pick-up or work before dinner starts.",
+     "tip": "Check that your hands are unclasped and your tongue rests flat.",
+     "title": "Drill ten second physical silence"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 101561,
+   "usd": 0.0080535,
+   "tokensIn": 429,
+   "tokensOut": 988,
+   "error": "",
+   "notes": [
+    "Abdominal grip: \"Stomach wall hardens to prepare your body to assert physical dominance.\" became \"Stomach wall hardens to protect internal organs from potential physical injury.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 4,
+      "right": "Stomach wall hardens to protect internal organs from potential physical injury."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 109982,
+   "usd": null,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "timed out after 110000 ms",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "STEPS",
+   "ms": 26826,
+   "usd": 0.028749,
+   "tokensIn": 1371,
+   "tokensOut": 3559,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break the moment your son stalls over pyjamas or teeth; your jaw and throat tighten, exhaustion strips your filter, and you bellow before realizing you were tense. These six steps test your raw baseline tonight, map your body's early warning signs, tie physical anchors to his stalling, and force a mandatory silent pause under real fatigue.",
+    "steps": [
+     {
+      "because": "Without recording your first reaction tonight, you misjudge your pause time and default to yelling when he refuses pajamas.",
+      "do": "Place your phone on his dresser recording audio before pyjamas. When he stalls or says no, try to hold silent for ten seconds. If you speak or yell before ten seconds, note the recording timestamp after he is in bed, play it back, and count the actual seconds you stayed quiet.",
+      "rightWhen": "The audio recording playback shows the exact number of seconds you stayed silent at first refusal.",
+      "tip": "Press your tongue to the roof of your mouth behind your front teeth to physically block speech.",
+      "title": "Record bedtime and count pause seconds"
+     },
+     {
+      "because": "If you do not recognize your jaw clenching during evening stalling, you shout before your brain registers anger.",
+      "do": "Ten minutes before bedtime, stand alone in the bathroom. Clench your jaw and fists hard for five seconds to feel that tension, then exhale and drop your shoulders. When your son resists brushing teeth later, freeze your mouth closed and check whether that exact jaw tightness has appeared.",
+      "rightWhen": "You caught your jaw tightening at the bathroom sink before you opened your mouth to speak.",
+      "tip": "",
+      "title": "Clamp jaw deliberately then release it"
+     },
+     {
+      "because": "You miss the chest surge when he refuses getting into bed, turning physical panic directly into raised volume.",
+      "do": "Wear trousers with pockets. The moment he ignores your request to put on pajamas, slide both hands flat into your pockets and push downward. Feel your feet pressing the floor and check your ribcage tightness. Keep hands in pockets and lips together until your shoulders drop, before speaking.",
+      "rightWhen": "Both hands were deep in your pockets before you spoke your next instruction to him.",
+      "tip": "Exhaling longer than you inhale directly slows the heart rate spike triggered by child defiance.",
+      "title": "Slide hands into pockets upon resistance"
+     },
+     {
+      "because": "Leaning into his space when he slows down compresses your breathing, triggering an automatic shout from inches away.",
+      "do": "When he wanders away from the bed or drops to the floor, do not move toward him. Take one deliberate step backward. Place your palms against your own thighs. Scan your throat for tightness while watching him silently. Do not step forward again until you have taken two full breaths.",
+      "rightWhen": "You stepped back from him and waited two full breaths before speaking a word.",
+      "tip": "",
+      "title": "Take one step backward upon stalling"
+     },
+     {
+      "because": "A flat refusal triggers vocal cord constriction instantly; without releasing your throat, your next utterance is a shout.",
+      "do": "When he looks at you and says no, part your teeth by a finger-width and let your jaw hang slack. Keep your eyes on his forehead. Notice the heat in your neck. Hold that slack jaw position for five silent seconds, letting air flow through your mouth, before whispering your instruction.",
+      "rightWhen": "You dropped your jaw slack for five seconds without issuing a counter-command or raising volume.",
+      "tip": "Whispering forces you to engage different vocal muscles that cannot produce a sudden booming shout.",
+      "title": "Drop lower jaw on direct defiance"
+     },
+     {
+      "because": "Without combining tension detection with a full count under weekend fatigue, bedtime resistance breaks into your old shouting pattern.",
+      "do": "Start audio recording on your phone at pajama time. At the first stall or argument, drop your hands, drop your jaw, and count one-one-thousand to ten-one-thousand inside your head while feeling your pulse. Speak only after hitting ten. Listen back after he sleeps to verify your silent duration.",
+      "rightWhen": "Audio playback confirms ten uninterrupted seconds of your silence immediately following his first bedtime refusal.",
+      "tip": "",
+      "title": "Execute ten silent seconds under resistance"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 110011,
+   "usd": null,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "timed out after 110000 ms",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "hoursPerWeek": 3.5,
+  "daysPerWeek": 7,
+  "answers": [
+   {
+    "q": "How old is your son?",
+    "a": "One son, 6. It's bedtime and getting out the door in the morning. I shout about 5 evenings of 7. I never hit. My partner works evenings."
+   },
+   {
+    "q": "What evening moment triggers your shouting most often?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "About how many evenings out of 7 do you shout right now?",
+    "a": "See the first answer."
+   }
+  ],
+  "words": "be a calmer father",
+  "reason": "I don't want my son to be scared of me",
+  "level": "I shout most evenings",
+  "limits": ""
+ },
+ "frame": {
+  "kind": "LIFE",
+  "theme": "Mind and habits",
+  "name": "Calm bedtime routine",
+  "activity": "",
+  "result": "You handle your son's entire evening bedtime routine without raising your voice above conversational volume across a full week.",
+  "because": "Your son feels secure and relaxed around you at home, ending his days feeling safe instead of afraid.",
+  "proof": "Across the final seven consecutive evenings, you record each bedtime routine on an audio recorder. You play them back and count zero instances of raised voices or shouting from you.",
+  "unit": "shouted bedtimes per",
+  "startFigure": 5,
+  "yearFigure": 0,
+  "hardPart": "pausing to regulate your own physical arousal before speaking when feeling exhausted and defied",
+  "changed": "",
+  "material": [
+   {
+    "name": "6-year-old son",
+    "known": true
+   },
+   {
+    "name": "Evening bedtime routine",
+    "known": true
+   },
+   {
+    "name": "Morning departure routine",
+    "known": true
+   },
+   {
+    "name": "Solo evening parenting time",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Your son stops feeling scared of you",
+   "Your son cooperates more quickly at bedtime"
+  ],
+  "limits": [
+   "Partner works evenings",
+   "Handles both bedtime and morning rushes solo"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-31",
+   "no": 1,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-28",
+   "no": 2,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Pause arousal during evening bedtime friction",
+    "result": "You pause physical arousal during bedtime friction and repair any voice-raising with your son on the same evening.",
+    "proof": "Across seven recorded consecutive evenings, you play back audio logs and count no more than three shouted bedtimes, with every shout followed by a recorded verbal repair.",
+    "because": "Without pausing physical arousal first, fatigue will trigger automatic shouting before you can use any calmer responses.",
+    "figure": 3
+   },
+   {
+    "quarter": 2,
+    "title": "Hold conversational volume through bedtime defiance",
+    "result": "You guide solo bedtimes through defiance without shouting on five out of seven nights, keeping volume conversational.",
+    "proof": "Across seven recorded consecutive evenings, you play back bedtime audio and count no more than two shouted bedtimes, each repaired within ten minutes.",
+    "because": "If you cannot hold conversational volume during defiance, multi-step bedtime stalls will trigger repeated shouting spirals.",
+    "figure": 2
+   },
+   {
+    "quarter": 3,
+    "title": "Maintain calm during solo routines daily",
+    "result": "You de-escalate morning departures and evening bedtimes solo, keeping your voice calm through delayed routines almost every night.",
+    "proof": "Across seven recorded consecutive evenings, audio playback confirms no more than one shouted bedtime, with an immediate calm repair recorded.",
+    "because": "Without handling both morning and evening solo rushes calmly, bedtime stress carries over and breaks your restraint.",
+    "figure": 1
+   },
+   {
+    "quarter": 4,
+    "title": "Complete bedtime routine with zero shouting",
+    "result": "You handle your son's entire evening bedtime routine without raising your voice above conversational volume across a full week.",
+    "proof": "Across the final seven consecutive evenings, you record each bedtime routine on an audio recorder. You play them back and count zero instances of raised voices or shouting from you.",
+    "because": "Your son will continue fearing bedtime and your reactions unless you prove complete, consistent vocal safety across seven consecutive evenings.",
+    "figure": 0
+   }
+  ],
+  "months": [
+   {
+    "no": 1,
+    "title": "Execute ten second physical pause daily",
+    "result": "You recognize bodily tension before shouting and execute a ten-second physical pause during bedtime resistance.",
+    "proof": "On seven consecutive evenings, audio recordings show you paused speaking for ten seconds when defied, keeping shouted bedtimes to four or fewer.",
+    "because": "Without catching bodily tension early, shouting happens automatically before your rational mind can choose silence.",
+    "figure": 4
+   },
+   {
+    "no": 2,
+    "title": "Repair raised voice immediately after slips",
+    "result": "You speak in a quiet tone during bedtime stalls and verbally repair within fifteen minutes if you shout.",
+    "proof": "Across seven consecutive recorded evenings, bedtime audio confirms four or fewer shouted routines, with recorded calm repairs for every slip.",
+    "because": "Without immediate repair, lingering guilt increases your stress, making you shout again the following evening.",
+    "figure": 4
+   },
+   {
+    "no": 3,
+    "title": "Lower shouted bedtimes to three evenings",
+    "result": "You pause physical arousal during bedtime friction and repair any voice-raising with your son on the same evening.",
+    "proof": "Across seven recorded consecutive evenings, you play back audio logs and count no more than three shouted bedtimes, with every shout followed by a recorded verbal repair.",
+    "because": "If you shout on four or more evenings, bedtime defiance accelerates and breaks your calm.",
+    "figure": 3
+   },
+   {
+    "no": 4,
+    "title": "Stabilize early evening transition routines calmly",
+    "result": "You manage evening meal-to-bath transitions without raising your voice, keeping breathing steady despite resistance.",
+    "proof": "Across seven consecutive recorded evenings, audio of bath and pajamas confirms no more than three shouted routines, with zero yelling before bed.",
+    "because": "Without calm transitions before bed, late-night exhaustion compounds and triggers shouting at lights out.",
+    "figure": 3
+   },
+   {
+    "no": 5,
+    "title": "Escort back to bed without yelling",
+    "result": "You handle refusal to stay in bed using quiet physical escorting rather than repeated verbal warnings.",
+    "proof": "Across seven recorded consecutive evenings, audio logs show no more than two shouted bedtimes when your son leaves his bed repeatedly.",
+    "because": "Repeated verbal warnings raise physical agitation, inevitably leading to yelling when your son leaves bed.",
+    "figure": 2
+   },
+   {
+    "no": 6,
+    "title": "Cap weekly shouting at two bedtimes",
+    "result": "You guide solo bedtimes through defiance without shouting on five out of seven nights, keeping volume conversational.",
+    "proof": "Across seven recorded consecutive evenings, you play back bedtime audio and count no more than two shouted bedtimes, each repaired within ten minutes.",
+    "because": "Unless you master solo evenings at two slips or fewer, higher morning stress will shatter your evening restraint.",
+    "figure": 2
+   },
+   {
+    "no": 7,
+    "title": "Control vocal volume across all routines",
+    "result": "You stay at conversational volume during both morning departure delays and evening bedtime stalls on six days.",
+    "proof": "Across seven consecutive recorded days, morning and evening audio recordings show no more than two shouted incidents combined across all routines.",
+    "because": "Morning shouting spills emotional distress into the evening, making single-digit evening shouting impossible to sustain.",
+    "figure": 2
+   },
+   {
+    "no": 8,
+    "title": "Whisper during moments of intense refusal",
+    "result": "You navigate intense refusal at bedtime using whispering and physical resets, shouting on at most one evening.",
+    "proof": "Across seven recorded consecutive evenings, audio verification shows no more than one shouted bedtime, with immediate calm reconnection logged.",
+    "because": "Without whispering during intense refusal, your voice naturally escalates to match your child's loud volume.",
+    "figure": 1
+   },
+   {
+    "no": 9,
+    "title": "Reduce shouting to one single evening",
+    "result": "You de-escalate morning departures and evening bedtimes solo, keeping your voice calm through delayed routines almost every night.",
+    "proof": "Across seven recorded consecutive evenings, audio playback confirms no more than one shouted bedtime, with an immediate calm repair recorded.",
+    "because": "You cannot reach zero shouted evenings if you still allow multiple weekly outbursts during solo parenting.",
+    "figure": 1
+   },
+   {
+    "no": 10,
+    "title": "Chain six quiet evenings in sequence",
+    "result": "You complete solo bedtime without shouting across six consecutive evenings, even when your son refuses sleep.",
+    "proof": "Across seven recorded consecutive evenings, audio playback confirms at most one shouted bedtime and zero shouting on six consecutive nights.",
+    "because": "Without chaining six consecutive quiet evenings, a full week of calm remains outside your proven ability.",
+    "figure": 1
+   },
+   {
+    "no": 11,
+    "title": "Eliminate shouted bedtimes across seven days",
+    "result": "You complete seven consecutive evenings with zero raised voices on six nights and under two minutes of tension on one.",
+    "proof": "Across seven recorded consecutive evenings, audio logs confirm zero shouted bedtimes and conversational volume maintained across at least six nights.",
+    "because": "Without achieving seven days of vocal control, unexpected bedtime defiance will still trigger shouting.",
+    "figure": 0
+   },
+   {
+    "no": 12,
+    "title": "Prove zero shouting across final week",
+    "result": "You handle your son's entire evening bedtime routine without raising your voice above conversational volume across a full week.",
+    "proof": "Across the final seven consecutive evenings, you record each bedtime routine on an audio recorder. You play them back and count zero instances of raised voices or shouting from you.",
+    "because": "Your son will continue fearing bedtime and your reactions unless you prove complete, consistent vocal safety across seven consecutive evenings.",
+    "figure": 0
+   }
+  ]
+ },
+ "month": {
+  "title": "Pause physical tension during evening routines",
+  "result": "You recognize bodily tension before shouting and execute a ten-second physical pause during bedtime resistance.",
+  "proof": "On seven consecutive evenings, audio recordings show you paused speaking for ten seconds when defied, keeping shouted bedtimes to four or fewer.",
+  "because": "Without catching bodily tension and pausing first, you cannot limit shouts to three or deliver calm verbal repairs this quarter.",
+  "figure": 4,
+  "bottleneck": "When your son stalls or defies you at bedtime, your throat tightens and you speak before you notice the physical surge, turning exhaustion into an automatic shout.",
+  "parts": [
+   "Spot physical tension before saying a word",
+   "Step back and breathe out for ten seconds",
+   "Deliver the instruction in a low monotone voice",
+   "Record audio and log your pauses each night"
+  ],
+  "measure": "How many seconds did you pause when first defied tonight?",
+  "topics": [
+   {
+    "name": "Somatic anger cues",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Clenched jaw",
+      "fact": "Masseter muscles tighten involuntarily before vocal pitch and volume rise."
+     },
+     {
+      "name": "Shallow breath",
+      "fact": "Chest breathing replaces belly breathing right before vocal cords constrict."
+     },
+     {
+      "name": "Elevated shoulders",
+      "fact": "Trapezius muscles hike toward the ears as the fight response activates."
+     },
+     {
+      "name": "Abdominal grip",
+      "fact": "Stomach wall hardens to protect internal organs from potential physical injury."
+     }
+    ]
+   },
+   {
+    "name": "Down-regulation pause protocol",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Step back",
+      "fact": "Move both feet back one full step from your child immediately."
+     },
+     {
+      "name": "Drop tongue",
+      "fact": "Release tongue from the roof of your mouth to soften jaw tension."
+     },
+     {
+      "name": "Exhale longer",
+      "fact": "Breathe out through lips twice as long as the inhale to slow heart."
+     },
+     {
+      "name": "Silent ten count",
+      "fact": "Count to ten mentally before forming or speaking the next command."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Drill ten second physical silence",
+   "do": "Drop your jaw, drop your shoulders, exhale through parted lips for six seconds, and stay silent for ten seconds while looking at a kitchen timer.",
+   "rightWhen": "Right as you enter the house after school pick-up or work before dinner starts.",
+   "because": "Practicing the physical pause without conflict builds the reflex before the bedtime stress spike hits.",
+   "tip": "Check that your hands are unclasped and your tongue rests flat."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 4 Jan",
+   "minutes": 30,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Tue 5 Jan",
+   "minutes": 30,
+   "part": "Spot physical tension before saying a word"
+  },
+  {
+   "day": "Wed 6 Jan",
+   "minutes": 30,
+   "part": "Spot physical tension before saying a word"
+  },
+  {
+   "day": "Thu 7 Jan",
+   "minutes": 30,
+   "part": "Spot physical tension before saying a word"
+  },
+  {
+   "day": "Fri 8 Jan",
+   "minutes": 30,
+   "part": "Spot physical tension before saying a word"
+  },
+  {
+   "day": "Sat 9 Jan",
+   "minutes": 30,
+   "part": "Spot physical tension before saying a word"
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Pause physical tension during evening routines",
+   "result": "You recognize bodily tension before shouting and execute a ten-second physical pause during bedtime resistance.",
+   "proof": "On seven consecutive evenings, audio recordings show you paused speaking for ten seconds when defied, keeping shouted bedtimes to four or fewer.",
+   "because": "Without catching bodily tension and pausing first, you cannot limit shouts to three or deliver calm verbal repairs this quarter.",
+   "figure": 4,
+   "bottleneck": "When your son stalls or defies you at bedtime, your throat tightens and you speak before you notice the physical surge, turning exhaustion into an automatic shout.",
+   "parts": [
+    "Spot physical tension before saying a word",
+    "Step back and breathe out for ten seconds",
+    "Deliver the instruction in a low monotone voice",
+    "Record audio and log your pauses each night"
+   ],
+   "measure": "How many seconds did you pause when first defied tonight?",
+   "topics": [
+    {
+     "name": "Somatic anger cues",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Clenched jaw",
+       "fact": "Masseter muscles tighten involuntarily before vocal pitch and volume rise."
+      },
+      {
+       "name": "Shallow breath",
+       "fact": "Chest breathing replaces belly breathing right before vocal cords constrict."
+      },
+      {
+       "name": "Elevated shoulders",
+       "fact": "Trapezius muscles hike toward the ears as the fight response activates."
+      },
+      {
+       "name": "Abdominal grip",
+       "fact": "Stomach wall hardens to protect internal organs from potential physical injury."
+      }
+     ]
+    },
+    {
+     "name": "Down-regulation pause protocol",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Step back",
+       "fact": "Move both feet back one full step from your child immediately."
+      },
+      {
+       "name": "Drop tongue",
+       "fact": "Release tongue from the roof of your mouth to soften jaw tension."
+      },
+      {
+       "name": "Exhale longer",
+       "fact": "Breathe out through lips twice as long as the inhale to slow heart."
+      },
+      {
+       "name": "Silent ten count",
+       "fact": "Count to ten mentally before forming or speaking the next command."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Drill ten second physical silence",
+    "do": "Drop your jaw, drop your shoulders, exhale through parted lips for six seconds, and stay silent for ten seconds while looking at a kitchen timer.",
+    "rightWhen": "Right as you enter the house after school pick-up or work before dinner starts.",
+    "because": "Practicing the physical pause without conflict builds the reflex before the bedtime stress spike hits.",
+    "tip": "Check that your hands are unclasped and your tongue rests flat."
+   }
+  },
+  "aim": "On seven consecutive evenings, audio recordings show you paused speaking for ten seconds when defied, keeping shouted bedtimes to four or fewer.",
+  "daysToProof": 26,
+  "slots": [
+   {
+    "day": "Mon 4 Jan",
+    "minutes": 30,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Tue 5 Jan",
+    "minutes": 30,
+    "part": "Spot physical tension before saying a word"
+   },
+   {
+    "day": "Wed 6 Jan",
+    "minutes": 30,
+    "part": "Spot physical tension before saying a word"
+   },
+   {
+    "day": "Thu 7 Jan",
+    "minutes": 30,
+    "part": "Spot physical tension before saying a word"
+   },
+   {
+    "day": "Fri 8 Jan",
+    "minutes": 30,
+    "part": "Spot physical tension before saying a word"
+   },
+   {
+    "day": "Sat 9 Jan",
+    "minutes": 30,
+    "part": "Spot physical tension before saying a word"
+   }
+  ],
+  "rehearse": false
+ },
+ "steps": [
+  {
+   "title": "Record bedtime and count pause seconds",
+   "do": "Place your phone on his dresser recording audio before pyjamas. When he stalls or says no, try to hold silent for ten seconds. If you speak or yell before ten seconds, note the recording timestamp after he is in bed, play it back, and count the actual seconds you stayed quiet.",
+   "rightWhen": "The audio recording playback shows the exact number of seconds you stayed silent at first refusal.",
+   "because": "Without recording your first reaction tonight, you misjudge your pause time and default to yelling when he refuses pajamas.",
+   "tip": "Press your tongue to the roof of your mouth behind your front teeth to physically block speech.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Clamp jaw deliberately then release it",
+   "do": "Ten minutes before bedtime, stand alone in the bathroom. Clench your jaw and fists hard for five seconds to feel that tension, then exhale and drop your shoulders. When your son resists brushing teeth later, freeze your mouth closed and check whether that exact jaw tightness has appeared.",
+   "rightWhen": "You caught your jaw tightening at the bathroom sink before you opened your mouth to speak.",
+   "because": "If you do not recognize your jaw clenching during evening stalling, you shout before your brain registers anger.",
+   "tip": "",
+   "part": "Spot physical tension before saying a word",
+   "load": null
+  },
+  {
+   "title": "Slide hands into pockets upon resistance",
+   "do": "Wear trousers with pockets. The moment he ignores your request to put on pajamas, slide both hands flat into your pockets and push downward. Feel your feet pressing the floor and check your ribcage tightness. Keep hands in pockets and lips together until your shoulders drop, before speaking.",
+   "rightWhen": "Both hands were deep in your pockets before you spoke your next instruction to him.",
+   "because": "You miss the chest surge when he refuses getting into bed, turning physical panic directly into raised volume.",
+   "tip": "Exhaling longer than you inhale directly slows the heart rate spike triggered by child defiance.",
+   "part": "Spot physical tension before saying a word",
+   "load": null
+  },
+  {
+   "title": "Take one step backward upon stalling",
+   "do": "When he wanders away from the bed or drops to the floor, do not move toward him. Take one deliberate step backward. Place your palms against your own thighs. Scan your throat for tightness while watching him silently. Do not step forward again until you have taken two full breaths.",
+   "rightWhen": "You stepped back from him and waited two full breaths before speaking a word.",
+   "because": "Leaning into his space when he slows down compresses your breathing, triggering an automatic shout from inches away.",
+   "tip": "",
+   "part": "Spot physical tension before saying a word",
+   "load": null
+  },
+  {
+   "title": "Drop lower jaw on direct defiance",
+   "do": "When he looks at you and says no, part your teeth by a finger-width and let your jaw hang slack. Keep your eyes on his forehead. Notice the heat in your neck. Hold that slack jaw position for five silent seconds, letting air flow through your mouth, before whispering your instruction.",
+   "rightWhen": "You dropped your jaw slack for five seconds without issuing a counter-command or raising volume.",
+   "because": "A flat refusal triggers vocal cord constriction instantly; without releasing your throat, your next utterance is a shout.",
+   "tip": "Whispering forces you to engage different vocal muscles that cannot produce a sudden booming shout.",
+   "part": "Spot physical tension before saying a word",
+   "load": null
+  },
+  {
+   "title": "Execute ten silent seconds under resistance",
+   "do": "Start audio recording on your phone at pajama time. At the first stall or argument, drop your hands, drop your jaw, and count one-one-thousand to ten-one-thousand inside your head while feeling your pulse. Speak only after hitting ten. Listen back after he sleeps to verify your silent duration.",
+   "rightWhen": "Audio playback confirms ten uninterrupted seconds of your silence immediately following his first bedtime refusal.",
+   "because": "Without combining tension detection with a full count under weekend fatigue, bedtime resistance breaks into your old shouting pattern.",
+   "tip": "",
+   "part": "Spot physical tension before saying a word",
+   "load": null
+  }
+ ],
+ "stopped": "CHECK: timed out after 110000 ms"
+}

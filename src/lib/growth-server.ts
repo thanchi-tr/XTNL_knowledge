@@ -20,6 +20,8 @@ import { isExerciseKind } from "./exercise";
 import { isMissingExerciseTable, isMissingSessionColumns } from "./exercise-server";
 import { isMissingGoalTable } from "./goal-plan-server";
 import { marksOf } from "./goal-view";
+import { isMissingYearTable } from "./year-goal-day";
+import { triedOf } from "./year-goal-view";
 import { growthOf, growthSpanOf, type GrowthFacts, type GrowthView } from "./growth";
 import { dateColumn, dayEndOf, dayStartOf, keyOfDateColumn, todayKey } from "./life-day";
 import { isMissingPlacesTable } from "./places-server";
@@ -47,7 +49,7 @@ export function readGrowthFacts(userId: string, now: Date = new Date()): Promise
   return cached(`growth:${userId}:${today}`, ["activity", "life", "ideas", "exercise", "places", "mind"], async () => {
     const { lastFrom } = growthSpanOf(today);
     const day = { gte: dateColumn(lastFrom), lte: dateColumn(today) };
-    const [ledger, ticks, fed, ideas, goals, sessions, visits, checks] = await Promise.all([
+    const [ledger, ticks, fed, ideas, goals, months, sessions, visits, checks] = await Promise.all([
       prisma.activityEvent.findMany({
         where: { userId, day, OR: [{ countsForStreak: true }, { source: { in: ["UNDO", "REVIEW"] } }, { source: "ADJUST", dedupeKey: { startsWith: OVERRIDE_KEY } }] },
         select: { id: true, source: true, sourceId: true, day: true, occurredAt: true, detail: true, dedupeKey: true, countsForStreak: true },
@@ -59,6 +61,7 @@ export function readGrowthFacts(userId: string, now: Date = new Date()): Promise
       prismaSkillReads.templates(userId).catch(noneWhen(isMissingSkillSchema)),
       prisma.idea.findMany({ where: { isArchived: false, createdAt: { gte: dayStartOf(lastFrom), lt: dayEndOf(today) } }, select: { createdAt: true } }),
       prisma.goalPlan.findMany({ where: { userId }, select: { marks: true } }).catch(noneWhen(isMissingGoalTable)),
+      prisma.yearMonth.findMany({ where: { state: "PASSED", goal: { userId } }, select: { state: true, tries: true } }).catch(noneWhen(isMissingYearTable)),
       prisma.exerciseSession.findMany({ where: { userId, day }, select: { day: true, kind: true, startedAt: true, endedAt: true } }).catch(noneWhen((err) => isMissingExerciseTable(err) || isMissingSessionColumns(err))),
       prisma.locationCheckin.findMany({ where: { userId, day }, select: { day: true, placeKey: true } }).catch(noneWhen(isMissingPlacesTable)),
       prisma.moodCheck.findMany({ where: { userId, day }, distinct: ["day"], select: { day: true } }).catch(noneWhen(isMissingCheckTable)),
@@ -68,7 +71,11 @@ export function readGrowthFacts(userId: string, now: Date = new Date()): Promise
       ledger: ledger.map((r) => ({ ...r, day: keyOfDateColumn(r.day) })),
       ticks: ticks.map((t) => ({ day: keyOfDateColumn(t.day), status: t.status, madeUp: t.source === MAKE_UP_SOURCE, completedAt: t.completedAt, minutes: t.minutes, template: t.template, feedsSkill: skillTasks.has(t.templateId) })),
       cards: ideas.map((i) => i.createdAt),
-      marks: goals.flatMap((g) => Object.values(marksOf(g))),
+      marks: [
+        ...goals.flatMap((g) => Object.values(marksOf(g))),
+        // A month of a year's goal is a milestone too: passed on the day its proof was.
+        ...months.flatMap((m) => triedOf(m).filter((t) => t.passed).map((t) => ({ passedAt: dayStartOf(t.day).toISOString() }))),
+      ],
       // As the exercise list counts them (exercise-server.ts): a DELETED import is no session, nor is a lift still open.
       sessions: sessions.filter((s) => isExerciseKind(s.kind) && !(s.kind === "LIFT" && s.startedAt !== null && s.endedAt === null)).map((s) => keyOfDateColumn(s.day)),
       visits: visits.map((v) => ({ day: keyOfDateColumn(v.day), placeKey: v.placeKey })),

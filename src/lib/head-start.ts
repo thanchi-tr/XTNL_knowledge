@@ -14,7 +14,7 @@
 import { tallyOf } from "./collection";
 import type { CollectFacts, Tally, TopicChoices, TopicId } from "./collection-types";
 import { marksOf, parseKey, type HeadStart } from "./goal-view";
-import { goalTaskOf } from "./goal-day";
+import { goalWorkOf } from "./goal-day";
 import type { DayKey } from "./life-day";
 import { GOAL_LINEAGE, checkpointRowKey, milestoneRowKey } from "./momentum";
 import { kinOf } from "./topic-kin";
@@ -54,7 +54,7 @@ const lastPlace = (a: string, b: string): number => parseKey(b)!.stage - parseKe
 export const reachedOf = (f: Pick<CollectFacts, "goals">, keys: ReadonlySet<string | null>, choices: TopicChoices): Reached[] =>
   f.goals.flatMap((g) => {
     if (!g.finished) return [];
-    const last = Object.entries(marksOf(g)).filter(([k, m]) => parseKey(k) && m?.passedAt && !m.skipped).map(([k]) => k).sort(lastPlace)[0];
+    const last = g.last ?? Object.entries(marksOf(g)).filter(([k, m]) => parseKey(k) && m?.passedAt && !m.skipped).map(([k]) => k).sort(lastPlace)[0];
     const at = `${GOAL_LINEAGE}${g.id}.${last}`;
     return last && (keys.has(milestoneRowKey(at)) || keys.has(checkpointRowKey(at))) ? [{ id: g.id, goal: g.goal, topic: topicOfGoal(g, choices) }] : [];
   });
@@ -63,7 +63,7 @@ export function headOfGoal(id: string, f: CollectFacts, today: DayKey, keys: Rea
   const g = f.goals.find((x) => x.id === id);
   if (!g) return null;
   // Its own practice, by hand or as a run or a lift, and its own cards: a goal does not help itself.
-  const others: CollectFacts = { ...f, tasks: f.tasks.filter((t) => goalTaskOf(t.key)?.goalId !== id), cards: f.cards.filter((c) => c.fieldId === null || c.fieldId !== g.fieldId), sessions: f.sessions.filter((s) => s.goal !== id) };
+  const others: CollectFacts = { ...f, tasks: f.tasks.filter((t) => goalWorkOf(t.key)?.goalId !== id), cards: f.cards.filter((c) => c.fieldId === null || c.fieldId !== g.fieldId), sessions: f.sessions.filter((s) => s.goal !== id) };
   return headOf(topicOfGoal(g, choices), tallyOf(others, today, choices).deeds, reachedOf(f, keys, choices).filter((r) => r.id !== id));
 }
 /** What a new goal of each topic would start with, where that is anything. */

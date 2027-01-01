@@ -164,7 +164,7 @@ import {
 } from "./tasks";
 import { captureSnapshot, detectCelebrations } from "./celebrations";
 import { LINKED_KIND_REFUSAL, LINKED_NOT_EXERCISE, LINKED_NOT_LIVE, LINKED_WORK_REFUSAL, isDoneStatus, withMoments } from "./today-board";
-import { goalTaskOf } from "./goal-day";
+import { goalWorkOf } from "./goal-day";
 import type { SnapshotPart, SnapshotScope } from "./celebration-detect";
 import type { CelebrationEvent } from "./celebration-types";
 import type { ActivityInput, Receipt, Track } from "./life-types";
@@ -439,7 +439,7 @@ async function loadWalkMomentum(userId: string, today: DayKey, sessions: readonl
         : [];
       const link = linkCandidateOf(
         // A goal's test is passed or not: a walk never stands in for it (goal-day.ts).
-        templates.filter((t) => (goalTaskOf(t.captureKey)?.kind ?? "p") === "p").map((t) => ({
+        templates.filter((t) => goalWorkOf(t.captureKey)?.practice ?? true).map((t) => ({
           id: t.id,
           title: t.title,
           recurrence: t.recurrence,

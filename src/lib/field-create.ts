@@ -69,7 +69,8 @@ export async function ensureField(name: string = GENERAL_FIELD): Promise<NamedFi
  */
 export async function goalFieldIds(userId: string): Promise<ReadonlySet<string>> {
   try {
-    const goals = await prisma.goalPlan.findMany({ where: { userId, fieldId: { not: null } }, select: { fieldId: true, createdAt: true } });
+    const made = { where: { userId, fieldId: { not: null } }, select: { fieldId: true, createdAt: true } };
+    const goals = (await Promise.all([prisma.goalPlan.findMany(made), prisma.yearGoal.findMany(made).catch(() => [])])).flat();
     if (goals.length === 0) return new Set();
     const fields = await prisma.field.findMany({ where: { id: { in: goals.flatMap((g) => g.fieldId ?? []) } }, select: { id: true, createdAt: true } });
     return new Set(fields.filter((f) => goals.some((g) => g.fieldId === f.id && g.createdAt <= f.createdAt)).map((f) => f.id));

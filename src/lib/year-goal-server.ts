@@ -1,0 +1,235 @@
+/**
+ * The year's goals as the user sets them: one main and two side goals a year (year-goal.ts has the rules).
+ *
+ *   createYearGoal(…)    the user's own words in a free place; Gemini then asks or frames it (year-goal-work.ts)
+ *   answerYearGoal(…)    the answers to its questions
+ *   confirmYearGoal(…)   "Start my year": its months are made, its days begin tomorrow, and the older main goal and roadmap
+ *                        leave the day, kept as they are
+ *   changeYearGoal(…)    days and hours at once; its words or its proof, and what is still to come is planned again
+ *   setAway(…)           days off: nothing is asked and nothing is late
+ *   putAway(…)           its place is free again; bringBack(…) while it still is
+ *   loadYear(…)          every goal of the year as the pages show it
+ */
+import { Prisma } from "@prisma/client";
+import { prisma } from "./prisma";
+import { invalidate } from "./cache";
+import { addDays, daysBetween, todayKey, type DayKey } from "./life-day";
+import * as Y from "./year-goal";
+import { isMissingYearTable, lockGoal, syncYearGoal, YEAR_GONE, type YearResult } from "./year-goal-day";
+import { awayNow, servedOn } from "./year-goal-line";
+import type { Frame } from "./year-goal-plan";
+import { GOAL_NEEDS_PEOPLE } from "./goal-own";
+import { needsPeople } from "./mind-support";
+import { answersOf, awayOf, frameOf, questionsOf, spanOf, type GoalRow } from "./year-goal-view";
+
+const json = (v: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
+const TX = { maxWait: 10_000, timeout: 20_000 } as const;
+const NOT_SAVED = "That didn't save. Try again.";
+async function saving<T>(what: string, work: () => Promise<YearResult<T>>): Promise<YearResult<T>> {
+  try {
+    return await work();
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") return { ok: false, error: PLACE_TAKEN };
+    if (!isMissingYearTable(err)) console.error(`year goals: ${what} was not saved.`, err);
+    return { ok: false, error: NOT_SAVED };
+  } finally {
+    invalidate("life", "progress");
+  }
+}
+
+// ── What the user types ─────────────────────────────────────────────────────
+
+export const WORDS_MAX = 600;
+export const LINE_MAX = 400;
+export const HOURS = { least: 0.5, most: 40 } as const;
+/** Days off in one go, in days. */
+export const AWAY_MOST = 92;
+export const PLACE_TAKEN = "That place has a goal already. Put it away first.";
+export interface YearForm { slot: number; words: string; reason: string; level: string; limits: string; hoursPerWeek: number; days: number[] }
+const text = (v: unknown, n: number): string => (typeof v === "string" ? v.replace(/[^\S\n]+/g, " ").trim() : "").slice(0, n);
+const daysFrom = (v: unknown): number[] => [...new Set((Array.isArray(v) ? v : []).filter((d): d is number => Number.isInteger(d) && d >= 1 && d <= 7))].sort((a, b) => a - b);
+const hoursFrom = (v: unknown): number | null => (typeof v === "number" && v >= HOURS.least && v <= HOURS.most ? Math.round(v * 2) / 2 : null);
+export function readForm(raw: unknown): YearResult<YearForm> {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const f = { slot: r.slot, words: text(r.words, WORDS_MAX), reason: text(r.reason, LINE_MAX), level: text(r.level, LINE_MAX), limits: text(r.limits, LINE_MAX), hoursPerWeek: hoursFrom(r.hoursPerWeek), days: daysFrom(r.days) };
+  if (!Y.isSlot(f.slot)) return { ok: false, error: NOT_SAVED };
+  if (f.words.length < 3) return { ok: false, error: "Say what should be true by the end of the year." };
+  if (f.hoursPerWeek === null) return { ok: false, error: `Between ${HOURS.least} and ${HOURS.most} hours a week.` };
+  if (f.days.length === 0) return { ok: false, error: "Choose at least one day." };
+  return { ok: true, value: { ...f, slot: f.slot, hoursPerWeek: f.hoursPerWeek } };
+}
+
+/** The year a new goal is for: a place is taken in a year by any goal of it that wasn't put away. */
+export async function yearOf(userId: string, slot: number, today: DayKey): Promise<{ year: number; start: DayKey }> {
+  const y = Number(today.slice(0, 4));
+  const held = await prisma.yearGoal.count({ where: { userId, slot, year: y, state: { not: "AWAY" } } });
+  return Y.yearFor(today, () => held > 0);
+}
+
+export async function createYearGoal(userId: string, raw: unknown, now = new Date()): Promise<YearResult<{ id: string }>> {
+  const f = readForm(raw);
+  if (!f.ok) return f;
+  if (needsPeople([f.value.words, f.value.reason, f.value.level, f.value.limits].join("\n"))) return { ok: false, error: GOAL_NEEDS_PEOPLE };
+  return saving("a new goal", async () => {
+    const { year } = await yearOf(userId, f.value.slot, todayKey(now));
+    const had = await prisma.yearGoal.findFirst({ where: { userId, year, slot: f.value.slot, state: { not: "AWAY" } }, select: { id: true, state: true, phase: true, words: true } });
+    // Sent twice: the same words in the same place are the same goal.
+    if (had?.state === "DRAFT" && had.words === f.value.words && had.phase === "FRAME") return { ok: true, value: { id: had.id } };
+    if (had && had.state !== "DRAFT") return { ok: false, error: PLACE_TAKEN };
+    // A draft is written over: nothing has been planned on it.
+    if (had) {
+      const { count } = await prisma.yearGoal.updateMany({ where: { id: had.id, state: "DRAFT" }, data: { ...f.value, answers: [], questions: Prisma.DbNull, frame: Prisma.DbNull, phase: "FRAME", rev: { increment: 1 } } });
+      return count ? { ok: true, value: { id: had.id } } : { ok: false, error: PLACE_TAKEN };
+    }
+    const row = await prisma.yearGoal.create({ data: { userId, year, ...f.value }, select: { id: true } });
+    return { ok: true, value: { id: row.id } };
+  });
+}
+
+/** `answers`: one for each question, in order; one left empty is said to be so, and never asked again. */
+export async function answerYearGoal(userId: string, id: string, answers: unknown): Promise<YearResult> {
+  const said = (Array.isArray(answers) ? answers : []).map((a) => text(a, LINE_MAX));
+  if (needsPeople(said.join("\n"))) return { ok: false, error: GOAL_NEEDS_PEOPLE };
+  return saving("the answers", () =>
+    prisma.$transaction(async (tx): Promise<YearResult> => {
+      await lockGoal(tx, id);
+      const g = await tx.yearGoal.findFirst({ where: { id, userId, state: "DRAFT" } });
+      if (!g) return { ok: false, error: YEAR_GONE };
+      if (g.phase !== "ASK") return { ok: true, value: null };
+      const given = questionsOf(g).map((q, i) => ({ q: q.text, a: said[i] || "I don't know." }));
+      await tx.yearGoal.update({ where: { id }, data: { answers: json([...answersOf(g), ...given]), questions: Prisma.DbNull, phase: "FRAME" } });
+      return { ok: true, value: null };
+    }, TX)
+  );
+}
+
+// ── Its frame, and starting ─────────────────────────────────────────────────
+
+export interface FrameEdit { result?: unknown; because?: unknown; proof?: unknown; name?: unknown }
+/** The user's own hand on a line of it. Null: a line can't be empty. */
+function edited(f: Frame, e: FrameEdit): Frame | null {
+  const line = (v: unknown, was: string, n: number): string => (v === undefined ? was : text(v, n).replace(/\n/g, " "));
+  const out = { ...f, result: line(e.result, f.result, Y.RESULT_MAX), because: line(e.because, f.because, Y.WHY_MAX), proof: line(e.proof, f.proof, 330), name: line(e.name, f.name, 40) };
+  return out.result && out.because && out.proof && out.name ? out : null;
+}
+const EMPTY_LINE = "Every line needs words: the result, why it matters and how you show it.";
+
+export async function confirmYearGoal(userId: string, id: string, e: FrameEdit = {}, now = new Date()): Promise<YearResult> {
+  const today = todayKey(now);
+  const r = await saving("the start of a goal", () =>
+    prisma.$transaction(async (tx): Promise<YearResult<{ started: boolean }>> => {
+      await lockGoal(tx, id);
+      const g = await tx.yearGoal.findFirst({ where: { id, userId } });
+      if (g?.state === "LIVE") return { ok: true, value: { started: false } };
+      const was = g && g.state === "DRAFT" && g.phase === "CONFIRM" ? frameOf(g) : null;
+      if (!g || !was) return { ok: false, error: YEAR_GONE };
+      const frame = edited(was, e);
+      if (!frame) return { ok: false, error: EMPTY_LINE };
+      const before = await tx.yearGoal.count({ where: { userId, slot: g.slot, year: g.year - 1, state: { not: "AWAY" } } });
+      // It starts when it is started, not when it was written; next year's goal waits for that year when this one's place is in use.
+      const tomorrow = addDays(today, 1);
+      const first = `${g.year}-01-01`;
+      const start = tomorrow < first && before > 0 ? first : tomorrow;
+      const months = Y.makeMonths(g.year, start, { slot: g.slot, kind: frame.kind, days: g.days });
+      if (months.length === 0) return { ok: false, error: "This year is over. Write the goal for the new one." };
+      await tx.yearGoal.update({ where: { id }, data: { state: "LIVE", phase: "LIVE", frame: json(frame), fieldName: frame.name, fromDay: start, toDay: months[months.length - 1].to } });
+      await tx.yearMonth.createMany({ data: months.map((m) => ({ goalId: id, no: m.no, quarter: m.quarter, closes: m.closes, fromDay: m.from, toDay: m.to, draft: {} })), skipDuplicates: true });
+      // One goal system has the day: what stood there before is kept, and out of it.
+      await tx.goalPlan.updateMany({ where: { userId, mainAt: { not: null } }, data: { mainAt: null } });
+      return { ok: true, value: { started: true } };
+    }, TX)
+  );
+  return r.ok ? { ok: true, value: null } : r;
+}
+
+// ── Changing it ─────────────────────────────────────────────────────────────
+
+export interface YearChange extends FrameEdit { days?: unknown; hoursPerWeek?: unknown; limits?: unknown; muted?: unknown; hideWords?: unknown }
+export async function changeYearGoal(userId: string, id: string, c: YearChange, now = new Date()): Promise<YearResult> {
+  const today = todayKey(now);
+  const days = c.days === undefined ? null : daysFrom(c.days);
+  const hours = c.hoursPerWeek === undefined ? undefined : hoursFrom(c.hoursPerWeek);
+  if (days?.length === 0) return { ok: false, error: "Choose at least one day." };
+  if (hours === null) return { ok: false, error: `Between ${HOURS.least} and ${HOURS.most} hours a week.` };
+  const r = await saving("a change", () =>
+    prisma.$transaction(async (tx): Promise<YearResult> => {
+      await lockGoal(tx, id);
+      const g = await tx.yearGoal.findFirst({ where: { id, userId, state: "LIVE" } });
+      const was = g && frameOf(g);
+      if (!g || !was) return { ok: false, error: YEAR_GONE };
+      const frame = edited(was, c);
+      if (!frame) return { ok: false, error: EMPTY_LINE };
+      const limits = c.limits === undefined ? g.limits : text(c.limits, LINE_MAX);
+      const aim = frame.result !== was.result || frame.proof !== was.proof || limits !== g.limits;
+      const pace = (days !== null && days.join() !== g.days.join()) || (hours !== undefined && hours !== g.hoursPerWeek);
+      await tx.yearGoal.update({
+        where: { id },
+        data: {
+          frame: json(frame), limits, fieldName: g.fieldName ?? frame.name,
+          ...(days ? { days } : {}), ...(hours !== undefined ? { hoursPerWeek: hours } : {}),
+          ...(typeof c.muted === "boolean" ? { muted: c.muted } : {}), ...(typeof c.hideWords === "boolean" ? { hideWords: c.hideWords } : {}),
+          ...(pace ? { staleAt: now } : {}),
+          // Another aim is another plan: what is under way for the old one doesn't save, and what is to come is made again.
+          ...(aim ? { rev: { increment: 1 }, quarters: Prisma.DbNull, staleAt: null } : {}),
+        },
+      });
+      if (aim) {
+        await tx.yearMonth.updateMany({ where: { goalId: id, toDay: { gte: today }, state: { in: ["PLANNED", "OPEN"] } }, data: { full: Prisma.DbNull, draft: {} } });
+        await tx.yearStep.updateMany({ where: { goalId: id, state: "WAITING" }, data: { state: "DROPPED", note: "the goal was changed" } });
+      }
+      return { ok: true, value: null };
+    }, TX)
+  );
+  if (r.ok) await syncYearGoal(userId, id, now).catch((err) => console.error("year goals: Today was not brought in line with a change.", err));
+  return r;
+}
+
+/** `until`: the last day off; null ends it now. */
+export async function setAway(userId: string, id: string, until: DayKey | null, now = new Date(), from?: DayKey): Promise<YearResult> {
+  const today = todayKey(now);
+  const r = await saving("days off", () =>
+    prisma.$transaction(async (tx): Promise<YearResult> => {
+      await lockGoal(tx, id);
+      const g = await tx.yearGoal.findFirst({ where: { id, userId, state: "LIVE" } });
+      if (!g || !g.toDay) return { ok: false, error: YEAR_GONE };
+      // What is over of the days off stays: months gone by are read with them.
+      const past = awayOf(g).flatMap((a) => (a.from >= today ? [] : [{ from: a.from, to: a.to < today ? a.to : addDays(today, -1) }]));
+      if (until === null) {
+        await tx.yearGoal.update({ where: { id }, data: { away: json(past) } });
+        return { ok: true, value: null };
+      }
+      const begins = from && from > today ? from : today;
+      if (![begins, until].every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) || until < begins || begins > g.toDay || daysBetween(begins, until) > AWAY_MOST) return { ok: false, error: "Days off are at most three months, and the last one isn't before the first." };
+      const [steps, months] = await Promise.all([tx.yearStep.findMany({ where: { goalId: id, doneDay: today } }), tx.yearMonth.findMany({ where: { goalId: id } })]);
+      // Today's is done already: it stays, and the days off begin tomorrow.
+      const first = begins === today && servedOn({ steps, months }, today) && until > today ? addDays(today, 1) : begins;
+      await tx.yearGoal.update({ where: { id }, data: { away: json([...past, { from: first, to: until }]) } });
+      return { ok: true, value: null };
+    }, TX)
+  );
+  if (r.ok) await syncYearGoal(userId, id, now).catch((err) => console.error("year goals: Today was not brought in line with days off.", err));
+  return r;
+}
+
+export async function putAway(userId: string, id: string, now = new Date()): Promise<YearResult> {
+  const r = await saving("putting a goal away", async () => {
+    const { count } = await prisma.yearGoal.updateMany({ where: { id, userId, state: { in: ["DRAFT", "LIVE"] } }, data: { state: "AWAY", closedAt: now } });
+    return count ? { ok: true, value: null } : { ok: false, error: YEAR_GONE };
+  });
+  if (r.ok) await syncYearGoal(userId, id, now).catch((err) => console.error("year goals: Today was not brought in line.", err));
+  return r;
+}
+export async function bringBack(userId: string, id: string, now = new Date()): Promise<YearResult> {
+  const r = await saving("bringing a goal back", async () => {
+    const g = await prisma.yearGoal.findFirst({ where: { id, userId, state: "AWAY" } });
+    if (!g || (g.toDay !== null && g.toDay < todayKey(now))) return { ok: false, error: YEAR_GONE };
+    // The place's own index refuses it when another goal has it (P2002).
+    await prisma.yearGoal.update({ where: { id }, data: { state: g.phase === "LIVE" ? "LIVE" : "DRAFT", closedAt: null } });
+    return { ok: true, value: null };
+  });
+  if (r.ok) await syncYearGoal(userId, id, now).catch((err) => console.error("year goals: Today was not brought in line.", err));
+  return r;
+}
+
+export const isAwayOn = (g: GoalRow, day: DayKey): boolean => awayNow(g, day) !== null;
+export { spanOf };

@@ -1,0 +1,1355 @@
+{
+ "id": "hedge",
+ "tag": "r3",
+ "start": "2027-01-04",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 5727,
+   "usd": 0.005892,
+   "tokensIn": 1118,
+   "tokensOut": 562,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "Which side of research are you aiming for?",
+      "options": [
+       "Buy-side (funds picking stocks to hold)",
+       "Sell-side (banks writing research for clients)"
+      ]
+     },
+     {
+      "text": "Which industry or sector do you want to cover first?",
+      "options": [
+       "Consumer or retail",
+       "Industrial or manufacturing",
+       "Technology or media",
+       "I need help picking one based on my audit clients"
+      ]
+     },
+     {
+      "text": "Do you want your final proof to be a written stock pitch or a live valuation case study under timed pressure?",
+      "options": [
+       "A complete 3-statement model and one-page stock pitch",
+       "A timed 2-hour modeling and valuation case test"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "KNOW",
+    "theme": "Business and career",
+    "name": "Equity analyst prep",
+    "activity": "",
+    "hardPart": "Moving from backward-looking audit checks to defending forward-looking business assumptions and valuation multiples under challenge.",
+    "result": "You are ready for equity research interviews, able to build a three-statement forecast, value a business, and defend a stock pitch.",
+    "proof": "Build a three-statement financial model and DCF valuation from scratch for a new target company in 2 hours, stating a buy or sell call.",
+    "startFigure": 0,
+    "yearFigure": 1,
+    "unit": "completed valuation and pitch",
+    "because": "You can step out of audit into research before turning thirty, working on investment ideas instead of checking past accounts.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Historical financial filings (10-Ks and annual reports)",
+      "toChoose": true
+     },
+     {
+      "name": "Three-statement forecast model in a spreadsheet",
+      "toChoose": false
+     },
+     {
+      "name": "Discounted cash flow model and trading comparables",
+      "toChoose": false
+     },
+     {
+      "name": "One-page stock pitch summary",
+      "toChoose": true
+     }
+    ],
+    "watch": [
+     "Getting an equity research analyst job offer"
+    ],
+    "limits": [
+     "Busy season in July limits study time",
+     "No prior company valuation experience"
+    ]
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 4482,
+   "usd": 0.0046005,
+   "tokensIn": 1202,
+   "tokensOut": 373,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "KNOW",
+    "theme": "Business and career",
+    "name": "Retail stock pitch",
+    "activity": "",
+    "hardPart": "Auditors build mechanical forecasts from history instead of taking a bold commercial stance on where the market misunderstands future cash flows.",
+    "result": "You have a full retail stock pitch ready and can defend its model and variant thesis against any interviewer.",
+    "proof": "Deliver your 10-minute retail pitch out loud from memory, then talk through your three-statement forecast and valuation model in 50 minutes without notes.",
+    "startFigure": 0,
+    "yearFigure": 1,
+    "unit": "pitch",
+    "because": "You can leave audit before 30 and step into equity research with the real tools to value retailers.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Target retail stock to pitch",
+      "toChoose": true
+     },
+     {
+      "name": "Three-statement financial model with retail operating drivers",
+      "toChoose": false
+     },
+     {
+      "name": "Discounted cash flow and peer multiple valuation",
+      "toChoose": false
+     },
+     {
+      "name": "Two-page written pitch memo",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Getting an equity research job offer"
+    ],
+    "limits": [
+     "Audit busy season in July leaves less time for practice"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 42617,
+   "usd": 0.0534285,
+   "tokensIn": 1609,
+   "tokensOut": 6802,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You have one target retailer chosen and a clear commercial view that contradicts consensus expectations for store-level revenue and margins.",
+      "proof": "Present your variant thesis and unit driver table out loud in 15 minutes, showing three specific consensus errors, without checking notes.",
+      "figure": 0.25,
+      "because": "Without a clear non-consensus stance, your full financial model will merely extrapolate audit history and fail an investment pitch.",
+      "title": "Isolate a retail variant view"
+     },
+     {
+      "result": "A linked three-statement forecast model built around your unit drivers, showing how commercial changes move future free cash flow.",
+      "proof": "Walk through the three-statement model mechanics and balance sheet levers in 30 minutes on video without referencing historical audit templates.",
+      "figure": 0.5,
+      "because": "If operational drivers do not tie cleanly to cash, your DCF and target price will collapse under interview scrutiny.",
+      "title": "Link unit economics to cash flow"
+     },
+     {
+      "result": "A finished two-page pitch memo, discounted cash flow valuation, and peer multiple bridge yielding a definite target price.",
+      "proof": "Record yourself delivering the 10-minute thesis pitch and walking through your DCF bridge in 20 minutes, using only the memo.",
+      "figure": 0.75,
+      "because": "Without a tested valuation bridge, you cannot defend why your target price differs from the current market price under pressure.",
+      "title": "Value the stock and write memo"
+     },
+     {
+      "result": "You can deliver the retail stock pitch from memory and defend your model and commercial logic under interview pressure.",
+      "proof": "Deliver your 10-minute retail pitch out loud from memory, then talk through your three-statement forecast and valuation model in 50 minutes without notes.",
+      "figure": 1,
+      "because": "If you cannot defend the model without notes, interviewers will dismiss you as an accountant rather than an investor.",
+      "title": "Defend the full pitch live"
+     }
+    ],
+    "months": [
+     {
+      "result": "One chosen retail company and a documented breakdown of sell-side consensus assumptions for its main revenue drivers.",
+      "proof": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+      "figure": 0.1,
+      "because": "You cannot take a non-consensus view until you know the exact numbers the market currently expects.",
+      "title": "Select target and map consensus"
+     },
+     {
+      "result": "A working store-level unit economic model showing revenue, direct store costs, and payback periods across new and mature locations.",
+      "proof": "Calculate new store return on capital and cash payback period across three distinct store formats in a 45-minute timed sitting.",
+      "figure": 0.2,
+      "because": "Without store-level unit economics, your variant revenue forecast will just be an arbitrary guess.",
+      "title": "Build retail store unit economics"
+     },
+     {
+      "result": "You have one target retailer chosen and a clear commercial view that contradicts consensus expectations for store-level revenue and margins.",
+      "proof": "Present your variant thesis and unit driver table out loud in 15 minutes, showing three specific consensus errors, without checking notes.",
+      "figure": 0.25,
+      "because": "Without a clear non-consensus stance, your full financial model will merely extrapolate audit history and fail an investment pitch.",
+      "title": "Isolate a retail variant view"
+     },
+     {
+      "result": "A revenue and cost forecast that reacts directly to store openings, same-store traffic, and freight cost assumptions.",
+      "proof": "Change three driver inputs and trace operating profit changes through the model in 20 minutes, narrating every commercial impact.",
+      "figure": 0.35,
+      "because": "An interviewer will test how operations move profits; mechanical formulas break down when tested live.",
+      "title": "Connect sales drivers to income statement"
+     },
+     {
+      "result": "Working capital, retail inventory turns, and store lease schedules tied directly to store expansion instead of flat historical ratios.",
+      "proof": "Balance the three statements across three different store growth scenarios in 30 minutes without error plugs or circular reference warnings.",
+      "figure": 0.45,
+      "because": "Retailers run on inventory and leases; balance sheet errors will distort cash flow and destroy credibility immediately.",
+      "title": "Build dynamic balance sheet schedules"
+     },
+     {
+      "result": "A linked three-statement forecast model built around your unit drivers, showing how commercial changes move future free cash flow.",
+      "proof": "Walk through the three-statement model mechanics and balance sheet levers in 30 minutes on video without referencing historical audit templates.",
+      "figure": 0.5,
+      "because": "If operational drivers do not tie cleanly to cash, your DCF and target price will collapse under interview scrutiny.",
+      "title": "Link unit economics to cash flow"
+     },
+     {
+      "result": "A clean cash flow waterfall separating growth capex, maintenance capex, and lease payments to show true cash generation.",
+      "proof": "Calculate un-levered free cash flow from net income for five forecast years in 20 minutes, explaining every non-cash adjustment.",
+      "figure": 0.6,
+      "because": "In July busy season, simple daily cash flow precision keeps you moving forward without stalling on full valuation design.",
+      "title": "Model un-levered free cash flow"
+     },
+     {
+      "result": "A discounted cash flow model and retail peer multiple comparison that together produce your target share price.",
+      "proof": "Complete a sensitivity matrix of valuation against discount rate and long-term margin in 30 minutes, writing down the implied share prices.",
+      "figure": 0.7,
+      "because": "Multiple and DCF mismatches create obvious flaws that any research analyst will spot in minutes.",
+      "title": "Build valuation and peer multiples"
+     },
+     {
+      "result": "A finished two-page pitch memo, discounted cash flow valuation, and peer multiple bridge yielding a definite target price.",
+      "proof": "Record yourself delivering the 10-minute thesis pitch and walking through your DCF bridge in 20 minutes, using only the memo.",
+      "figure": 0.75,
+      "because": "Without a tested valuation bridge, you cannot defend why your target price differs from the current market price under pressure.",
+      "title": "Value the stock and write memo"
+     },
+     {
+      "result": "Prepared defenses and quantitative rebuttals for the five strongest bear-case arguments against your retail pitch.",
+      "proof": "Answer five recorded bear-case questions against your margins and growth rate in 20 minutes without pausing or looking up data.",
+      "figure": 0.85,
+      "because": "In interviews, analysts attack your assumptions; hesitating or scrambling shows you only know audit facts.",
+      "title": "Rehearse thesis under counter-arguments"
+     },
+     {
+      "result": "Fluid recall of every formula, driver connection, and cash flow bridge across your entire model.",
+      "proof": "Talk through every sheet and driver connection in your model on video in 45 minutes, looking only at the spreadsheet.",
+      "figure": 0.95,
+      "because": "Fumbling through Excel sheets during a technical interview signals that someone else built your forecast.",
+      "title": "Perform model walkthrough under timer"
+     },
+     {
+      "result": "You can deliver the retail stock pitch from memory and defend your model and commercial logic under interview pressure.",
+      "proof": "Deliver your 10-minute retail pitch out loud from memory, then talk through your three-statement forecast and valuation model in 50 minutes without notes.",
+      "figure": 1,
+      "because": "If you cannot defend the model without notes, interviewers will dismiss you as an accountant rather than an investor.",
+      "title": "Defend the full pitch live"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 90981,
+   "usd": 0.0105675,
+   "tokensIn": 1200,
+   "tokensOut": 1169,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You default to past financial statements and audit details instead of extracting forward estimates from broker notes, mistaking past reported sales for what the market expects next year.",
+    "parts": [
+     "Extract future consensus metrics from research notes",
+     "Strip out historical store figures from filings",
+     "Reconcile consensus drivers against historical baseline spreads",
+     "Format consensus driver table on one sheet"
+    ],
+    "result": "One chosen retail company and a documented breakdown of sell-side consensus assumptions for its main revenue drivers.",
+    "proof": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+    "figure": null,
+    "because": "You cannot contradict consensus expectations in your quarter pitch if you never isolated the market's forward numbers in writing.",
+    "title": "Map market consensus for one retailer",
+    "measure": "How many forward driver numbers did you pull and source today?",
+    "topics": [
+     {
+      "name": "Retail Operating Drivers",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Same-store sales growth",
+        "fact": "Sales change from existing stores open at least one full year."
+       },
+       {
+        "name": "Net new store openings",
+        "fact": "Gross new stores opened minus store closures over the fiscal period."
+       },
+       {
+        "name": "Sales per selling square foot",
+        "fact": "Total in-store revenue divided by total active sales floor area."
+       },
+       {
+        "name": "Four-wall store margin",
+        "fact": "Store-level revenue minus direct store operating costs, excluding corporate overhead."
+       },
+       {
+        "name": "Shrinkage",
+        "fact": "Inventory loss from theft, damage, or counting errors reducing gross margin."
+       },
+       {
+        "name": "Gross margin occupancy cost",
+        "fact": "Store rent and utilities included in cost of goods sold by retailers."
+       }
+      ]
+     },
+     {
+      "name": "Consensus Model Extraction",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Locate broker coverage notes",
+        "fact": "Check three or more sell-side reports published within the last ninety days."
+       },
+       {
+        "name": "Record next two fiscal years",
+        "fact": "Pull forward year one and year two estimates, ignoring trailing reported figures."
+       },
+       {
+        "name": "Isolate unit drivers",
+        "fact": "Extract explicit store count, comparable sales rate, and gross margin percentage."
+       },
+       {
+        "name": "Calculate consensus average",
+        "fact": "Average each metric across the collected notes to set the baseline expectations."
+       },
+       {
+        "name": "Document source notes",
+        "fact": "Log broker firm, analyst name, and report publication date beside every figure."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "You must break the auditor habit of only checking historical balance sheets.",
+     "do": "Open one sell-side broker report on a listed retailer. Find the forecast table. Write down the analyst's next-year same-store sales growth, year-end store count, and gross margin percentage on a piece of paper.",
+     "rightWhen": "You have fifteen minutes and find yourself reading past annual reports instead of forward forecasts.",
+     "tip": "Ignore past audited numbers; jump straight to the broker's forward forecast exhibit.",
+     "title": "Extract three forward retail estimates"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 50556,
+   "usd": 0.051564,
+   "tokensIn": 551,
+   "tokensOut": 6765,
+   "error": "",
+   "notes": [
+    "Gross margin occupancy cost: \"Store rent and utilities included in cost of goods sold by retailers.\" became \"Retailers can include occupancy costs in operating expenses rather than cost of goods.\"",
+    "Record next two fiscal years: \"Pull forward year one and year two estimates, ignoring trailing reported figures.\" became \"Include trailing reported figures alongside forward estimates to verify baselines.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 6,
+      "right": "Retailers can include occupancy costs in operating expenses rather than cost of goods."
+     },
+     {
+      "number": 8,
+      "right": "Include trailing reported figures alongside forward estimates to verify baselines."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 29074,
+   "usd": 0.0308085,
+   "tokensIn": 1454,
+   "tokensOut": 3817,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You default to backward-looking audit reports because verified history feels safe. Equity research is about future consensus. You break by checking past 10-K numbers instead of pulling broker forecasts for store count, comps, and margin. These six sittings force you into forward estimates, separate the three core retail drivers, map broker conflict, and test you cold.",
+    "steps": [
+     {
+      "because": "You will open the 10-K out of habit and spend an hour copying last year's audited revenue.",
+      "do": "Take Target Corporation. Open three broker notes from your firm's library. Set a 45-minute timer. On one blank paper, write the next fiscal year's consensus numbers for store count, same-store sales growth, and gross margin percentage. Write the source broker next to each. If you cannot find a number in three minutes, mark it zero and move on.",
+      "rightWhen": "Three forward numbers with broker names are written down before the timer rings.",
+      "tip": "Skip the text entirely; jump straight to the forecast table on page two or three of each note.",
+      "title": "Attempt the consensus driver sheet cold"
+     },
+     {
+      "because": "You will mistake total current stores for net new openings and model the wrong revenue capacity.",
+      "do": "Open five broker notes on Target. Draw three columns on paper: Broker, Next Year Store Openings, Next Year Store Closures. Fill in all five rows without reading narrative sections. Calculate the average net new store additions across all five. Turn the sheet over and say the average net additions out loud three times from memory.",
+      "rightWhen": "Five broker rows filled with forward store changes and an exact arithmetic average written down.",
+      "tip": "Retailers report net footprint changes, not just gross openings. Look for net additions or square footage growth.",
+      "title": "Extract forward store counts across brokers"
+     },
+     {
+      "because": "You will confuse total sales growth with comparable store sales and overstate base store performance.",
+      "do": "Using the same five Target notes, write down each analyst's next-year same-store sales percentage. Circle the highest estimate and the lowest estimate. Calculate the percentage point spread between them. Turn the page face down. Talk out loud to the wall for two minutes explaining what commercial assumptions cause the gap between that high and low number.",
+      "rightWhen": "A high, low, and average comp percentage written down, then explained aloud without notes.",
+      "tip": "Comps strip out new square footage; if an analyst forecasts high comps, check their assumed customer traffic figure.",
+      "title": "Extract forward same store sales estimates"
+     },
+     {
+      "because": "You will assume historic gross margins stay flat instead of checking expected freight, markdowns, and inventory mix.",
+      "do": "Open the five notes to their income statement forecast tables. Pull the gross margin percentage for the next two fiscal years for each broker. Note whether each broker models expansion or compression. Below each, write down the two main operational reasons the broker provides for that margin shift in under five words per reason.",
+      "rightWhen": "Ten forward gross margin percentages written alongside two specific operational drivers for each broker.",
+      "tip": "",
+      "title": "Extract broker gross margin assumptions"
+     },
+     {
+      "because": "You will present a single consensus average without knowing which driver actually moves the stock.",
+      "do": "Compare your sheets from Tuesday, Wednesday, and Thursday. Determine which metric shows the widest spread between brokers: store count, same-store sales, or gross margin. Write down that metric, its high broker, and its low broker. Set a three-minute timer and speak aloud explaining why the market is split on that specific operational driver.",
+      "rightWhen": "One chosen metric named with its high and low range and spoken rationale completed.",
+      "tip": "Street divergence shows where the earnings surprise will come from; consensus is just the midpoint of a fight.",
+      "title": "Map the widest consensus disagreement"
+     },
+     {
+      "because": "In an interview you will stumble if you cannot lay down market baseline numbers without hesitation.",
+      "do": "Set a 30-minute timer. Take one fresh blank sheet. Without opening past notes until finished, construct the market consensus table for Target: next year's store count, same-store sales, and gross margin, listing the average, high, low, and source broker for each. Stop when the timer rings. Check your finished sheet against your working files.",
+      "rightWhen": "All three forward metrics written with source citations on one sheet within thirty minutes.",
+      "tip": "",
+      "title": "Complete the one sheet consensus proof"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 58258,
+   "usd": 0.06927,
+   "tokensIn": 1250,
+   "tokensOut": 8986,
+   "error": "0 verdicts for 6 steps",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "CHECK",
+   "ms": 61631,
+   "usd": 0.069306,
+   "tokensIn": 1274,
+   "tokensOut": 8986,
+   "error": "0 verdicts for 6 steps",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "MONTH",
+   "ms": 19327,
+   "usd": 0.0205695,
+   "tokensIn": 1308,
+   "tokensOut": 2481,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Auditors read past financial filings, not sell-side models. You pull historical numbers easily but freeze when asked what specific forward assumptions analysts bake into their store count and same-store sales consensus.",
+    "method": "Filter coverage universe down to one mid-cap retailer. Strip recent sell-side notes down to their store opening schedules, same-store sales estimates, and gross margin projections. Rebuild the street consensus baseline into one clean unit driver table.",
+    "parts": [
+     "Extract sell-side forward forecasts for store openings",
+     "Map analyst same-store sales projections across horizons",
+     "Reconcile street gross margin estimates to historicals",
+     "Build one single-sheet consensus driver summary table"
+    ],
+    "result": "One chosen retail company and a documented breakdown of sell-side consensus assumptions for its main revenue drivers.",
+    "proof": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+    "figure": null,
+    "because": "You cannot show consensus gets store drivers wrong if you do not know what consensus actually assumes.",
+    "title": "Map consensus retail unit economics drivers",
+    "measure": "How many driver assumptions have cited source reports?",
+    "topics": [
+     {
+      "name": "Retail Operating Drivers",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Same-store sales",
+        "fact": "Compares sales from stores open for at least one full year."
+       },
+       {
+        "name": "Store footprint",
+        "fact": "Total active selling locations at period start plus net openings."
+       },
+       {
+        "name": "Sales per square foot",
+        "fact": "Net sales divided by average retail selling area."
+       },
+       {
+        "name": "Gross margin",
+        "fact": "Gross profit divided by revenue, showing markups and product mix."
+       },
+       {
+        "name": "Shrinkage",
+        "fact": "Inventory loss from theft, damage, or counting errors hitting gross margin."
+       },
+       {
+        "name": "Four-wall EBITDA",
+        "fact": "Store revenue minus direct store costs before corporate overhead allocation."
+       }
+      ]
+     },
+     {
+      "name": "Sell-Side Model Extraction",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Locate consensus store count",
+        "fact": "Pull net new store additions from recent broker notes."
+       },
+       {
+        "name": "Isolate comp assumptions",
+        "fact": "Separate ticket size growth from foot traffic volume in comps."
+       },
+       {
+        "name": "Identify margin drivers",
+        "fact": "Check if analyst gross margins assume lower freight or promotional markdowns."
+       },
+       {
+        "name": "Tabulate horizon spreads",
+        "fact": "Line up broker estimates for years one through three side-by-side."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Without knowing where broker drivers live, you cannot build the consensus comparison table.",
+     "do": "Open two broker notes for your target company. Write down their projected store counts for next year, their projected same-store sales rate, and the exact footnote or table page where each number appears.",
+     "rightWhen": "You have only twenty minutes and have not touched broker reports today.",
+     "tip": "Ignore price targets; copy only physical unit numbers and comp percentages.",
+     "title": "Trace three broker store count assumptions"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 42130,
+   "usd": 0.0008325,
+   "tokensIn": 510,
+   "tokensOut": 9,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 41648,
+   "usd": 0.040542,
+   "tokensIn": 1563,
+   "tokensOut": 5093,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break because auditors instinctively pull historical SEC filings to build base years, but equity research runs on street consensus forward expectations. You get bogged down auditing past store counts instead of isolating three forward driver estimates from broker notes. These six sittings force a blind run, strip out analyst store projections, isolate comps, pull margins, combine them, then test your sheet cold.",
+    "steps": [
+     {
+      "because": "When asked what the street models for next year, you stall and start reciting last year's audited 10-K revenue.",
+      "do": "Pick one public retailer you audited or know well. Open a blank spreadsheet. Set a 45-minute timer. Without opening annual reports, search online investor relations presentations or free analyst report summaries for next year's store openings, same-store sales growth, and gross margin. Type each figure into one table. Paste the direct source quote and citation beside every number.",
+      "rightWhen": "One sheet shows three forward numbers for one retailer, each with a dated, named analyst or consensus source.",
+      "tip": "",
+      "title": "Draft the baseline driver table cold"
+     },
+     {
+      "because": "You will forecast revenue growth as a flat percentage instead of calculating new selling square footage times sales per foot.",
+      "do": "Open your chosen retailer's latest investor day deck or three recent equity research summaries. Find forward store opening targets for the next two years. In your spreadsheet, list gross new stores, store closures, and net new stores per analyst or consensus estimate. If estimates conflict, record the high, low, and median alongside the broker name.",
+      "rightWhen": "Three separate analyst projections for next year's net store additions are recorded with their source firm and date.",
+      "tip": "Check whether the analyst models square footage or raw store count; footprint size changes can mask real unit expansion.",
+      "title": "Isolate sell-side store count targets"
+     },
+     {
+      "because": "At the interview table, you will confuse company-wide top-line growth with comparable store sales and lose all credibility.",
+      "do": "Search your retailer's recent earnings call transcripts for the phrase \"same-store sales\" or \"comps\". Find what three sell-side analysts projected for the coming four quarters. In your sheet, enter each analyst's forward comp percentage next to their name. Note whether their figure includes digital sales or only physical boxes.",
+      "rightWhen": "A four-quarter forward comp schedule shows estimates from three named brokerages with digital inclusion clearly marked.",
+      "tip": "",
+      "title": "Extract consensus same-store sales estimates"
+     },
+     {
+      "because": "You will default to historical average gross margin and miss that analysts are pricing in freight or promotional markdowns.",
+      "do": "Pull analyst comments on gross margin from three research notes or consensus transcripts. List the projected forward gross margin percentage for next fiscal year. Next to each percentage, write the two specific operational headwinds or tailwinds cited, such as shrink, supply chain cost, or markdown cadence. Include the date and author.",
+      "rightWhen": "Three broker gross margin estimates are listed, each backed by two named commercial reasons from the analyst note.",
+      "tip": "Look for basis-point commentary like \"50 bps expansion\"; equity analysts think in basis points, not accounting line-item dollars.",
+      "title": "Document sell-side gross margin drivers"
+     },
+     {
+      "because": "Your pitch document will look like audit workpapers instead of the standard single-page equity research summary table.",
+      "do": "Take your store counts, comps, and gross margins from the past three days. Build a single summary block in Excel: Net New Stores, Same-Store Sales %, and Gross Margin % for next year. Calculate the street consensus median for each. Beside each median, list the bull case high, bear case low, and cite every contributing source.",
+      "rightWhen": "A single nine-cell matrix displays high, median, and low for all three drivers with citations underneath.",
+      "tip": "",
+      "title": "Synthesize drivers into one street sheet"
+     },
+     {
+      "because": "Under timed interview pressure, you will freeze if you cannot recall the street's baseline numbers instantly without checking files.",
+      "do": "Close all spreadsheets and browser tabs. Set a 20-minute timer. On a blank sheet of paper, write out the consensus median, high, and low for store count, same-store sales, and gross margin for your retailer. Write the citation next to each. Open your Friday file; compare every single number and fix any errors in red pen.",
+      "rightWhen": "Every handwritten number and broker citation matches the Friday summary sheet without a single missing value.",
+      "tip": "",
+      "title": "Rebuild the consensus sheet from memory"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 35547,
+   "usd": 0.005181,
+   "tokensIn": 1274,
+   "tokensOut": 436,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "market consensus for store count",
+      "canStill": true,
+      "already": 1,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "same-store sales",
+      "canStill": true,
+      "already": 1,
+      "falseClaim": "Earnings call transcripts give management guidance and analyst questions, not full forward quarterly estimate models from three sell-side brokerages.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "gross margin on one sheet, then cite every source number",
+      "canStill": true,
+      "already": 1,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+      "canStill": false,
+      "already": 1,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "The proof requires writing out and citing market consensus on one sheet, not memorizing and reproducing every broker name and figure from memory.",
+      "falseIn": "STEP"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 33936,
+   "usd": 0.039588,
+   "tokensIn": 1677,
+   "tokensOut": 4943,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You default to audited historical filings, not forward estimates. When asked for consensus drivers, you stall because brokers scatter unit assumptions across exhibits, footnotes, and conflicting metric definitions. We baseline your speed, isolate store schedules, align comp metrics, strip gross margin components, synthesize a cited master table, and rebuild the entire sheet cold under timed pressure.",
+    "steps": [
+     {
+      "because": "You open a 10-K out of habit, search three broker reports, get lost in formatting, and leave blank driver rows.",
+      "do": "Pick one mid-cap retailer you audited or know. Set a 50-minute timer. Open three public sell-side analyst reports on it. In Excel, build a table with store count, same-store sales, and gross margin for the next two fiscal years across all three. If reports disagree on definitions, write their exact words. Stop when the timer sounds.",
+      "rightWhen": "You have six rows filled with three broker numbers each and a source citation for every cell.",
+      "tip": "Sell-side notes tuck store openings into the appendix or earnings review table, not the headline investment summary.",
+      "title": "Draft the full consensus sheet cold"
+     },
+     {
+      "because": "You confuse gross store openings with net openings across brokers, producing an impossible ending store count in your consensus model.",
+      "do": "Open the same three broker reports. In Excel, create two rows for each broker across the next eight quarters: gross openings and store closures. Calculate net ending store count for each. If a broker gives only ending count, back out the implied net additions. Sum them into a single street average row.",
+      "rightWhen": "Ending store counts reconcile exactly from opening count plus net additions across all three broker models.",
+      "tip": "",
+      "title": "Standardize store opening schedules across brokers"
+     },
+     {
+      "because": "You blend shifted calendar weeks with reported fiscal quarters, corrupting the street comparable sales baseline across your forecast years.",
+      "do": "In Excel, extract forward quarterly same-store sales forecasts from each broker report. Check each footnote: note whether the broker forecasts constant-currency, core retail, or fuel-inclusive comps. Write the adjustment factor beside any non-standard figure to align all three to reported company definition, then compute the street consensus quarterly average.",
+      "rightWhen": "Three broker comp forecasts share the exact company filing definition with footnoted math for any adjustments.",
+      "tip": "",
+      "title": "Align same-store sales driver definitions"
+     },
+     {
+      "because": "You record headline gross margin without isolating freight and occupancy, masking why the brokers disagree on terminal profitability.",
+      "do": "Open the gross margin forecast rows for the next two years in all three broker reports. In Excel, break each broker's gross margin into merchandise margin and occupancy or supply chain costs. If a broker only gives gross profit dollars, divide by their revenue forecast. Calculate the consensus margin line.",
+      "rightWhen": "A table detailing merchandise margin and occupancy percentage assumptions for all three brokers side by side.",
+      "tip": "",
+      "title": "Deconstruct broker gross margin projections"
+     },
+     {
+      "because": "You have scattered notes across sheets, but freeze when an interviewer asks for the exact median store expansion rate.",
+      "do": "In a fresh Excel tab, combine the normalized store counts, same-store sales, and gross margins from steps two through four. Create median, mean, and high-low spread columns for each metric across the next two years. Add a source column citing the broker, report date, and page number for every input.",
+      "rightWhen": "One self-contained table displays consensus drivers for two forward years with complete report citations per cell.",
+      "tip": "Interviewers care more about the spread between the highest and lowest broker than the simple consensus mean.",
+      "title": "Build the cited consensus driver table"
+     },
+     {
+      "because": "You rely on referencing prior tabs, leaving you unable to reproduce the market baseline swiftly during an interview test.",
+      "do": "Hide your previous work. Set a 45-minute timer. Open the three raw broker reports. From scratch on a blank Excel sheet, reconstruct the full consensus store count, same-store sales, and gross margin table with citations for the next two years. If you miss a figure, skim the model appendix first.",
+      "rightWhen": "A completed consensus sheet with eighteen cited forward estimates finished before the 45-minute timer sounds.",
+      "tip": "",
+      "title": "Rebuild the consensus sheet under timed pressure"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "hoursPerWeek": 7,
+  "daysPerWeek": 7,
+  "answers": [
+   {
+    "q": "Which side of research are you aiming for?",
+    "a": "Auditor at a mid-size firm, works on retailers and logistics. Excel daily. Has never pitched a stock. Would like to cover retail."
+   },
+   {
+    "q": "Which industry or sector do you want to cover first?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "Do you want your final proof to be a written stock pitch or a live valuation case study under timed pressure?",
+    "a": "See the first answer."
+   }
+  ],
+  "words": "be ready for an equity analyst interview",
+  "reason": "leave audit before I'm 30",
+  "level": "accountant, 4 years, good with statements, never valued a company",
+  "limits": "busy season in July"
+ },
+ "frame": {
+  "kind": "KNOW",
+  "theme": "Business and career",
+  "name": "Retail stock pitch",
+  "activity": "",
+  "result": "You have a full retail stock pitch ready and can defend its model and variant thesis against any interviewer.",
+  "because": "You can leave audit before 30 and step into equity research with the real tools to value retailers.",
+  "proof": "Deliver your 10-minute retail pitch out loud from memory, then talk through your three-statement forecast and valuation model in 50 minutes without notes.",
+  "unit": "pitch",
+  "startFigure": 0,
+  "yearFigure": 1,
+  "hardPart": "Auditors build mechanical forecasts from history instead of taking a bold commercial stance on where the market misunderstands future cash flows.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Target retail stock to pitch",
+    "known": false
+   },
+   {
+    "name": "Three-statement financial model with retail operating drivers",
+    "known": true
+   },
+   {
+    "name": "Discounted cash flow and peer multiple valuation",
+    "known": true
+   },
+   {
+    "name": "Two-page written pitch memo",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Getting an equity research job offer"
+  ],
+  "limits": [
+   "Audit busy season in July leaves less time for practice"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-31",
+   "no": 1,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-28",
+   "no": 2,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Isolate a retail variant view",
+    "result": "You have one target retailer chosen and a clear commercial view that contradicts consensus expectations for store-level revenue and margins.",
+    "proof": "Present your variant thesis and unit driver table out loud in 15 minutes, showing three specific consensus errors, without checking notes.",
+    "because": "Without a clear non-consensus stance, your full financial model will merely extrapolate audit history and fail an investment pitch.",
+    "figure": 0.25
+   },
+   {
+    "quarter": 2,
+    "title": "Link unit economics to cash flow",
+    "result": "A linked three-statement forecast model built around your unit drivers, showing how commercial changes move future free cash flow.",
+    "proof": "Walk through the three-statement model mechanics and balance sheet levers in 30 minutes on video without referencing historical audit templates.",
+    "because": "If operational drivers do not tie cleanly to cash, your DCF and target price will collapse under interview scrutiny.",
+    "figure": 0.5
+   },
+   {
+    "quarter": 3,
+    "title": "Value the stock and write memo",
+    "result": "A finished two-page pitch memo, discounted cash flow valuation, and peer multiple bridge yielding a definite target price.",
+    "proof": "Record yourself delivering the 10-minute thesis pitch and walking through your DCF bridge in 20 minutes, using only the memo.",
+    "because": "Without a tested valuation bridge, you cannot defend why your target price differs from the current market price under pressure.",
+    "figure": 0.75
+   },
+   {
+    "quarter": 4,
+    "title": "Defend the full pitch live",
+    "result": "You can deliver the retail stock pitch from memory and defend your model and commercial logic under interview pressure.",
+    "proof": "Deliver your 10-minute retail pitch out loud from memory, then talk through your three-statement forecast and valuation model in 50 minutes without notes.",
+    "because": "If you cannot defend the model without notes, interviewers will dismiss you as an accountant rather than an investor.",
+    "figure": 1
+   }
+  ],
+  "months": [
+   {
+    "no": 1,
+    "title": "Select target and map consensus",
+    "result": "One chosen retail company and a documented breakdown of sell-side consensus assumptions for its main revenue drivers.",
+    "proof": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+    "because": "You cannot take a non-consensus view until you know the exact numbers the market currently expects.",
+    "figure": 0.1
+   },
+   {
+    "no": 2,
+    "title": "Build retail store unit economics",
+    "result": "A working store-level unit economic model showing revenue, direct store costs, and payback periods across new and mature locations.",
+    "proof": "Calculate new store return on capital and cash payback period across three distinct store formats in a 45-minute timed sitting.",
+    "because": "Without store-level unit economics, your variant revenue forecast will just be an arbitrary guess.",
+    "figure": 0.2
+   },
+   {
+    "no": 3,
+    "title": "Isolate a retail variant view",
+    "result": "You have one target retailer chosen and a clear commercial view that contradicts consensus expectations for store-level revenue and margins.",
+    "proof": "Present your variant thesis and unit driver table out loud in 15 minutes, showing three specific consensus errors, without checking notes.",
+    "because": "Without a clear non-consensus stance, your full financial model will merely extrapolate audit history and fail an investment pitch.",
+    "figure": 0.25
+   },
+   {
+    "no": 4,
+    "title": "Connect sales drivers to income statement",
+    "result": "A revenue and cost forecast that reacts directly to store openings, same-store traffic, and freight cost assumptions.",
+    "proof": "Change three driver inputs and trace operating profit changes through the model in 20 minutes, narrating every commercial impact.",
+    "because": "An interviewer will test how operations move profits; mechanical formulas break down when tested live.",
+    "figure": 0.35
+   },
+   {
+    "no": 5,
+    "title": "Build dynamic balance sheet schedules",
+    "result": "Working capital, retail inventory turns, and store lease schedules tied directly to store expansion instead of flat historical ratios.",
+    "proof": "Balance the three statements across three different store growth scenarios in 30 minutes without error plugs or circular reference warnings.",
+    "because": "Retailers run on inventory and leases; balance sheet errors will distort cash flow and destroy credibility immediately.",
+    "figure": 0.45
+   },
+   {
+    "no": 6,
+    "title": "Link unit economics to cash flow",
+    "result": "A linked three-statement forecast model built around your unit drivers, showing how commercial changes move future free cash flow.",
+    "proof": "Walk through the three-statement model mechanics and balance sheet levers in 30 minutes on video without referencing historical audit templates.",
+    "because": "If operational drivers do not tie cleanly to cash, your DCF and target price will collapse under interview scrutiny.",
+    "figure": 0.5
+   },
+   {
+    "no": 7,
+    "title": "Model un-levered free cash flow",
+    "result": "A clean cash flow waterfall separating growth capex, maintenance capex, and lease payments to show true cash generation.",
+    "proof": "Calculate un-levered free cash flow from net income for five forecast years in 20 minutes, explaining every non-cash adjustment.",
+    "because": "In July busy season, simple daily cash flow precision keeps you moving forward without stalling on full valuation design.",
+    "figure": 0.6
+   },
+   {
+    "no": 8,
+    "title": "Build valuation and peer multiples",
+    "result": "A discounted cash flow model and retail peer multiple comparison that together produce your target share price.",
+    "proof": "Complete a sensitivity matrix of valuation against discount rate and long-term margin in 30 minutes, writing down the implied share prices.",
+    "because": "Multiple and DCF mismatches create obvious flaws that any research analyst will spot in minutes.",
+    "figure": 0.7
+   },
+   {
+    "no": 9,
+    "title": "Value the stock and write memo",
+    "result": "A finished two-page pitch memo, discounted cash flow valuation, and peer multiple bridge yielding a definite target price.",
+    "proof": "Record yourself delivering the 10-minute thesis pitch and walking through your DCF bridge in 20 minutes, using only the memo.",
+    "because": "Without a tested valuation bridge, you cannot defend why your target price differs from the current market price under pressure.",
+    "figure": 0.75
+   },
+   {
+    "no": 10,
+    "title": "Rehearse thesis under counter-arguments",
+    "result": "Prepared defenses and quantitative rebuttals for the five strongest bear-case arguments against your retail pitch.",
+    "proof": "Answer five recorded bear-case questions against your margins and growth rate in 20 minutes without pausing or looking up data.",
+    "because": "In interviews, analysts attack your assumptions; hesitating or scrambling shows you only know audit facts.",
+    "figure": 0.85
+   },
+   {
+    "no": 11,
+    "title": "Perform model walkthrough under timer",
+    "result": "Fluid recall of every formula, driver connection, and cash flow bridge across your entire model.",
+    "proof": "Talk through every sheet and driver connection in your model on video in 45 minutes, looking only at the spreadsheet.",
+    "because": "Fumbling through Excel sheets during a technical interview signals that someone else built your forecast.",
+    "figure": 0.95
+   },
+   {
+    "no": 12,
+    "title": "Defend the full pitch live",
+    "result": "You can deliver the retail stock pitch from memory and defend your model and commercial logic under interview pressure.",
+    "proof": "Deliver your 10-minute retail pitch out loud from memory, then talk through your three-statement forecast and valuation model in 50 minutes without notes.",
+    "because": "If you cannot defend the model without notes, interviewers will dismiss you as an accountant rather than an investor.",
+    "figure": 1
+   }
+  ]
+ },
+ "slots": [
+  {
+   "day": "Mon 4 Jan",
+   "minutes": 60,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Tue 5 Jan",
+   "minutes": 60,
+   "part": "Extract sell-side forward forecasts for store openings"
+  },
+  {
+   "day": "Wed 6 Jan",
+   "minutes": 60,
+   "part": "Extract sell-side forward forecasts for store openings"
+  },
+  {
+   "day": "Thu 7 Jan",
+   "minutes": 60,
+   "part": "Extract sell-side forward forecasts for store openings"
+  },
+  {
+   "day": "Fri 8 Jan",
+   "minutes": 60,
+   "part": "Extract sell-side forward forecasts for store openings"
+  },
+  {
+   "day": "Sat 9 Jan",
+   "minutes": 60,
+   "part": "Extract sell-side forward forecasts for store openings"
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Map consensus retail unit economics drivers",
+   "result": "One chosen retail company and a documented breakdown of sell-side consensus assumptions for its main revenue drivers.",
+   "proof": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+   "because": "You cannot show consensus gets store drivers wrong if you do not know what consensus actually assumes.",
+   "figure": null,
+   "bottleneck": "Auditors read past financial filings, not sell-side models. You pull historical numbers easily but freeze when asked what specific forward assumptions analysts bake into their store count and same-store sales consensus.",
+   "method": "Filter coverage universe down to one mid-cap retailer. Strip recent sell-side notes down to their store opening schedules, same-store sales estimates, and gross margin projections. Rebuild the street consensus baseline into one clean unit driver table.",
+   "parts": [
+    "Extract sell-side forward forecasts for store openings",
+    "Map analyst same-store sales projections across horizons",
+    "Reconcile street gross margin estimates to historicals",
+    "Build one single-sheet consensus driver summary table"
+   ],
+   "measure": "How many driver assumptions have cited source reports?",
+   "topics": [
+    {
+     "name": "Retail Operating Drivers",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Same-store sales",
+       "fact": "Compares sales from stores open for at least one full year."
+      },
+      {
+       "name": "Store footprint",
+       "fact": "Total active selling locations at period start plus net openings."
+      },
+      {
+       "name": "Sales per square foot",
+       "fact": "Net sales divided by average retail selling area."
+      },
+      {
+       "name": "Gross margin",
+       "fact": "Gross profit divided by revenue, showing markups and product mix."
+      },
+      {
+       "name": "Shrinkage",
+       "fact": "Inventory loss from theft, damage, or counting errors hitting gross margin."
+      },
+      {
+       "name": "Four-wall EBITDA",
+       "fact": "Store revenue minus direct store costs before corporate overhead allocation."
+      }
+     ]
+    },
+    {
+     "name": "Sell-Side Model Extraction",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Locate consensus store count",
+       "fact": "Pull net new store additions from recent broker notes."
+      },
+      {
+       "name": "Isolate comp assumptions",
+       "fact": "Separate ticket size growth from foot traffic volume in comps."
+      },
+      {
+       "name": "Identify margin drivers",
+       "fact": "Check if analyst gross margins assume lower freight or promotional markdowns."
+      },
+      {
+       "name": "Tabulate horizon spreads",
+       "fact": "Line up broker estimates for years one through three side-by-side."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Trace three broker store count assumptions",
+    "do": "Open two broker notes for your target company. Write down their projected store counts for next year, their projected same-store sales rate, and the exact footnote or table page where each number appears.",
+    "rightWhen": "You have only twenty minutes and have not touched broker reports today.",
+    "because": "Without knowing where broker drivers live, you cannot build the consensus comparison table.",
+    "tip": "Ignore price targets; copy only physical unit numbers and comp percentages."
+   }
+  },
+  "aim": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+  "daysToProof": 26,
+  "slots": [
+   {
+    "day": "Mon 4 Jan",
+    "minutes": 60,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Tue 5 Jan",
+    "minutes": 60,
+    "part": "Extract sell-side forward forecasts for store openings"
+   },
+   {
+    "day": "Wed 6 Jan",
+    "minutes": 60,
+    "part": "Extract sell-side forward forecasts for store openings"
+   },
+   {
+    "day": "Thu 7 Jan",
+    "minutes": 60,
+    "part": "Extract sell-side forward forecasts for store openings"
+   },
+   {
+    "day": "Fri 8 Jan",
+    "minutes": 60,
+    "part": "Extract sell-side forward forecasts for store openings"
+   },
+   {
+    "day": "Sat 9 Jan",
+    "minutes": 60,
+    "part": "Extract sell-side forward forecasts for store openings"
+   }
+  ],
+  "rehearse": false
+ },
+ "month": {
+  "title": "Map consensus retail unit economics drivers",
+  "result": "One chosen retail company and a documented breakdown of sell-side consensus assumptions for its main revenue drivers.",
+  "proof": "Write out the market consensus for store count, same-store sales, and gross margin on one sheet, then cite every source number.",
+  "because": "You cannot show consensus gets store drivers wrong if you do not know what consensus actually assumes.",
+  "figure": null,
+  "bottleneck": "Auditors read past financial filings, not sell-side models. You pull historical numbers easily but freeze when asked what specific forward assumptions analysts bake into their store count and same-store sales consensus.",
+  "method": "Filter coverage universe down to one mid-cap retailer. Strip recent sell-side notes down to their store opening schedules, same-store sales estimates, and gross margin projections. Rebuild the street consensus baseline into one clean unit driver table.",
+  "parts": [
+   "Extract sell-side forward forecasts for store openings",
+   "Map analyst same-store sales projections across horizons",
+   "Reconcile street gross margin estimates to historicals",
+   "Build one single-sheet consensus driver summary table"
+  ],
+  "measure": "How many driver assumptions have cited source reports?",
+  "topics": [
+   {
+    "name": "Retail Operating Drivers",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Same-store sales",
+      "fact": "Compares sales from stores open for at least one full year."
+     },
+     {
+      "name": "Store footprint",
+      "fact": "Total active selling locations at period start plus net openings."
+     },
+     {
+      "name": "Sales per square foot",
+      "fact": "Net sales divided by average retail selling area."
+     },
+     {
+      "name": "Gross margin",
+      "fact": "Gross profit divided by revenue, showing markups and product mix."
+     },
+     {
+      "name": "Shrinkage",
+      "fact": "Inventory loss from theft, damage, or counting errors hitting gross margin."
+     },
+     {
+      "name": "Four-wall EBITDA",
+      "fact": "Store revenue minus direct store costs before corporate overhead allocation."
+     }
+    ]
+   },
+   {
+    "name": "Sell-Side Model Extraction",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Locate consensus store count",
+      "fact": "Pull net new store additions from recent broker notes."
+     },
+     {
+      "name": "Isolate comp assumptions",
+      "fact": "Separate ticket size growth from foot traffic volume in comps."
+     },
+     {
+      "name": "Identify margin drivers",
+      "fact": "Check if analyst gross margins assume lower freight or promotional markdowns."
+     },
+     {
+      "name": "Tabulate horizon spreads",
+      "fact": "Line up broker estimates for years one through three side-by-side."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Trace three broker store count assumptions",
+   "do": "Open two broker notes for your target company. Write down their projected store counts for next year, their projected same-store sales rate, and the exact footnote or table page where each number appears.",
+   "rightWhen": "You have only twenty minutes and have not touched broker reports today.",
+   "because": "Without knowing where broker drivers live, you cannot build the consensus comparison table.",
+   "tip": "Ignore price targets; copy only physical unit numbers and comp percentages."
+  }
+ },
+ "steps": [
+  {
+   "title": "Draft the full consensus sheet cold",
+   "do": "Pick one mid-cap retailer you audited or know. Set a 50-minute timer. Open three public sell-side analyst reports on it. In Excel, build a table with store count, same-store sales, and gross margin for the next two fiscal years across all three. If reports disagree on definitions, write their exact words. Stop when the timer sounds.",
+   "rightWhen": "You have six rows filled with three broker numbers each and a source citation for every cell.",
+   "because": "You open a 10-K out of habit, search three broker reports, get lost in formatting, and leave blank driver rows.",
+   "tip": "Sell-side notes tuck store openings into the appendix or earnings review table, not the headline investment summary.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Standardize store opening schedules across brokers",
+   "do": "Open the same three broker reports. In Excel, create two rows for each broker across the next eight quarters: gross openings and store closures. Calculate net ending store count for each. If a broker gives only ending count, back out the implied net additions. Sum them into a single street average row.",
+   "rightWhen": "Ending store counts reconcile exactly from opening count plus net additions across all three broker models.",
+   "because": "You confuse gross store openings with net openings across brokers, producing an impossible ending store count in your consensus model.",
+   "tip": "",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  },
+  {
+   "title": "Align same-store sales driver definitions",
+   "do": "In Excel, extract forward quarterly same-store sales forecasts from each broker report. Check each footnote: note whether the broker forecasts constant-currency, core retail, or fuel-inclusive comps. Write the adjustment factor beside any non-standard figure to align all three to reported company definition, then compute the street consensus quarterly average.",
+   "rightWhen": "Three broker comp forecasts share the exact company filing definition with footnoted math for any adjustments.",
+   "because": "You blend shifted calendar weeks with reported fiscal quarters, corrupting the street comparable sales baseline across your forecast years.",
+   "tip": "",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  },
+  {
+   "title": "Deconstruct broker gross margin projections",
+   "do": "Open the gross margin forecast rows for the next two years in all three broker reports. In Excel, break each broker's gross margin into merchandise margin and occupancy or supply chain costs. If a broker only gives gross profit dollars, divide by their revenue forecast. Calculate the consensus margin line.",
+   "rightWhen": "A table detailing merchandise margin and occupancy percentage assumptions for all three brokers side by side.",
+   "because": "You record headline gross margin without isolating freight and occupancy, masking why the brokers disagree on terminal profitability.",
+   "tip": "",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  },
+  {
+   "title": "Build the cited consensus driver table",
+   "do": "In a fresh Excel tab, combine the normalized store counts, same-store sales, and gross margins from steps two through four. Create median, mean, and high-low spread columns for each metric across the next two years. Add a source column citing the broker, report date, and page number for every input.",
+   "rightWhen": "One self-contained table displays consensus drivers for two forward years with complete report citations per cell.",
+   "because": "You have scattered notes across sheets, but freeze when an interviewer asks for the exact median store expansion rate.",
+   "tip": "Interviewers care more about the spread between the highest and lowest broker than the simple consensus mean.",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  },
+  {
+   "title": "Rebuild the consensus sheet under timed pressure",
+   "do": "Hide your previous work. Set a 45-minute timer. Open the three raw broker reports. From scratch on a blank Excel sheet, reconstruct the full consensus store count, same-store sales, and gross margin table with citations for the next two years. If you miss a figure, skim the model appendix first.",
+   "rightWhen": "A completed consensus sheet with eighteen cited forward estimates finished before the 45-minute timer sounds.",
+   "because": "You rely on referencing prior tabs, leaving you unable to reproduce the market baseline swiftly during an interview test.",
+   "tip": "",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  }
+ ],
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Earnings call transcripts give management guidance and analyst questions, not full forward quarterly estimate models from three sell-side brokerages.",
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: The proof requires writing out and citing market consensus on one sheet, not memorizing and reproducing every broker name and figure from memory.",
+   "dropTip": false
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Draft the baseline driver table cold",
+   "do": "Pick one public retailer you audited or know well. Open a blank spreadsheet. Set a 45-minute timer. Without opening annual reports, search online investor relations presentations or free analyst report summaries for next year's store openings, same-store sales growth, and gross margin. Type each figure into one table. Paste the direct source quote and citation beside every number.",
+   "rightWhen": "One sheet shows three forward numbers for one retailer, each with a dated, named analyst or consensus source.",
+   "because": "When asked what the street models for next year, you stall and start reciting last year's audited 10-K revenue.",
+   "tip": "",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Isolate sell-side store count targets",
+   "do": "Open your chosen retailer's latest investor day deck or three recent equity research summaries. Find forward store opening targets for the next two years. In your spreadsheet, list gross new stores, store closures, and net new stores per analyst or consensus estimate. If estimates conflict, record the high, low, and median alongside the broker name.",
+   "rightWhen": "Three separate analyst projections for next year's net store additions are recorded with their source firm and date.",
+   "because": "You will forecast revenue growth as a flat percentage instead of calculating new selling square footage times sales per foot.",
+   "tip": "Check whether the analyst models square footage or raw store count; footprint size changes can mask real unit expansion.",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  },
+  {
+   "title": "Extract consensus same-store sales estimates",
+   "do": "Search your retailer's recent earnings call transcripts for the phrase \"same-store sales\" or \"comps\". Find what three sell-side analysts projected for the coming four quarters. In your sheet, enter each analyst's forward comp percentage next to their name. Note whether their figure includes digital sales or only physical boxes.",
+   "rightWhen": "A four-quarter forward comp schedule shows estimates from three named brokerages with digital inclusion clearly marked.",
+   "because": "At the interview table, you will confuse company-wide top-line growth with comparable store sales and lose all credibility.",
+   "tip": "",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  },
+  {
+   "title": "Document sell-side gross margin drivers",
+   "do": "Pull analyst comments on gross margin from three research notes or consensus transcripts. List the projected forward gross margin percentage for next fiscal year. Next to each percentage, write the two specific operational headwinds or tailwinds cited, such as shrink, supply chain cost, or markdown cadence. Include the date and author.",
+   "rightWhen": "Three broker gross margin estimates are listed, each backed by two named commercial reasons from the analyst note.",
+   "because": "You will default to historical average gross margin and miss that analysts are pricing in freight or promotional markdowns.",
+   "tip": "Look for basis-point commentary like \"50 bps expansion\"; equity analysts think in basis points, not accounting line-item dollars.",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  },
+  {
+   "title": "Synthesize drivers into one street sheet",
+   "do": "Take your store counts, comps, and gross margins from the past three days. Build a single summary block in Excel: Net New Stores, Same-Store Sales %, and Gross Margin % for next year. Calculate the street consensus median for each. Beside each median, list the bull case high, bear case low, and cite every contributing source.",
+   "rightWhen": "A single nine-cell matrix displays high, median, and low for all three drivers with citations underneath.",
+   "because": "Your pitch document will look like audit workpapers instead of the standard single-page equity research summary table.",
+   "tip": "",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  },
+  {
+   "title": "Rebuild the consensus sheet from memory",
+   "do": "Close all spreadsheets and browser tabs. Set a 20-minute timer. On a blank sheet of paper, write out the consensus median, high, and low for store count, same-store sales, and gross margin for your retailer. Write the citation next to each. Open your Friday file; compare every single number and fix any errors in red pen.",
+   "rightWhen": "Every handwritten number and broker citation matches the Friday summary sheet without a single missing value.",
+   "because": "Under timed interview pressure, you will freeze if you cannot recall the street's baseline numbers instantly without checking files.",
+   "tip": "",
+   "part": "Extract sell-side forward forecasts for store openings",
+   "load": null
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+/**
+ * The year's goals for the pages: everything they show in one call, and the model's work that a page may start.
+ *
+ *   yearShares(…)     how much sooner each goal's proofs come (the head start), by goal id; none when it can't be read
+ *   loadYearToday(…)  Today brought in line first, then what each goal asks for: Now's read. Null before the tables exist
+ *   loadYear(…)       the year page
+ *   runYearGoal(…)    one piece of the model's work (/api/year/run); workAfter(…) the same, after a page was shown
+ */
+import { prisma } from "./prisma";
+import { hasGeminiKey } from "./gemini";
+import { todayKey, type DayKey } from "./life-day";
+import { headShares, loadHeads } from "./head-start-server";
+import { vapidFor } from "./push-server";
+import { settlementWritesEnabled } from "./settlement";
+import * as Y from "./year-goal";
+import { isMissingYearTable, syncYearDay, type Shares } from "./year-goal-day";
+import type { Line } from "./year-goal-line";
+import { cardOf, draftOf, todayOf, type DraftCard, type GoalCard, type YearToday } from "./year-goal-page";
+import { prepareYear } from "./year-goal-send";
+import { frameOf } from "./year-goal-view";
+import { advanceGoal } from "./year-goal-work";
+import { syncYearGoal } from "./year-goal-day";
+
+export async function yearShares(userId: string, now: Date): Promise<Shares> {
+  return headShares(await loadHeads(userId, now).catch(() => null)) ?? {};
+}
+
+export interface YearDayView {
+  /** A goal of the year stands: the older goals ask for nothing now. */
+  stands: boolean;
+  /** What the main goal is, in its own words; null without one. */
+  main: string | null;
+  today: YearToday[];
+}
+export async function loadYearToday(userId: string, now = new Date()): Promise<YearDayView> {
+  const today = todayKey(now);
+  const lines = await syncYearDay(userId, now, await yearShares(userId, now));
+  const main = lines.find((l) => l.goal.slot === 0);
+  return { stands: lines.length > 0, main: (main && frameOf(main.goal)?.result) ?? null, today: lines.flatMap((l) => todayOf(l, today) ?? []) };
+}
+
+export interface SentView { id: string; slot: number; goal: string; level: string; day: DayKey; title: string; body: string; because: string }
+export interface YearPlace {
+  slot: number;
+  /** The year a goal set here now would be for. */
+  year: number;
+  live: GoalCard | null;
+  draft: DraftCard | null;
+  /** A new goal may be written here. */
+  open: boolean;
+  /** Days to start with, for the user to change. */
+  days: number[];
+}
+export interface YearPageView {
+  today: DayKey;
+  places: YearPlace[];
+  closed: { id: string; year: number; slot: number; name: string; result: string; passed: number; months: number; reached: boolean }[];
+  put: { id: string; slot: number; year: number; name: string; free: boolean }[];
+  sent: SentView[];
+  /** Goals of the kind before these. */
+  older: number;
+  canPlan: boolean;
+  pushKey: string | null;
+}
+
+const SENT_MOST = 60;
+/** Null when the tables aren't there yet, or nothing could be read. */
+export async function loadYear(userId: string, now = new Date()): Promise<YearPageView | null> {
+  const today = todayKey(now);
+  try {
+    const shares = await yearShares(userId, now);
+    const lines = await syncYearDay(userId, now, shares);
+    const [rows, notes, done, older, key] = await Promise.all([
+      prisma.yearGoal.findMany({ where: { userId }, orderBy: [{ year: "desc" }, { slot: "asc" }], include: { months: { select: { state: true, closes: true } } } }),
+      prisma.yearNote.findMany({ where: { userId, dueDay: { lte: today } }, orderBy: [{ dueDay: "desc" }, { createdAt: "desc" }], take: SENT_MOST, include: { goal: { select: { slot: true, frame: true } } } }),
+      prisma.yearStep.groupBy({ by: ["goalId"], where: { goal: { userId }, state: "DONE" }, _count: true }),
+      prisma.goalPlan.count({ where: { userId } }).catch(() => 0),
+      vapidFor(),
+    ]);
+    const counts = new Map(done.map((d) => [d.goalId, d._count]));
+    const card = (l: Line): GoalCard | null => cardOf(l, today, shares[l.goal.id] ?? 0, { done: counts.get(l.goal.id) ?? 0 });
+    const taken = (slot: number, year: number): boolean => rows.some((r) => r.slot === slot && r.year === year && r.state !== "AWAY");
+    const daysOf = (slot: number): number[] => lines.find((l) => l.goal.slot === slot)?.goal.days ?? rows.find((r) => r.slot === slot && r.state === "DRAFT")?.days ?? [];
+    return {
+      today,
+      places: Y.SLOTS.map((slot) => {
+        const mine = lines.filter((l) => l.goal.slot === slot);
+        const { year } = Y.yearFor(today, (y) => taken(slot, y));
+        const draft = rows.find((r) => r.slot === slot && r.state === "DRAFT");
+        return {
+          slot, year,
+          live: mine.length > 0 ? card(mine.find((l) => l.goal.toDay !== null && l.goal.toDay >= today) ?? mine[0]) : null,
+          draft: draft ? draftOf(draft) : null,
+          open: !draft && !taken(slot, year),
+          days: Y.proposeDays(slot, null, slot === 0 ? 7 : 2, slot === 0 ? [] : daysOf(0), slot === 0 ? [] : daysOf(slot === 1 ? 2 : 1)),
+        };
+      }),
+      closed: rows.filter((r) => r.state === "CLOSED").map((r) => ({ id: r.id, year: r.year, slot: r.slot, name: frameOf(r)?.name ?? r.words, result: frameOf(r)?.result ?? r.words, passed: r.months.filter((m) => m.state === "PASSED").length, months: r.months.length, reached: r.months.some((m) => m.closes === "YEAR" && m.state === "PASSED") })),
+      put: rows.filter((r) => r.state === "AWAY" && r.toDay !== null && r.toDay >= today).map((r) => ({ id: r.id, slot: r.slot, year: r.year, name: frameOf(r)?.name ?? r.words, free: !taken(r.slot, r.year) })),
+      sent: notes.map((n) => ({ id: n.id, slot: n.goal.slot, goal: frameOf(n.goal)?.name ?? "", level: n.level, day: n.dueDay, title: n.title, body: n.body, because: n.because })),
+      older, canPlan: hasGeminiKey(), pushKey: key?.publicKey ?? null,
+    };
+  } catch (err) {
+    if (!isMissingYearTable(err)) console.error("year goals: the page was not read.", err);
+    return null;
+  }
+}
+
+/** Time for one call at its longest and its save, in a route that may run 300 s. */
+const ONE_MS = 120_000;
+export interface Ran { ok: boolean; /** More is due: ask again. */ more: boolean; /** What is due is being done elsewhere, or was tried a moment ago. */ wait: boolean; error?: string }
+export async function runYearGoal(userId: string, goalId: string, now = new Date()): Promise<Ran> {
+  if (!hasGeminiKey()) return { ok: false, more: false, wait: false, error: "Planning isn't set up on this server." };
+  try {
+    const share = (await yearShares(userId, now))[goalId] ?? 0;
+    const r = await advanceGoal(userId, goalId, { until: new Date(now.getTime() + ONE_MS), max: 1, share });
+    await syncYearGoal(userId, goalId, new Date(), share, { floor: false });
+    return { ok: r.stopped !== "GONE", more: r.stopped === "TIME", wait: r.stopped === "WAIT", ...(r.stopped === "LIMIT" ? { error: "That's all the planning for today. It goes on tomorrow." } : r.error ? { error: r.error } : {}) };
+  } catch (err) {
+    console.error("year goals: a piece of the plan was not made.", err);
+    return { ok: false, more: false, wait: true, error: "not made" };
+  }
+}
+/** After a page was shown: what the nightly run would do, on the live site only, so a host that runs no schedule still gets its plan. */
+export async function workAfter(userId: string, now = new Date()): Promise<void> {
+  if (!hasGeminiKey() || !settlementWritesEnabled(process.env)) return;
+  await prepareYear(userId, { now, until: new Date(now.getTime() + ONE_MS), shares: await yearShares(userId, now) }).catch((err) => console.error("year goals: the work after a page failed.", err));
+}

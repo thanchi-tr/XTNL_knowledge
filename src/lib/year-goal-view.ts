@@ -1,0 +1,112 @@
+/**
+ * A year goal's rows read into what the rest of the app works with: the database keeps days as text and the model's words
+ * as JSON, and nothing here trusts either. Pure and client-importable.
+ */
+import { inSpan, makeMonths, monthOn, practiceDays, proofDayOf, sessionUnit, type Aim, type Load, type MonthSpan, type Paced, type Span, type StepText, type Tried, type YearKind, YEAR_KINDS } from "./year-goal";
+import type { AimDraft, Frame, MonthFull, PastMonth, PastStep, PeriodRow, Question, StepDraft, YearDraft, YearInput } from "./year-goal-plan";
+import type { DayKey } from "./life-day";
+
+export type YearState = "DRAFT" | "LIVE" | "CLOSED" | "AWAY";
+export type YearPhase = "FRAME" | "ASK" | "CONFIRM" | "REFUSED" | "LIVE";
+export type MonthState = "PLANNED" | "OPEN" | "PASSED" | "NOT_YET" | "UNTESTED";
+export type StepState = "WAITING" | "OPEN" | "DONE" | "SKIPPED" | "DROPPED";
+export const SAIDS = ["EASY", "RIGHT", "HARD", "HURT"] as const;
+export type Said = (typeof SAIDS)[number];
+/** The second small version of a step closes it, as too hard. */
+export const SMALL_ENDS = 2;
+export type Extra = "FIRST" | "OFF" | "HURT" | "LIMIT" | "AGAIN" | "SPARE";
+
+export interface GoalRow {
+  id: string; userId: string; year: number; slot: number; words: string; reason: string; level: string; limits: string; hoursPerWeek: number; days: number[];
+  answers: unknown; questions: unknown; phase: string; state: string; frame: unknown; quarters: unknown; fieldName: string | null; fieldId: string | null;
+  fromDay: string | null; toDay: string | null; rev: number; away: unknown; staleAt: Date | null; rewroteDay: string | null; hurtAt: Date | null; hideWords: boolean; muted: boolean; createdAt: Date;
+}
+export interface MonthRow {
+  id: string; goalId: string; no: number; quarter: number; closes: string; fromDay: string; toDay: string; draft: unknown; full: unknown; state: string; tries: unknown; taskTry: number; openDay: string | null; cardIds: string[]; cardsAt: Date | null;
+}
+export interface StepRow {
+  id: string; goalId: string; n: number; monthNo: number; rev: number; body: unknown; minutes: number; state: string; extra: string | null; taskTry: number; openDay: string | null; doneDay: string | null; small: number; said: string | null; recorded: string; note: string;
+}
+
+const rec = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+export const answersOf = (g: { answers: unknown }): { q: string; a: string }[] => arr(g.answers).map((x) => ({ q: str(rec(x).q), a: str(rec(x).a) })).filter((x) => x.q && x.a);
+export const questionsOf = (g: { questions: unknown }): Question[] => arr(g.questions).map((x) => ({ text: str(rec(x).text), options: arr(rec(x).options).map(str).filter(Boolean) })).filter((x) => x.text);
+/** REFUSED keeps its reason where the questions would be. */
+export const refusalOf = (g: { questions: unknown }): string => str(rec(g.questions).why);
+export const awayOf = (g: { away: unknown }): Span[] => arr(g.away).map((x) => ({ from: str(rec(x).from), to: str(rec(x).to) })).filter((x) => x.from && x.to >= x.from);
+export function frameOf(g: { frame: unknown }): Frame | null {
+  const f = rec(g.frame);
+  return YEAR_KINDS.includes(f.kind as YearKind) && str(f.result) && str(f.because) ? (g.frame as Frame) : null;
+}
+export const inputOf = (g: GoalRow): YearInput => ({ slot: g.slot, words: g.words, reason: g.reason, level: g.level, limits: g.limits, hoursPerWeek: g.hoursPerWeek, daysPerWeek: g.days.length, answers: answersOf(g) });
+export const pacedOf = (g: GoalRow): Paced => ({ slot: g.slot, kind: frameOf(g)?.kind ?? "KNOW", days: g.days, away: awayOf(g) });
+export const spanOf = (m: Pick<MonthRow, "no" | "quarter" | "closes" | "fromDay" | "toDay">): MonthSpan => ({ no: m.no, quarter: m.quarter, closes: m.closes as MonthSpan["closes"], from: m.fromDay, to: m.toDay });
+
+export function aimOf(v: unknown): AimDraft | null {
+  const r = rec(v);
+  return str(r.result) && str(r.because) && str(r.title) ? { title: str(r.title), result: str(r.result), proof: str(r.proof), because: str(r.because), figure: num(r.figure) } : null;
+}
+export type QuarterAim = AimDraft & { quarter: number };
+export const quartersOf = (g: { quarters: unknown }): QuarterAim[] => arr(g.quarters).flatMap((x) => { const a = aimOf(x); const q = num(rec(x).quarter); return a && q ? [{ ...a, quarter: q }] : []; });
+/** `checked`: its facts have been looked over, so they may become cards. */
+export type MonthPlan = MonthFull & { checked?: boolean };
+export const fullOf = (m: { full: unknown }): MonthPlan | null => (aimOf(m.full) && Array.isArray(rec(m.full).parts) ? (m.full as MonthPlan) : null);
+/** What a month asks for: as planned in full, else as first drafted. */
+export const monthAim = (m: { full: unknown; draft: unknown }): AimDraft | null => fullOf(m) ?? aimOf(m.draft);
+export type Try = Tried & { figure: string };
+export const triedOf = (m: { tries: unknown }): Try[] => arr(m.tries).map((x) => ({ day: str(rec(x).day), passed: rec(x).passed === true, figure: str(rec(x).figure) })).filter((x) => x.day);
+export function stepOf(s: { body: unknown }): StepDraft | null {
+  const b = rec(s.body);
+  return str(b.title) && str(b.do) && str(b.because) ? (s.body as StepDraft) : null;
+}
+
+/** Sessions a body really did: a small version is none. */
+/** What a body's proofs took out of it: as hard as any session, though they are no step. Unknown figures count little, never nothing. */
+function proofLoads(goal: { frame: unknown }, months: readonly MonthRow[]): Load[] {
+  const frame = frameOf(goal as GoalRow);
+  if (frame?.kind !== "BODY") return [];
+  const { unit } = sessionUnit(frame);
+  const same = unit === frame.unit.trim().toLowerCase();
+  return months.flatMap((m) => triedOf(m).map((t): Load => {
+    const aim = monthAim(m)?.figure ?? null;
+    const said = Number(t.figure.match(/\d+(?:[.,]\d+)?/)?.[0].replace(",", ".") ?? NaN);
+    const own = Number.isFinite(said) && aim !== null && said <= aim * 1.5 ? said : aim === null ? 0 : t.passed ? aim : aim / 2;
+    return { day: t.day, unit, effort: "HARD", amount: same ? own : 0 };
+  }));
+}
+/** All a body did for a goal, its proofs among it. */
+export const bodyLoads = (goal: { frame: unknown }, months: readonly MonthRow[], steps: readonly StepRow[]): Load[] => [...loadsOf(steps), ...proofLoads(goal, months)].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+const loadsOf = (steps: readonly StepRow[]): Load[] => steps.flatMap((s) => { const l = stepOf(s)?.load; return s.state === "DONE" && s.doneDay && l && s.small < SMALL_ENDS ? [{ day: s.doneDay, ...l }] : []; });
+
+export function pastStep(s: StepRow): PastStep | null {
+  const b = stepOf(s);
+  if (!b || (s.state !== "DONE" && s.state !== "SKIPPED")) return null;
+  return { n: s.n, title: b.title, do: b.do, state: s.state, said: SAIDS.find((x) => x === s.said) ?? null, recorded: s.recorded, note: [s.small >= SMALL_ENDS ? "only five minutes of it, twice" : "", s.note].filter(Boolean).join("; ") };
+}
+export function pastMonth(m: MonthRow): PastMonth | null {
+  const a = monthAim(m);
+  if (!a || (m.state !== "PASSED" && m.state !== "NOT_YET" && m.state !== "UNTESTED")) return null;
+  const t = triedOf(m);
+  return { no: m.no, title: a.title, proof: a.proof, state: m.state, figure: t[t.length - 1]?.figure ?? "" };
+}
+export const draftsOf = (g: GoalRow, months: readonly MonthRow[]): YearDraft => ({ quarters: quartersOf(g), months: months.flatMap((m) => { const a = monthAim(m); return a ? [{ ...a, no: m.no }] : []; }) });
+export function periodRow(m: MonthSpan, goal: Paced, share = 0): PeriodRow {
+  const proof = proofDayOf(m, goal, share);
+  return { ...m, steps: practiceDays(m, goal).filter((d) => proof !== null && d < proof).length };
+}
+/** The proof the steps lead to: the month's own, or, once that is passed, the next one in the list that isn't. */
+export function aimAhead(months: readonly MonthRow[], no: number): { aim: string; month: MonthRow | null } {
+  for (const m of months.filter((x) => x.no >= no).sort((a, b) => a.no - b.no)) {
+    const a = monthAim(m);
+    if (a?.proof && m.state !== "PASSED") return { aim: a.proof, month: m };
+  }
+  return { aim: "Do the year's proof again, as well as the day you passed it.", month: null };
+}
+export const asAim = (a: AimDraft): Aim => ({ title: a.title, result: a.result, because: a.because });
+export const textOf = (s: StepDraft): StepText => ({ title: s.title, do: s.do, rightWhen: s.rightWhen, because: s.because, tip: s.tip });
+export const monthRowOn = (months: readonly MonthRow[], day: DayKey): MonthRow | null => months.find((m) => inSpan({ from: m.fromDay, to: m.toDay }, day)) ?? null;
+export { makeMonths, monthOn };

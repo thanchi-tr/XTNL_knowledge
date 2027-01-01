@@ -1,0 +1,671 @@
+{
+ "id": "guitar",
+ "tag": "r2",
+ "start": "2027-01-04",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 6266,
+   "usd": 0.0054465,
+   "tokensIn": 941,
+   "tokensOut": 538,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "Which specific song do you want to play and sing through for your friends?",
+      "options": [
+       "A specific folk or acoustic song you already have in mind",
+       "A 3- or 4-chord pop song using G, C, D, and Em",
+       "A traditional singalong song everyone knows"
+      ]
+     },
+     {
+      "text": "How many friends do you want in the room for this performance?",
+      "options": [
+       "1 close friend",
+       "2 to 4 friends",
+       "A larger group of 5 or more"
+      ]
+     }
+    ],
+    "why": "You need to name the exact song and the audience size so the year can be built around concrete material rather than an abstract wish.",
+    "kind": "SKILL",
+    "theme": "Arts and music",
+    "name": "Guitar and vocals",
+    "activity": "",
+    "hardPart": "Singing on pitch and keeping rhythm while your left hand switches chords under social pressure.",
+    "result": "You play and sing one complete song from start to finish in front of friends without stopping.",
+    "proof": "Perform one chosen song on acoustic guitar and sing all verses and choruses live in front of friends without stopping or restarting.",
+    "startFigure": 0,
+    "yearFigure": 1,
+    "unit": "songs",
+    "because": "You can share music openly and keep playing with ease whenever friends are in the room.",
+    "changed": "",
+    "material": [
+     {
+      "name": "G chord",
+      "known": true
+     },
+     {
+      "name": "C chord",
+      "known": true
+     },
+     {
+      "name": "D chord",
+      "known": true
+     },
+     {
+      "name": "Em chord",
+      "known": true
+     },
+     {
+      "name": "Target performance song",
+      "known": false
+     }
+    ],
+    "watch": [
+     "Friends sing along or praise your performance"
+    ],
+    "limits": [
+     "No amp",
+     "Flat with thin walls",
+     "2 hours a week across 3 days"
+    ]
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 54746,
+   "usd": 0.004551,
+   "tokensIn": 1009,
+   "tokensOut": 405,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Arts and music",
+    "name": "Sing and strum",
+    "activity": "",
+    "hardPart": "Decoupling your vocal rhythm from your strumming hand so neither stumbles when your attention shifts.",
+    "result": "You play and sing one complete song on acoustic guitar from start to finish in front of your friends without stopping.",
+    "proof": "Play and sing Stand By Me or Riptide end to end on acoustic guitar in front of at least two friends in your room without stopping for mistakes.",
+    "startFigure": 0,
+    "yearFigure": 1,
+    "unit": "songs",
+    "because": "You will keep playing music freely when others are in the room instead of freezing up and putting the guitar away.",
+    "changed": "Focused your year on mastering one complete song rather than splitting focus across several.",
+    "material": [
+     {
+      "name": "Stand By Me",
+      "known": true
+     },
+     {
+      "name": "Riptide",
+      "known": true
+     },
+     {
+      "name": "Acoustic guitar",
+      "known": true
+     },
+     {
+      "name": "Open chords (G, C, D, Em)",
+      "known": true
+     }
+    ],
+    "watch": [
+     "Your friends enjoying the performance and singing along."
+    ],
+    "limits": [
+     "No amplifier allowed due to thin flat walls.",
+     "Practice limited to two hours a week across three days.",
+     "Cannot currently sing and strum simultaneously.",
+     "Chord transitions are currently slow."
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 92253,
+   "usd": 0.025719,
+   "tokensIn": 1496,
+   "tokensOut": 3130,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can play and sing the four-chord progression of Stand By Me continuously without stopping when your voice enters.",
+      "proof": "Play and sing the verse chord loop of Stand By Me on acoustic guitar for two continuous minutes while recorded on video, without stopping your strumming hand.",
+      "figure": 0.25,
+      "because": "Without keeping your strumming hand moving while singing words, you cannot link sections together into a full song.",
+      "title": "Strum and sing the core loop"
+     },
+     {
+      "result": "You can play and sing Stand By Me from start to finish alone in your room at performance tempo without halting.",
+      "proof": "Play and sing Stand By Me from start to finish alone while recorded on video, without stopping or restarting for any mistake.",
+      "figure": 1,
+      "because": "If you cannot complete the song alone through mistakes, you will freeze the moment someone watches you play.",
+      "title": "Finish the full song alone"
+     },
+     {
+      "result": "You can play and sing the complete song in front of one person in your room without stopping when they look at you.",
+      "proof": "Play and sing Stand By Me on acoustic guitar from start to finish with one friend sitting in your room without stopping.",
+      "figure": 1,
+      "because": "Without tolerating one person watching you play, performing for multiple friends will trigger your reflex to stop immediately.",
+      "title": "Perform for one person live"
+     },
+     {
+      "result": "You play and sing one complete song on acoustic guitar from start to finish in front of your friends without stopping.",
+      "proof": "Play and sing Stand By Me or Riptide end to end on acoustic guitar in front of at least two friends in your room without stopping for mistakes.",
+      "figure": 1,
+      "because": "You will remain someone who stops playing guitar whenever another person walks into the room.",
+      "title": "Play and sing for friends"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can speak the lyrics of Stand By Me over single downstrums on G, Em, C, and D on beat one.",
+      "proof": "Recite verse one lyrics aloud while playing one downstrum on every chord change of Stand By Me across four cycles without pausing.",
+      "figure": 0.1,
+      "because": "If your speech locks to your chord changes, adding a full strumming pattern will cause your hands to freeze completely.",
+      "title": "Speak lyrics over basic downstrums"
+     },
+     {
+      "result": "You can strum the continuous rhythm pattern of Stand By Me while humming the vocal melody in time.",
+      "proof": "Hum the full verse melody while playing the complete strumming pattern across four chord cycles without losing the hand rhythm.",
+      "figure": 0.2,
+      "because": "Without humming on rhythm first, articulating song consonants will force your strumming hand out of sync.",
+      "title": "Hum melody over full strumming"
+     },
+     {
+      "result": "You can play and sing the four-chord progression of Stand By Me continuously without stopping when your voice enters.",
+      "proof": "Play and sing the verse chord loop of Stand By Me on acoustic guitar for two continuous minutes while recorded on video, without stopping your strumming hand.",
+      "figure": 0.25,
+      "because": "If the verse loop fails under vocal load, transitioning into chorus dynamics will derail your rhythm hand.",
+      "title": "Sing the verse loop continuously"
+     },
+     {
+      "result": "You can sing and play through the transition between verse and chorus of Stand By Me without dropping the strumming groove.",
+      "proof": "Play and sing the last line of verse one through the chorus of Stand By Me twice in a row without hesitating.",
+      "figure": 0.5,
+      "because": "If section boundaries break your timing, you cannot piece together the beginning, middle, and end of the song.",
+      "title": "Connect verse and chorus sections"
+     },
+     {
+      "result": "You can play and sing the entire song alone with your room door open while people make ambient noise outside.",
+      "proof": "Play and sing Stand By Me from start to finish alone with your room door open without stopping when household sounds occur.",
+      "figure": 0.75,
+      "because": "If ambient hallway noise breaks your concentration, a live listener inside your room will make you stop instantly.",
+      "title": "Ignore sounds outside the room"
+     },
+     {
+      "result": "You can play and sing Stand By Me from start to finish alone in your room at performance tempo without halting.",
+      "proof": "Play and sing Stand By Me from start to finish alone while recorded on video, without stopping or restarting for any mistake.",
+      "figure": 1,
+      "because": "If you cannot recover from blunders while recorded alone, you will abandon the song during a live performance mistake.",
+      "title": "Record complete song without stopping"
+     },
+     {
+      "result": "You can keep playing and singing Stand By Me when someone enters your room to drop something off and leaves.",
+      "proof": "Have a flatmate enter, set an object down, and exit while you play and sing Stand By Me without interrupting tempo.",
+      "figure": 1,
+      "because": "If a person walking in halts your playing, having someone sit down to listen will guarantee an immediate shutdown.",
+      "title": "Keep playing when someone enters"
+     },
+     {
+      "result": "You can play and sing Stand By Me with one friend present who looks at their phone rather than you.",
+      "proof": "Play and sing Stand By Me from start to finish with one friend sitting in the room on their phone without stopping.",
+      "figure": 1,
+      "because": "Without handling a passive body in the room, direct eye contact from an attentive listener will break your focus.",
+      "title": "Play with a listener present"
+     },
+     {
+      "result": "You can play and sing the complete song in front of one person in your room without stopping when they look at you.",
+      "proof": "Play and sing Stand By Me on acoustic guitar from start to finish with one friend sitting in your room without stopping.",
+      "figure": 1,
+      "because": "If one focused friend makes you freeze, playing for a group of friends will cause total performance paralysis.",
+      "title": "Sing directly to one listener"
+     },
+     {
+      "result": "You can play and sing Stand By Me twice in one sitting with brief pauses between, keeping tempo both times.",
+      "proof": "Perform Stand By Me twice for one friend across ten minutes, completing both runs without stopping for errors.",
+      "figure": 1,
+      "because": "If your stamina collapses after one run, minor fatigue before two friends will cause fatal rhythmic slipups.",
+      "title": "Build performance stamina and consistency"
+     },
+     {
+      "result": "You can recover within one bar when a chord buzzes or a vocal note cracks during a full playthrough.",
+      "proof": "Play and sing Stand By Me in front of one friend, deliberately sustaining rhythm past two audible errors without stopping.",
+      "figure": 1,
+      "because": "If an accidental bad note makes you apologize or restart, having two friends watch will end your performance prematurely.",
+      "title": "Recover instantly from audible mistakes"
+     },
+     {
+      "result": "You play and sing one complete song on acoustic guitar from start to finish in front of your friends without stopping.",
+      "proof": "Play and sing Stand By Me or Riptide end to end on acoustic guitar in front of at least two friends in your room without stopping for mistakes.",
+      "figure": 1,
+      "because": "You will remain someone who stops playing guitar whenever another person walks into the room.",
+      "title": "Perform end to end for friends"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 76815,
+   "usd": 0.0100425,
+   "tokensIn": 1145,
+   "tokensOut": 1110,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your strumming hand pauses or stumbles during chord transitions the moment you speak a lyric syllable out loud.",
+    "parts": [
+     "Speak lyrics over steady beat-one downstrums",
+     "Switch G to Em on beat one",
+     "Switch Em to C without pausing speech",
+     "Switch C to D without pausing speech"
+    ],
+    "result": "You can speak the lyrics of Stand By Me over single downstrums on G, Em, C, and D on beat one.",
+    "proof": "Recite verse one lyrics aloud while playing one downstrum on every chord change of Stand By Me across four cycles without pausing.",
+    "figure": null,
+    "because": "Singing continuous strums fails if speaking lyric syllables still freezes your left-hand chord transitions.",
+    "title": "Speak verse lyrics over single downstrums",
+    "measure": "How many consecutive chord changes did you speak over without a pause?",
+    "topics": [
+     {
+      "name": "Stand By Me Progression Structure",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Bar count per chord",
+        "fact": "G lasts two bars, Em two bars, C one bar, D one bar, G two bars."
+       },
+       {
+        "name": "G to Em anchor",
+        "fact": "Keep your index finger close to fret two on the A string."
+       },
+       {
+        "name": "Em to C pivot",
+        "fact": "Move middle finger down one string while placing index on B string fret one."
+       },
+       {
+        "name": "C to D jump",
+        "fact": "Lift index and middle fingers together, leading with third finger to B string."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Hesitation on changes ruins your vocal timing before strumming patterns can be added.",
+     "do": "Fret G, then strum once on beat one. Count beats two, three, four aloud. Switch to Em on beat one. Repeat through C and D without stopping your spoken count.",
+     "rightWhen": "You complete four clean loops without your spoken voice hesitating on any change.",
+     "tip": "Mute strings lightly with your strumming palm if practicing late.",
+     "title": "Count aloud through chord changes"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 110015,
+   "usd": null,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "timed out after 110000 ms",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "MONTH",
+   "ms": 10772,
+   "usd": 0.0100425,
+   "tokensIn": 1145,
+   "tokensOut": 1110,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your strumming hand pauses or stumbles during chord transitions the moment you speak a lyric syllable out loud.",
+    "parts": [
+     "Speak lyrics over steady beat-one downstrums",
+     "Switch G to Em on beat one",
+     "Switch Em to C without pausing speech",
+     "Switch C to D without pausing speech"
+    ],
+    "result": "You can speak the lyrics of Stand By Me over single downstrums on G, Em, C, and D on beat one.",
+    "proof": "Recite verse one lyrics aloud while playing one downstrum on every chord change of Stand By Me across four cycles without pausing.",
+    "figure": null,
+    "because": "Singing continuous strums fails if speaking lyric syllables still freezes your left-hand chord transitions.",
+    "title": "Speak verse lyrics over single downstrums",
+    "measure": "How many consecutive chord changes did you speak over without a pause?",
+    "topics": [
+     {
+      "name": "Stand By Me Progression Structure",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Bar count per chord",
+        "fact": "G lasts two bars, Em two bars, C one bar, D one bar, G two bars."
+       },
+       {
+        "name": "G to Em anchor",
+        "fact": "Keep your index finger close to fret two on the A string."
+       },
+       {
+        "name": "Em to C pivot",
+        "fact": "Move middle finger down one string while placing index on B string fret one."
+       },
+       {
+        "name": "C to D jump",
+        "fact": "Lift index and middle fingers together, leading with third finger to B string."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Hesitation on changes ruins your vocal timing before strumming patterns can be added.",
+     "do": "Fret G, then strum once on beat one. Count beats two, three, four aloud. Switch to Em on beat one. Repeat through C and D without stopping your spoken count.",
+     "rightWhen": "You complete four clean loops without your spoken voice hesitating on any change.",
+     "tip": "Mute strings lightly with your strumming palm if practicing late.",
+     "title": "Count aloud through chord changes"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 110009,
+   "usd": null,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "timed out after 110000 ms",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "hoursPerWeek": 2,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "Which specific song do you want to play and sing through for your friends?",
+    "a": "The songs: Wonderwall is too hard; I like Stand By Me and Riptide. Acoustic guitar. I can't sing and strum at once yet."
+   },
+   {
+    "q": "How many friends do you want in the room for this performance?",
+    "a": "See the first answer."
+   }
+  ],
+  "words": "play guitar and sing in front of friends",
+  "reason": "I always stop when someone walks in",
+  "level": "I know G, C, D and Em, slow changes",
+  "limits": "no amp, flat with thin walls"
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "Sing and strum",
+  "activity": "",
+  "result": "You play and sing one complete song on acoustic guitar from start to finish in front of your friends without stopping.",
+  "because": "You will keep playing music freely when others are in the room instead of freezing up and putting the guitar away.",
+  "proof": "Play and sing Stand By Me or Riptide end to end on acoustic guitar in front of at least two friends in your room without stopping for mistakes.",
+  "unit": "songs",
+  "startFigure": 0,
+  "yearFigure": 1,
+  "hardPart": "Decoupling your vocal rhythm from your strumming hand so neither stumbles when your attention shifts.",
+  "changed": "Focused your year on mastering one complete song rather than splitting focus across several.",
+  "material": [
+   {
+    "name": "Stand By Me",
+    "known": true
+   },
+   {
+    "name": "Riptide",
+    "known": true
+   },
+   {
+    "name": "Acoustic guitar",
+    "known": true
+   },
+   {
+    "name": "Open chords (G, C, D, Em)",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Your friends enjoying the performance and singing along."
+  ],
+  "limits": [
+   "No amplifier allowed due to thin flat walls.",
+   "Practice limited to two hours a week across three days.",
+   "Cannot currently sing and strum simultaneously.",
+   "Chord transitions are currently slow."
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-31",
+   "no": 1,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-28",
+   "no": 2,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Strum and sing the core loop",
+    "result": "You can play and sing the four-chord progression of Stand By Me continuously without stopping when your voice enters.",
+    "proof": "Play and sing the verse chord loop of Stand By Me on acoustic guitar for two continuous minutes while recorded on video, without stopping your strumming hand.",
+    "because": "Without keeping your strumming hand moving while singing words, you cannot link sections together into a full song.",
+    "figure": 0.25
+   },
+   {
+    "quarter": 2,
+    "title": "Finish the full song alone",
+    "result": "You can play and sing Stand By Me from start to finish alone in your room at performance tempo without halting.",
+    "proof": "Play and sing Stand By Me from start to finish alone while recorded on video, without stopping or restarting for any mistake.",
+    "because": "If you cannot complete the song alone through mistakes, you will freeze the moment someone watches you play.",
+    "figure": 1
+   },
+   {
+    "quarter": 3,
+    "title": "Perform for one person live",
+    "result": "You can play and sing the complete song in front of one person in your room without stopping when they look at you.",
+    "proof": "Play and sing Stand By Me on acoustic guitar from start to finish with one friend sitting in your room without stopping.",
+    "because": "Without tolerating one person watching you play, performing for multiple friends will trigger your reflex to stop immediately.",
+    "figure": 1
+   },
+   {
+    "quarter": 4,
+    "title": "Play and sing for friends",
+    "result": "You play and sing one complete song on acoustic guitar from start to finish in front of your friends without stopping.",
+    "proof": "Play and sing Stand By Me or Riptide end to end on acoustic guitar in front of at least two friends in your room without stopping for mistakes.",
+    "because": "You will remain someone who stops playing guitar whenever another person walks into the room.",
+    "figure": 1
+   }
+  ],
+  "months": [
+   {
+    "no": 1,
+    "title": "Speak lyrics over basic downstrums",
+    "result": "You can speak the lyrics of Stand By Me over single downstrums on G, Em, C, and D on beat one.",
+    "proof": "Recite verse one lyrics aloud while playing one downstrum on every chord change of Stand By Me across four cycles without pausing.",
+    "because": "If your speech locks to your chord changes, adding a full strumming pattern will cause your hands to freeze completely.",
+    "figure": 0.1
+   },
+   {
+    "no": 2,
+    "title": "Hum melody over full strumming",
+    "result": "You can strum the continuous rhythm pattern of Stand By Me while humming the vocal melody in time.",
+    "proof": "Hum the full verse melody while playing the complete strumming pattern across four chord cycles without losing the hand rhythm.",
+    "because": "Without humming on rhythm first, articulating song consonants will force your strumming hand out of sync.",
+    "figure": 0.2
+   },
+   {
+    "no": 3,
+    "title": "Sing the verse loop continuously",
+    "result": "You can play and sing the four-chord progression of Stand By Me continuously without stopping when your voice enters.",
+    "proof": "Play and sing the verse chord loop of Stand By Me on acoustic guitar for two continuous minutes while recorded on video, without stopping your strumming hand.",
+    "because": "If the verse loop fails under vocal load, transitioning into chorus dynamics will derail your rhythm hand.",
+    "figure": 0.25
+   },
+   {
+    "no": 4,
+    "title": "Connect verse and chorus sections",
+    "result": "You can sing and play through the transition between verse and chorus of Stand By Me without dropping the strumming groove.",
+    "proof": "Play and sing the last line of verse one through the chorus of Stand By Me twice in a row without hesitating.",
+    "because": "If section boundaries break your timing, you cannot piece together the beginning, middle, and end of the song.",
+    "figure": 0.5
+   },
+   {
+    "no": 5,
+    "title": "Ignore sounds outside the room",
+    "result": "You can play and sing the entire song alone with your room door open while people make ambient noise outside.",
+    "proof": "Play and sing Stand By Me from start to finish alone with your room door open without stopping when household sounds occur.",
+    "because": "If ambient hallway noise breaks your concentration, a live listener inside your room will make you stop instantly.",
+    "figure": 0.75
+   },
+   {
+    "no": 6,
+    "title": "Record complete song without stopping",
+    "result": "You can play and sing Stand By Me from start to finish alone in your room at performance tempo without halting.",
+    "proof": "Play and sing Stand By Me from start to finish alone while recorded on video, without stopping or restarting for any mistake.",
+    "because": "If you cannot recover from blunders while recorded alone, you will abandon the song during a live performance mistake.",
+    "figure": 1
+   },
+   {
+    "no": 7,
+    "title": "Keep playing when someone enters",
+    "result": "You can keep playing and singing Stand By Me when someone enters your room to drop something off and leaves.",
+    "proof": "Have a flatmate enter, set an object down, and exit while you play and sing Stand By Me without interrupting tempo.",
+    "because": "If a person walking in halts your playing, having someone sit down to listen will guarantee an immediate shutdown.",
+    "figure": 1
+   },
+   {
+    "no": 8,
+    "title": "Play with a listener present",
+    "result": "You can play and sing Stand By Me with one friend present who looks at their phone rather than you.",
+    "proof": "Play and sing Stand By Me from start to finish with one friend sitting in the room on their phone without stopping.",
+    "because": "Without handling a passive body in the room, direct eye contact from an attentive listener will break your focus.",
+    "figure": 1
+   },
+   {
+    "no": 9,
+    "title": "Sing directly to one listener",
+    "result": "You can play and sing the complete song in front of one person in your room without stopping when they look at you.",
+    "proof": "Play and sing Stand By Me on acoustic guitar from start to finish with one friend sitting in your room without stopping.",
+    "because": "If one focused friend makes you freeze, playing for a group of friends will cause total performance paralysis.",
+    "figure": 1
+   },
+   {
+    "no": 10,
+    "title": "Build performance stamina and consistency",
+    "result": "You can play and sing Stand By Me twice in one sitting with brief pauses between, keeping tempo both times.",
+    "proof": "Perform Stand By Me twice for one friend across ten minutes, completing both runs without stopping for errors.",
+    "because": "If your stamina collapses after one run, minor fatigue before two friends will cause fatal rhythmic slipups.",
+    "figure": 1
+   },
+   {
+    "no": 11,
+    "title": "Recover instantly from audible mistakes",
+    "result": "You can recover within one bar when a chord buzzes or a vocal note cracks during a full playthrough.",
+    "proof": "Play and sing Stand By Me in front of one friend, deliberately sustaining rhythm past two audible errors without stopping.",
+    "because": "If an accidental bad note makes you apologize or restart, having two friends watch will end your performance prematurely.",
+    "figure": 1
+   },
+   {
+    "no": 12,
+    "title": "Perform end to end for friends",
+    "result": "You play and sing one complete song on acoustic guitar from start to finish in front of your friends without stopping.",
+    "proof": "Play and sing Stand By Me or Riptide end to end on acoustic guitar in front of at least two friends in your room without stopping for mistakes.",
+    "because": "You will remain someone who stops playing guitar whenever another person walks into the room.",
+    "figure": 1
+   }
+  ]
+ },
+ "stopped": "FACTS: timed out after 110000 ms"
+}

@@ -12,7 +12,7 @@
  * nothing: it is a record (mind.ts), and nobody has to keep it up. How many days had something done is not a line here:
  * that is the day number (days.ts), and one page shows one of them.
  */
-import { goalTaskOf, practiceMinutesOf } from "./goal-day";
+import { goalWorkOf, goalTaskOf, practiceMinutesOf } from "./goal-day";
 import type { Mark } from "./goal-view";
 import { addDays, dayKeyOf, type DayKey } from "./life-day";
 import { firstTryOf, RECALL_MIN, type RecallRow } from "./recall-score";
@@ -103,7 +103,7 @@ function practiceOf(t: GrowthTick): { minutes: number; guess: boolean } | null {
   const small = t.status === "DONE_MVV";
   const noted = t.minutes !== null && t.minutes > 0;
   // A goal's practice: the rule its own page counts it by. The small version is a set number of minutes, so no guess.
-  if (goalTaskOf(captureKey)?.kind === "p") return { minutes: practiceMinutesOf({ status: t.status, minutes: t.minutes, estMinutes }), guess: !noted && !small };
+  if (goalWorkOf(captureKey)?.practice) return { minutes: practiceMinutesOf({ status: t.status, minutes: t.minutes, estMinutes }), guess: !noted && !small };
   if (!t.feedsSkill) return null;
   return { minutes: noted ? t.minutes! : Math.max(0, (small ? mvvMinutes : null) ?? estMinutes), guess: !noted };
 }
@@ -115,7 +115,7 @@ function passedOn(m: Mark): DayKey | null {
   return Number.isNaN(at.getTime()) ? null : dayKeyOf(at);
 }
 
-const isPractice = (t: GrowthTick): boolean => goalTaskOf(t.template.captureKey)?.kind === "p";
+const isPractice = (t: GrowthTick): boolean => goalWorkOf(t.template.captureKey)?.practice === true;
 
 /** The minutes of a goal's practice done in these days; with a milestone's key ("0.1"), only that milestone's. */
 export function goalMinutesOf(f: Pick<GrowthFacts, "ticks">, goalId: string, from: DayKey, to: DayKey, milestone?: string): number {

@@ -24,8 +24,9 @@ import type {
 } from "./collection-types";
 import { weekAt, type DaysInput } from "./days";
 import { BACK_AFTER, BOOST_GAP, BOOST_XP, RECENT_DAYS, oddsView, stepFind, nextOf, type FindState } from "./finds";
-import { goalTaskOf } from "./goal-day";
+import { goalWorkOf } from "./goal-day";
 import { goalHref, marksOf, parseKey } from "./goal-view";
+import { YEAR_HREF } from "./year-goal";
 import { addDays, dayKeyOf, daysBetween, weekStartKeyOf, type DayKey } from "./life-day";
 import { COSMETICS, GOAL_LINEAGE, MOMENT_KEYS, WEAR_KEY, boostRowKey, checkpointRowKey, gotKey, milestoneRowKey, stepKey, type ChestReceipt } from "./momentum";
 import { QUOTES } from "./quotes-library";
@@ -68,10 +69,10 @@ export function tallyOf(f: CollectFacts, today: DayKey, choices: TopicChoices = 
   let minutes = 0;
   let moves = 0;
   for (const t of f.tasks) {
-    const ref = goalTaskOf(t.key);
+    const ref = goalWorkOf(t.key);
     const goal = ref ? (goals.get(ref.goalId) ?? null) : null;
     count(taskTopic({ title: t.title, category: t.category, goal: goal?.topic ?? null }), t.deeds, t.days);
-    if (ref?.kind === "p") {
+    if (ref?.practice) {
       minutes += t.minutes;
       if (goal?.main) for (const [day] of entries(t.days)) practised.add(day);
     }
@@ -134,10 +135,12 @@ export function tallyOf(f: CollectFacts, today: DayKey, choices: TopicChoices = 
 export const NO_TALLY: Tally = { deeds: {}, on: () => ({}), recent: () => ({}), main: null, practisable: false, practised: new Set(), moved: new Set(), totals: { practice: 0, steps: 0, moves: 0, cards: 0, places: 0, quotes: 0 } };
 
 /** The milestones really passed, not those marked "I know this already", with the day each was. */
+/** A month of a year's goal: "m3". */
+const YEAR_MARK = /^m\d{1,2}$/;
 function passedOf(g: { id: string; marks: unknown }): { id: string; day: DayKey }[] {
   const out: { id: string; day: DayKey }[] = [];
   for (const [key, m] of Object.entries(marksOf(g))) {
-    if (!parseKey(key) || !m || typeof m !== "object" || m.skipped || typeof m.passedAt !== "string") continue;
+    if (!(parseKey(key) || YEAR_MARK.test(key)) || !m || typeof m !== "object" || m.skipped || typeof m.passedAt !== "string") continue;
     const at = new Date(m.passedAt);
     if (!Number.isNaN(at.getTime())) out.push({ id: `${g.id}:${key}`, day: dayKeyOf(at) });
   }
@@ -712,7 +715,7 @@ export function showOf(find: Find, w: Won, f: CollectFacts | null, t: Tally | nu
       const g = f?.goals.find((x) => x.id === goalId);
       const at = g ? passedOf(g).find((x) => x.id === find.id) : undefined;
       const name = g?.names?.[key];
-      return { k: "back", id: find.id, title: name ?? (g ? `A step of “${g.goal}”` : "A step you passed"), sub: at ? `You passed it on ${dayWords(at.day, today)}` : null, art: art("back"), text: null, href: g ? goalHref(g.id) : null };
+      return { k: "back", id: find.id, title: name ?? (g ? `A step of “${g.goal}”` : "A step you passed"), sub: at ? `You passed it on ${dayWords(at.day, today)}` : null, art: art("back"), text: null, href: g ? (g.year ? YEAR_HREF : goalHref(g.id)) : null };
     }
     case "boost": {
       const on = boostOn(find.on, t);

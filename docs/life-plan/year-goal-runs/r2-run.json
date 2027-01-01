@@ -1,0 +1,455 @@
+{
+ "id": "run",
+ "tag": "r2",
+ "start": "2027-01-04",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 4088,
+   "usd": 0.0039795,
+   "tokensIn": 943,
+   "tokensOut": 342,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Sport and games",
+    "name": "Half marathon",
+    "activity": "Run",
+    "hardPart": "Slowing down enough on easy miles to protect the knee while building weekly volume past 30 km.",
+    "result": "You can continuously run 21.1 kilometers on a flat course without walking or stopping.",
+    "proof": "Run 21.1 km outdoors on a measured, flat loop in under 2 hours 45 minutes without stopping to walk.",
+    "startFigure": 5,
+    "yearFigure": 21.1,
+    "unit": "km",
+    "because": "You build durable leg strength and aerobic stamina that keep you active, healthy, and independent into your sixties.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Flat outdoor running route",
+      "known": false
+     },
+     {
+      "name": "Properly fitted running shoes",
+      "known": false
+     },
+     {
+      "name": "Left knee strength and mobility routine",
+      "known": false
+     }
+    ],
+    "watch": [],
+    "limits": [
+     "Left knee aches after hills",
+     "4 hours per week split across 4 days",
+     "Avoid steep downhills and hill repeats to protect the joint"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 40062,
+   "usd": 0.045276,
+   "tokensIn": 1404,
+   "tokensOut": 5756,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can run 9 continuous flat kilometers without pain or stopping, keeping an easy pace that leaves your left knee quiet.",
+      "proof": "Run 9.0 km continuously on your measured flat outdoor loop in under 70 minutes without walking or knee pain.",
+      "figure": 9,
+      "because": "Without pacing down at 9 km, double-digit distances will overload your left knee and force you to walk.",
+      "title": "Run nine continuous flat kilometers"
+     },
+     {
+      "result": "You can run 13.5 continuous kilometers on flat ground at easy effort, maintaining steady cadence without knee irritation.",
+      "proof": "Run 13.5 km continuously on your measured flat outdoor loop in under 1 hour 45 minutes without stopping or walking.",
+      "figure": 13.5,
+      "because": "Without completing 13.5 km unbroken, your tendon tolerance will fail when long runs push past 90 minutes.",
+      "title": "Complete thirteen flat continuous kilometers"
+     },
+     {
+      "result": "You can run 18 kilometers uninterrupted on flat terrain, holding joint stability and cardiovascular reserve throughout the final miles.",
+      "proof": "Run 18.0 km continuously on your measured flat outdoor loop in under 2 hours 20 minutes without walking.",
+      "figure": 18,
+      "because": "Without an 18 km milestone, fatigue in the final three half-marathon kilometers will collapse running form into walking.",
+      "title": "Sustain eighteen continuous kilometers smoothly"
+     },
+     {
+      "result": "You can continuously run 21.1 kilometers on a flat course without walking or stopping.",
+      "proof": "Run 21.1 km outdoors on a measured, flat loop in under 2 hours 45 minutes without stopping to walk.",
+      "figure": 21.1,
+      "because": "Failing this proof means stopping to walk and losing the lifelong joint resilience you targeted at forty-five.",
+      "title": "Finish the full half marathon"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can complete a slow 6 km run on flat ground while executing your knee stability routine.",
+      "proof": "Run 6.0 km continuously on your measured flat loop in under 46 minutes without knee ache or walking.",
+      "figure": 6,
+      "because": "Running too fast on early miles inflames your patellar tendon before weekly volume can safely climb.",
+      "title": "Establish pain-free flat running habits"
+     },
+     {
+      "result": "You can run 7.5 kilometers without stopping, maintaining controlled cadence and knee alignment across all weekly sessions.",
+      "proof": "Run 7.5 km continuously on your measured flat loop in under 58 minutes without walking.",
+      "figure": 7.5,
+      "because": "Without 7.5 km stamina, stepping up to 9 km will strain your knee joint and interrupt training.",
+      "title": "Extend continuous distance past seven kilometers"
+     },
+     {
+      "result": "You can run 9 continuous flat kilometers without pain or stopping, keeping an easy pace that leaves your left knee quiet.",
+      "proof": "Run 9.0 km continuously on your measured flat outdoor loop in under 70 minutes without walking or knee pain.",
+      "figure": 9,
+      "because": "Without pacing down at 9 km, double-digit distances will overload your left knee and force you to walk.",
+      "title": "Run nine continuous flat kilometers"
+     },
+     {
+      "result": "You can run 10.5 continuous kilometers at a conversational pace while keeping your left knee completely calm.",
+      "proof": "Run 10.5 km continuously on your measured flat loop in under 1 hour 21 minutes without walking.",
+      "figure": 10.5,
+      "because": "Skipping this step overloads hip stabilizers, causing knee tracking collapse on subsequent twelve-kilometer runs.",
+      "title": "Cross the ten-kilometer threshold comfortably"
+     },
+     {
+      "result": "You can complete 12 continuous kilometers on flat terrain, holding an even rhythm without knee flare-ups.",
+      "proof": "Run 12.0 km continuously on your measured flat loop in under 1 hour 33 minutes without walking.",
+      "figure": 12,
+      "because": "Without managing 12 km unbroken, your joints will lack the endurance needed for quarter two's peak run.",
+      "title": "Maintain easy form through twelve kilometers"
+     },
+     {
+      "result": "You can run 13.5 continuous kilometers on flat ground at easy effort, maintaining steady cadence without knee irritation.",
+      "proof": "Run 13.5 km continuously on your measured flat outdoor loop in under 1 hour 45 minutes without stopping or walking.",
+      "figure": 13.5,
+      "because": "Without completing 13.5 km unbroken, your tendon tolerance will fail when long runs push past 90 minutes.",
+      "title": "Complete thirteen flat continuous kilometers"
+     },
+     {
+      "result": "You can run 15 continuous kilometers without walking, absorbing high weekly foot strikes without left knee inflammation.",
+      "proof": "Run 15.0 km continuously on your measured flat loop in under 1 hour 57 minutes without walking.",
+      "figure": 15,
+      "because": "Without 15 km continuous volume, muscular fatigue will degrade your stride and cause knee pain at 16.5 km.",
+      "title": "Reach fifteen continuous flat kilometers"
+     },
+     {
+      "result": "You can cover 16.5 kilometers without stopping, sustaining hydration and relaxed breathing across two hours of movement.",
+      "proof": "Run 16.5 km continuously on your measured flat loop in under 2 hours 8 minutes without walking.",
+      "figure": 16.5,
+      "because": "Without running 16.5 km continuously, you cannot sustain mechanical efficiency on the 18 km milestone.",
+      "title": "Clear sixteen and a half kilometers"
+     },
+     {
+      "result": "You can run 18 kilometers uninterrupted on flat terrain, holding joint stability and cardiovascular reserve throughout the final miles.",
+      "proof": "Run 18.0 km continuously on your measured flat outdoor loop in under 2 hours 20 minutes without walking.",
+      "figure": 18,
+      "because": "Without an 18 km milestone, fatigue in the final three half-marathon kilometers will collapse running form into walking.",
+      "title": "Sustain eighteen continuous kilometers smoothly"
+     },
+     {
+      "result": "You can complete 19 continuous kilometers on flat terrain, preserving form despite deep leg fatigue.",
+      "proof": "Run 19.0 km continuously on your measured flat loop in under 2 hours 28 minutes without walking.",
+      "figure": 19,
+      "because": "Without hitting 19 km, your knee stabilizing muscles will give out during the 20 km rehearsal run.",
+      "title": "Run nineteen unbroken kilometers steadily"
+     },
+     {
+      "result": "You can run 20 continuous kilometers on your flat route, finishing without walking and recovering within 48 hours.",
+      "proof": "Run 20.0 km continuously on your measured flat loop in under 2 hours 36 minutes without walking.",
+      "figure": 20,
+      "because": "Without testing 20 km under race-pace discipline, you will misjudge effort and walk during the goal half marathon.",
+      "title": "Complete twenty flat continuous kilometers"
+     },
+     {
+      "result": "You can continuously run 21.1 kilometers on a flat course without walking or stopping.",
+      "proof": "Run 21.1 km outdoors on a measured, flat loop in under 2 hours 45 minutes without stopping to walk.",
+      "figure": 21.1,
+      "because": "Failing this proof means stopping to walk and losing the lifelong joint resilience you targeted at forty-five.",
+      "title": "Finish the full half marathon"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 110000,
+   "usd": null,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "timed out after 110000 ms",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "hoursPerWeek": 4,
+  "daysPerWeek": 4,
+  "answers": [],
+  "words": "run a half marathon without walking",
+  "reason": "turned 45, want to still be strong at 60",
+  "level": "I can run 5 km in 34 minutes",
+  "limits": "left knee aches after hills"
+ },
+ "frame": {
+  "kind": "BODY",
+  "theme": "Sport and games",
+  "name": "Half marathon",
+  "activity": "Run",
+  "result": "You can continuously run 21.1 kilometers on a flat course without walking or stopping.",
+  "because": "You build durable leg strength and aerobic stamina that keep you active, healthy, and independent into your sixties.",
+  "proof": "Run 21.1 km outdoors on a measured, flat loop in under 2 hours 45 minutes without stopping to walk.",
+  "unit": "km",
+  "startFigure": 5,
+  "yearFigure": 21.1,
+  "hardPart": "Slowing down enough on easy miles to protect the knee while building weekly volume past 30 km.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Flat outdoor running route",
+    "known": false
+   },
+   {
+    "name": "Properly fitted running shoes",
+    "known": false
+   },
+   {
+    "name": "Left knee strength and mobility routine",
+    "known": false
+   }
+  ],
+  "watch": [],
+  "limits": [
+   "Left knee aches after hills",
+   "4 hours per week split across 4 days",
+   "Avoid steep downhills and hill repeats to protect the joint"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-31",
+   "no": 1,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-28",
+   "no": 2,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Run nine continuous flat kilometers",
+    "result": "You can run 9 continuous flat kilometers without pain or stopping, keeping an easy pace that leaves your left knee quiet.",
+    "proof": "Run 9.0 km continuously on your measured flat outdoor loop in under 70 minutes without walking or knee pain.",
+    "because": "Without pacing down at 9 km, double-digit distances will overload your left knee and force you to walk.",
+    "figure": 9
+   },
+   {
+    "quarter": 2,
+    "title": "Complete thirteen flat continuous kilometers",
+    "result": "You can run 13.5 continuous kilometers on flat ground at easy effort, maintaining steady cadence without knee irritation.",
+    "proof": "Run 13.5 km continuously on your measured flat outdoor loop in under 1 hour 45 minutes without stopping or walking.",
+    "because": "Without completing 13.5 km unbroken, your tendon tolerance will fail when long runs push past 90 minutes.",
+    "figure": 13.5
+   },
+   {
+    "quarter": 3,
+    "title": "Sustain eighteen continuous kilometers smoothly",
+    "result": "You can run 18 kilometers uninterrupted on flat terrain, holding joint stability and cardiovascular reserve throughout the final miles.",
+    "proof": "Run 18.0 km continuously on your measured flat outdoor loop in under 2 hours 20 minutes without walking.",
+    "because": "Without an 18 km milestone, fatigue in the final three half-marathon kilometers will collapse running form into walking.",
+    "figure": 18
+   },
+   {
+    "quarter": 4,
+    "title": "Finish the full half marathon",
+    "result": "You can continuously run 21.1 kilometers on a flat course without walking or stopping.",
+    "proof": "Run 21.1 km outdoors on a measured, flat loop in under 2 hours 45 minutes without stopping to walk.",
+    "because": "Failing this proof means stopping to walk and losing the lifelong joint resilience you targeted at forty-five.",
+    "figure": 21.1
+   }
+  ],
+  "months": [
+   {
+    "no": 1,
+    "title": "Establish pain-free flat running habits",
+    "result": "You can complete a slow 6 km run on flat ground while executing your knee stability routine.",
+    "proof": "Run 6.0 km continuously on your measured flat loop in under 46 minutes without knee ache or walking.",
+    "because": "Running too fast on early miles inflames your patellar tendon before weekly volume can safely climb.",
+    "figure": 6
+   },
+   {
+    "no": 2,
+    "title": "Extend continuous distance past seven kilometers",
+    "result": "You can run 7.5 kilometers without stopping, maintaining controlled cadence and knee alignment across all weekly sessions.",
+    "proof": "Run 7.5 km continuously on your measured flat loop in under 58 minutes without walking.",
+    "because": "Without 7.5 km stamina, stepping up to 9 km will strain your knee joint and interrupt training.",
+    "figure": 7.5
+   },
+   {
+    "no": 3,
+    "title": "Run nine continuous flat kilometers",
+    "result": "You can run 9 continuous flat kilometers without pain or stopping, keeping an easy pace that leaves your left knee quiet.",
+    "proof": "Run 9.0 km continuously on your measured flat outdoor loop in under 70 minutes without walking or knee pain.",
+    "because": "Without pacing down at 9 km, double-digit distances will overload your left knee and force you to walk.",
+    "figure": 9
+   },
+   {
+    "no": 4,
+    "title": "Cross the ten-kilometer threshold comfortably",
+    "result": "You can run 10.5 continuous kilometers at a conversational pace while keeping your left knee completely calm.",
+    "proof": "Run 10.5 km continuously on your measured flat loop in under 1 hour 21 minutes without walking.",
+    "because": "Skipping this step overloads hip stabilizers, causing knee tracking collapse on subsequent twelve-kilometer runs.",
+    "figure": 10.5
+   },
+   {
+    "no": 5,
+    "title": "Maintain easy form through twelve kilometers",
+    "result": "You can complete 12 continuous kilometers on flat terrain, holding an even rhythm without knee flare-ups.",
+    "proof": "Run 12.0 km continuously on your measured flat loop in under 1 hour 33 minutes without walking.",
+    "because": "Without managing 12 km unbroken, your joints will lack the endurance needed for quarter two's peak run.",
+    "figure": 12
+   },
+   {
+    "no": 6,
+    "title": "Complete thirteen flat continuous kilometers",
+    "result": "You can run 13.5 continuous kilometers on flat ground at easy effort, maintaining steady cadence without knee irritation.",
+    "proof": "Run 13.5 km continuously on your measured flat outdoor loop in under 1 hour 45 minutes without stopping or walking.",
+    "because": "Without completing 13.5 km unbroken, your tendon tolerance will fail when long runs push past 90 minutes.",
+    "figure": 13.5
+   },
+   {
+    "no": 7,
+    "title": "Reach fifteen continuous flat kilometers",
+    "result": "You can run 15 continuous kilometers without walking, absorbing high weekly foot strikes without left knee inflammation.",
+    "proof": "Run 15.0 km continuously on your measured flat loop in under 1 hour 57 minutes without walking.",
+    "because": "Without 15 km continuous volume, muscular fatigue will degrade your stride and cause knee pain at 16.5 km.",
+    "figure": 15
+   },
+   {
+    "no": 8,
+    "title": "Clear sixteen and a half kilometers",
+    "result": "You can cover 16.5 kilometers without stopping, sustaining hydration and relaxed breathing across two hours of movement.",
+    "proof": "Run 16.5 km continuously on your measured flat loop in under 2 hours 8 minutes without walking.",
+    "because": "Without running 16.5 km continuously, you cannot sustain mechanical efficiency on the 18 km milestone.",
+    "figure": 16.5
+   },
+   {
+    "no": 9,
+    "title": "Sustain eighteen continuous kilometers smoothly",
+    "result": "You can run 18 kilometers uninterrupted on flat terrain, holding joint stability and cardiovascular reserve throughout the final miles.",
+    "proof": "Run 18.0 km continuously on your measured flat outdoor loop in under 2 hours 20 minutes without walking.",
+    "because": "Without an 18 km milestone, fatigue in the final three half-marathon kilometers will collapse running form into walking.",
+    "figure": 18
+   },
+   {
+    "no": 10,
+    "title": "Run nineteen unbroken kilometers steadily",
+    "result": "You can complete 19 continuous kilometers on flat terrain, preserving form despite deep leg fatigue.",
+    "proof": "Run 19.0 km continuously on your measured flat loop in under 2 hours 28 minutes without walking.",
+    "because": "Without hitting 19 km, your knee stabilizing muscles will give out during the 20 km rehearsal run.",
+    "figure": 19
+   },
+   {
+    "no": 11,
+    "title": "Complete twenty flat continuous kilometers",
+    "result": "You can run 20 continuous kilometers on your flat route, finishing without walking and recovering within 48 hours.",
+    "proof": "Run 20.0 km continuously on your measured flat loop in under 2 hours 36 minutes without walking.",
+    "because": "Without testing 20 km under race-pace discipline, you will misjudge effort and walk during the goal half marathon.",
+    "figure": 20
+   },
+   {
+    "no": 12,
+    "title": "Finish the full half marathon",
+    "result": "You can continuously run 21.1 kilometers on a flat course without walking or stopping.",
+    "proof": "Run 21.1 km outdoors on a measured, flat loop in under 2 hours 45 minutes without stopping to walk.",
+    "because": "Failing this proof means stopping to walk and losing the lifelong joint resilience you targeted at forty-five.",
+    "figure": 21.1
+   }
+  ]
+ },
+ "stopped": "MONTH: timed out after 110000 ms"
+}

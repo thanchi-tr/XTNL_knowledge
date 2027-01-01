@@ -2,6 +2,7 @@
 
 import { Prisma, type Attribute } from "@prisma/client";
 import { isMissingGoalTable } from "@/lib/goal-plan-server";
+import { isMissingYearTable } from "@/lib/year-goal-day";
 import { prisma } from "@/lib/prisma";
 import { invalidate } from "@/lib/cache";
 import { ATTRIBUTES, normaliseComposition, emptyComposition } from "@/lib/attributes";
@@ -208,6 +209,9 @@ export async function renameField(fieldId: string, rawName: string): Promise<Tax
   // A goal keeps its Field's name beside the id. The rename stands without it (or before the goals' migration).
   await prisma.goalPlan.updateMany({ where: { fieldId }, data: { fieldName: name } }).catch((err: unknown) => {
     if (!isMissingGoalTable(err)) console.error("taxonomy: a goal kept its Field's old name:", err);
+  });
+  await prisma.yearGoal.updateMany({ where: { fieldId }, data: { fieldName: name } }).catch((err: unknown) => {
+    if (!isMissingYearTable(err)) console.error("taxonomy: a year's goal kept its Field's old name:", err);
   });
   invalidate("fields", "ideas", "roadmap");
   return { ok: true, value: { id: fieldId, name } };

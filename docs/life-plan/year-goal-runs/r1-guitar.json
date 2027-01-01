@@ -1,0 +1,989 @@
+{
+ "id": "guitar",
+ "tag": "r1",
+ "start": "2027-01-04",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 3949,
+   "usd": 0.00408,
+   "tokensIn": 900,
+   "tokensOut": 364,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Arts and music",
+    "name": "Play and sing",
+    "activity": "",
+    "hardPart": "singing while changing chords on beat without pausing your strumming hand",
+    "result": "You play and sing three complete songs smoothly from start to finish without pausing when people listen.",
+    "proof": "Perform three complete four-chord songs on acoustic guitar while singing live in front of at least two friends in your living room without stopping.",
+    "startFigure": 0,
+    "yearFigure": 3,
+    "unit": "songs",
+    "because": "You freeze and stop playing whenever someone walks into the room.",
+    "changed": "",
+    "material": [
+     {
+      "name": "G chord",
+      "known": true
+     },
+     {
+      "name": "C chord",
+      "known": true
+     },
+     {
+      "name": "D chord",
+      "known": true
+     },
+     {
+      "name": "Em chord",
+      "known": true
+     },
+     {
+      "name": "Three 4-chord acoustic songs",
+      "known": false
+     }
+    ],
+    "watch": [
+     "Friends enjoy the performance and ask you to keep playing"
+    ],
+    "limits": [
+     "No amp",
+     "Thin flat walls require quiet practice",
+     "Two hours a week across three days"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 12843,
+   "usd": 0.014679,
+   "tokensIn": 1356,
+   "tokensOut": 1686,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You play and sing one complete song continuously without hesitating on chord changes while playing alone on video.",
+      "proof": "Record one unedited video of yourself playing and singing song 1 entirely without stopping your right hand once.",
+      "figure": 1,
+      "because": "Without continuous right-hand strumming alone, adding a listener will instantly freeze your fingers on chord changes.",
+      "title": "Play and sing one full song"
+     },
+     {
+      "result": "You play and sing two complete songs back to back without stopping, with one person sitting quietly in the room.",
+      "proof": "Perform song 1 and song 2 consecutively in your living room with one friend watching, without stopping playback or strumming.",
+      "figure": 2,
+      "because": "Without tolerating one person's eyes across two songs, performing three songs before multiple friends will break your focus.",
+      "title": "Perform two songs with a listener"
+     },
+     {
+      "result": "You play and sing three complete songs in sequence alone without pauses, recovering instantly from small vocal or finger slips.",
+      "proof": "Record one single unedited video of yourself playing and singing all three songs in order without any mid-song stops.",
+      "figure": 3,
+      "because": "Without stamina across all three songs alone, you will stumble and stop when social pressure is added.",
+      "title": "Chain three songs smoothly alone"
+     },
+     {
+      "result": "You play and sing three complete songs smoothly from start to finish without pausing when people listen.",
+      "proof": "Perform three complete four-chord songs on acoustic guitar while singing live in front of at least two friends in your living room without stopping.",
+      "figure": 3,
+      "because": "This is the final year goal.",
+      "title": "Perform three songs before friends"
+     }
+    ],
+    "months": [
+     {
+      "result": "You switch cleanly between G, C, D, and Em on beat without your strumming hand pausing.",
+      "proof": "Switch between G, C, D, and Em at 60 beats per minute for three continuous minutes without missing a beat.",
+      "figure": null,
+      "because": "If your chord changes lag behind the beat, singing will derail your strumming timing completely.",
+      "title": "Switch four chords on beat"
+     },
+     {
+      "result": "You play the steady strumming pattern while speaking or humming lyrics to song 1 without stopping your hand.",
+      "proof": "Strum the full progression of song 1 while speaking the lyrics in time without pausing your right hand.",
+      "figure": null,
+      "because": "If your hand stops when words begin, singing full pitch will lock your wrist.",
+      "title": "Speak lyrics over steady strumming"
+     },
+     {
+      "result": "You play and sing one complete song continuously without hesitating on chord changes while playing alone on video.",
+      "proof": "Record one unedited video of yourself playing and singing song 1 entirely without stopping your right hand once.",
+      "figure": 1,
+      "because": "If song 1 cannot survive a continuous take alone, starting song 2 creates overload.",
+      "title": "Play and sing one full song"
+     },
+     {
+      "result": "You play the chord sequence of song 2 while speaking its lyrics steadily without dropping the strumming rhythm.",
+      "proof": "Strum song 2's progression for three minutes while speaking its lyrics aloud without pausing your right hand.",
+      "figure": null,
+      "because": "Without decoupled speech and rhythm on song 2, singing its melody will halt your strumming.",
+      "title": "Lock rhythm on song two"
+     },
+     {
+      "result": "You sing and play song 2 completely on video without stopping your strumming hand on changes.",
+      "proof": "Record one unedited video of yourself playing and singing song 2 entirely from start to finish without pausing.",
+      "figure": 2,
+      "because": "Without a solid song 2, you cannot perform two songs consecutively before an audience.",
+      "title": "Complete song two on video"
+     },
+     {
+      "result": "You play and sing two complete songs back to back without stopping, with one person sitting quietly in the room.",
+      "proof": "Perform song 1 and song 2 consecutively in your living room with one friend watching, without stopping playback or strumming.",
+      "figure": 2,
+      "because": "Without experience playing through someone watching, you will instinctively freeze when people enter the room.",
+      "title": "Perform two songs with a listener"
+     },
+     {
+      "result": "You play the chords of song 3 in time while speaking its lyrics without breaking rhythm.",
+      "proof": "Strum the progression of song 3 for three minutes while speaking its lyrics in rhythm without stopping your hand.",
+      "figure": null,
+      "because": "Without solid coordination on song 3's chord changes, singing will break its rhythm.",
+      "title": "Rhythm speak song three"
+     },
+     {
+      "result": "You play and sing song 3 cleanly from start to finish on a continuous video recording.",
+      "proof": "Record one unedited video of yourself playing and singing song 3 completely from start to finish without stopping.",
+      "figure": 3,
+      "because": "Without song 3 solid on its own, running the full three-song set will fail.",
+      "title": "Complete song three on video"
+     },
+     {
+      "result": "You play and sing three complete songs in sequence alone without pauses, recovering instantly from small vocal or finger slips.",
+      "proof": "Record one single unedited video of yourself playing and singing all three songs in order without any mid-song stops.",
+      "figure": 3,
+      "because": "Without stamina across three songs in one take, live performance will collapse from fatigue.",
+      "title": "Chain three songs smoothly alone"
+     },
+     {
+      "result": "You recover your rhythm within one bar whenever an intentional distraction or minor finger slip occurs.",
+      "proof": "Play and sing your full three-song set while an audio track plays in the background, without stopping your strumming.",
+      "figure": 3,
+      "because": "If a stray noise stops your hands, guests shifting or talking will stop your set.",
+      "title": "Play through unexpected distractions"
+     },
+     {
+      "result": "You play and sing all three songs in front of one friend without halting when they move or look at you.",
+      "proof": "Perform all three songs consecutively in your living room before one friend without stopping when mistakes happen.",
+      "figure": 3,
+      "because": "Without proving you can complete three songs before one person, two people will trigger your stopping habit.",
+      "title": "Perform full set for one person"
+     },
+     {
+      "result": "You play and sing three complete songs smoothly from start to finish without pausing when people listen.",
+      "proof": "Perform three complete four-chord songs on acoustic guitar while singing live in front of at least two friends in your living room without stopping.",
+      "figure": 3,
+      "because": "This is the final year goal.",
+      "title": "Perform three songs before friends"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 7513,
+   "usd": 0.005571,
+   "tokensIn": 1009,
+   "tokensOut": 541,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your strumming hand hesitates or stops completely while your fretting fingers search for the shape of the next chord, especially moving to and from C.",
+    "parts": [
+     "Switch between C and G without stopping strum",
+     "Switch between C, D, and Em smoothly",
+     "Hold steady down-strums at 60 bpm",
+     "Cycle all four chords continuously for three minutes"
+    ],
+    "result": "You switch cleanly between G, C, D, and Em on beat without your strumming hand pausing.",
+    "proof": "Switch between G, C, D, and Em at 60 beats per minute for three continuous minutes without missing a beat.",
+    "figure": null,
+    "because": "Hesitating on chord shapes will freeze your strumming hand the moment you try singing along.",
+    "title": "Master Four Basic Chord Changes on Beat",
+    "measure": "How many clean changes in a row at 60 bpm?",
+    "topics": [
+     {
+      "name": "Open Chord Transitions",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Anchor Finger",
+        "fact": "Keep shared or close fingers planted during transitions to guide the hand."
+       },
+       {
+        "name": "Fret Hand Air-Forming",
+        "fact": "Shape fingers into the next chord before they touch the fretboard."
+       },
+       {
+        "name": "Strum Priority",
+        "fact": "Right hand never stops; hit open strings if left hand is late."
+       },
+       {
+        "name": "Thumb Placement",
+        "fact": "Rest thumb behind the neck opposite your middle finger for leverage."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Stops hand freezing by teaching fingers to form shapes mid-air on the beat.",
+     "do": "Mute strings with your strumming palm. Set a metronome to 60 bpm. Switch back and forth between C and G every four clicks. Never let your right thumb pause its quarter-note tap.",
+     "rightWhen": "Your right hand keeps its tap without pause for two straight minutes.",
+     "tip": "Move fingers as a group, not one by one.",
+     "title": "Drill C to G Change Muted"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 1661,
+   "usd": 0.0005595,
+   "tokensIn": 328,
+   "tokensOut": 9,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 10799,
+   "usd": 0.0094395,
+   "tokensIn": 1163,
+   "tokensOut": 1026,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "because": "Moving to C from G, your ring finger lands late and your right hand stops strumming on beat one.",
+      "do": "Set a pulse at 40 bpm. Fret G. Strum down on beat 1, then leave beats 2, 3, 4 silent while your fingers move to C. Strum C on beat 1. If fingers aren't down by beat 1, drop to 35 bpm. Complete 20 clean, unhurried switches.",
+      "rightWhen": "You complete 20 consecutive switches on beat 1 without a pause in your arm movement.",
+      "tip": "Plant your index finger on the B string first; the other two fingers follow it naturally into place.",
+      "title": "Switch Between G and C on Beat One"
+     },
+     {
+      "because": "At 60 bpm, your fretting fingers hover above the strings instead of moving together, causing a late down-strum.",
+      "do": "At 50 bpm, strum G on beat 1 and beat 3, then C on beat 1 and beat 3. Keep the right wrist moving continuously even through the rests. If you miss a fret, stop and repeat that pair. Do 25 clean pairs.",
+      "rightWhen": "You play 25 pairs in a row with zero hesitations on the chord changes.",
+      "tip": "Keep your thumb behind the neck rather than wrapping it over, so your knuckles stay arched.",
+      "title": "Tighten the G and C Transition Window"
+     },
+     {
+      "because": "Under continuous strumming between G and C, your right hand freezes because your ring finger drags along the fretboard.",
+      "do": "At 60 bpm, strum continuous down-strums: four on G, four on C. Do not stop your right hand for any reason; if a chord buzzes, keep strumming. Run this loop until you complete 30 switches in a row without a hitch.",
+      "rightWhen": "Thirty continuous four-beat switches between G and C at 60 bpm without the strum pausing.",
+      "tip": "Lift all three fingers off G simultaneously as a single unit rather than peeling them off one by one.",
+      "title": "Loop G to C with Continuous Strumming"
+     },
+     {
+      "because": "Switching from C to D, your fingers search for the small D triangle and miss beat one completely.",
+      "do": "At 40 bpm, strum four down-strums on C, then four on D. Focus entirely on sliding your index finger down to fret two. Do 15 cycles. Then add Em for four beats: C to D to Em. Do 15 three-chord cycles.",
+      "rightWhen": "Fifteen straight cycles of C, D, and Em at 40 bpm with no strumming hesitations.",
+      "tip": "Leave your third finger lightly brushing the guitar top as an anchor while finding the D chord shape.",
+      "title": "Link C to D and Em Shapes"
+     },
+     {
+      "because": "Going from Em back to C, your middle and index fingers tangle, causing dead notes and broken timing.",
+      "do": "Set metronome to 50 bpm. Strum four down-strums per chord: Em to C, then D to Em. If any note mutes, restart that four-measure block. Practice continuously until you hit 20 complete, clean loops.",
+      "rightWhen": "Twenty full loops of Em-C-D-Em completed at 50 bpm without any paused beats.",
+      "tip": "Move your middle finger first from Em toward C; let the index finger drop into place right after.",
+      "title": "Resolve the Em to C Movement"
+     },
+     {
+      "because": "Without an anchor, playing all four chords continuously at target speed causes your strumming hand to drift off-tempo.",
+      "do": "Set metronome to 60 bpm. Play the full four-chord progression: four down-strums each on G, C, Em, and D. Play quietly with thumb or light pick. Run the entire progression continuously for three full, unbroken minutes.",
+      "rightWhen": "Three unbroken minutes of G-C-Em-D at 60 bpm without stopping your strumming arm once.",
+      "tip": "Mute lightly with the heel of your strumming hand if thin walls make you hold back your rhythm.",
+      "title": "Maintain Continuous Four Chord Progression at Tempo"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 3322,
+   "usd": 0.0045135,
+   "tokensIn": 1239,
+   "tokensOut": 354,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Switch between G, C",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "Planting your index finger first makes chord changes slower and teaches your fingers to move sequentially instead of landing together."
+     },
+     {
+      "proofWords": "Switch between G, C",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": ""
+     },
+     {
+      "proofWords": "Switch between G, C, D, and Em at 60 beats per minute",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": ""
+     },
+     {
+      "proofWords": "Switch between G, C, D, and Em",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "Planting your fretting ring finger on the guitar soundboard creates bad tension and blocks your hand from forming the D chord correctly."
+     },
+     {
+      "proofWords": "Switch between G, C, D, and Em",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": ""
+     },
+     {
+      "proofWords": "Switch between G, C, D, and Em at 60 beats per minute for three continuous minutes without missing a beat.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 11672,
+   "usd": 0.01014,
+   "tokensIn": 1245,
+   "tokensOut": 1103,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "because": "When jumping between G and C, your right hand freezes on beat one while your left fingers hunt for strings.",
+      "do": "Mute strings lightly with your palm to stay quiet. Set a pulse to 40 bpm. Strum four downbeats on G, then four on C. Never stop your strumming hand. If fingers miss the frets on beat one, keep strumming open or muted strings anyway while fingers land. Repeat for 20 minutes, rest 5, then 15 minutes.",
+      "rightWhen": "You hit 20 consecutive C to G switches at 40 bpm without the right hand pausing.",
+      "tip": "Move your ring and middle fingers as a single locked unit between the bottom strings and middle strings.",
+      "title": "Switch Between G and C at Low Tempo"
+     },
+     {
+      "because": "At 50 bpm, your strum hesitates during the transition because fingers lift too far away from the fretboard.",
+      "do": "Mute strings with your palm. Set tempo to 50 bpm. Strum G for four downbeats, then C for four downbeats. Keep your fretting fingertips hovering within one centimetre of the strings when changing shapes. If your strum hand hitches, drop back to 40 bpm for five rounds. Run for 35 minutes.",
+      "rightWhen": "You complete 25 clean, uninterrupted G to C transitions in a row at 50 bpm.",
+      "tip": "Keep your fretting thumb planted in the middle of the neck's back rather than hooking it over.",
+      "title": "Speed G to C Transitions to Fifty"
+     },
+     {
+      "because": "At 60 bpm, the strumming arm stalls on the fourth beat as your brain anticipates the coming C chord shape.",
+      "do": "Set metronome to 60 bpm. Strum G for four quiet down-strums, then switch to C for four down-strums. Focus entirely on the right wrist moving continuously like a pendulum. Never stop the swing for an unplaced finger. Run four-minute blocks with one-minute rests across your 40 minutes.",
+      "rightWhen": "You play 30 consecutive G to C chord changes at 60 bpm without a single pause.",
+      "tip": "Drop your strum on beat one even if your chord hand is only halfway into position.",
+      "title": "Lock G to C at Proof Tempo"
+     },
+     {
+      "because": "Moving from C to D, your third finger drags, missing beat one and stalling your strumming arm entirely.",
+      "do": "Set pulse to 50 bpm. Strum C for four downbeats, then D for four downbeats, then Em for four downbeats, then back to C. Use your thumb to strum softly. When a finger lands late, keep the right hand moving on time. Repeat cycles for 35 minutes in four-minute sets.",
+      "rightWhen": "You land 15 full C-D-Em cycles at 50 bpm with zero right-hand stops.",
+      "tip": "Lead the shape change with your fretting elbow, shifting it inward slightly to let fingers drop together.",
+      "title": "Chain C, D, and Em Smoothly"
+     },
+     {
+      "because": "At 60 bpm, transitioning from Em into C causes an abrupt stop because fingers must scatter across three frets.",
+      "do": "Set metronome to 60 bpm. Play two downbeats on C, two on D, two on Em, two on C. The shorter two-beat window forces quick left-hand snaps. If the strum stops, immediately play four beats per chord for two cycles, then return to two beats. Train for 35 minutes.",
+      "rightWhen": "You complete 20 consecutive two-beat C-D-Em cycles at 60 bpm without halting your strum.",
+      "tip": "Form the target chord shape entirely in the air before pressing all fingertips down together.",
+      "title": "Tighten C, D, and Em Changes"
+     },
+     {
+      "because": "During continuous three-minute play, your right wrist tires, tenses up, and loses the 60 bpm beat completely.",
+      "do": "Set metronome to 60 bpm. Play the full chain: G, C, Em, D, giving each chord four quiet down-strums. Play for three full continuous minutes without pausing. Rest two minutes. If you pause, reset the timer to zero and start again. Complete five full three-minute blocks within 40 minutes.",
+      "rightWhen": "You play for three uninterrupted minutes at 60 bpm across all four chords with zero pauses.",
+      "tip": "Strum exclusively from a loose wrist joint rather than moving your entire forearm or elbow.",
+      "title": "Hold Constant Down-Strums for Full Progression"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "hoursPerWeek": 2,
+  "daysPerWeek": 3,
+  "answers": [],
+  "words": "play guitar and sing in front of friends",
+  "reason": "I always stop when someone walks in",
+  "level": "I know G, C, D and Em, slow changes",
+  "limits": "no amp, flat with thin walls"
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "Play and sing",
+  "activity": "",
+  "result": "You play and sing three complete songs smoothly from start to finish without pausing when people listen.",
+  "because": "You freeze and stop playing whenever someone walks into the room.",
+  "proof": "Perform three complete four-chord songs on acoustic guitar while singing live in front of at least two friends in your living room without stopping.",
+  "unit": "songs",
+  "startFigure": 0,
+  "yearFigure": 3,
+  "hardPart": "singing while changing chords on beat without pausing your strumming hand",
+  "changed": "",
+  "material": [
+   {
+    "name": "G chord",
+    "known": true
+   },
+   {
+    "name": "C chord",
+    "known": true
+   },
+   {
+    "name": "D chord",
+    "known": true
+   },
+   {
+    "name": "Em chord",
+    "known": true
+   },
+   {
+    "name": "Three 4-chord acoustic songs",
+    "known": false
+   }
+  ],
+  "watch": [
+   "Friends enjoy the performance and ask you to keep playing"
+  ],
+  "limits": [
+   "No amp",
+   "Thin flat walls require quiet practice",
+   "Two hours a week across three days"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-31",
+   "no": 1,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-28",
+   "no": 2,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Play and sing one full song",
+    "result": "You play and sing one complete song continuously without hesitating on chord changes while playing alone on video.",
+    "proof": "Record one unedited video of yourself playing and singing song 1 entirely without stopping your right hand once.",
+    "because": "Without continuous right-hand strumming alone, adding a listener will instantly freeze your fingers on chord changes.",
+    "figure": 1
+   },
+   {
+    "quarter": 2,
+    "title": "Perform two songs with a listener",
+    "result": "You play and sing two complete songs back to back without stopping, with one person sitting quietly in the room.",
+    "proof": "Perform song 1 and song 2 consecutively in your living room with one friend watching, without stopping playback or strumming.",
+    "because": "Without tolerating one person's eyes across two songs, performing three songs before multiple friends will break your focus.",
+    "figure": 2
+   },
+   {
+    "quarter": 3,
+    "title": "Chain three songs smoothly alone",
+    "result": "You play and sing three complete songs in sequence alone without pauses, recovering instantly from small vocal or finger slips.",
+    "proof": "Record one single unedited video of yourself playing and singing all three songs in order without any mid-song stops.",
+    "because": "Without stamina across all three songs alone, you will stumble and stop when social pressure is added.",
+    "figure": 3
+   },
+   {
+    "quarter": 4,
+    "title": "Perform three songs before friends",
+    "result": "You play and sing three complete songs smoothly from start to finish without pausing when people listen.",
+    "proof": "Perform three complete four-chord songs on acoustic guitar while singing live in front of at least two friends in your living room without stopping.",
+    "because": "This is the final year goal.",
+    "figure": 3
+   }
+  ],
+  "months": [
+   {
+    "no": 1,
+    "title": "Switch four chords on beat",
+    "result": "You switch cleanly between G, C, D, and Em on beat without your strumming hand pausing.",
+    "proof": "Switch between G, C, D, and Em at 60 beats per minute for three continuous minutes without missing a beat.",
+    "because": "If your chord changes lag behind the beat, singing will derail your strumming timing completely.",
+    "figure": null
+   },
+   {
+    "no": 2,
+    "title": "Speak lyrics over steady strumming",
+    "result": "You play the steady strumming pattern while speaking or humming lyrics to song 1 without stopping your hand.",
+    "proof": "Strum the full progression of song 1 while speaking the lyrics in time without pausing your right hand.",
+    "because": "If your hand stops when words begin, singing full pitch will lock your wrist.",
+    "figure": null
+   },
+   {
+    "no": 3,
+    "title": "Play and sing one full song",
+    "result": "You play and sing one complete song continuously without hesitating on chord changes while playing alone on video.",
+    "proof": "Record one unedited video of yourself playing and singing song 1 entirely without stopping your right hand once.",
+    "because": "If song 1 cannot survive a continuous take alone, starting song 2 creates overload.",
+    "figure": 1
+   },
+   {
+    "no": 4,
+    "title": "Lock rhythm on song two",
+    "result": "You play the chord sequence of song 2 while speaking its lyrics steadily without dropping the strumming rhythm.",
+    "proof": "Strum song 2's progression for three minutes while speaking its lyrics aloud without pausing your right hand.",
+    "because": "Without decoupled speech and rhythm on song 2, singing its melody will halt your strumming.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Complete song two on video",
+    "result": "You sing and play song 2 completely on video without stopping your strumming hand on changes.",
+    "proof": "Record one unedited video of yourself playing and singing song 2 entirely from start to finish without pausing.",
+    "because": "Without a solid song 2, you cannot perform two songs consecutively before an audience.",
+    "figure": 2
+   },
+   {
+    "no": 6,
+    "title": "Perform two songs with a listener",
+    "result": "You play and sing two complete songs back to back without stopping, with one person sitting quietly in the room.",
+    "proof": "Perform song 1 and song 2 consecutively in your living room with one friend watching, without stopping playback or strumming.",
+    "because": "Without experience playing through someone watching, you will instinctively freeze when people enter the room.",
+    "figure": 2
+   },
+   {
+    "no": 7,
+    "title": "Rhythm speak song three",
+    "result": "You play the chords of song 3 in time while speaking its lyrics without breaking rhythm.",
+    "proof": "Strum the progression of song 3 for three minutes while speaking its lyrics in rhythm without stopping your hand.",
+    "because": "Without solid coordination on song 3's chord changes, singing will break its rhythm.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Complete song three on video",
+    "result": "You play and sing song 3 cleanly from start to finish on a continuous video recording.",
+    "proof": "Record one unedited video of yourself playing and singing song 3 completely from start to finish without stopping.",
+    "because": "Without song 3 solid on its own, running the full three-song set will fail.",
+    "figure": 3
+   },
+   {
+    "no": 9,
+    "title": "Chain three songs smoothly alone",
+    "result": "You play and sing three complete songs in sequence alone without pauses, recovering instantly from small vocal or finger slips.",
+    "proof": "Record one single unedited video of yourself playing and singing all three songs in order without any mid-song stops.",
+    "because": "Without stamina across three songs in one take, live performance will collapse from fatigue.",
+    "figure": 3
+   },
+   {
+    "no": 10,
+    "title": "Play through unexpected distractions",
+    "result": "You recover your rhythm within one bar whenever an intentional distraction or minor finger slip occurs.",
+    "proof": "Play and sing your full three-song set while an audio track plays in the background, without stopping your strumming.",
+    "because": "If a stray noise stops your hands, guests shifting or talking will stop your set.",
+    "figure": 3
+   },
+   {
+    "no": 11,
+    "title": "Perform full set for one person",
+    "result": "You play and sing all three songs in front of one friend without halting when they move or look at you.",
+    "proof": "Perform all three songs consecutively in your living room before one friend without stopping when mistakes happen.",
+    "because": "Without proving you can complete three songs before one person, two people will trigger your stopping habit.",
+    "figure": 3
+   },
+   {
+    "no": 12,
+    "title": "Perform three songs before friends",
+    "result": "You play and sing three complete songs smoothly from start to finish without pausing when people listen.",
+    "proof": "Perform three complete four-chord songs on acoustic guitar while singing live in front of at least two friends in your living room without stopping.",
+    "because": "This is the final year goal.",
+    "figure": 3
+   }
+  ]
+ },
+ "month": {
+  "title": "Master Four Basic Chord Changes on Beat",
+  "result": "You switch cleanly between G, C, D, and Em on beat without your strumming hand pausing.",
+  "proof": "Switch between G, C, D, and Em at 60 beats per minute for three continuous minutes without missing a beat.",
+  "because": "Hesitating on chord shapes will freeze your strumming hand the moment you try singing along.",
+  "figure": null,
+  "bottleneck": "Your strumming hand hesitates or stops completely while your fretting fingers search for the shape of the next chord, especially moving to and from C.",
+  "parts": [
+   "Switch between C and G without stopping strum",
+   "Switch between C, D, and Em smoothly",
+   "Hold steady down-strums at 60 bpm",
+   "Cycle all four chords continuously for three minutes"
+  ],
+  "measure": "How many clean changes in a row at 60 bpm?",
+  "topics": [
+   {
+    "name": "Open Chord Transitions",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Anchor Finger",
+      "fact": "Keep shared or close fingers planted during transitions to guide the hand."
+     },
+     {
+      "name": "Fret Hand Air-Forming",
+      "fact": "Shape fingers into the next chord before they touch the fretboard."
+     },
+     {
+      "name": "Strum Priority",
+      "fact": "Right hand never stops; hit open strings if left hand is late."
+     },
+     {
+      "name": "Thumb Placement",
+      "fact": "Rest thumb behind the neck opposite your middle finger for leverage."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Drill C to G Change Muted",
+   "do": "Mute strings with your strumming palm. Set a metronome to 60 bpm. Switch back and forth between C and G every four clicks. Never let your right thumb pause its quarter-note tap.",
+   "rightWhen": "Your right hand keeps its tap without pause for two straight minutes.",
+   "because": "Stops hand freezing by teaching fingers to form shapes mid-air on the beat.",
+   "tip": "Move fingers as a group, not one by one."
+  }
+ },
+ "slots": [
+  {
+   "day": "Wed 6 Jan",
+   "minutes": 40,
+   "part": "Switch between C and G without stopping strum"
+  },
+  {
+   "day": "Sat 9 Jan",
+   "minutes": 40,
+   "part": "Switch between C and G without stopping strum"
+  },
+  {
+   "day": "Sun 10 Jan",
+   "minutes": 40,
+   "part": "Switch between C and G without stopping strum"
+  },
+  {
+   "day": "Wed 13 Jan",
+   "minutes": 40,
+   "part": "Switch between C, D, and Em smoothly"
+  },
+  {
+   "day": "Sat 16 Jan",
+   "minutes": 40,
+   "part": "Switch between C, D, and Em smoothly"
+  },
+  {
+   "day": "Sun 17 Jan",
+   "minutes": 40,
+   "part": "Hold steady down-strums at 60 bpm"
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Master Four Basic Chord Changes on Beat",
+   "result": "You switch cleanly between G, C, D, and Em on beat without your strumming hand pausing.",
+   "proof": "Switch between G, C, D, and Em at 60 beats per minute for three continuous minutes without missing a beat.",
+   "because": "Hesitating on chord shapes will freeze your strumming hand the moment you try singing along.",
+   "figure": null,
+   "bottleneck": "Your strumming hand hesitates or stops completely while your fretting fingers search for the shape of the next chord, especially moving to and from C.",
+   "parts": [
+    "Switch between C and G without stopping strum",
+    "Switch between C, D, and Em smoothly",
+    "Hold steady down-strums at 60 bpm",
+    "Cycle all four chords continuously for three minutes"
+   ],
+   "measure": "How many clean changes in a row at 60 bpm?",
+   "topics": [
+    {
+     "name": "Open Chord Transitions",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Anchor Finger",
+       "fact": "Keep shared or close fingers planted during transitions to guide the hand."
+      },
+      {
+       "name": "Fret Hand Air-Forming",
+       "fact": "Shape fingers into the next chord before they touch the fretboard."
+      },
+      {
+       "name": "Strum Priority",
+       "fact": "Right hand never stops; hit open strings if left hand is late."
+      },
+      {
+       "name": "Thumb Placement",
+       "fact": "Rest thumb behind the neck opposite your middle finger for leverage."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Drill C to G Change Muted",
+    "do": "Mute strings with your strumming palm. Set a metronome to 60 bpm. Switch back and forth between C and G every four clicks. Never let your right thumb pause its quarter-note tap.",
+    "rightWhen": "Your right hand keeps its tap without pause for two straight minutes.",
+    "because": "Stops hand freezing by teaching fingers to form shapes mid-air on the beat.",
+    "tip": "Move fingers as a group, not one by one."
+   }
+  },
+  "aim": "Switch between G, C, D, and Em at 60 beats per minute for three continuous minutes without missing a beat.",
+  "daysToProof": 11,
+  "slots": [
+   {
+    "day": "Wed 6 Jan",
+    "minutes": 40,
+    "part": "Switch between C and G without stopping strum"
+   },
+   {
+    "day": "Sat 9 Jan",
+    "minutes": 40,
+    "part": "Switch between C and G without stopping strum"
+   },
+   {
+    "day": "Sun 10 Jan",
+    "minutes": 40,
+    "part": "Switch between C and G without stopping strum"
+   },
+   {
+    "day": "Wed 13 Jan",
+    "minutes": 40,
+    "part": "Switch between C, D, and Em smoothly"
+   },
+   {
+    "day": "Sat 16 Jan",
+    "minutes": 40,
+    "part": "Switch between C, D, and Em smoothly"
+   },
+   {
+    "day": "Sun 17 Jan",
+    "minutes": 40,
+    "part": "Hold steady down-strums at 60 bpm"
+   }
+  ],
+  "rehearse": false
+ },
+ "steps": [
+  {
+   "title": "Switch Between G and C at Low Tempo",
+   "do": "Mute strings lightly with your palm to stay quiet. Set a pulse to 40 bpm. Strum four downbeats on G, then four on C. Never stop your strumming hand. If fingers miss the frets on beat one, keep strumming open or muted strings anyway while fingers land. Repeat for 20 minutes, rest 5, then 15 minutes.",
+   "rightWhen": "You hit 20 consecutive C to G switches at 40 bpm without the right hand pausing.",
+   "because": "When jumping between G and C, your right hand freezes on beat one while your left fingers hunt for strings.",
+   "tip": "Move your ring and middle fingers as a single locked unit between the bottom strings and middle strings.",
+   "part": "Switch between C and G without stopping strum",
+   "load": null
+  },
+  {
+   "title": "Speed G to C Transitions to Fifty",
+   "do": "Mute strings with your palm. Set tempo to 50 bpm. Strum G for four downbeats, then C for four downbeats. Keep your fretting fingertips hovering within one centimetre of the strings when changing shapes. If your strum hand hitches, drop back to 40 bpm for five rounds. Run for 35 minutes.",
+   "rightWhen": "You complete 25 clean, uninterrupted G to C transitions in a row at 50 bpm.",
+   "because": "At 50 bpm, your strum hesitates during the transition because fingers lift too far away from the fretboard.",
+   "tip": "Keep your fretting thumb planted in the middle of the neck's back rather than hooking it over.",
+   "part": "Switch between C and G without stopping strum",
+   "load": null
+  },
+  {
+   "title": "Lock G to C at Proof Tempo",
+   "do": "Set metronome to 60 bpm. Strum G for four quiet down-strums, then switch to C for four down-strums. Focus entirely on the right wrist moving continuously like a pendulum. Never stop the swing for an unplaced finger. Run four-minute blocks with one-minute rests across your 40 minutes.",
+   "rightWhen": "You play 30 consecutive G to C chord changes at 60 bpm without a single pause.",
+   "because": "At 60 bpm, the strumming arm stalls on the fourth beat as your brain anticipates the coming C chord shape.",
+   "tip": "Drop your strum on beat one even if your chord hand is only halfway into position.",
+   "part": "Switch between C and G without stopping strum",
+   "load": null
+  },
+  {
+   "title": "Chain C, D, and Em Smoothly",
+   "do": "Set pulse to 50 bpm. Strum C for four downbeats, then D for four downbeats, then Em for four downbeats, then back to C. Use your thumb to strum softly. When a finger lands late, keep the right hand moving on time. Repeat cycles for 35 minutes in four-minute sets.",
+   "rightWhen": "You land 15 full C-D-Em cycles at 50 bpm with zero right-hand stops.",
+   "because": "Moving from C to D, your third finger drags, missing beat one and stalling your strumming arm entirely.",
+   "tip": "Lead the shape change with your fretting elbow, shifting it inward slightly to let fingers drop together.",
+   "part": "Switch between C, D, and Em smoothly",
+   "load": null
+  },
+  {
+   "title": "Tighten C, D, and Em Changes",
+   "do": "Set metronome to 60 bpm. Play two downbeats on C, two on D, two on Em, two on C. The shorter two-beat window forces quick left-hand snaps. If the strum stops, immediately play four beats per chord for two cycles, then return to two beats. Train for 35 minutes.",
+   "rightWhen": "You complete 20 consecutive two-beat C-D-Em cycles at 60 bpm without halting your strum.",
+   "because": "At 60 bpm, transitioning from Em into C causes an abrupt stop because fingers must scatter across three frets.",
+   "tip": "Form the target chord shape entirely in the air before pressing all fingertips down together.",
+   "part": "Switch between C, D, and Em smoothly",
+   "load": null
+  },
+  {
+   "title": "Hold Constant Down-Strums for Full Progression",
+   "do": "Set metronome to 60 bpm. Play the full chain: G, C, Em, D, giving each chord four quiet down-strums. Play for three full continuous minutes without pausing. Rest two minutes. If you pause, reset the timer to zero and start again. Complete five full three-minute blocks within 40 minutes.",
+   "rightWhen": "You play for three uninterrupted minutes at 60 bpm across all four chords with zero pauses.",
+   "because": "During continuous three-minute play, your right wrist tires, tenses up, and loses the 60 bpm beat completely.",
+   "tip": "Strum exclusively from a loose wrist joint rather than moving your entire forearm or elbow.",
+   "part": "Hold steady down-strums at 60 bpm",
+   "load": null
+  }
+ ],
+ "verdicts": [
+  {
+   "redo": "not true or not safe: Planting your index finger first makes chord changes slower and teaches your fingers to move sequentially instead of landing together.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Planting your fretting ring finger on the guitar soundboard creates bad tension and blocks your hand from forming the D chord correctly.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Switch Between G and C on Beat One",
+   "do": "Set a pulse at 40 bpm. Fret G. Strum down on beat 1, then leave beats 2, 3, 4 silent while your fingers move to C. Strum C on beat 1. If fingers aren't down by beat 1, drop to 35 bpm. Complete 20 clean, unhurried switches.",
+   "rightWhen": "You complete 20 consecutive switches on beat 1 without a pause in your arm movement.",
+   "because": "Moving to C from G, your ring finger lands late and your right hand stops strumming on beat one.",
+   "tip": "Plant your index finger on the B string first; the other two fingers follow it naturally into place.",
+   "part": "Switch between C and G without stopping strum",
+   "load": null
+  },
+  {
+   "title": "Tighten the G and C Transition Window",
+   "do": "At 50 bpm, strum G on beat 1 and beat 3, then C on beat 1 and beat 3. Keep the right wrist moving continuously even through the rests. If you miss a fret, stop and repeat that pair. Do 25 clean pairs.",
+   "rightWhen": "You play 25 pairs in a row with zero hesitations on the chord changes.",
+   "because": "At 60 bpm, your fretting fingers hover above the strings instead of moving together, causing a late down-strum.",
+   "tip": "Keep your thumb behind the neck rather than wrapping it over, so your knuckles stay arched.",
+   "part": "Switch between C and G without stopping strum",
+   "load": null
+  },
+  {
+   "title": "Loop G to C with Continuous Strumming",
+   "do": "At 60 bpm, strum continuous down-strums: four on G, four on C. Do not stop your right hand for any reason; if a chord buzzes, keep strumming. Run this loop until you complete 30 switches in a row without a hitch.",
+   "rightWhen": "Thirty continuous four-beat switches between G and C at 60 bpm without the strum pausing.",
+   "because": "Under continuous strumming between G and C, your right hand freezes because your ring finger drags along the fretboard.",
+   "tip": "Lift all three fingers off G simultaneously as a single unit rather than peeling them off one by one.",
+   "part": "Switch between C and G without stopping strum",
+   "load": null
+  },
+  {
+   "title": "Link C to D and Em Shapes",
+   "do": "At 40 bpm, strum four down-strums on C, then four on D. Focus entirely on sliding your index finger down to fret two. Do 15 cycles. Then add Em for four beats: C to D to Em. Do 15 three-chord cycles.",
+   "rightWhen": "Fifteen straight cycles of C, D, and Em at 40 bpm with no strumming hesitations.",
+   "because": "Switching from C to D, your fingers search for the small D triangle and miss beat one completely.",
+   "tip": "Leave your third finger lightly brushing the guitar top as an anchor while finding the D chord shape.",
+   "part": "Switch between C, D, and Em smoothly",
+   "load": null
+  },
+  {
+   "title": "Resolve the Em to C Movement",
+   "do": "Set metronome to 50 bpm. Strum four down-strums per chord: Em to C, then D to Em. If any note mutes, restart that four-measure block. Practice continuously until you hit 20 complete, clean loops.",
+   "rightWhen": "Twenty full loops of Em-C-D-Em completed at 50 bpm without any paused beats.",
+   "because": "Going from Em back to C, your middle and index fingers tangle, causing dead notes and broken timing.",
+   "tip": "Move your middle finger first from Em toward C; let the index finger drop into place right after.",
+   "part": "Switch between C, D, and Em smoothly",
+   "load": null
+  },
+  {
+   "title": "Maintain Continuous Four Chord Progression at Tempo",
+   "do": "Set metronome to 60 bpm. Play the full four-chord progression: four down-strums each on G, C, Em, and D. Play quietly with thumb or light pick. Run the entire progression continuously for three full, unbroken minutes.",
+   "rightWhen": "Three unbroken minutes of G-C-Em-D at 60 bpm without stopping your strumming arm once.",
+   "because": "Without an anchor, playing all four chords continuously at target speed causes your strumming hand to drift off-tempo.",
+   "tip": "Mute lightly with the heel of your strumming hand if thin walls make you hold back your rhythm.",
+   "part": "Hold steady down-strums at 60 bpm",
+   "load": null
+  }
+ ]
+}

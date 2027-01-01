@@ -49,8 +49,13 @@ const UNSAVED_LINE = "This device subscribed, but the server didn't save it. Try
 
 const result = (state: PushState, line: string = PUSH_LINES[state]): PushResult => ({ ok: state === "on" || state === "off", state, line });
 
+let serverKey = "";
+/** The key the server signs with (push-server.ts vapidFor), handed over by the page before anything is turned on: it may be the site's own, which no build knows. */
+export function setPushKey(key: string | null): void {
+  serverKey = key ?? "";
+}
 function vapidPublicKey(): string {
-  return (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "").trim();
+  return (serverKey || (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "")).trim();
 }
 
 function inBrowser(): boolean {

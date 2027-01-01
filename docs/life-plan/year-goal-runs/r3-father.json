@@ -1,0 +1,1490 @@
+{
+ "id": "father",
+ "tag": "r3",
+ "start": "2027-01-04",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 5449,
+   "usd": 0.0051945,
+   "tokensIn": 1108,
+   "tokensOut": 471,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "How old is your son?",
+      "options": [
+       "Toddler (1 to 4)",
+       "School age (5 to 11)",
+       "Teenager (12+)"
+      ]
+     },
+     {
+      "text": "What sparks the shouting on most evenings?",
+      "options": [
+       "Bedtime or getting ready",
+       "Screens, chores, or homework",
+       "Not listening or talking back"
+      ]
+     },
+     {
+      "text": "Out of the last 7 evenings, on roughly how many did you shout at him?",
+      "options": [
+       "3 or 4 evenings",
+       "5 or 6 evenings",
+       "Every evening"
+      ]
+     }
+    ],
+    "why": "I need to know his age, the exact moment things go wrong, and your current count before we set a real daily target.",
+    "kind": "LIFE",
+    "theme": "Mind and habits",
+    "name": "Calm father",
+    "activity": "",
+    "hardPart": "Catching the physical surge of anger in your chest and throat before words come out of your mouth.",
+    "result": "You handle every evening routine with your son without raising your voice, staying calm even when he pushes back.",
+    "proof": "On at least 12 of the last 14 evenings of December, you speak without shouting or raising your voice once, recorded in your nightly log.",
+    "startFigure": null,
+    "yearFigure": 12,
+    "unit": "evenings without shouting",
+    "because": "Your son feels completely safe around you at home and never has to fear your reaction.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Your son",
+      "toChoose": false
+     },
+     {
+      "name": "Evening routine",
+      "toChoose": false
+     },
+     {
+      "name": "Daily tally notebook",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Your son stops being scared of you and opens up more."
+    ],
+    "limits": []
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 26565,
+   "usd": 0.0044715,
+   "tokensIn": 1191,
+   "tokensOut": 358,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LIFE",
+    "theme": "Mind and habits",
+    "name": "Calm father",
+    "activity": "",
+    "hardPart": "stopping your own mouth the moment your chest tightens, before the first loud word leaves it",
+    "result": "You handle mornings and bedtimes with your son calmly, without raising your voice in anger.",
+    "proof": "On at least 13 of the last 14 evenings, you put your son to bed without shouting once.",
+    "startFigure": 5,
+    "yearFigure": 0,
+    "unit": "evenings shouted on out of 7",
+    "because": "Your son feels safe around you and comes to you without fear.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Bedtime routine with your six-year-old son",
+      "toChoose": false
+     },
+     {
+      "name": "Morning departure routine for school",
+      "toChoose": false
+     },
+     {
+      "name": "Daily tally of voice level on paper",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Your son stops resisting bedtime and morning routines",
+     "Your son feels completely secure and shows no fear"
+    ],
+    "limits": [
+     "Partner works evenings, so bedtime is handled solo",
+     "3.5 hours weekly available (30 minutes daily)"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 85240,
+   "usd": 0.0597165,
+   "tokensIn": 1686,
+   "tokensOut": 7625,
+   "error": "month 6 has the proof of the month before; month 7 has the proof of the month before; month 9 has the proof of the month before; month 10 has the proof of the month before",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You spot chest tightness before shouting and replace the yell with a quiet, scripted instruction during solo bedtime.",
+      "proof": "On your paper tally, on at least 9 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 9,
+      "because": "If you cannot catch physical tension before speaking, you will snap the moment morning rush is added to bedtime pressure.",
+      "title": "Catch your breath before speaking"
+     },
+     {
+      "result": "You get out the front door and through bedtime without shouting, even when you feel tired after work.",
+      "proof": "On your paper tally, on at least 11 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 11,
+      "because": "If tiredness still breaks your calm, active resistance from your son will pull shouting straight back into your routine.",
+      "title": "Keep mornings and evenings quiet"
+     },
+     {
+      "result": "You hold bedtime boundaries quietly when your son refuses to cooperate, repairing any slip within ten minutes.",
+      "proof": "On your paper tally, on at least 12 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 12,
+      "because": "If defiance provokes a raised voice, you will slip backward during stressful end-of-year routines and long winter evenings.",
+      "title": "Hold ground through active pushback"
+     },
+     {
+      "result": "You guide your son through evening routines reliably in a calm voice, without making him fear your presence.",
+      "proof": "On at least 13 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 13,
+      "because": "Your son will carry fear of your temper into another year if solo bedtimes still end in shouting.",
+      "title": "Bed your son down peacefully"
+     }
+    ],
+    "months": [
+     {
+      "result": "You mark a paper tally each night and close your mouth the instant your chest tightens.",
+      "proof": "On your paper tally, on at least 7 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 7,
+      "because": "If you do not track slips honestly every night, you will keep shouting without even noticing it happening.",
+      "title": "Tally your voice every night"
+     },
+     {
+      "result": "You drop your voice to a whisper whenever you feel the urge to raise it at bedtime.",
+      "proof": "On your paper tally, on at least 8 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 8,
+      "because": "If you cannot substitute a whisper for a shout, you will shout whenever bedtime runs past schedule.",
+      "title": "Whisper when feeling the urge"
+     },
+     {
+      "result": "You spot chest tightness before shouting and replace the yell with a quiet, scripted instruction during solo bedtime.",
+      "proof": "On your paper tally, on at least 9 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 9,
+      "because": "If bedtime shouting stays above five nights a fortnight, adding the morning rush will overwhelm your control.",
+      "title": "Catch your breath before speaking"
+     },
+     {
+      "result": "You leave the house for school on time without raising your voice, logging morning temper alongside evening tallies.",
+      "proof": "On your paper tally, on at least 10 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 10,
+      "because": "If morning delays spark shouting, you arrive home depleted and lose your temper during evening routines.",
+      "title": "Walk out the morning quietly"
+     },
+     {
+      "result": "You wait out stalling tactics without snapping, repeating your instruction in a low tone until shoes or pajamas are on.",
+      "proof": "On your paper tally, on at least 11 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 11,
+      "because": "If stalling triggers your anger, you cannot sustain calm across both morning rushes and tired evenings.",
+      "title": "Stand steady through bedtime stalls"
+     },
+     {
+      "result": "You get out the front door and through bedtime without shouting, even when you feel tired after work.",
+      "proof": "On your paper tally, on at least 11 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 11,
+      "because": "If fatigue breaks your patience, your son's deliberate refusals will send you back to shouting every night.",
+      "title": "Keep mornings and evenings quiet"
+     },
+     {
+      "result": "You catch harsh words instantly, apologizing to your son within ten minutes and lowering your tone for the rest of bedtime.",
+      "proof": "On your paper tally, on at least 11 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 11,
+      "because": "If you do not repair slips immediately, anger builds into prolonged bedtime arguments and repeated shouting.",
+      "title": "Mend slips on the spot"
+     },
+     {
+      "result": "You enforce bedtime rules during overt tantrums or arguments without matching his volume or shouting him down.",
+      "proof": "On your paper tally, on at least 12 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 12,
+      "because": "If his tantrums draw out your anger, you will never achieve two full weeks of peaceful bedtimes.",
+      "title": "Hold boundaries without harsh words"
+     },
+     {
+      "result": "You hold bedtime boundaries quietly when your son refuses to cooperate, repairing any slip within ten minutes.",
+      "proof": "On your paper tally, on at least 12 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 12,
+      "because": "If pushback still breaks your composure, you cannot hold steady during tired winter evenings alone.",
+      "title": "Hold ground through active pushback"
+     },
+     {
+      "result": "You finish solo bedtimes calmly on evenings when work was hard and you have little patience left.",
+      "proof": "On your paper tally, on at least 12 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 12,
+      "because": "If physical fatigue still triggers shouting, you cannot lock in a nearly spotless fortnightly record.",
+      "title": "Steady your tone through exhaustion"
+     },
+     {
+      "result": "You keep the bedroom calm and quiet right up to lights out, even when he gets out of bed repeatedly.",
+      "proof": "On your paper tally, on at least 13 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 13,
+      "because": "If late-night wandering snaps your patience, you will miss the year's proof on the final hurdle.",
+      "title": "Protect the final quiet hour"
+     },
+     {
+      "result": "You guide your son through evening routines reliably in a calm voice, without making him fear your presence.",
+      "proof": "On at least 13 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 13,
+      "because": "Your son will carry fear of your temper into another year if solo bedtimes still end in shouting.",
+      "title": "Bed your son down peacefully"
+     }
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 117421,
+   "usd": 0.088383,
+   "tokensIn": 1747,
+   "tokensOut": 11435,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You notice your chest tighten during bedtime stalls and shut your mouth before any loud words come out.",
+      "proof": "On at least 7 of the last 14 evenings, you clamp your mouth when your chest tightens and finish bedtime without shouting once.",
+      "figure": 7,
+      "because": "If you cannot clamp your mouth the second your chest tightens, you will shout before any calm words can work.",
+      "title": "Stop your voice when chest tightens"
+     },
+     {
+      "result": "You sit at your son's eye level and offer two quiet choices instead of shouting when he resists sleep.",
+      "proof": "On at least 10 of the last 14 evenings, you sit down when bedtime stalls and finish bedtime without shouting once.",
+      "figure": 10,
+      "because": "If you stand over him and bark orders, bedtime drags on until you blow up from pure frustration.",
+      "title": "Give quiet choices during bedtime delays"
+     },
+     {
+      "result": "You keep your voice steady at bedtime even when exhausted from work, and mend slips within five minutes.",
+      "proof": "On at least 12 of the last 14 evenings, you handle bedtime solo when tired and finish bedtime without shouting once.",
+      "figure": 12,
+      "because": "If you cannot keep steady while drained, evening exhaustion will shatter every gain you made on good days.",
+      "title": "Stay calm through fatigue and setbacks"
+     },
+     {
+      "result": "You guide your son through bedtime and mornings smoothly on your own, keeping your voice calm every night.",
+      "proof": "On at least 13 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 13,
+      "because": "Your son will keep fearing you in his own home if bedtime stays an angry battleground.",
+      "title": "Put your son to bed calmly"
+     }
+    ],
+    "months": [
+     {
+      "result": "You feel your chest tighten during evening delays, shut your mouth immediately, and tally your shout count on paper.",
+      "proof": "On at least 5 of the last 14 evenings, you mark your paper tally and finish bedtime without shouting once.",
+      "figure": 5,
+      "because": "If you do not track your shouting honestly on paper, you will fool yourself about how often you snap.",
+      "title": "Catch the tight chest early"
+     },
+     {
+      "result": "You drop your shoulders and switch to a whisper the moment your son refuses to put pyjamas on.",
+      "proof": "On at least 6 of the last 14 evenings, you whisper instead of raising your voice and complete bedtime without shouting.",
+      "figure": 6,
+      "because": "If you do not replace shouting with whispering, the urge to bellow will overpower you when delays happen.",
+      "title": "Drop shoulders and whisper quietly"
+     },
+     {
+      "result": "You notice your chest tighten during bedtime stalls and shut your mouth before any loud words come out.",
+      "proof": "On at least 7 of the last 14 evenings, you clamp your mouth when your chest tightens and finish bedtime without shouting once.",
+      "figure": 7,
+      "because": "If you cannot hold your tongue on half the evenings, calm habits cannot take root for tougher days ahead.",
+      "title": "Stop your voice when chest tightens"
+     },
+     {
+      "result": "You pack school bags the night before and get your son out the door without raising your voice.",
+      "proof": "On at least 8 of the last 14 days, you get your son out the door and into bed without shouting once.",
+      "figure": 8,
+      "because": "If morning rushes leave you shouting, you carry angry tension straight into the solo evening bedtime.",
+      "title": "Walk out the door calmly"
+     },
+     {
+      "result": "You sit on the floor at your son's eye level whenever he leaves his bed or refuses teeth brushing.",
+      "proof": "On at least 9 of the last 14 evenings, you sit on the floor during bedtime friction without shouting once.",
+      "figure": 9,
+      "because": "If you loom over him on your feet, your physical anger will trigger shouting before you sit down.",
+      "title": "Sit on the bedroom floor"
+     },
+     {
+      "result": "You sit at your son's eye level and offer two quiet choices instead of shouting when he resists sleep.",
+      "proof": "On at least 10 of the last 14 evenings, you sit down when bedtime stalls and finish bedtime without shouting once.",
+      "figure": 10,
+      "because": "If you cannot give quiet choices reliably, stubborn bedtime battles will push you back into old shouting habits.",
+      "title": "Give quiet choices during bedtime delays"
+     },
+     {
+      "result": "You take two deep breaths at the bedroom door and enter with loose shoulders on evenings when you feel exhausted.",
+      "proof": "On at least 11 of the last 14 evenings, you pause at his door and finish bedtime without shouting once.",
+      "figure": 11,
+      "because": "If you carry work fatigue straight to his bed, your low patience will explode into shouting over small things.",
+      "title": "Pause before entering his bedroom"
+     },
+     {
+      "result": "If your voice sharpens, you stop mid-sentence, kneel down, and apologise quietly to your son right there.",
+      "proof": "On at least 12 of the last 14 evenings, you either shout zero times or mend any sharp tone within five minutes.",
+      "figure": 12,
+      "because": "If you let a sharp tone stand without repair, fear settles into him and you give up on calm.",
+      "title": "Mend harsh words right away"
+     },
+     {
+      "result": "You keep your voice steady at bedtime even when exhausted from work, and mend slips within five minutes.",
+      "proof": "On at least 12 of the last 14 evenings, you handle bedtime solo when tired and finish bedtime without shouting once.",
+      "figure": 12,
+      "because": "If you cannot sustain calm solo evenings while worn out, winter nights will wreck your whole year of progress.",
+      "title": "Stay calm through fatigue and setbacks"
+     },
+     {
+      "result": "You keep your voice down through both morning school departures and evening bedtimes on the very same day.",
+      "proof": "On at least 12 of the last 14 days, you finish both morning departure and bedtime without shouting once.",
+      "figure": 12,
+      "because": "If mornings break down into loud arguments, evening bedtimes will quickly unravel into shouting matches too.",
+      "title": "Maintain calm mornings and bedtimes"
+     },
+     {
+      "result": "You stay quiet in the room while your son cries or protests, speaking only soft words until he sleeps.",
+      "proof": "On at least 13 of the last 14 evenings, you stay by his bed during protests without shouting once.",
+      "figure": 13,
+      "because": "If you shout when he has a meltdown, you destroy the trust you spent all year building with him.",
+      "title": "Stay steady during hard tantrums"
+     },
+     {
+      "result": "You guide your son through bedtime and mornings smoothly on your own, keeping your voice calm every night.",
+      "proof": "On at least 13 of the last 14 evenings, you put your son to bed without shouting once.",
+      "figure": 13,
+      "because": "Your son will keep fearing you in his own home if bedtime stays an angry battleground.",
+      "title": "Put your son to bed calmly"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 60017,
+   "usd": 0.0165315,
+   "tokensIn": 1276,
+   "tokensOut": 1949,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "When your son ignores bedtime steps, your chest tightens and your mouth opens to yell before you even realise your temper has flared.",
+    "parts": [
+     "Catch chest tightness and freeze your jaw shut.",
+     "Tape a tally card beside the bed.",
+     "Step back two paces when he stalls.",
+     "Mark every shout or quiet bedtime nightly."
+    ],
+    "result": "You feel your chest tighten during evening delays, shut your mouth immediately, and tally your shout count on paper.",
+    "proof": "On at least 5 of the last 14 evenings, you mark your paper tally and finish bedtime without shouting once.",
+    "figure": 5,
+    "because": "Without catching your tight chest early, you will keep shouting before you ever remember to shut your mouth.",
+    "title": "Stop shouting at bedtime stalls",
+    "measure": "Did you clamp your mouth when your chest tightened tonight?",
+    "topics": [
+     {
+      "name": "Body warning signs",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Tight chest",
+        "fact": "Your ribcage locks right before your voice goes loud."
+       },
+       {
+        "name": "Clenched teeth",
+        "fact": "Your jaw muscles bunch while you repeat an instruction."
+       },
+       {
+        "name": "Raised chin",
+        "fact": "Your head tilts back right as your anger surges."
+       },
+       {
+        "name": "Shallow breath",
+        "fact": "Short gasps begin right before you bark an order."
+       }
+      ]
+     },
+     {
+      "name": "Bedtime pause routine",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Mouth clamp",
+        "fact": "Press lips together the instant your chest tightens."
+       },
+       {
+        "name": "Two steps back",
+        "fact": "Move two paces away from his bed immediately."
+       },
+       {
+        "name": "Silent count",
+        "fact": "Count five slow beats before speaking again."
+       },
+       {
+        "name": "Low whisper",
+        "fact": "Give the next direction softer than your normal speaking voice."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Stopping your mouth under small stalls trains the habit before full anger takes over.",
+     "do": "The second he stalls, press your lips tight, take two steps back into the hallway, and count five beats on your fingers before saying another word.",
+     "rightWhen": "Right when your son refuses the first bedtime instruction tonight.",
+     "tip": "Rest your tongue against the roof of your mouth to keep your jaw shut.",
+     "title": "Practice the mouth clamp on stalls"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 93997,
+   "usd": 0.014883,
+   "tokensIn": 432,
+   "tokensOut": 1898,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 58803,
+   "usd": 0.0303405,
+   "tokensIn": 1477,
+   "tokensOut": 3750,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You shout when your six-year-old stalls bedtime because solo evenings leave you tired, and tight chests turn into barking before thought kicks in. Day 1 pinpoints the exact snap. Days 2 to 4 physically lock your jaw, reset body distance, and force whispering. Day 5 repairs accidental volume instantly. Day 6 runs the whole routine solo under raw fatigue.",
+    "steps": [
+     {
+      "because": "Without pinning the exact delay that snaps you, your mouth flies open before you realize the trigger happened.",
+      "do": "Put a notepad and pen on the bathroom counter at 7:00 pm. Run bedtime solo as usual. The second your voice rises or your chest tightens, write the exact task, the time, and what your son was doing. If you shout, write the shout word-for-word. Keep putting him to bed.",
+      "rightWhen": "A written note showing the exact minute, task, and action that triggered your anger tonight.",
+      "tip": "",
+      "title": "Log the bedtime breaking point"
+     },
+     {
+      "because": "When your chest tightens over pajamas and your teeth stay parted, a yell bursts out before you can stop it.",
+      "do": "Tape an index card reading TEETH TOGETHER to his bedroom door frame. At bedtime, the instant you feel your chest tighten, press your back teeth hard together and keep lips sealed for ten full seconds. Count the ten seconds on your fingers behind your back before saying anything.",
+      "rightWhen": "Ten finger taps counted with closed lips before you speak a single word after feeling tightness.",
+      "tip": "Press your tongue flat against the roof of your mouth; it physically stops vocal cords from making sound.",
+      "title": "Bite teeth together on chest tightness"
+     },
+     {
+      "because": "Without a fixed whisper script, clamping your mouth only delays the shout until you open it to repeat the demand.",
+      "do": "When your son ignores a step tonight, clamp your teeth for ten seconds. Then crouch to his eye level, touch his shoulder, and whisper: Bedtime now. Teeth first, then story. Never speak louder than a secret. If he ignores it, repeat only those seven words in the same whisper.",
+      "rightWhen": "Every instruction after your chest tightened was whispered at eye level with zero raised volume.",
+      "tip": "Crouch until your eyes are lower than his; you cannot yell easily when looking upward from a squat.",
+      "title": "Deliver bedtime instructions at a whisper"
+     },
+     {
+      "because": "Hovering over him while your chest is tight turns proximity into intimidation and speeds up your yelling reflex.",
+      "do": "Tonight, whenever he stops moving toward bed, clamp your teeth and take two physical steps backward away from him. Put your hands in your pockets. Look at his socks, not his eyes, while counting to five. Only then step forward to whisper your bedtime line.",
+      "rightWhen": "Two steps backward taken every single time your chest tightened before you said a word.",
+      "tip": "",
+      "title": "Step back two paces before speaking"
+     },
+     {
+      "because": "If a sharp word slips and you keep barking, the evening collapses into fear and the routine is lost.",
+      "do": "If you hear your voice climb above talking level tonight, cut the sentence in half mid-word. Shut your lips. Say quietly: I raised my voice. I am stopping. Let us put pajamas on. Mark a slash on your paper tally on the kitchen counter immediately, then carry on.",
+      "rightWhen": "Every raised word stopped mid-sentence and followed immediately by the reset line and tally mark.",
+      "tip": "",
+      "title": "Drop voice flat if volume rises"
+     },
+     {
+      "because": "Without running the full routine unprompted from start to finish, the habit breaks when fatigue hits on the weekend.",
+      "do": "Run Saturday bedtime from pajamas to lights out with no reminder cards. Track chest tightness silently: clamp teeth, step back, whisper the seven words. The moment lights go out at 8:00 pm, write a large 0 or your shout count on your kitchen counter pad.",
+      "rightWhen": "A written 0 on the counter pad at 8:00 pm after lights out with no shouting.",
+      "tip": "",
+      "title": "Tally zero shouts through entire bedtime"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 71773,
+   "usd": 0.0390915,
+   "tokensIn": 1131,
+   "tokensOut": 4986,
+   "error": "0 verdicts for 6 steps",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "CHECK",
+   "ms": 14876,
+   "usd": 0.0174075,
+   "tokensIn": 1155,
+   "tokensOut": 2090,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "finish bedtime without shouting once",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "Pressing your tongue flat against the roof of your mouth physically stops your vocal cords from making sound.",
+      "falseIn": "TIP"
+     },
+     {
+      "proofWords": "finish bedtime without shouting once",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "You cannot yell easily when looking upward from a squat.",
+      "falseIn": "TIP"
+     },
+     {
+      "proofWords": "finish bedtime without shouting once",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "mark your paper tally",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "mark your paper tally and finish bedtime without shouting once",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 35958,
+   "usd": 0.0439605,
+   "tokensIn": 1507,
+   "tokensOut": 5560,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You yell because your chest tightens when your son ignores an instruction, and your jaw fires words before your mind catches up. Day 1 measures your exact breaking point. Days 2 to 6 train jaw-locking at the first chest grip, replace loud commands with quiet closeness, fix the stall points, and prove it under real evening fatigue.",
+    "steps": [
+     {
+      "because": "Without recording your real baseline shout count tonight, you guess your triggers and miss the exact moment your temper explodes.",
+      "do": "Tape an index card to your son's bedroom door with a pen. Run his normal 30-minute bedtime routine alone. Each time your voice raises above a normal speaking level, put a tick on the card. Write the exact trigger next to it, like refusing pyjamas or leaving bed. If you yell, do not quit; keep tallying.",
+      "rightWhen": "A number of ticks and triggers written on the door card after lights out.",
+      "tip": "Put the pen hanging on a string right beside the card so you never leave the room to write.",
+      "title": "Tally tonight's bedtime shouts on paper"
+     },
+     {
+      "because": "If you do not lock your teeth the second your chest tightens, words rush out before you decide to speak.",
+      "do": "Before bedtime, press your molars together with lips closed for ten seconds five times while standing in his room. During tonight's bedtime, the instant your chest tightens at a refusal, clamp your teeth together and look at your shoes. Say nothing for ten seconds. If you speak, stop mid-word and bite down gently. Tally shouts on the door.",
+      "rightWhen": "Bedtime finishes with at least one caught chest squeeze where your teeth stayed locked together.",
+      "tip": "Drop your shoulders down toward your back pockets the moment your teeth press together.",
+      "title": "Lock your teeth when chest tightens"
+     },
+     {
+      "because": "Yelling across the room guarantees your son ignores you, your chest tightens harder, and you scream to be heard.",
+      "do": "Tonight, ban calling instructions from another room. When your son ignores a step, lock your jaw, walk over, crouch until your eyes match his, and touch his shoulder. Deliver your instruction in a whisper: \"Pyjamas on now, please.\" Keep your mouth shut until he responds. If anger surges, keep your hand flat on his shoulder and wait. Mark your door card.",
+      "rightWhen": "Every instruction delivered from under two feet away at whisper volume during bedtime.",
+      "tip": "Whispering forces your throat muscles to relax, making it physically harder to suddenly shout.",
+      "title": "Drop to eye level and whisper"
+     },
+     {
+      "because": "Stumbling over toys during bedtime triggers instant chest tightness, turning a simple teeth-brushing reminder into a screaming match.",
+      "do": "At 7:00 PM, spend five minutes clearing all toys off his bedroom floor into one bin so the path to bed is clear. Walk through bedtime. When he stalls at the sink or bed, freeze your jaw, breathe through your nose, and guide him by the elbow silently. Tally every raised voice on the door card after lights out.",
+      "rightWhen": "Zero toys on the floor at bedtime and tally marked on the door card.",
+      "tip": "Clutter feeds evening impatience; a clear room gives your eyes nothing to get annoyed by.",
+      "title": "Clear bedroom floor before bedtime routine"
+     },
+     {
+      "because": "Friday exhaustion makes you snap on the third refusal if you cannot hold the jaw lock through repeated defiance.",
+      "do": "Tonight will have heavy pushback. When your son refuses to get under the covers, clamp your molars shut, cross your arms, and count twenty slow wall-clock seconds in complete silence. Do not repeat the instruction. If he wanders, gently steer him back without speaking. Only speak once your chest is completely soft. Mark the tally card on the door.",
+      "rightWhen": "A full twenty seconds waited in silence without shouting during a bedtime refusal tonight.",
+      "tip": "Look at a fixed spot on the wall rather than his eyes while waiting out the twenty seconds.",
+      "title": "Hold jaw lock through extended delay"
+     },
+     {
+      "because": "Without putting the full sequence together cold on the weekend, old shouting patterns take over the moment you relax.",
+      "do": "Run the entire thirty-minute bedtime routine alone: clear room, whisper at eye level, lock teeth at any tightness, and wait out delays in silence. Give one quiet warning for bed. Tuck him in, leave the room, and mark the door tally card. If you shouted, write the exact count; if not, draw a zero.",
+      "rightWhen": "A zero marked on the door card after tuck-in without a single raised voice.",
+      "tip": "",
+      "title": "Run complete bedtime with zero shouts"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 7399,
+   "usd": 0.0070485,
+   "tokensIn": 1384,
+   "tokensOut": 663,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "When your son ignores bedtime steps after three asks, your chest tightens and your voice snaps out loud before you even realize you have opened your mouth.",
+    "method": "Give one simple instruction at eye level after a five-minute warning. Praise every small step he finishes right away. If he stalls, say the choice once quietly, wait twenty seconds without speaking, and take him by the hand to do it together.",
+    "parts": [
+     "Crouch and give one instruction at eye level",
+     "Praise each completed step right away",
+     "Wait twenty silent seconds before repeating",
+     "Lead him by the hand to finish it"
+    ],
+    "result": "You feel your chest tighten during evening delays, shut your mouth immediately, and tally your shout count on paper.",
+    "proof": "On at least 5 of the last 14 evenings, you mark your paper tally and finish bedtime without shouting once.",
+    "figure": 5,
+    "because": "Without catching your tight chest early, you will keep shouting and fail to reach seven calm evenings this quarter.",
+    "title": "Stop shouting during the evening routine",
+    "measure": "Did you finish bedtime without shouting tonight?",
+    "topics": [
+     {
+      "name": "Calm Bedtime Delivery",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Five-minute warning",
+        "fact": "Tell him bedtime starts in five minutes before switching off his play."
+       },
+       {
+        "name": "Eye contact first",
+        "fact": "Crouch to his eye level and touch his shoulder before giving an instruction."
+       },
+       {
+        "name": "Single task limit",
+        "fact": "Give only one action at a time, such as putting on pajama pants."
+       },
+       {
+        "name": "Immediate praise",
+        "fact": "Name what he did right within five seconds of him doing it."
+       },
+       {
+        "name": "Twenty-second pause",
+        "fact": "Stay quiet for twenty seconds after asking so he has time to move."
+       },
+       {
+        "name": "Quiet physical guide",
+        "fact": "Take his hand gently and walk him to the sink without lecturing."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Practicing the pause during the day makes your mouth close automatically when bedtime gets tense.",
+     "do": "Set a timer for five minutes. Walk into your son's room, crouch to his level, give one quiet direction, and silently count to twenty in your head before saying another word.",
+     "rightWhen": "You have ten quiet minutes before starting dinner or bedtime.",
+     "tip": "Keep your lips firmly pressed together while counting your silent seconds.",
+     "title": "Practice the silent twenty-second count"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 5518,
+   "usd": 0.004374,
+   "tokensIn": 421,
+   "tokensOut": 499,
+   "error": "",
+   "notes": [
+    "Twenty-second pause: \"Stay quiet for twenty seconds after asking so he has time to move.\" became \"Wait five seconds in silence after asking so he can process and start.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 5,
+      "right": "Wait five seconds in silence after asking so he can process and start."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 17213,
+   "usd": 0.0132825,
+   "tokensIn": 1575,
+   "tokensOut": 1456,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You shout across rooms because your boy ignores distant words, so your chest snaps. This week tests your baseline tonight, stops your shouting distance with eye-level asks, adds a quiet twenty-second wait, uses hand guiding when he stalls, drills the routine while tired, and tests the full bedtime cold on Saturday.",
+    "steps": [
+     {
+      "because": "Without a baseline check, you will guess whether your voice snapped and miss the exact moment your chest tightened tonight.",
+      "do": "Stick a blank sheet of paper and a pen on the bathroom door. Run bedtime tonight solo as you normally do. Every time you raise your voice in anger, immediately draw one tally mark on the paper. Count the total marks right after your son is asleep.",
+      "rightWhen": "A counted tally mark number is written on the bathroom door paper tonight.",
+      "tip": "Put the paper where you walk past it ten times so you cannot pretend you stayed quiet.",
+      "title": "Tally bedtime shouts on paper"
+     },
+     {
+      "because": "Calling from the doorway lets him ignore you, your chest tightens after three calls, and you snap across the room.",
+      "do": "Before telling him to put on pyjamas, walk to him. Crouch until your eyes match his. Say quietly: 'Put your legs into your pyjama pants now.' Do not call from across the room. If he does not move, stay crouched with your mouth closed for ten seconds.",
+      "rightWhen": "You deliver the pyjama instruction at eye level without shouting once across the room.",
+      "tip": "Wait until his eyes look straight into yours before you say a single word.",
+      "title": "Crouch to give eye-level instructions"
+     },
+     {
+      "because": "Repeating your order three times fast drives your own anger up until your voice explodes before you realize it.",
+      "do": "At toothbrush time, crouch to his eye level. Say once: 'Pick up your toothbrush.' Now shut your mouth. Look at your watch and count twenty seconds silently without speaking or moving. If he starts within twenty seconds, say 'Good start.' If not, remain still and silent.",
+      "rightWhen": "You wait twenty full seconds by your watch without speaking after giving the toothbrush instruction.",
+      "tip": "Bite your lips together gently so no repeat words slip out during the twenty seconds.",
+      "title": "Wait twenty seconds without speaking"
+     },
+     {
+      "because": "When he completely stalls after waiting, your chest tightens to scream because you do not know what else to do.",
+      "do": "When he ignores a bedtime instruction after your twenty-second silent wait, do not speak or repeat it. Crouch down, take him gently by the hand, walk him to the sink or bed, and place his hand on the item together. Keep your jaw unclenched and silent.",
+      "rightWhen": "You guide his hand silently to the bedtime task instead of repeating your command.",
+      "tip": "Keep your touch light like leading a friend, never gripping hard or pulling fast.",
+      "title": "Guide stalled tasks by hand"
+     },
+     {
+      "because": "End-of-week exhaustion cuts your patience, so minor evening stalling triggers an automatic loud roar in the bedroom.",
+      "do": "Tonight, start bedtime with a five-minute warning: crouch and say, 'Five minutes until teeth.' When five minutes pass, crouch at eye level, give one instruction, wait twenty silent seconds, and guide his hand if stalled. If you feel your chest tighten, press your tongue against your teeth.",
+      "rightWhen": "Bedtime finishes with zero shouting and zero tally marks on the door paper.",
+      "tip": "",
+      "title": "Run warning and hand guidance"
+     },
+     {
+      "because": "Without a full solo test, you will snap when weekend tiredness mixes with his bedtime resistance.",
+      "do": "Handle the entire evening routine alone from dinner cleanup to lights out. Use only eye-level asks, twenty-second silent waits, and gentle hand guidance. Check the bathroom door paper at lights out. If you shouted, write the tally mark; if not, draw a zero on the sheet.",
+      "rightWhen": "A zero is drawn on the bathroom door paper after lights out tonight.",
+      "tip": "",
+      "title": "Finish solo bedtime without shouting"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 34529,
+   "usd": 0.0043485,
+   "tokensIn": 1139,
+   "tokensOut": 352,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "mark your paper tally",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "Tracking baseline shouts without changing anything will tell you the exact second your chest tightened.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "finish bedtime without shouting once",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "finish bedtime without shouting once",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "finish bedtime without shouting once",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "finish bedtime without shouting once",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "On at least 5 of the last 14 evenings, you mark your paper tally and finish bedtime without shouting once.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 69606,
+   "usd": 0.0362055,
+   "tokensIn": 1617,
+   "tokensOut": 4504,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You snap when repeating requests from across the room while your chest tightens. You will benchmark your exact friction point tonight on paper, move to eye level before speaking, add a single five-minute warning, replace repeated nagging with quiet hand-leading, repair a slip out loud within ten seconds, and run a complete silent-mouth bedtime under pressure.",
+    "steps": [
+     {
+      "because": "Without marking the exact stall that tightens your chest, you yell on autopilot before realizing bedtime slipped.",
+      "do": "Put a sheet of paper and a pen on the bathroom counter. Run bedtime as you usually do. The moment your son stalls or ignores you, mark an X for each ask you make. If you raise your voice, write down the exact instruction you shouted, then finish bedtime.",
+      "rightWhen": "You have written the number of asks and any shouted phrase on the paper tonight.",
+      "tip": "Keep the pen uncapped right next to the toothbrush so marking takes one second.",
+      "title": "Tally bedtime friction points on paper"
+     },
+     {
+      "because": "Calling across the bedroom makes him ignore you, your chest tightens at the third call, and you shout.",
+      "do": "At bedtime, walk to your son before saying a word. Crouch down until your eyes match his. Touch his shoulder gently. Say once: \"Pyjamas on now.\" Stay crouched until he touches the pyjamas. Repeat this physical crouch for teeth and lights out without calling from another room.",
+      "rightWhen": "You gave every bedtime instruction crouched at his eye level without calling from across the room.",
+      "tip": "Wait for his eyes to meet yours before you say a single syllable.",
+      "title": "Crouch to eye level before speaking"
+     },
+     {
+      "because": "Springing bedtime on him mid-play guarantees immediate refusal, instantly spiking your frustration to shouting level.",
+      "do": "Five minutes before bedtime, walk over, crouch down, and say: \"Five minutes until pyjamas, then one bedtime story.\" When five minutes pass, walk over, crouch, and say: \"Play is done. Time for pyjamas.\" If he groans, do not argue; point to the pyjamas and wait.",
+      "rightWhen": "You delivered the five-minute warning at eye level five minutes before the first instruction.",
+      "tip": "",
+      "title": "Give one five-minute warning before bedtime"
+     },
+     {
+      "because": "Repeating an ask a second and third time winds you up until you snap out loud in anger.",
+      "do": "Crouch and give your instruction once. If he stalls, close your lips. Count twenty seconds in your head without speaking. Then, take his hand gently, walk him to the pyjamas or sink, and hand him the clothes or toothbrush. Say nothing until he moves.",
+      "rightWhen": "You counted twenty seconds silently and took his hand instead of repeating the instruction out loud.",
+      "tip": "Bite your inner lip softly during the twenty seconds to physically block words from escaping.",
+      "title": "Hold silence and lead by hand"
+     },
+     {
+      "because": "If you let a shout hang, guilt festers, tension spikes, and you shout again five minutes later.",
+      "do": "Run bedtime using eye level and the silent count. If your voice raises at all, stop immediately mid-sentence. Drop your hands, crouch to his eye level, and say: \"I shouted. That was wrong. Let us put pyjamas on together.\" Then guide his hands to the task.",
+      "rightWhen": "Any raised voice was followed within ten seconds by the spoken apology at eye level.",
+      "tip": "",
+      "title": "Lower voice and apologize immediately"
+     },
+     {
+      "because": "Without putting the crouch, warning, and silent wait together tonight, you slip into shouting on solo evenings.",
+      "do": "Tape a tally card to his bedroom door. Give the five-minute warning. Deliver every instruction crouched at eye level. If he stalls, wait twenty seconds in silence and lead him by hand. When he is in bed, immediately mark a zero on the card if you did not shout.",
+      "rightWhen": "A zero marked on the door card after lights out with no shouting tonight.",
+      "tip": "Keep your voice just above a whisper for the entire routine; shouting from a whisper is hard.",
+      "title": "Complete bedtime with zero shouted words"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "hoursPerWeek": 3.5,
+  "daysPerWeek": 7,
+  "answers": [
+   {
+    "q": "How old is your son?",
+    "a": "One son, 6. It's bedtime and getting out the door in the morning. I shout about 5 evenings of 7. I never hit. My partner works evenings."
+   },
+   {
+    "q": "What sparks the shouting on most evenings?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "Out of the last 7 evenings, on roughly how many did you shout at him?",
+    "a": "See the first answer."
+   }
+  ],
+  "words": "be a calmer father",
+  "reason": "I don't want my son to be scared of me",
+  "level": "I shout most evenings",
+  "limits": ""
+ },
+ "frame": {
+  "kind": "LIFE",
+  "theme": "Mind and habits",
+  "name": "Calm father",
+  "activity": "",
+  "result": "You handle mornings and bedtimes with your son calmly, without raising your voice in anger.",
+  "because": "Your son feels safe around you and comes to you without fear.",
+  "proof": "On at least 13 of the last 14 evenings, you put your son to bed without shouting once.",
+  "unit": "evenings shouted on out",
+  "startFigure": 5,
+  "yearFigure": 0,
+  "hardPart": "stopping your own mouth the moment your chest tightens, before the first loud word leaves it",
+  "changed": "",
+  "material": [
+   {
+    "name": "Bedtime routine with your six-year-old son",
+    "known": true
+   },
+   {
+    "name": "Morning departure routine for school",
+    "known": true
+   },
+   {
+    "name": "Daily tally of voice level on paper",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Your son stops resisting bedtime and morning routines",
+   "Your son feels completely secure and shows no fear"
+  ],
+  "limits": [
+   "Partner works evenings, so bedtime is handled solo",
+   "3.5 hours weekly available (30 minutes daily)"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-31",
+   "no": 1,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-28",
+   "no": 2,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Stop your voice when chest tightens",
+    "result": "You notice your chest tighten during bedtime stalls and shut your mouth before any loud words come out.",
+    "proof": "On at least 7 of the last 14 evenings, you clamp your mouth when your chest tightens and finish bedtime without shouting once.",
+    "because": "If you cannot clamp your mouth the second your chest tightens, you will shout before any calm words can work.",
+    "figure": 7
+   },
+   {
+    "quarter": 2,
+    "title": "Give quiet choices during bedtime delays",
+    "result": "You sit at your son's eye level and offer two quiet choices instead of shouting when he resists sleep.",
+    "proof": "On at least 10 of the last 14 evenings, you sit down when bedtime stalls and finish bedtime without shouting once.",
+    "because": "If you stand over him and bark orders, bedtime drags on until you blow up from pure frustration.",
+    "figure": 10
+   },
+   {
+    "quarter": 3,
+    "title": "Stay calm through fatigue and setbacks",
+    "result": "You keep your voice steady at bedtime even when exhausted from work, and mend slips within five minutes.",
+    "proof": "On at least 12 of the last 14 evenings, you handle bedtime solo when tired and finish bedtime without shouting once.",
+    "because": "If you cannot keep steady while drained, evening exhaustion will shatter every gain you made on good days.",
+    "figure": 12
+   },
+   {
+    "quarter": 4,
+    "title": "Put your son to bed calmly",
+    "result": "You guide your son through bedtime and mornings smoothly on your own, keeping your voice calm every night.",
+    "proof": "On at least 13 of the last 14 evenings, you put your son to bed without shouting once.",
+    "because": "Your son will keep fearing you in his own home if bedtime stays an angry battleground.",
+    "figure": 0
+   }
+  ],
+  "months": [
+   {
+    "no": 1,
+    "title": "Catch the tight chest early",
+    "result": "You feel your chest tighten during evening delays, shut your mouth immediately, and tally your shout count on paper.",
+    "proof": "On at least 5 of the last 14 evenings, you mark your paper tally and finish bedtime without shouting once.",
+    "because": "If you do not track your shouting honestly on paper, you will fool yourself about how often you snap.",
+    "figure": 5
+   },
+   {
+    "no": 2,
+    "title": "Drop shoulders and whisper quietly",
+    "result": "You drop your shoulders and switch to a whisper the moment your son refuses to put pyjamas on.",
+    "proof": "On at least 6 of the last 14 evenings, you whisper instead of raising your voice and complete bedtime without shouting.",
+    "because": "If you do not replace shouting with whispering, the urge to bellow will overpower you when delays happen.",
+    "figure": 6
+   },
+   {
+    "no": 3,
+    "title": "Stop your voice when chest tightens",
+    "result": "You notice your chest tighten during bedtime stalls and shut your mouth before any loud words come out.",
+    "proof": "On at least 7 of the last 14 evenings, you clamp your mouth when your chest tightens and finish bedtime without shouting once.",
+    "because": "If you cannot hold your tongue on half the evenings, calm habits cannot take root for tougher days ahead.",
+    "figure": 7
+   },
+   {
+    "no": 4,
+    "title": "Walk out the door calmly",
+    "result": "You pack school bags the night before and get your son out the door without raising your voice.",
+    "proof": "On at least 8 of the last 14 days, you get your son out the door and into bed without shouting once.",
+    "because": "If morning rushes leave you shouting, you carry angry tension straight into the solo evening bedtime.",
+    "figure": 8
+   },
+   {
+    "no": 5,
+    "title": "Sit on the bedroom floor",
+    "result": "You sit on the floor at your son's eye level whenever he leaves his bed or refuses teeth brushing.",
+    "proof": "On at least 9 of the last 14 evenings, you sit on the floor during bedtime friction without shouting once.",
+    "because": "If you loom over him on your feet, your physical anger will trigger shouting before you sit down.",
+    "figure": 9
+   },
+   {
+    "no": 6,
+    "title": "Give quiet choices during bedtime delays",
+    "result": "You sit at your son's eye level and offer two quiet choices instead of shouting when he resists sleep.",
+    "proof": "On at least 10 of the last 14 evenings, you sit down when bedtime stalls and finish bedtime without shouting once.",
+    "because": "If you cannot give quiet choices reliably, stubborn bedtime battles will push you back into old shouting habits.",
+    "figure": 10
+   },
+   {
+    "no": 7,
+    "title": "Pause before entering his bedroom",
+    "result": "You take two deep breaths at the bedroom door and enter with loose shoulders on evenings when you feel exhausted.",
+    "proof": "On at least 11 of the last 14 evenings, you pause at his door and finish bedtime without shouting once.",
+    "because": "If you carry work fatigue straight to his bed, your low patience will explode into shouting over small things.",
+    "figure": 11
+   },
+   {
+    "no": 8,
+    "title": "Mend harsh words right away",
+    "result": "If your voice sharpens, you stop mid-sentence, kneel down, and apologise quietly to your son right there.",
+    "proof": "On at least 12 of the last 14 evenings, you either shout zero times or mend any sharp tone within five minutes.",
+    "because": "If you let a sharp tone stand without repair, fear settles into him and you give up on calm.",
+    "figure": 12
+   },
+   {
+    "no": 9,
+    "title": "Stay calm through fatigue and setbacks",
+    "result": "You keep your voice steady at bedtime even when exhausted from work, and mend slips within five minutes.",
+    "proof": "On at least 12 of the last 14 evenings, you handle bedtime solo when tired and finish bedtime without shouting once.",
+    "because": "If you cannot sustain calm solo evenings while worn out, winter nights will wreck your whole year of progress.",
+    "figure": 12
+   },
+   {
+    "no": 10,
+    "title": "Maintain calm mornings and bedtimes",
+    "result": "You keep your voice down through both morning school departures and evening bedtimes on the very same day.",
+    "proof": "On at least 12 of the last 14 days, you finish both morning departure and bedtime without shouting once.",
+    "because": "If mornings break down into loud arguments, evening bedtimes will quickly unravel into shouting matches too.",
+    "figure": 12
+   },
+   {
+    "no": 11,
+    "title": "Stay steady during hard tantrums",
+    "result": "You stay quiet in the room while your son cries or protests, speaking only soft words until he sleeps.",
+    "proof": "On at least 13 of the last 14 evenings, you stay by his bed during protests without shouting once.",
+    "because": "If you shout when he has a meltdown, you destroy the trust you spent all year building with him.",
+    "figure": 13
+   },
+   {
+    "no": 12,
+    "title": "Put your son to bed calmly",
+    "result": "You guide your son through bedtime and mornings smoothly on your own, keeping your voice calm every night.",
+    "proof": "On at least 13 of the last 14 evenings, you put your son to bed without shouting once.",
+    "because": "Your son will keep fearing you in his own home if bedtime stays an angry battleground.",
+    "figure": 0
+   }
+  ]
+ },
+ "slots": [
+  {
+   "day": "Mon 4 Jan",
+   "minutes": 30,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Tue 5 Jan",
+   "minutes": 30,
+   "part": "Crouch and give one instruction at eye level"
+  },
+  {
+   "day": "Wed 6 Jan",
+   "minutes": 30,
+   "part": "Crouch and give one instruction at eye level"
+  },
+  {
+   "day": "Thu 7 Jan",
+   "minutes": 30,
+   "part": "Crouch and give one instruction at eye level"
+  },
+  {
+   "day": "Fri 8 Jan",
+   "minutes": 30,
+   "part": "Crouch and give one instruction at eye level"
+  },
+  {
+   "day": "Sat 9 Jan",
+   "minutes": 30,
+   "part": "Crouch and give one instruction at eye level"
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Stop shouting during the evening routine",
+   "result": "You feel your chest tighten during evening delays, shut your mouth immediately, and tally your shout count on paper.",
+   "proof": "On at least 5 of the last 14 evenings, you mark your paper tally and finish bedtime without shouting once.",
+   "because": "Without catching your tight chest early, you will keep shouting and fail to reach seven calm evenings this quarter.",
+   "figure": 5,
+   "bottleneck": "When your son ignores bedtime steps after three asks, your chest tightens and your voice snaps out loud before you even realize you have opened your mouth.",
+   "method": "Give one simple instruction at eye level after a five-minute warning. Praise every small step he finishes right away. If he stalls, say the choice once quietly, wait twenty seconds without speaking, and take him by the hand to do it together.",
+   "parts": [
+    "Crouch and give one instruction at eye level",
+    "Praise each completed step right away",
+    "Wait twenty silent seconds before repeating",
+    "Lead him by the hand to finish it"
+   ],
+   "measure": "Did you finish bedtime without shouting tonight?",
+   "topics": [
+    {
+     "name": "Calm Bedtime Delivery",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Five-minute warning",
+       "fact": "Tell him bedtime starts in five minutes before switching off his play."
+      },
+      {
+       "name": "Eye contact first",
+       "fact": "Crouch to his eye level and touch his shoulder before giving an instruction."
+      },
+      {
+       "name": "Single task limit",
+       "fact": "Give only one action at a time, such as putting on pajama pants."
+      },
+      {
+       "name": "Immediate praise",
+       "fact": "Name what he did right within five seconds of him doing it."
+      },
+      {
+       "name": "Twenty-second pause",
+       "fact": "Wait five seconds in silence after asking so he can process and start."
+      },
+      {
+       "name": "Quiet physical guide",
+       "fact": "Take his hand gently and walk him to the sink without lecturing."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Practice the silent twenty-second count",
+    "do": "Set a timer for five minutes. Walk into your son's room, crouch to his level, give one quiet direction, and silently count to twenty in your head before saying another word.",
+    "rightWhen": "You have ten quiet minutes before starting dinner or bedtime.",
+    "because": "Practicing the pause during the day makes your mouth close automatically when bedtime gets tense.",
+    "tip": "Keep your lips firmly pressed together while counting your silent seconds."
+   }
+  },
+  "aim": "On at least 5 of the last 14 evenings, you mark your paper tally and finish bedtime without shouting once.",
+  "daysToProof": 26,
+  "slots": [
+   {
+    "day": "Mon 4 Jan",
+    "minutes": 30,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Tue 5 Jan",
+    "minutes": 30,
+    "part": "Crouch and give one instruction at eye level"
+   },
+   {
+    "day": "Wed 6 Jan",
+    "minutes": 30,
+    "part": "Crouch and give one instruction at eye level"
+   },
+   {
+    "day": "Thu 7 Jan",
+    "minutes": 30,
+    "part": "Crouch and give one instruction at eye level"
+   },
+   {
+    "day": "Fri 8 Jan",
+    "minutes": 30,
+    "part": "Crouch and give one instruction at eye level"
+   },
+   {
+    "day": "Sat 9 Jan",
+    "minutes": 30,
+    "part": "Crouch and give one instruction at eye level"
+   }
+  ],
+  "rehearse": false
+ },
+ "month": {
+  "title": "Stop shouting during the evening routine",
+  "result": "You feel your chest tighten during evening delays, shut your mouth immediately, and tally your shout count on paper.",
+  "proof": "On at least 5 of the last 14 evenings, you mark your paper tally and finish bedtime without shouting once.",
+  "because": "Without catching your tight chest early, you will keep shouting and fail to reach seven calm evenings this quarter.",
+  "figure": 5,
+  "bottleneck": "When your son ignores bedtime steps after three asks, your chest tightens and your voice snaps out loud before you even realize you have opened your mouth.",
+  "method": "Give one simple instruction at eye level after a five-minute warning. Praise every small step he finishes right away. If he stalls, say the choice once quietly, wait twenty seconds without speaking, and take him by the hand to do it together.",
+  "parts": [
+   "Crouch and give one instruction at eye level",
+   "Praise each completed step right away",
+   "Wait twenty silent seconds before repeating",
+   "Lead him by the hand to finish it"
+  ],
+  "measure": "Did you finish bedtime without shouting tonight?",
+  "topics": [
+   {
+    "name": "Calm Bedtime Delivery",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Five-minute warning",
+      "fact": "Tell him bedtime starts in five minutes before switching off his play."
+     },
+     {
+      "name": "Eye contact first",
+      "fact": "Crouch to his eye level and touch his shoulder before giving an instruction."
+     },
+     {
+      "name": "Single task limit",
+      "fact": "Give only one action at a time, such as putting on pajama pants."
+     },
+     {
+      "name": "Immediate praise",
+      "fact": "Name what he did right within five seconds of him doing it."
+     },
+     {
+      "name": "Twenty-second pause",
+      "fact": "Wait five seconds in silence after asking so he can process and start."
+     },
+     {
+      "name": "Quiet physical guide",
+      "fact": "Take his hand gently and walk him to the sink without lecturing."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Practice the silent twenty-second count",
+   "do": "Set a timer for five minutes. Walk into your son's room, crouch to his level, give one quiet direction, and silently count to twenty in your head before saying another word.",
+   "rightWhen": "You have ten quiet minutes before starting dinner or bedtime.",
+   "because": "Practicing the pause during the day makes your mouth close automatically when bedtime gets tense.",
+   "tip": "Keep your lips firmly pressed together while counting your silent seconds."
+  }
+ },
+ "steps": [
+  {
+   "title": "Tally bedtime friction points on paper",
+   "do": "Put a sheet of paper and a pen on the bathroom counter. Run bedtime as you usually do. The moment your son stalls or ignores you, mark an X for each ask you make. If you raise your voice, write down the exact instruction you shouted, then finish bedtime.",
+   "rightWhen": "You have written the number of asks and any shouted phrase on the paper tonight.",
+   "because": "Without marking the exact stall that tightens your chest, you yell on autopilot before realizing bedtime slipped.",
+   "tip": "Keep the pen uncapped right next to the toothbrush so marking takes one second.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Crouch to eye level before speaking",
+   "do": "At bedtime, walk to your son before saying a word. Crouch down until your eyes match his. Touch his shoulder gently. Say once: \"Pyjamas on now.\" Stay crouched until he touches the pyjamas. Repeat this physical crouch for teeth and lights out without calling from another room.",
+   "rightWhen": "You gave every bedtime instruction crouched at his eye level without calling from across the room.",
+   "because": "Calling across the bedroom makes him ignore you, your chest tightens at the third call, and you shout.",
+   "tip": "Wait for his eyes to meet yours before you say a single syllable.",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  },
+  {
+   "title": "Give one five-minute warning before bedtime",
+   "do": "Five minutes before bedtime, walk over, crouch down, and say: \"Five minutes until pyjamas, then one bedtime story.\" When five minutes pass, walk over, crouch, and say: \"Play is done. Time for pyjamas.\" If he groans, do not argue; point to the pyjamas and wait.",
+   "rightWhen": "You delivered the five-minute warning at eye level five minutes before the first instruction.",
+   "because": "Springing bedtime on him mid-play guarantees immediate refusal, instantly spiking your frustration to shouting level.",
+   "tip": "",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  },
+  {
+   "title": "Hold silence and lead by hand",
+   "do": "Crouch and give your instruction once. If he stalls, close your lips. Count twenty seconds in your head without speaking. Then, take his hand gently, walk him to the pyjamas or sink, and hand him the clothes or toothbrush. Say nothing until he moves.",
+   "rightWhen": "You counted twenty seconds silently and took his hand instead of repeating the instruction out loud.",
+   "because": "Repeating an ask a second and third time winds you up until you snap out loud in anger.",
+   "tip": "Bite your inner lip softly during the twenty seconds to physically block words from escaping.",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  },
+  {
+   "title": "Lower voice and apologize immediately",
+   "do": "Run bedtime using eye level and the silent count. If your voice raises at all, stop immediately mid-sentence. Drop your hands, crouch to his eye level, and say: \"I shouted. That was wrong. Let us put pyjamas on together.\" Then guide his hands to the task.",
+   "rightWhen": "Any raised voice was followed within ten seconds by the spoken apology at eye level.",
+   "because": "If you let a shout hang, guilt festers, tension spikes, and you shout again five minutes later.",
+   "tip": "",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  },
+  {
+   "title": "Complete bedtime with zero shouted words",
+   "do": "Tape a tally card to his bedroom door. Give the five-minute warning. Deliver every instruction crouched at eye level. If he stalls, wait twenty seconds in silence and lead him by hand. When he is in bed, immediately mark a zero on the card if you did not shout.",
+   "rightWhen": "A zero marked on the door card after lights out with no shouting tonight.",
+   "because": "Without putting the crouch, warning, and silent wait together tonight, you slip into shouting on solo evenings.",
+   "tip": "Keep your voice just above a whisper for the entire routine; shouting from a whisper is hard.",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  }
+ ],
+ "verdicts": [
+  {
+   "redo": "not true or not safe: Tracking baseline shouts without changing anything will tell you the exact second your chest tightened.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Tally bedtime shouts on paper",
+   "do": "Stick a blank sheet of paper and a pen on the bathroom door. Run bedtime tonight solo as you normally do. Every time you raise your voice in anger, immediately draw one tally mark on the paper. Count the total marks right after your son is asleep.",
+   "rightWhen": "A counted tally mark number is written on the bathroom door paper tonight.",
+   "because": "Without a baseline check, you will guess whether your voice snapped and miss the exact moment your chest tightened tonight.",
+   "tip": "Put the paper where you walk past it ten times so you cannot pretend you stayed quiet.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Crouch to give eye-level instructions",
+   "do": "Before telling him to put on pyjamas, walk to him. Crouch until your eyes match his. Say quietly: 'Put your legs into your pyjama pants now.' Do not call from across the room. If he does not move, stay crouched with your mouth closed for ten seconds.",
+   "rightWhen": "You deliver the pyjama instruction at eye level without shouting once across the room.",
+   "because": "Calling from the doorway lets him ignore you, your chest tightens after three calls, and you snap across the room.",
+   "tip": "Wait until his eyes look straight into yours before you say a single word.",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  },
+  {
+   "title": "Wait twenty seconds without speaking",
+   "do": "At toothbrush time, crouch to his eye level. Say once: 'Pick up your toothbrush.' Now shut your mouth. Look at your watch and count twenty seconds silently without speaking or moving. If he starts within twenty seconds, say 'Good start.' If not, remain still and silent.",
+   "rightWhen": "You wait twenty full seconds by your watch without speaking after giving the toothbrush instruction.",
+   "because": "Repeating your order three times fast drives your own anger up until your voice explodes before you realize it.",
+   "tip": "Bite your lips together gently so no repeat words slip out during the twenty seconds.",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  },
+  {
+   "title": "Guide stalled tasks by hand",
+   "do": "When he ignores a bedtime instruction after your twenty-second silent wait, do not speak or repeat it. Crouch down, take him gently by the hand, walk him to the sink or bed, and place his hand on the item together. Keep your jaw unclenched and silent.",
+   "rightWhen": "You guide his hand silently to the bedtime task instead of repeating your command.",
+   "because": "When he completely stalls after waiting, your chest tightens to scream because you do not know what else to do.",
+   "tip": "Keep your touch light like leading a friend, never gripping hard or pulling fast.",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  },
+  {
+   "title": "Run warning and hand guidance",
+   "do": "Tonight, start bedtime with a five-minute warning: crouch and say, 'Five minutes until teeth.' When five minutes pass, crouch at eye level, give one instruction, wait twenty silent seconds, and guide his hand if stalled. If you feel your chest tighten, press your tongue against your teeth.",
+   "rightWhen": "Bedtime finishes with zero shouting and zero tally marks on the door paper.",
+   "because": "End-of-week exhaustion cuts your patience, so minor evening stalling triggers an automatic loud roar in the bedroom.",
+   "tip": "",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  },
+  {
+   "title": "Finish solo bedtime without shouting",
+   "do": "Handle the entire evening routine alone from dinner cleanup to lights out. Use only eye-level asks, twenty-second silent waits, and gentle hand guidance. Check the bathroom door paper at lights out. If you shouted, write the tally mark; if not, draw a zero on the sheet.",
+   "rightWhen": "A zero is drawn on the bathroom door paper after lights out tonight.",
+   "because": "Without a full solo test, you will snap when weekend tiredness mixes with his bedtime resistance.",
+   "tip": "",
+   "part": "Crouch and give one instruction at eye level",
+   "load": null
+  }
+ ]
+}

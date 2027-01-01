@@ -38,6 +38,7 @@ import type { ParsedCapture } from "./life-types";
 import { nextDue, parseRule } from "./recurrence";
 import { archiveCore, completeInstanceCore, createTemplateCore, sizePricedAs, unarchiveCore, undoCompletionCore } from "./tasks";
 import { isDoneStatus, withMoments } from "./today-board";
+import { afterYearTick, isMissingYearTable, yearStands, type YearTick } from "./year-goal-day";
 
 export const TASK = { id: true, captureKey: true, archivedAt: true, completedAt: true, estMinutes: true, recurrence: true, startDay: true, dueDay: true, planDay: true, deferUntil: true } as const;
 type TaskRow = { id: string; captureKey: string | null; archivedAt: Date | null; completedAt: Date | null; estMinutes: number; recurrence: string | null; startDay: Date; dueDay: Date | null; planDay: Date | null; deferUntil: Date | null };
@@ -195,10 +196,13 @@ export async function syncGoalDaySafely(userId: string, opts: { restore: boolean
 }
 
 /** `on` false: no goal is the main one any more. A goal put away or gone is refused. */
+/** One goal system has the day at a time. */
+export const YEAR_HAS_THE_DAY = "Your year's goals have the day now. Put them away first, or make this one of them.";
 export async function setMainGoalCore(userId: string, id: string, on: boolean, now = new Date()): Promise<GoalResult> {
   try {
     const found = await prisma.goalPlan.findFirst({ where: { id, userId, archivedAt: null }, select: { id: true } });
     if (!found) return { ok: false, error: GOAL_GONE };
+    if (on && (await yearStands(userId))) return { ok: false, error: YEAR_HAS_THE_DAY };
     await prisma.$transaction([
       prisma.goalPlan.updateMany({ where: { userId, mainAt: { not: null }, ...(on ? { id: { not: id } } : { id }) }, data: { mainAt: null } }),
       ...(on ? [prisma.goalPlan.updateMany({ where: { id, userId, archivedAt: null }, data: { mainAt: now } })] : []),
@@ -217,6 +221,7 @@ export async function setMainGoalCore(userId: string, id: string, on: boolean, n
  */
 export async function claimMainGoal(userId: string, id: string, now = new Date()): Promise<boolean> {
   try {
+    if (await yearStands(userId)) return false;
     const row = await prisma.goalPlan.findFirst({ where: { userId, mainAt: { not: null }, archivedAt: null } });
     if (row && row.id !== id) {
       if (!goalViewOf(row, new Map(), now).finished) return false;
@@ -307,6 +312,8 @@ async function retellTasks(tx: Prisma.TransactionClient, g: GoalView, userId: st
 /** What a goal task's tick did: where its goal stands now, and what plays. */
 export interface AfterGoalTick {
   goal: GoalTick | null;
+  /** A step of one of the year's goals, when that is what was ticked: what is asked about it next. */
+  year?: YearTick;
   celebrations: CelebrationEvent[];
 }
 
@@ -348,6 +355,12 @@ function tickOf(ref: { goalId: string; milestone: string; kind: "p" | "t" }, s: 
  */
 export async function afterGoalTick(userId: string, templateId: string, now = new Date()): Promise<AfterGoalTick | null> {
   const celebrations: CelebrationEvent[] = [];
+  try {
+    const year = await afterYearTick(userId, templateId, now);
+    if (year) return { goal: null, celebrations, year };
+  } catch (err) {
+    if (!isMissingYearTable(err)) console.error("year goals: a tick did not reach its goal.", err);
+  }
   try {
     const t = await prisma.taskTemplate.findFirst({ where: { id: templateId, userId, captureKey: { startsWith: GOAL_TASK_PREFIX } }, select: { captureKey: true, completedAt: true } });
     const ref = goalTaskOf(t?.captureKey);

@@ -1,0 +1,1282 @@
+{
+ "id": "run",
+ "tag": "r3",
+ "start": "2027-01-04",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 4735,
+   "usd": 0.00426,
+   "tokensIn": 1120,
+   "tokensOut": 344,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Sport and games",
+    "name": "Half marathon run",
+    "activity": "Run",
+    "hardPart": "Running slowly enough on easy days to build joint capacity without angering the knee.",
+    "result": "You run a 21.1 km half marathon continuously without taking any walking breaks.",
+    "proof": "Run 21.1 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "startFigure": 5,
+    "yearFigure": 21.1,
+    "unit": "km",
+    "because": "You build real endurance and joint durability now so your body stays strong and capable through your sixties.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Weekly long run on flat ground",
+      "toChoose": false
+     },
+     {
+      "name": "Easy aerobic runs at conversational pace",
+      "toChoose": false
+     },
+     {
+      "name": "Glute and single-leg strength routine",
+      "toChoose": false
+     },
+     {
+      "name": "Planned flat 21.1 km route",
+      "toChoose": true
+     }
+    ],
+    "watch": [],
+    "limits": [
+     "Left knee aches after hills",
+     "Limit to 4 hours per week across 4 days",
+     "Avoid steep downhills and hill repeats to protect the knee"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 19486,
+   "usd": 0.021594,
+   "tokensIn": 1551,
+   "tokensOut": 2569,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You run 9 km continuously on flat roads without stopping or walking, keeping an easy pace that leaves your knee pain-free.",
+      "proof": "Run 9 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 9,
+      "because": "Your knee will flare up during the double-digit runs if you do not build joint tolerance at shorter distances first.",
+      "title": "Run nine flat kilometers continuously"
+     },
+     {
+      "result": "You run 13.5 km continuously on flat ground with no knee pain during or after the run.",
+      "proof": "Run 13.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 13.5,
+      "because": "Your legs will seize and force you to walk past ten miles if you cannot handle ten steady kilometers.",
+      "title": "Run thirteen flat kilometers without stopping"
+     },
+     {
+      "result": "You run 18 km continuously on flat ground at an easy conversational pace with calm joints.",
+      "proof": "Run 18 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 18,
+      "because": "Your knee will fail in the final three kilometers of the full distance without this long run in your legs.",
+      "title": "Run eighteen kilometers without walking"
+     },
+     {
+      "result": "You run a 21.1 km half marathon continuously without taking any walking breaks.",
+      "proof": "Run 21.1 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 21.1,
+      "because": "Without finishing the full distance without walking, you miss your target of staying physically strong through your sixties.",
+      "title": "Run a continuous half marathon"
+     }
+    ],
+    "months": [
+     {
+      "result": "You run 6 km continuously at a conversational pace on flat ground without any knee ache during or after.",
+      "proof": "Run 6 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 6,
+      "because": "Running too fast or too far right away will irritate your knee and stop your weekly training.",
+      "title": "Run six flat kilometers easily"
+     },
+     {
+      "result": "You run 7.5 km continuously on flat pavement without joint ache or walking breaks.",
+      "proof": "Run 7.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 7.5,
+      "because": "Jumping straight from six to nine kilometers will overload your knee and force missed sessions.",
+      "title": "Run seven point five kilometers"
+     },
+     {
+      "result": "You run 9 km continuously on flat roads without stopping or walking, keeping an easy pace that leaves your knee pain-free.",
+      "proof": "Run 9 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 9,
+      "because": "You cannot take on double-digit runs if nine kilometers causes your left knee to ache.",
+      "title": "Run nine flat kilometers steadily"
+     },
+     {
+      "result": "You run 10.5 km continuously on flat terrain without stopping, keeping your breathing slow and steady throughout.",
+      "proof": "Run 10.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 10.5,
+      "because": "You will tire and walk before twelve kilometers if you cannot sustain ten kilometers smoothly.",
+      "title": "Run ten point five kilometers"
+     },
+     {
+      "result": "You run 12 km continuously on flat ground without walking breaks or lingering joint stiffness.",
+      "proof": "Run 12 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 12,
+      "because": "Without twelve solid kilometers, the jump to over an hour and a half on your feet breaks down.",
+      "title": "Run twelve flat kilometers continuously"
+     },
+     {
+      "result": "You run 13.5 km continuously on flat ground with no knee pain during or after the run.",
+      "proof": "Run 13.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 13.5,
+      "because": "Your legs will give out at fifteen kilometers if thirteen and a half feels like your limit.",
+      "title": "Run thirteen point five kilometers"
+     },
+     {
+      "result": "You run 15 km continuously on a flat route without walking or limping during or after.",
+      "proof": "Run 15 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 15,
+      "because": "Your knee will ache and stop you at sixteen kilometers if fifteen breaks your form.",
+      "title": "Run fifteen kilometers without stopping"
+     },
+     {
+      "result": "You run 16.5 km continuously on a flat course without walking breaks, holding an easy speaking effort.",
+      "proof": "Run 16.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 16.5,
+      "because": "You will hit an endurance wall past ninety minutes if sixteen kilometers drains you completely.",
+      "title": "Run sixteen point five kilometers"
+     },
+     {
+      "result": "You run 18 km continuously on flat ground at an easy conversational pace with calm joints.",
+      "proof": "Run 18 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 18,
+      "because": "You cannot handle nineteen kilometers without finishing eighteen feeling clear of joint aches.",
+      "title": "Run eighteen flat kilometers steadily"
+     },
+     {
+      "result": "You run 19 km continuously on flat ground without walking breaks, ending with quiet, pain-free knees.",
+      "proof": "Run 19 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 19,
+      "because": "You will break into a walk at twenty kilometers if nineteen empties your reserves.",
+      "title": "Run nineteen kilometers without walking"
+     },
+     {
+      "result": "You run 20 km continuously on your flat course without stopping, leaving just one kilometer to the target.",
+      "proof": "Run 20 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 20,
+      "because": "Without touching twenty kilometers in training, fear of the distance will cause you to drop to a walk.",
+      "title": "Run twenty continuous flat kilometers"
+     },
+     {
+      "result": "You run a 21.1 km half marathon continuously without taking any walking breaks.",
+      "proof": "Run 21.1 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+      "figure": 21.1,
+      "because": "Without completing the full distance without walking, you miss proving your strength for the decades ahead.",
+      "title": "Complete the full half marathon"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 18177,
+   "usd": 0.0098385,
+   "tokensIn": 1139,
+   "tokensOut": 1084,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You run your easy miles too fast, push through a faint knee twinge after four kilometers, and wake up the next morning with an inflamed joint that stops your week.",
+    "parts": [
+     "Speak full sentences out loud during every run",
+     "Map flat road loops that bypass all slopes",
+     "Do single-leg squats and bridges after running",
+     "Run six continuous flat kilometers without knee pain"
+    ],
+    "result": "You run 6 km continuously at a conversational pace on flat ground without any knee ache during or after.",
+    "proof": "Run 6 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "figure": 6,
+    "because": "Without a pain-free six kilometers on flat ground, nine kilometers will overload your knee and force walk breaks.",
+    "title": "Build flat mileage without knee ache",
+    "measure": "How many pain-free kilometers did you run?",
+    "topics": [
+     {
+      "name": "Pacing and knee safety",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Talk test",
+        "fact": "Speak two full sentences aloud without gasping; slow down if you cannot."
+       },
+       {
+        "name": "Cadence check",
+        "fact": "Count your foot strikes for thirty seconds; aim for forty-two to forty-five steps."
+       },
+       {
+        "name": "Route flattening",
+        "fact": "Turn around before any slope starts to keep the road flat throughout."
+       },
+       {
+        "name": "Twinge rule",
+        "fact": "Stop running the second any left knee ache sharpens past a faint awareness."
+       },
+       {
+        "name": "Next-day test",
+        "fact": "Walk down your home stairs first thing; pain means yesterday was too hard."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Short, slow runs on flat roads teach your knee to bear load without swelling.",
+     "do": "Lace up and jog twenty minutes on your flattest loop. Speak out loud every five minutes to keep your pace slow. Stop the run early if your left knee begins to ache.",
+     "rightWhen": "You have an open thirty minutes and your knee felt zero ache descending stairs this morning.",
+     "tip": "Jog so slowly that walking briskly beside you would feel almost as fast.",
+     "title": "Jog twenty flat easy minutes"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 105619,
+   "usd": 0.030186,
+   "tokensIn": 409,
+   "tokensOut": 3943,
+   "error": "",
+   "notes": [
+    "Cadence check: \"Count your foot strikes for thirty seconds; aim for forty-two to forty-five steps.\" became \"Count strikes of one foot for thirty seconds; aim for forty-two to forty-five.\"",
+    "Route flattening: \"Turn around before any slope starts to keep the road flat throughout.\" was taken out",
+    "Twinge rule: \"Stop running the second any left knee ache sharpens past a faint awareness.\" became \"Stop running the moment ache in either knee sharpens past faint awareness.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 2,
+      "right": "Count strikes of one foot for thirty seconds; aim for forty-two to forty-five."
+     },
+     {
+      "number": 3,
+      "right": ""
+     },
+     {
+      "number": 4,
+      "right": "Stop running the moment ache in either knee sharpens past faint awareness."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 101577,
+   "usd": 0.01656,
+   "tokensIn": 1495,
+   "tokensOut": 1909,
+   "error": "step 6: do gives more than its amount of 5.5 km",
+   "notes": [],
+   "raw": {
+    "attack": "You break at kilometer four because your pace creeps up unawares, loading your left knee before joint stamina catches up. We test your strict talking pace first, scout a dead-flat loop on foot, lock your knee with hip strength, push flat distance, strip talking checks, and run that loop with zero grade.",
+    "steps": [
+     {
+      "because": "At kilometer four you run too fast to speak, overload your left knee, and stop to walk.",
+      "effort": "HARD",
+      "amount": 4.5,
+      "unit": "km",
+      "do": "Walk 0.5 km. Run 3.5 km on your road, reciting two full sentences aloud every two minutes. If you gasp, slow your feet until words flow clear. Walk 0.5 km home.",
+      "rightWhen": "You spoke every sentence without gasping and your knee stays quiet all night.",
+      "tip": "Match your foot strike rhythm to your natural speech so you never swallow words to breathe.",
+      "title": "Run while speaking aloud continuously"
+     },
+     {
+      "because": "At kilometer three an unnoticed road slope forces extra knee drive and brings back joint ache.",
+      "effort": "EASY",
+      "amount": 4,
+      "unit": "km",
+      "do": "Walk 0.5 km. Jog 3.0 km along your selected flat street loop, steering around curb dips and road crown camber. If you feel any incline, turn onto a level cross-street. Walk 0.5 km.",
+      "rightWhen": "You ran three kilometers without your watch showing any slope climb over five meters.",
+      "tip": "",
+      "title": "Jog a strictly flat street loop"
+     },
+     {
+      "because": "At kilometer five your weak left hip drops, twisting your knee inward until sharp pain halts you.",
+      "effort": "HARD",
+      "amount": 5,
+      "unit": "km",
+      "do": "Walk 0.5 km. Run 4.0 km on your flat street loop. Stop at your front steps: do 30 single-leg glute bridges and 20 single-leg chair squats on each leg. Walk 0.5 km.",
+      "rightWhen": "You finished fifty single-leg reps without your left knee caving inward or aching.",
+      "tip": "Press firmly through your heel on single-leg squats so your glute fires instead of your kneecap.",
+      "title": "Add single leg strength after running"
+     },
+     {
+      "because": "At kilometer five your endurance falters from poor pacing, forcing an early walk break.",
+      "effort": "LONG",
+      "amount": 5.5,
+      "unit": "km",
+      "do": "Walk 0.5 km warm-up. Run 4.5 km without stopping on the flat street loop at your 34-minute 5 km rhythm. If your left knee twinges, stop your watch instantly. Walk 0.5 km cool-down.",
+      "rightWhen": "Your watch shows 4.5 continuous running kilometers completed with zero walking breaks and no knee ache.",
+      "tip": "",
+      "title": "Push continuous flat running distance"
+     },
+     {
+      "because": "At kilometer five hidden breathing fatigue makes you speed up unevenly and inflames the knee joint.",
+      "effort": "HARD",
+      "amount": 5,
+      "unit": "km",
+      "do": "Walk 0.5 km. Run 4.0 km on your flat route while reciting the alphabet aloud every kilometer without pausing your stride. If you lose speech rhythm, drop pace five seconds per kilometer. Walk 0.5 km.",
+      "rightWhen": "You recited all twenty-six letters cleanly at every kilometer marker without slowing to a walk.",
+      "tip": "",
+      "title": "Hold conversational pace across four kilometers"
+     },
+     {
+      "because": "On test day an untested dip in the asphalt tweaks your knee tendon and ruins the continuous run.",
+      "effort": "EASY",
+      "amount": 5.5,
+      "unit": "km",
+      "do": "Walk 0.5 km. Jog 4.5 km on the exact flat road loop picked for your 6 km test, dodging all potholes and sloped verges. Walk 0.5 km to finish.",
+      "rightWhen": "You logged 4.5 running kilometers on the exact flat course with zero knee soreness during or after.",
+      "tip": "Keep your eyes ten paces ahead to spot driveway lips and slopes before your feet hit them.",
+      "title": "Test the target flat loop route"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 97915,
+   "usd": 0.054687,
+   "tokensIn": 1528,
+   "tokensOut": 6986,
+   "error": "0 steps instead of 6",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "STEPS",
+   "ms": 18473,
+   "usd": 0.0178425,
+   "tokensIn": 1535,
+   "tokensOut": 2072,
+   "error": "step 4: LONG 5.2 km is more than that day allows (at most 5 in one session, 6.8 left this week)",
+   "notes": [],
+   "raw": {
+    "attack": "You break past four kilometers because you push the pace when you feel good, loading your left knee before its joint tissues adapt. These six sittings find your true talking pace, test flat paths without inclines, strengthen the stabilizing hip on tired legs, stretch your continuous distance to 5.3 kilometers, and verify zero joint heat the next morning.",
+    "steps": [
+     {
+      "because": "At four kilometers your breathing quickens unnoticed, you speed up, and your left knee flares from the extra pounding.",
+      "effort": "HARD",
+      "amount": 4.5,
+      "unit": "km",
+      "do": "Walk 0.5 km. Run 4 km on flat road, reciting the days of the week out loud every three minutes. If you gasp or cannot finish the sentence in one breath, drop to a shuffle until you can. Walk 0.5 km home. If the knee pinches, stop immediately.",
+      "rightWhen": "You spoke every sentence without gasping and walked off the road with zero knee ache.",
+      "tip": "Count your foot strikes for one minute; landing closer to 170 steps per minute softens the strike on your knee.",
+      "title": "Test your talking pace aloud"
+     },
+     {
+      "because": "At kilometer three an unnoticed road crest loads your knee joint on the way down, ending your week early.",
+      "effort": "EASY",
+      "amount": 4,
+      "unit": "km",
+      "do": "Start at your door. Jog a 4 km loop chosen strictly by eye to avoid every rise and dip. Run at a slow conversational pace throughout. If you encounter an unexpected hill, turn around or take a side street that stays dead level.",
+      "rightWhen": "Your watch shows a flat elevation line and your knee feels identical to before you started.",
+      "tip": "Sight your path by gutters and water flow: water pools on true flats, pointing out slopes before your legs feel them.",
+      "title": "Map a dead flat loop"
+     },
+     {
+      "because": "At five kilometers your left hip drops from fatigue, forcing your knee inward until the joint grinds.",
+      "effort": "HARD",
+      "amount": 4.5,
+      "unit": "km",
+      "do": "Run 3.5 km flat at talking pace. Stop at your front steps. Immediately do 3 sets of 8 single-leg squats per leg onto the bottom step, followed by 20 glute bridges on the grass. Keep your left knee tracking strictly over your second toe without wobbling.",
+      "rightWhen": "You completed all 24 single-leg squats without your left knee caving inward once.",
+      "tip": "",
+      "title": "Strengthen the stabilizing hip"
+     },
+     {
+      "because": "At five kilometers on weekend long efforts you drift faster, overloading the joint capsule before you reach six kilometers.",
+      "effort": "LONG",
+      "amount": 5.2,
+      "unit": "km",
+      "do": "Walk 0.2 km. Run 5 km without stopping on your flattest verified route. Run at least twenty seconds per kilometer slower than your usual 5 km speed. Speak a full sentence out loud at every kilometer marker. Stop at once if your left knee signals any ache.",
+      "rightWhen": "You clocked 5 km continuous running slower than 36 minutes with zero joint pain.",
+      "tip": "",
+      "title": "Extend your flat long distance"
+     },
+     {
+      "because": "At kilometer four you tighten your shoulders and shorten your breath, letting speed creep up and jarring your knee.",
+      "effort": "EASY",
+      "amount": 4.5,
+      "unit": "km",
+      "do": "Run 4.5 km on the flat road loop. Every five minutes, recite your home address and phone number out loud. If you cannot finish without pausing for air, slow your stride down until your breath steadies. Keep your footfalls almost silent against the tarmac.",
+      "rightWhen": "Every spoken check was smooth and your watch pace stayed completely level start to finish.",
+      "tip": "Listen to your shoes: slap means your foot is braking ahead of your knee, so land beneath your hips.",
+      "title": "Check pace by voice"
+     },
+     {
+      "because": "A hidden downhill grade during your upcoming six-kilometer attempt will hammer the patella and end your month.",
+      "effort": "EASY",
+      "amount": 5.3,
+      "unit": "km",
+      "do": "Run 5.3 km continuously on the flattest paved surface you have mapped. Maintain strict conversational breathing. Inspect the pavement ahead for camber or slopes; stay on the highest, flattest crown of the path. Walk 200 meters to cool down after finishing.",
+      "rightWhen": "You ran 5.3 km continuously and wake up next morning without stiffness or joint heat.",
+      "tip": "",
+      "title": "Lock in the long flat route"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 116021,
+   "usd": 0.084771,
+   "tokensIn": 1584,
+   "tokensOut": 10986,
+   "error": "0 steps instead of 6",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "MONTH",
+   "ms": 12041,
+   "usd": 0.0111855,
+   "tokensIn": 1247,
+   "tokensOut": 1242,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your left knee flares up past four kilometers because you push the pace too fast on flat ground instead of jogging slowly enough to speak full sentences without gasping.",
+    "method": "Jog at a pace where you can speak out loud in full sentences without gasping. Add five minutes to your longest flat run each weekend. Spend ten minutes after every run doing slow bodyweight step-ups on a low curb and single-leg bridges on the carpet.",
+    "parts": [
+     "Speak full sentences aloud while jogging flat routes",
+     "Step up onto a low curb without knee wobble",
+     "Bridge your hips on one foot until butt muscles burn",
+     "Run flat roads six kilometers without stopping"
+    ],
+    "result": "You run 6 km continuously at a conversational pace on flat ground without any knee ache during or after.",
+    "proof": "Run 6 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "figure": 6,
+    "because": "Without lasting six kilometers pain-free on flat ground, your knee cannot tolerate the load needed to build toward nine kilometers.",
+    "title": "Build your flat run to six kilometers",
+    "measure": "How many kilometers did you run flat with zero knee ache?",
+    "topics": [
+     {
+      "name": "Easy running cues",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Talk test",
+        "fact": "Speak two complete sentences aloud without needing to suck in air between words."
+       },
+       {
+        "name": "Foot strike cadence",
+        "fact": "Take quick, quiet steps so your feet land under your hips rather than forward."
+       },
+       {
+        "name": "Downhill caution",
+        "fact": "Shorten your stride on gentle dips to avoid heel-braking that shocks the knee."
+       },
+       {
+        "name": "Post-run check",
+        "fact": "Knee must feel normal two hours later and the next morning when walking down stairs."
+       }
+      ]
+     },
+     {
+      "name": "Joint support drills",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Single-leg bridge",
+        "fact": "Press through the heel to lift your hips until your rear thigh and butt clench."
+       },
+       {
+        "name": "Curb step-down",
+        "fact": "Tap your heel down slowly while tracking your front knee straight over your middle toe."
+       },
+       {
+        "name": "Side lying leg raise",
+        "fact": "Lift your top leg slightly backward to load the outer hip, not the thigh."
+       },
+       {
+        "name": "Wall sit hold",
+        "fact": "Keep knees above ankles at ninety degrees without letting knees cave inward."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Skipping easy aerobic volume stalls joint conditioning, but slow movement keeps the knee lubricated without any impact flare-up.",
+     "do": "Walk out your door onto flat pavement. Jog at a slow shuffle for twenty minutes. Speak the alphabet aloud every five minutes to keep your effort truly easy. Finish with twenty single-leg glute bridges per side on your carpet.",
+     "rightWhen": "You finish the twenty minutes with smooth breathing, steady rhythm, and completely painless knee movement.",
+     "tip": "If you feel your left knee, drop immediately to a brisk walk.",
+     "title": "Shuffle twenty flat minutes at talking pace"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 4242,
+   "usd": 0.003231,
+   "tokensIn": 484,
+   "tokensOut": 334,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 43834,
+   "usd": 0.03315,
+   "tokensIn": 1665,
+   "tokensOut": 4087,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "At kilometer five of your six-kilometer attempt, your knee aches because you drift into a faster stride and your left hip drops. These six sessions fix that: two force an honest talk pace, two align your knee on a curb under load, one fires your glutes, and one tests flat stamina.",
+    "steps": [
+     {
+      "because": "At kilometer four your breathing turns ragged, your stride pounds harder, and your left knee starts aching.",
+      "do": "Walk 500 meters on flat road. Jog 2.8 kilometers slowly. Every three minutes, say aloud: \"My left knee feels clean on this flat road.\" If you gasp or pause mid-sentence, walk sixty seconds until your breath calms, then jog slower. Walk 200 meters to cool down. Total distance on your watch must show exactly 3.3 kilometers.",
+      "rightWhen": "You finish 3.3 kilometers, spoke every sentence without catching your breath, and your knee has zero ache.",
+      "tip": "If you feel foolish speaking aloud to empty air, talk into your phone like you are leaving a voicemail.",
+      "title": "Jog flat road speaking full sentences"
+     },
+     {
+      "because": "Past five kilometers your left knee caves inward on foot strikes, sharp pain flares up, and you must limp home.",
+      "do": "Walk 400 meters. Jog 4.0 kilometers at your speaking pace on flat ground. Stop at a curb outside your home. Step up with your left foot, stand tall, and lower down slowly for 3 sets of 15 reps per leg. If your knee wobbles inward, slow the step-down until the kneecap tracks straight over your middle toe.",
+      "rightWhen": "All 15 left-leg curb step-downs show zero knee wobble and your watch reads 4.4 kilometers.",
+      "tip": "Look straight down at your left kneecap; do not let it dive past your big toe when landing.",
+      "title": "Step up on curb after running"
+     },
+     {
+      "because": "On the final flat kilometer your hip tires, your knee takes the full shock, and you quit from stabbing ache.",
+      "do": "Walk 300 meters flat. Jog 3.0 kilometers at talk pace. Head to your carpet. Lie on your back, bend your knees, lift your right foot off the floor, and bridge your hips up on your left foot. Hold two seconds at top. Do 3 sets of 12 reps each side. If hips sag, push hard through your left heel.",
+      "rightWhen": "You complete 3 sets of 12 single-leg bridges on each leg with no knee pain during jogging.",
+      "tip": "",
+      "title": "Bridge hips on carpet after jogging"
+     },
+     {
+      "because": "At kilometer five your legs run out of gas, your left knee throbs, and you walk the remaining distance.",
+      "do": "Pick a flat road route. Walk 500 meters. Jog 5.0 kilometers without a single walk break, speaking a full sentence aloud every five minutes to keep pace down. If your knee feels any ache, drop your jogging pace immediately to a shuffle. Walk 500 meters to cool down. Total distance must read exactly 5.5 kilometers.",
+      "rightWhen": "Your watch shows 5.5 kilometers without stopping to walk during the 5.0 kilometer jog and zero knee ache.",
+      "tip": "",
+      "title": "Jog five flat kilometers without stopping"
+     },
+     {
+      "because": "You run the proof too fast out of excitement, exhaust yourself before halfway, and trigger sharp knee inflammation.",
+      "do": "Walk 400 meters. Jog 3.2 kilometers on flat pavement while reciting two sentences aloud every two minutes. If you have to pause for air between words, drop your speed until words come out smooth. Finish with 10 slow single-leg bridges per side on the grass or carpet. Your watch must total 3.6 kilometers.",
+      "rightWhen": "You finish 3.6 kilometers without pausing speech mid-sentence, and your knee stays completely quiet.",
+      "tip": "",
+      "title": "Speak aloud through a flat recovery jog"
+     },
+     {
+      "because": "In your six-kilometer test, tired leg muscles give out at kilometer four and your knee buckles inward under strain.",
+      "do": "Walk 400 meters. Jog 4.4 kilometers on flat roads at speaking pace. Go directly to a curb. Do 3 sets of 20 step-ups on each leg with no rest between sides. Keep your chest up and watch your left knee. If the knee wobbles on fatigue, pause at the bottom for two seconds before the next rep.",
+      "rightWhen": "Your watch totals 4.8 kilometers and you complete 3 sets of 20 curb step-ups with zero knee wobble.",
+      "tip": "",
+      "title": "Step up on curb after longer run"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 7516,
+   "usd": 0.004704,
+   "tokensIn": 1306,
+   "tokensOut": 366,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Run 6 km on a flat outdoor route without stopping or walking",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Run 6 km on a flat outdoor route without stopping or walking",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Run 6 km on a flat outdoor route without stopping or walking",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Run 6 km on a flat outdoor route without stopping or walking",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Run 6 km on a flat outdoor route without stopping or walking",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Run 6 km on a flat outdoor route without stopping or walking",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "hoursPerWeek": 4,
+  "daysPerWeek": 4,
+  "answers": [],
+  "words": "run a half marathon without walking",
+  "reason": "turned 45, want to still be strong at 60",
+  "level": "I can run 5 km in 34 minutes",
+  "limits": "left knee aches after hills"
+ },
+ "frame": {
+  "kind": "BODY",
+  "theme": "Sport and games",
+  "name": "Half marathon run",
+  "activity": "Run",
+  "result": "You run a 21.1 km half marathon continuously without taking any walking breaks.",
+  "because": "You build real endurance and joint durability now so your body stays strong and capable through your sixties.",
+  "proof": "Run 21.1 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+  "unit": "km",
+  "startFigure": 5,
+  "yearFigure": 21.1,
+  "hardPart": "Running slowly enough on easy days to build joint capacity without angering the knee.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Weekly long run on flat ground",
+    "known": true
+   },
+   {
+    "name": "Easy aerobic runs at conversational pace",
+    "known": true
+   },
+   {
+    "name": "Glute and single-leg strength routine",
+    "known": true
+   },
+   {
+    "name": "Planned flat 21.1 km route",
+    "known": false
+   }
+  ],
+  "watch": [],
+  "limits": [
+   "Left knee aches after hills",
+   "Limit to 4 hours per week across 4 days",
+   "Avoid steep downhills and hill repeats to protect the knee"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-31",
+   "no": 1,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-28",
+   "no": 2,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Run nine flat kilometers continuously",
+    "result": "You run 9 km continuously on flat roads without stopping or walking, keeping an easy pace that leaves your knee pain-free.",
+    "proof": "Run 9 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Your knee will flare up during the double-digit runs if you do not build joint tolerance at shorter distances first.",
+    "figure": 9
+   },
+   {
+    "quarter": 2,
+    "title": "Run thirteen flat kilometers without stopping",
+    "result": "You run 13.5 km continuously on flat ground with no knee pain during or after the run.",
+    "proof": "Run 13.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Your legs will seize and force you to walk past ten miles if you cannot handle ten steady kilometers.",
+    "figure": 13.5
+   },
+   {
+    "quarter": 3,
+    "title": "Run eighteen kilometers without walking",
+    "result": "You run 18 km continuously on flat ground at an easy conversational pace with calm joints.",
+    "proof": "Run 18 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Your knee will fail in the final three kilometers of the full distance without this long run in your legs.",
+    "figure": 18
+   },
+   {
+    "quarter": 4,
+    "title": "Run a continuous half marathon",
+    "result": "You run a 21.1 km half marathon continuously without taking any walking breaks.",
+    "proof": "Run 21.1 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Without finishing the full distance without walking, you miss your target of staying physically strong through your sixties.",
+    "figure": 21.1
+   }
+  ],
+  "months": [
+   {
+    "no": 1,
+    "title": "Run six flat kilometers easily",
+    "result": "You run 6 km continuously at a conversational pace on flat ground without any knee ache during or after.",
+    "proof": "Run 6 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Running too fast or too far right away will irritate your knee and stop your weekly training.",
+    "figure": 6
+   },
+   {
+    "no": 2,
+    "title": "Run seven point five kilometers",
+    "result": "You run 7.5 km continuously on flat pavement without joint ache or walking breaks.",
+    "proof": "Run 7.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Jumping straight from six to nine kilometers will overload your knee and force missed sessions.",
+    "figure": 7.5
+   },
+   {
+    "no": 3,
+    "title": "Run nine flat kilometers steadily",
+    "result": "You run 9 km continuously on flat roads without stopping or walking, keeping an easy pace that leaves your knee pain-free.",
+    "proof": "Run 9 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "You cannot take on double-digit runs if nine kilometers causes your left knee to ache.",
+    "figure": 9
+   },
+   {
+    "no": 4,
+    "title": "Run ten point five kilometers",
+    "result": "You run 10.5 km continuously on flat terrain without stopping, keeping your breathing slow and steady throughout.",
+    "proof": "Run 10.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "You will tire and walk before twelve kilometers if you cannot sustain ten kilometers smoothly.",
+    "figure": 10.5
+   },
+   {
+    "no": 5,
+    "title": "Run twelve flat kilometers continuously",
+    "result": "You run 12 km continuously on flat ground without walking breaks or lingering joint stiffness.",
+    "proof": "Run 12 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Without twelve solid kilometers, the jump to over an hour and a half on your feet breaks down.",
+    "figure": 12
+   },
+   {
+    "no": 6,
+    "title": "Run thirteen point five kilometers",
+    "result": "You run 13.5 km continuously on flat ground with no knee pain during or after the run.",
+    "proof": "Run 13.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Your legs will give out at fifteen kilometers if thirteen and a half feels like your limit.",
+    "figure": 13.5
+   },
+   {
+    "no": 7,
+    "title": "Run fifteen kilometers without stopping",
+    "result": "You run 15 km continuously on a flat route without walking or limping during or after.",
+    "proof": "Run 15 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Your knee will ache and stop you at sixteen kilometers if fifteen breaks your form.",
+    "figure": 15
+   },
+   {
+    "no": 8,
+    "title": "Run sixteen point five kilometers",
+    "result": "You run 16.5 km continuously on a flat course without walking breaks, holding an easy speaking effort.",
+    "proof": "Run 16.5 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "You will hit an endurance wall past ninety minutes if sixteen kilometers drains you completely.",
+    "figure": 16.5
+   },
+   {
+    "no": 9,
+    "title": "Run eighteen flat kilometers steadily",
+    "result": "You run 18 km continuously on flat ground at an easy conversational pace with calm joints.",
+    "proof": "Run 18 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "You cannot handle nineteen kilometers without finishing eighteen feeling clear of joint aches.",
+    "figure": 18
+   },
+   {
+    "no": 10,
+    "title": "Run nineteen kilometers without walking",
+    "result": "You run 19 km continuously on flat ground without walking breaks, ending with quiet, pain-free knees.",
+    "proof": "Run 19 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "You will break into a walk at twenty kilometers if nineteen empties your reserves.",
+    "figure": 19
+   },
+   {
+    "no": 11,
+    "title": "Run twenty continuous flat kilometers",
+    "result": "You run 20 km continuously on your flat course without stopping, leaving just one kilometer to the target.",
+    "proof": "Run 20 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Without touching twenty kilometers in training, fear of the distance will cause you to drop to a walk.",
+    "figure": 20
+   },
+   {
+    "no": 12,
+    "title": "Complete the full half marathon",
+    "result": "You run a 21.1 km half marathon continuously without taking any walking breaks.",
+    "proof": "Run 21.1 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+    "because": "Without completing the full distance without walking, you miss proving your strength for the decades ahead.",
+    "figure": 21.1
+   }
+  ]
+ },
+ "slots": [
+  {
+   "day": "Mon 4 Jan",
+   "minutes": 60,
+   "part": "Speak full sentences aloud while jogging flat routes",
+   "load": {
+    "amount": 3.3,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Tue 5 Jan",
+   "minutes": 60,
+   "part": "Step up onto a low curb without knee wobble",
+   "load": {
+    "amount": 4.4,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "day": "Thu 7 Jan",
+   "minutes": 60,
+   "part": "Bridge your hips on one foot until butt muscles burn",
+   "load": {
+    "amount": 3.3,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Sat 9 Jan",
+   "minutes": 60,
+   "part": "Run flat roads six kilometers without stopping",
+   "load": {
+    "amount": 5.5,
+    "unit": "km",
+    "effort": "LONG"
+   }
+  },
+  {
+   "day": "Mon 11 Jan",
+   "minutes": 60,
+   "part": "Speak full sentences aloud while jogging flat routes",
+   "load": {
+    "amount": 3.6,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Tue 12 Jan",
+   "minutes": 60,
+   "part": "Step up onto a low curb without knee wobble",
+   "load": {
+    "amount": 4.8,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Build your flat run to six kilometers",
+   "result": "You run 6 km continuously at a conversational pace on flat ground without any knee ache during or after.",
+   "proof": "Run 6 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+   "because": "Without lasting six kilometers pain-free on flat ground, your knee cannot tolerate the load needed to build toward nine kilometers.",
+   "figure": 6,
+   "bottleneck": "Your left knee flares up past four kilometers because you push the pace too fast on flat ground instead of jogging slowly enough to speak full sentences without gasping.",
+   "method": "Jog at a pace where you can speak out loud in full sentences without gasping. Add five minutes to your longest flat run each weekend. Spend ten minutes after every run doing slow bodyweight step-ups on a low curb and single-leg bridges on the carpet.",
+   "parts": [
+    "Speak full sentences aloud while jogging flat routes",
+    "Step up onto a low curb without knee wobble",
+    "Bridge your hips on one foot until butt muscles burn",
+    "Run flat roads six kilometers without stopping"
+   ],
+   "measure": "How many kilometers did you run flat with zero knee ache?",
+   "topics": [
+    {
+     "name": "Easy running cues",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Talk test",
+       "fact": "Speak two complete sentences aloud without needing to suck in air between words."
+      },
+      {
+       "name": "Foot strike cadence",
+       "fact": "Take quick, quiet steps so your feet land under your hips rather than forward."
+      },
+      {
+       "name": "Downhill caution",
+       "fact": "Shorten your stride on gentle dips to avoid heel-braking that shocks the knee."
+      },
+      {
+       "name": "Post-run check",
+       "fact": "Knee must feel normal two hours later and the next morning when walking down stairs."
+      }
+     ]
+    },
+    {
+     "name": "Joint support drills",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Single-leg bridge",
+       "fact": "Press through the heel to lift your hips until your rear thigh and butt clench."
+      },
+      {
+       "name": "Curb step-down",
+       "fact": "Tap your heel down slowly while tracking your front knee straight over your middle toe."
+      },
+      {
+       "name": "Side lying leg raise",
+       "fact": "Lift your top leg slightly backward to load the outer hip, not the thigh."
+      },
+      {
+       "name": "Wall sit hold",
+       "fact": "Keep knees above ankles at ninety degrees without letting knees cave inward."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Shuffle twenty flat minutes at talking pace",
+    "do": "Walk out your door onto flat pavement. Jog at a slow shuffle for twenty minutes. Speak the alphabet aloud every five minutes to keep your effort truly easy. Finish with twenty single-leg glute bridges per side on your carpet.",
+    "rightWhen": "You finish the twenty minutes with smooth breathing, steady rhythm, and completely painless knee movement.",
+    "because": "Skipping easy aerobic volume stalls joint conditioning, but slow movement keeps the knee lubricated without any impact flare-up.",
+    "tip": "If you feel your left knee, drop immediately to a brisk walk."
+   }
+  },
+  "aim": "Run 6 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+  "daysToProof": 14,
+  "slots": [
+   {
+    "day": "Mon 4 Jan",
+    "minutes": 60,
+    "part": "Speak full sentences aloud while jogging flat routes",
+    "load": {
+     "amount": 3.3,
+     "unit": "km",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Tue 5 Jan",
+    "minutes": 60,
+    "part": "Step up onto a low curb without knee wobble",
+    "load": {
+     "amount": 4.4,
+     "unit": "km",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Thu 7 Jan",
+    "minutes": 60,
+    "part": "Bridge your hips on one foot until butt muscles burn",
+    "load": {
+     "amount": 3.3,
+     "unit": "km",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Sat 9 Jan",
+    "minutes": 60,
+    "part": "Run flat roads six kilometers without stopping",
+    "load": {
+     "amount": 5.5,
+     "unit": "km",
+     "effort": "LONG"
+    }
+   },
+   {
+    "day": "Mon 11 Jan",
+    "minutes": 60,
+    "part": "Speak full sentences aloud while jogging flat routes",
+    "load": {
+     "amount": 3.6,
+     "unit": "km",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Tue 12 Jan",
+    "minutes": 60,
+    "part": "Step up onto a low curb without knee wobble",
+    "load": {
+     "amount": 4.8,
+     "unit": "km",
+     "effort": "HARD"
+    }
+   }
+  ],
+  "rehearse": false
+ },
+ "month": {
+  "title": "Build your flat run to six kilometers",
+  "result": "You run 6 km continuously at a conversational pace on flat ground without any knee ache during or after.",
+  "proof": "Run 6 km on a flat outdoor route without stopping or walking, timed by your watch from start to finish.",
+  "because": "Without lasting six kilometers pain-free on flat ground, your knee cannot tolerate the load needed to build toward nine kilometers.",
+  "figure": 6,
+  "bottleneck": "Your left knee flares up past four kilometers because you push the pace too fast on flat ground instead of jogging slowly enough to speak full sentences without gasping.",
+  "method": "Jog at a pace where you can speak out loud in full sentences without gasping. Add five minutes to your longest flat run each weekend. Spend ten minutes after every run doing slow bodyweight step-ups on a low curb and single-leg bridges on the carpet.",
+  "parts": [
+   "Speak full sentences aloud while jogging flat routes",
+   "Step up onto a low curb without knee wobble",
+   "Bridge your hips on one foot until butt muscles burn",
+   "Run flat roads six kilometers without stopping"
+  ],
+  "measure": "How many kilometers did you run flat with zero knee ache?",
+  "topics": [
+   {
+    "name": "Easy running cues",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Talk test",
+      "fact": "Speak two complete sentences aloud without needing to suck in air between words."
+     },
+     {
+      "name": "Foot strike cadence",
+      "fact": "Take quick, quiet steps so your feet land under your hips rather than forward."
+     },
+     {
+      "name": "Downhill caution",
+      "fact": "Shorten your stride on gentle dips to avoid heel-braking that shocks the knee."
+     },
+     {
+      "name": "Post-run check",
+      "fact": "Knee must feel normal two hours later and the next morning when walking down stairs."
+     }
+    ]
+   },
+   {
+    "name": "Joint support drills",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Single-leg bridge",
+      "fact": "Press through the heel to lift your hips until your rear thigh and butt clench."
+     },
+     {
+      "name": "Curb step-down",
+      "fact": "Tap your heel down slowly while tracking your front knee straight over your middle toe."
+     },
+     {
+      "name": "Side lying leg raise",
+      "fact": "Lift your top leg slightly backward to load the outer hip, not the thigh."
+     },
+     {
+      "name": "Wall sit hold",
+      "fact": "Keep knees above ankles at ninety degrees without letting knees cave inward."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Shuffle twenty flat minutes at talking pace",
+   "do": "Walk out your door onto flat pavement. Jog at a slow shuffle for twenty minutes. Speak the alphabet aloud every five minutes to keep your effort truly easy. Finish with twenty single-leg glute bridges per side on your carpet.",
+   "rightWhen": "You finish the twenty minutes with smooth breathing, steady rhythm, and completely painless knee movement.",
+   "because": "Skipping easy aerobic volume stalls joint conditioning, but slow movement keeps the knee lubricated without any impact flare-up.",
+   "tip": "If you feel your left knee, drop immediately to a brisk walk."
+  }
+ },
+ "steps": [
+  {
+   "title": "Easy run, 3.3 km",
+   "do": "Walk 500 meters on flat road. Jog 2.8 kilometers slowly. Every three minutes, say aloud: \"My left knee feels clean on this flat road.\" If you gasp or pause mid-sentence, walk sixty seconds until your breath calms, then jog slower. Walk 200 meters to cool down. Total distance on your watch must show exactly 3.3 kilometers.",
+   "rightWhen": "You finish 3.3 kilometers, spoke every sentence without catching your breath, and your knee has zero ache.",
+   "because": "At kilometer four your breathing turns ragged, your stride pounds harder, and your left knee starts aching.",
+   "tip": "If you feel foolish speaking aloud to empty air, talk into your phone like you are leaving a voicemail.",
+   "part": "Speak full sentences aloud while jogging flat routes",
+   "load": {
+    "amount": 3.3,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard run, 4.4 km",
+   "do": "Walk 400 meters. Jog 4.0 kilometers at your speaking pace on flat ground. Stop at a curb outside your home. Step up with your left foot, stand tall, and lower down slowly for 3 sets of 15 reps per leg. If your knee wobbles inward, slow the step-down until the kneecap tracks straight over your middle toe.",
+   "rightWhen": "All 15 left-leg curb step-downs show zero knee wobble and your watch reads 4.4 kilometers.",
+   "because": "Past five kilometers your left knee caves inward on foot strikes, sharp pain flares up, and you must limp home.",
+   "tip": "Look straight down at your left kneecap; do not let it dive past your big toe when landing.",
+   "part": "Step up onto a low curb without knee wobble",
+   "load": {
+    "amount": 4.4,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Easy run, 3.3 km",
+   "do": "Walk 300 meters flat. Jog 3.0 kilometers at talk pace. Head to your carpet. Lie on your back, bend your knees, lift your right foot off the floor, and bridge your hips up on your left foot. Hold two seconds at top. Do 3 sets of 12 reps each side. If hips sag, push hard through your left heel.",
+   "rightWhen": "You complete 3 sets of 12 single-leg bridges on each leg with no knee pain during jogging.",
+   "because": "On the final flat kilometer your hip tires, your knee takes the full shock, and you quit from stabbing ache.",
+   "tip": "",
+   "part": "Bridge your hips on one foot until butt muscles burn",
+   "load": {
+    "amount": 3.3,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Long run, 5.5 km",
+   "do": "Pick a flat road route. Walk 500 meters. Jog 5.0 kilometers without a single walk break, speaking a full sentence aloud every five minutes to keep pace down. If your knee feels any ache, drop your jogging pace immediately to a shuffle. Walk 500 meters to cool down. Total distance must read exactly 5.5 kilometers.",
+   "rightWhen": "Your watch shows 5.5 kilometers without stopping to walk during the 5.0 kilometer jog and zero knee ache.",
+   "because": "At kilometer five your legs run out of gas, your left knee throbs, and you walk the remaining distance.",
+   "tip": "",
+   "part": "Run flat roads six kilometers without stopping",
+   "load": {
+    "amount": 5.5,
+    "unit": "km",
+    "effort": "LONG"
+   }
+  },
+  {
+   "title": "Easy run, 3.6 km",
+   "do": "Walk 400 meters. Jog 3.2 kilometers on flat pavement while reciting two sentences aloud every two minutes. If you have to pause for air between words, drop your speed until words come out smooth. Finish with 10 slow single-leg bridges per side on the grass or carpet. Your watch must total 3.6 kilometers.",
+   "rightWhen": "You finish 3.6 kilometers without pausing speech mid-sentence, and your knee stays completely quiet.",
+   "because": "You run the proof too fast out of excitement, exhaust yourself before halfway, and trigger sharp knee inflammation.",
+   "tip": "",
+   "part": "Speak full sentences aloud while jogging flat routes",
+   "load": {
+    "amount": 3.6,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard run, 4.8 km",
+   "do": "Walk 400 meters. Jog 4.4 kilometers on flat roads at speaking pace. Go directly to a curb. Do 3 sets of 20 step-ups on each leg with no rest between sides. Keep your chest up and watch your left knee. If the knee wobbles on fatigue, pause at the bottom for two seconds before the next rep.",
+   "rightWhen": "Your watch totals 4.8 kilometers and you complete 3 sets of 20 curb step-ups with zero knee wobble.",
+   "because": "In your six-kilometer test, tired leg muscles give out at kilometer four and your knee buckles inward under strain.",
+   "tip": "",
+   "part": "Step up onto a low curb without knee wobble",
+   "load": {
+    "amount": 4.8,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  }
+ ],
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ]
+}

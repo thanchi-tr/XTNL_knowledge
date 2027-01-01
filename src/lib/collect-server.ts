@@ -36,6 +36,8 @@ type Sql = Prisma.Sql;
 const dayText = (col: Sql): Sql => Prisma.sql`to_char(${col}, 'YYYY-MM-DD')`;
 const list = (rows: Sql): Sql => Prisma.sql`(SELECT COALESCE(json_agg(x), '[]'::json) FROM (${rows}) x)`;
 
+/** A goal's practice: 'gl:<goal>:…:p', or a step of a year's goal, 'yg:<goal>:<n>:<try>' (a proof's has an m before its number). */
+const isPractice = Prisma.sql`(t."captureKey" LIKE 'gl:%:p' OR t."captureKey" ~ '^yg:[^:]+:[0-9]+:')`;
 /**
  * The user's own tasks that were done. A tick the app made for a session, for cards or for ideas is left out, and so is one a
  * session made: the session or the cards count. A goal's practice is the exception: it stays in with its minutes and its day
@@ -45,7 +47,7 @@ const tasksSql = (userId: string, today: DayKey, from: DayKey): Sql => Prisma.sq
   SELECT MIN(a."title") AS "title", a."category", a."key", SUM(a."n")::int AS "n", SUM(a."deeds")::int AS "deeds", SUM(a."minutes")::int AS "minutes",
          json_object_agg(${dayText(Prisma.sql`a."day"`)}, a."deeds") FILTER (WHERE a."day" >= ${from}::date) AS "days"
   FROM (
-    SELECT t."normTitle" AS "norm", t."category" AS "category", CASE WHEN t."captureKey" LIKE 'gl:%' THEN t."captureKey" END AS "key", i."day" AS "day",
+    SELECT t."normTitle" AS "norm", t."category" AS "category", CASE WHEN t."captureKey" LIKE 'gl:%' OR t."captureKey" LIKE 'yg:%' THEN t."captureKey" END AS "key", i."day" AS "day",
            MIN(t."title") AS "title",
            SUM(CASE WHEN v."counts" THEN 1 ELSE 0 END)::int AS "n",
            SUM(v."minutes")::int AS "minutes",
@@ -57,13 +59,13 @@ const tasksSql = (userId: string, today: DayKey, from: DayKey): Sql => Prisma.sq
     CROSS JOIN LATERAL (
       SELECT CASE WHEN i."status" = 'DONE_MVV' THEN ${MIN_PRACTICE}::int WHEN i."minutes" > 0 THEN i."minutes" ELSE t."estMinutes" END AS "minutes",
              CASE WHEN i."status" = 'DONE_MVV' THEN ${MIN_PRACTICE}::int ELSE t."estMinutes" END AS "size",
-             (t."category" = 'EXERCISE' OR COALESCE(t."captureKey" LIKE 'gl:%:p', false)) AS "timed",
+             (t."category" = 'EXERCISE' OR COALESCE(${isPractice}, false)) AS "timed",
              (i."source" <> 'auto:workout' AND i."workoutId" IS NULL) AS "counts"
     ) v
     WHERE i."userId" = ${userId} AND i."day" <= ${today}::date AND t."boardId" IS NULL
       AND i."status" IN (${Prisma.join([...DONE_MARK_STATUSES])})
       AND i."source" NOT IN ('auto:reviews', 'auto:ideas', 'auto:steps')
-      AND (v."counts" OR t."captureKey" LIKE 'gl:%:p')
+      AND (v."counts" OR ${isPractice})
     GROUP BY 1, 2, 3, 4
   ) a
   GROUP BY a."norm", a."category", a."key"`;
@@ -100,13 +102,13 @@ const sessionsSql = (userId: string, today: DayKey, from: DayKey): Sql => Prisma
     LEFT JOIN (
       SELECT i."workoutId" AS "id", MIN(split_part(t."captureKey", ':', 2)) AS "goal"
       FROM "TaskInstance" i JOIN "TaskTemplate" t ON t."id" = i."templateId"
-      WHERE i."userId" = ${userId} AND i."workoutId" IS NOT NULL AND t."captureKey" LIKE 'gl:%:p'
+      WHERE i."userId" = ${userId} AND i."workoutId" IS NOT NULL AND ${isPractice}
       GROUP BY i."workoutId"
     ) p ON p."id" = e."id"
     LEFT JOIN (
       SELECT i."day", MIN(split_part(t."captureKey", ':', 2)) AS "goal"
       FROM "TaskInstance" i JOIN "TaskTemplate" t ON t."id" = i."templateId"
-      WHERE i."userId" = ${userId} AND t."category" = 'EXERCISE' AND t."captureKey" LIKE 'gl:%:p' AND i."status" IN (${Prisma.join([...DONE_MARK_STATUSES])})
+      WHERE i."userId" = ${userId} AND t."category" = 'EXERCISE' AND ${isPractice} AND i."status" IN (${Prisma.join([...DONE_MARK_STATUSES])})
       GROUP BY i."day"
     ) q ON q."day" = e."day"
     WHERE e."userId" = ${userId} AND e."day" <= ${today}::date AND e."kind" <> 'DELETED' AND e."durationMin" > 0
@@ -117,6 +119,7 @@ const sessionsSql = (userId: string, today: DayKey, from: DayKey): Sql => Prisma
 
 /** Every goal there is, archived ones too: what was done for them was done. Of its plan only what says what it is, and the names of the milestones passed. */
 const goalsSql = (userId: string): Sql => Prisma.sql`
+  SELECT a.* FROM (
   SELECT g."id", g."fieldId", g."goal", g."fieldName" AS "field",
          g."plan"->'size'->>'family' AS "family", g."plan"->'size'->>'theme' AS "theme", g."plan"->'own'->>'as' AS "own",
          (g."mainAt" IS NOT NULL AND g."archivedAt" IS NULL) AS "main",
@@ -126,7 +129,7 @@ const goalsSql = (userId: string): Sql => Prisma.sql`
              SELECT 1 FROM generate_series(0, jsonb_array_length(g."plan"->'stages') - 1) s
              CROSS JOIN LATERAL (SELECT CASE WHEN jsonb_typeof(g."plan"->'ladders'->s->'milestones') = 'array' THEN jsonb_array_length(g."plan"->'ladders'->s->'milestones') ELSE 0 END AS "n") l
              WHERE l."n" = 0 OR EXISTS (SELECT 1 FROM generate_series(0, l."n" - 1) k WHERE g."marks"->(s || '.' || k)->>'passedAt' IS NULL))
-         ELSE false END AS "finished", m."marks", m."names"
+         ELSE false END AS "finished", m."marks", m."names", false AS "year", NULL::text AS "last", g."createdAt" AS "at"
   FROM "GoalPlan" g
   LEFT JOIN LATERAL (
     SELECT jsonb_object_agg(k."key", jsonb_build_object('passedAt', k."value"->'passedAt', 'skipped', k."value"->'skipped')) AS "marks",
@@ -135,7 +138,24 @@ const goalsSql = (userId: string): Sql => Prisma.sql`
     WHERE k."value"->>'passedAt' IS NOT NULL
   ) m ON true
   WHERE g."userId" = ${userId}
-  ORDER BY g."createdAt", g."id"`;
+  UNION ALL
+  -- The year's goals (year-goal.ts): a month passed is a step of it, and it is reached when its year's proof is.
+  SELECT y."id", y."fieldId", COALESCE(y."frame"->>'name', y."words"), y."fieldName",
+         CASE y."frame"->>'kind' WHEN 'LANGUAGE' THEN 'LANGUAGE' WHEN 'SKILL' THEN 'PERFORM' WHEN 'BODY' THEN 'PERFORM' WHEN 'BUILD' THEN 'BUILD' ELSE 'KNOW' END,
+         y."frame"->>'theme', CASE WHEN y."frame"->>'kind' = 'BODY' THEN 'BODY' END,
+         (y."slot" = 0 AND y."state" = 'LIVE'),
+         EXISTS (SELECT 1 FROM "TaskTemplate" p WHERE p."userId" = y."userId" AND p."captureKey" LIKE 'yg:' || y."id" || ':%' AND p."archivedAt" IS NULL AND p."completedAt" IS NULL),
+         COALESCE(k."finished", false), k."marks", k."names", true, k."last", y."createdAt"
+  FROM "YearGoal" y
+  LEFT JOIN LATERAL (
+    SELECT bool_or(o."closes" = 'YEAR') AS "finished", MAX(CASE WHEN o."closes" = 'YEAR' THEN 'm' || o."no" END) AS "last",
+           jsonb_object_agg('m' || o."no", jsonb_build_object('passedAt', (SELECT MAX(r->>'day') || 'T12:00:00+11:00' FROM jsonb_array_elements(o."tries") r WHERE r->>'passed' = 'true'))) AS "marks",
+           jsonb_object_agg('m' || o."no", COALESCE(o."full"->>'title', o."draft"->>'title')) AS "names"
+    FROM "YearMonth" o WHERE o."goalId" = y."id" AND o."state" = 'PASSED'
+  ) k ON true
+  WHERE y."userId" = ${userId} AND y."frame" IS NOT NULL
+  ) a
+  ORDER BY a."at", a."id"`;
 
 const placesSql = (userId: string, today: DayKey, from: DayKey): Sql => Prisma.sql`(
   SELECT json_build_object('n', COALESCE(SUM(p."fresh"), 0)::int, 'deeds', COALESCE(SUM(p."deeds"), 0)::int,

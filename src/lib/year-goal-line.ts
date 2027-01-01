@@ -1,0 +1,216 @@
+/**
+ * What a goal's rows should say today, from what they say and what was ticked. One function, and it is a fixed point: fed
+ * its own answer it changes nothing, so pages, ticks and both nightly runs may all call it, in any order, as often as they like.
+ *
+ * A step is OPEN while it stands on a day. It goes back to WAITING when the day is taken from it, and each time it is put
+ * on a day it gets a new try, so a task that was finished or taken off is never brought back to life. Nothing is punished:
+ * what was missed is simply next.
+ *
+ * Pure: no Prisma, no clock.
+ */
+import { addDays, type DayKey } from "./life-day";
+import * as Y from "./year-goal";
+import type { StepDraft } from "./year-goal-plan";
+import { aimAhead, awayOf, frameOf, fullOf, bodyLoads, monthAim, monthRowOn, pacedOf, SMALL_ENDS, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type StepRow } from "./year-goal-view";
+
+/** A task as the board has it: TAKEN was archived by us (its day was cleared with it), GONE by the user's own hand. */
+export interface Tick {
+  key: string;
+  state: "OPEN" | "DONE" | "SMALL" | "GONE" | "TAKEN";
+  /** DONE and SMALL: the day it counts for. */
+  day: DayKey | null;
+}
+export interface LineFacts {
+  goal: GoalRow;
+  months: MonthRow[];
+  steps: StepRow[];
+  others: Y.Load[];
+  share: number;
+}
+export type NewStep = Pick<StepRow, "n" | "monthNo" | "rev" | "minutes" | "state" | "extra" | "taskTry" | "openDay"> & { body: StepDraft };
+/** The one task of the goal that may stand, and the day it stands on. */
+export type Want = { key: string; day: DayKey } & ({ kind: "step"; step: StepRow | NewStep } | { kind: "proof"; month: MonthRow });
+export interface Line {
+  goal: GoalRow;
+  months: MonthRow[];
+  steps: StepRow[];
+  made: NewStep | null;
+  want: Want | null;
+  /** Ids of the rows that differ from what was read. */
+  changed: { goal: boolean; months: string[]; steps: string[] };
+}
+
+/** Something of the goal was done on the day, if only the small version: the day is served. */
+export const servedOn = (f: { steps: readonly StepRow[]; months: readonly MonthRow[] }, day: DayKey): boolean => f.steps.some((s) => s.doneDay === day) || f.months.some((m) => triedOf(m).some((t) => t.day === day));
+/** The next day the goal asks for something, from `from` on. Null: none is left in its year. */
+export function nextPractice(goal: Y.Paced, from: DayKey, last: DayKey): DayKey | null {
+  for (let d = from; d <= last; d = addDays(d, 1)) if (Y.isPracticeDay(goal, d)) return d;
+  return null;
+}
+/** The keys whose tasks say something a line needs to know. */
+export function keysOf(f: Pick<LineFacts, "goal" | "months" | "steps">, today: DayKey): string[] {
+  const since = addDays(today, -1);
+  return [
+    ...f.steps.filter((s) => s.taskTry > 0 && (s.state === "OPEN" || (s.doneDay !== null && s.doneDay >= since))).map((s) => Y.stepKey(f.goal.id, s.n, s.taskTry)),
+    ...f.months.filter((m) => m.taskTry > 0 && (m.state === "OPEN" || m.state === "PLANNED" || triedOf(m).some((t) => t.day >= since))).map((m) => Y.proofKey(f.goal.id, m.no, m.taskTry)),
+  ];
+}
+
+const CLOSED_STATES = new Set(["PASSED", "NOT_YET", "UNTESTED"]);
+
+/** `floor` false: a day nothing is written for yet stays so, since the writer is about to be asked. */
+export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now: Date, floor = true): Line {
+  const goal: GoalRow = { ...f.goal };
+  const months = f.months.map((m) => ({ ...m }));
+  const steps = f.steps.map((s) => ({ ...s })).sort((a, b) => a.n - b.n);
+  const out = (want: Want | null, made: NewStep | null = null): Line => {
+    const differs = <T extends object>(a: T, b: T): boolean => (Object.keys(a) as (keyof T)[]).some((k) => a[k] !== b[k]);
+    return {
+      goal, months, steps, made, want,
+      changed: { goal: differs(goal, f.goal), months: months.filter((m) => differs(m, f.months.find((x) => x.id === m.id)!)).map((m) => m.id), steps: steps.filter((s) => differs(s, f.steps.find((x) => x.id === s.id)!)).map((s) => s.id) },
+    };
+  };
+  const frame = frameOf(goal);
+  if (goal.state !== "LIVE" || !frame || !goal.toDay || months.length === 0) return out(null);
+  const p = pacedOf(goal);
+  const tickOf = (key: string): Tick | undefined => ticks.find((t) => t.key === key);
+  const wait = (s: StepRow): void => void Object.assign(s, { state: "WAITING", openDay: null });
+  const drop = (s: StepRow, note: string): void => void Object.assign(s, { state: "DROPPED", openDay: null, note: s.note || note });
+
+  /** What was open makes room: one of the plan waits for another day, one of code's own was for its day only. */
+  const aside = (s: StepRow, note: string): void => (s.extra ? drop(s, note) : wait(s));
+
+  // ── What was ticked, and what was taken back ──
+  for (const s of steps) {
+    const t = s.taskTry > 0 ? tickOf(Y.stepKey(goal.id, s.n, s.taskTry)) : undefined;
+    if (s.state === "OPEN" && t) {
+      if (t.state === "DONE") Object.assign(s, { state: "DONE", doneDay: t.day, openDay: null });
+      else if (t.state === "SMALL") {
+        s.small += 1;
+        s.doneDay = t.day;
+        if (s.small >= SMALL_ENDS) {
+          Object.assign(s, { state: "DONE", said: s.said ?? "HARD", openDay: null });
+          goal.staleAt = now;
+        } else wait(s);
+      } else if (t.state === "GONE") Object.assign(s, { state: "SKIPPED", openDay: null });
+      else if (t.state === "TAKEN") wait(s);
+    } else if (t?.state === "OPEN" && s.doneDay !== null && (s.state === "DONE" || s.state === "WAITING")) {
+      // Its tick was undone: it is open again, and what was opened after it waits.
+      const later = steps.find((x) => x.state === "OPEN");
+      const small = s.small > 0 && (s.state === "WAITING" || s.small >= SMALL_ENDS);
+      if (later) wait(later);
+      Object.assign(s, { state: "OPEN", doneDay: null, openDay: today, small: small ? s.small - 1 : s.small, ...(small && s.said === "HARD" ? { said: null } : {}) });
+    }
+  }
+
+  // ── What is over ──
+  if (today > goal.toDay) {
+    goal.state = "CLOSED";
+    for (const s of steps) if (s.state === "OPEN" || s.state === "WAITING") drop(s, "the year ended");
+  }
+  for (const [i, m] of months.entries()) {
+    if (CLOSED_STATES.has(m.state)) continue;
+    const tries = triedOf(m);
+    if (today < m.fromDay) continue;
+    const next = months[i + 1] ? spanOf(months[i + 1]) : null;
+    m.state = tries.some((t) => t.passed) ? "PASSED" : today > m.toDay && Y.proofSettled(spanOf(m), next, p, tries, today, f.share) ? (tries.length > 0 ? "NOT_YET" : "UNTESTED") : "OPEN";
+  }
+  const cur = monthRowOn(months, today);
+  if (goal.state !== "LIVE" || !cur) return out(null);
+  for (const s of steps) if ((s.state === "OPEN" || s.state === "WAITING") && s.monthNo < cur.no) drop(s, "its month ended");
+
+  // ── What has the day ──
+  const i = months.indexOf(cur);
+  const served = servedOn({ steps, months }, today);
+  const isOpen = steps.find((s) => s.state === "OPEN") ?? null;
+  // The user's own choice for today stands: what they took off by hand isn't replaced until the next day.
+  const refused = steps.some((s) => s.state === "SKIPPED" && s.taskTry > 0 && tickOf(Y.stepKey(goal.id, s.n, s.taskTry))?.state === "GONE" && s.note === skippedOn(today));
+  for (const s of steps) if (s.state === "SKIPPED" && !s.note) s.note = skippedOn(today);
+  const skippedNow = refused || steps.some((s) => s.state === "SKIPPED" && s.note === skippedOn(today));
+  const on: DayKey | null = served || skippedNow ? nextPractice(p, addDays(today, 1), goal.toDay) : nextPractice(p, today, goal.toDay);
+  // A day to come: an open step keeps standing, on the day it will be asked for, so it is never overdue.
+  if (on !== today) {
+    // "Do the next one now": the day has been served, and the user asked for more.
+    if (served && !skippedNow && isOpen?.openDay === today) return out({ kind: "step", key: Y.stepKey(goal.id, isOpen.n, isOpen.taskTry), day: today, step: isOpen });
+    if (isOpen && !isOpen.extra && on !== null) isOpen.openDay = on;
+    if (isOpen && !isOpen.extra && on !== null) return out({ kind: "step", key: Y.stepKey(goal.id, isOpen.n, isOpen.taskTry), day: on, step: isOpen });
+    if (isOpen) aside(isOpen, "its day passed");
+    return out(null);
+  }
+
+  const body = frame.kind === "BODY";
+  const own = body ? bodyLoads(goal, months, steps) : [];
+  const hurt = goal.hurtAt !== null;
+  const line = steps.filter((s) => s.monthNo === cur.no && (s.state === "OPEN" || s.state === "WAITING") && !s.extra && stepOf(s));
+  const first = line[0] ?? null;
+  const session = Y.sessionUnit(frame);
+  const unit = (first && stepOf(first)?.load?.unit) ?? session.unit;
+  const limit = body ? Y.bodyLimit(own, [...own, ...f.others], today, unit, unit === session.unit ? session.start : null, p.days.length, hurt) : null;
+  const proving = [months[i - 1], cur].find((m) => m && Y.proofOpens(spanOf(m), months[months.indexOf(m) + 1] ? spanOf(months[months.indexOf(m) + 1]) : null, p, triedOf(m), today, f.share)) ?? null;
+  const proofTick = proving && proving.taskTry > 0 ? tickOf(Y.proofKey(goal.id, proving.no, proving.taskTry)) : undefined;
+  const load = first && stepOf(first)?.load;
+  const holder = Y.holderOf({
+    away: false,
+    practiceDay: true,
+    guard: body && limit!.easyOnly !== null,
+    proof: proving !== null && Boolean(monthAim(proving)?.proof),
+    proofFits: !body || Y.bodyProofFits(own, today, monthAim(proving ?? cur)?.figure ?? null, limit!),
+    step: first !== null,
+    stepFits: !load || Y.fits(load, limit!),
+  });
+  const stands = (s: StepRow): Want => ({ kind: "step", key: Y.stepKey(goal.id, s.n, s.taskTry), day: today, step: s });
+
+  if (holder === "PROOF" && proving) {
+    // Taken off by hand: not today.
+    if (proofTick?.state === "GONE" && proving.openDay === today) return out(null);
+    if (isOpen) aside(isOpen, "the proof took its day");
+    if (proving.taskTry === 0 || (proofTick && proofTick.state !== "OPEN")) proving.taskTry += 1;
+    proving.openDay = today;
+    return out({ kind: "proof", key: Y.proofKey(goal.id, proving.no, proving.taskTry), day: today, month: proving });
+  }
+  if (holder === "STEP" && first) {
+    if (isOpen && isOpen !== first) aside(isOpen, "its day passed");
+    if (first.state !== "OPEN") Object.assign(first, { state: "OPEN", taskTry: first.taskTry + 1 });
+    first.openDay = today;
+    return out(stands(first));
+  }
+
+  // ── A day no written step may have: code's own ──
+  if (holder === "FLOOR" && !floor && !isOpen) return out(null);
+  const why: Extra = holder === "EASY" ? (limit!.easyOnly ?? "LIMIT") : "SPARE";
+  if (isOpen?.extra && isOpen.openDay === today && (holder === "FLOOR" ? ["SPARE", "AGAIN", "FIRST"].includes(isOpen.extra) : isOpen.extra === why)) return out(stands(isOpen));
+  if (isOpen) aside(isOpen, "its day passed");
+  if (why === "LIMIT") goal.staleAt = goal.staleAt ?? now;
+  const given = why === "SPARE" ? floorStep(frame, cur, months, steps, own, unit) : { extra: why, body: { ...Y.easyStep(frame.activity || frame.name, unit, own.filter((o) => o.unit === unit).at(-1)?.amount ?? null, why as "OFF" | "HURT" | "LIMIT"), part: "easy" } };
+  const made: NewStep = { n: (steps.at(-1)?.n ?? 0) + 1, monthNo: cur.no, rev: goal.rev, minutes: Y.minutesOf(goal.hoursPerWeek, p.days.length), state: "OPEN", extra: given.extra, taskTry: 1, openDay: today, body: withLoad(given.body) };
+  return out({ kind: "step", key: Y.stepKey(goal.id, made.n, 1), day: today, step: made }, made);
+}
+const skippedOn = (day: DayKey): string => `taken off on ${day}`;
+
+type Loose = Y.StepText & { part: string } & ({ load: StepDraft["load"] } | { amount: number; unit: Y.LoadUnit; effort: Y.Effort });
+const withLoad = (b: Loose): StepDraft => ({ title: b.title, do: b.do, rightWhen: b.rightWhen, because: b.because, tip: b.tip, part: b.part, load: "load" in b ? b.load : { amount: b.amount, unit: b.unit, effort: b.effort } });
+
+/** Never an empty chosen day: the last one that went well once more, else the month's spare, else the proof as you are. */
+function floorStep(frame: { kind: Y.YearKind; activity: string; name: string }, cur: MonthRow, months: readonly MonthRow[], steps: readonly StepRow[], own: readonly Y.Load[], unit: Y.LoadUnit): { extra: Extra; body: Loose } {
+  if (frame.kind === "BODY") return { extra: own.length ? "SPARE" : "FIRST", body: { ...Y.easyStep(frame.activity || frame.name, unit, own.filter((o) => o.unit === unit).at(-1)?.amount ?? null, own.length ? "LIMIT" : "FIRST"), part: "easy" } };
+  const good = steps.filter((s) => s.state === "DONE" && s.said === "RIGHT" && s.monthNo === cur.no && !s.extra).at(-1);
+  const g = good && stepOf(good);
+  if (g) return { extra: "AGAIN", body: { ...g, because: g.because } };
+  const spare = fullOf(cur)?.spare;
+  if (spare?.do && spare.because && steps.some((s) => s.state === "DONE")) return { extra: "SPARE", body: { ...spare, part: "spare", load: null } };
+  const { aim } = aimAhead(months, cur.no);
+  return {
+    extra: "FIRST",
+    body: {
+      part: Y.PART_FIRST,
+      load: null,
+      title: "Try this month's proof as you are",
+      do: `${aim} Try it once, as far as it goes today, and write down where it breaks.`.slice(0, Y.DO_MAX),
+      rightWhen: "You can name the first place it broke.",
+      because: "The steps after this start at the place it breaks, not at the beginning.",
+      tip: "",
+    },
+  };
+}
+/** Days off the goal is in now, or null. */
+export const awayNow = (goal: GoalRow, today: DayKey): Y.Span | null => awayOf(goal).find((a) => Y.inSpan(a, today)) ?? null;

@@ -532,6 +532,12 @@ async function release(held: Claim | null): Promise<void> {
   await prisma.goalPlan.updateMany({ where: { id: held.row.id, busyUntil: held.until }, data: { busyUntil: null } }).catch(() => undefined);
 }
 
+/** What is done for new cards once they stand: none of it can lose them. */
+export async function settleCards(ideas: readonly NewIdea[]): Promise<void> {
+  for (const i of ideas) await assignIdeaAttribution(i.id, i.domainId, `${i.question}\n${i.answer}`, "SHORT").catch(() => undefined);
+  await repairEmbeddings(ideas.length);
+}
+
 /** Cards that put something into practice are Actionable; the rest is what a book would say. */
 const labelOf = (c: G.CardDraft): CollectionLabel => (c.kind === "FACT" || c.kind === "WHY" ? "BOOK" : "ACTIONABLE");
 
@@ -578,10 +584,7 @@ export async function addCardsStep(userId: string, id: string, key: unknown, dep
     if (ideas[0]) await recalculateLeveling(ideas[0].domainId).catch((err) => console.error("goal plan: the levels were not recomputed (the cards are saved).", err));
     // Marked as known while they were being written: none were saved.
     if (ideas.length === 0) return { ok: true, more: false };
-    (deps.later ?? after)(async () => {
-      for (const i of ideas) await assignIdeaAttribution(i.id, i.domainId, `${i.question}\n${i.answer}`, "SHORT").catch(() => undefined);
-      await repairEmbeddings(ideas.length);
-    });
+    (deps.later ?? after)(() => settleCards(ideas));
     return { ok: true, more: false, added: ideas.length };
   } catch (err) {
     return goalSaveFailed("adding cards", err);
@@ -590,7 +593,52 @@ export async function addCardsStep(userId: string, id: string, key: unknown, dep
   }
 }
 
-interface NewIdea { id: string; domainId: string; question: string; answer: string }
+export interface NewIdea { id: string; domainId: string; question: string; answer: string }
+
+/**
+ * A set of cards written into the library: one topic of the plan, one Domain, in the goal's own Field. `cards` and `dues` go
+ * together, in learning order. The year's goals (year-goal-work.ts) write theirs through here too.
+ */
+export async function writeCards(
+  tx: Prisma.TransactionClient,
+  to: { fieldId: string | null; name: string; topics: readonly { id: string; name: string }[]; cards: readonly G.CardDraft[]; dues: readonly number[]; graceExtraDays: number; now: Date }
+): Promise<{ fieldId: string; ideas: NewIdea[] }> {
+  const today = todayKey(to.now);
+  const found =
+    (to.fieldId ? await tx.field.findUnique({ where: { id: to.fieldId }, select: { id: true } }) : null) ??
+    (await tx.field.findFirst({ where: { name: { equals: to.name, mode: "insensitive" } }, select: { id: true } }));
+  const { composition } = inferComposition({ text: to.name });
+  const field = found ?? (await tx.field.create({ data: { name: to.name, level: 0, attributes: { create: ATTRIBUTES.map((attribute) => ({ attribute, weight: composition[attribute] })) } }, select: { id: true } }));
+  const domains = new Map<string, string>();
+  for (const t of to.topics) {
+    const has = await tx.domain.findFirst({ where: { fieldId: field.id, name: { equals: t.name, mode: "insensitive" } }, select: { id: true } });
+    domains.set(t.id, (has ?? (await tx.domain.create({ data: { name: t.name, fieldId: field.id }, select: { id: true } }))).id);
+  }
+  const ideas: NewIdea[] = await tx.idea.createManyAndReturn({
+    data: to.cards.map((card, i) => {
+      const dueDate = to.dues[i] === 0 ? to.now : dayStartOf(addDays(today, to.dues[i]));
+      // |v| and [a, b] mean something in a short answer; Gemini's are plain text.
+      const answer = escapeShortAnswer(card.a);
+      return {
+        domainId: domains.get(card.topicId)!,
+        collectionLabel: labelOf(card),
+        level: 1,
+        basePoints: XP_BASE.SHORT,
+        yieldPoints: 0,
+        question: card.q,
+        questionType: "SHORT" as const,
+        answer,
+        title: card.tag,
+        tags: [],
+        difficulty: estimateDifficulty("SHORT", card.q, answer).score,
+        dueDate,
+        graceEndsAt: graceEndsAt(dueDate, 1, to.graceExtraDays),
+      };
+    }),
+    select: { id: true, domainId: true, question: true, answer: true },
+  });
+  return { fieldId: field.id, ideas };
+}
 
 async function saveCards(userId: string, c: Claim, plan: StoredPlan, key: string, m: G.MilestoneDraft, cards: readonly G.CardDraft[], now: Date): Promise<GoalResult<{ ideas: NewIdea[] }>> {
   // The cards are paid for by now: a bonus that can't be read is no bonus, never a lost set.
@@ -611,44 +659,12 @@ async function saveCards(userId: string, c: Claim, plan: StoredPlan, key: string
         await tx.goalPlan.update({ where: { id: row.id }, data: { plan: json({ ...plan, retry: undefined }), error: null, busyUntil: null } });
         return { ok: true, value: { ideas: [] } };
       }
-      const found =
-        (row.fieldId ? await tx.field.findUnique({ where: { id: row.fieldId }, select: { id: true } }) : null) ??
-        (await tx.field.findFirst({ where: { name: { equals: name, mode: "insensitive" } }, select: { id: true } }));
-      const { composition } = inferComposition({ text: name });
-      const field = found ?? (await tx.field.create({ data: { name, level: 0, attributes: { create: ATTRIBUTES.map((attribute) => ({ attribute, weight: composition[attribute] })) } }, select: { id: true } }));
-      const domains = new Map<string, string>();
-      for (const t of m.topics) {
-        const has = await tx.domain.findFirst({ where: { fieldId: field.id, name: { equals: t.name, mode: "insensitive" } }, select: { id: true } });
-        domains.set(t.id, (has ?? (await tx.domain.create({ data: { name: t.name, fieldId: field.id }, select: { id: true } }))).id);
-      }
-      const ideas: NewIdea[] = await tx.idea.createManyAndReturn({
-        data: sorted.map((card, i) => {
-          const dueDate = dues[i] === 0 ? now : dayStartOf(addDays(today, dues[i]));
-          // |v| and [a, b] mean something in a short answer; Gemini's are plain text.
-          const answer = escapeShortAnswer(card.a);
-          return {
-            domainId: domains.get(card.topicId)!,
-            collectionLabel: labelOf(card),
-            level: 1,
-            basePoints: XP_BASE.SHORT,
-            yieldPoints: 0,
-            question: card.q,
-            questionType: "SHORT" as const,
-            answer,
-            title: card.tag,
-            tags: [],
-            difficulty: estimateDifficulty("SHORT", card.q, answer).score,
-            dueDate,
-            graceEndsAt: graceEndsAt(dueDate, 1, graceExtraDays),
-          };
-        }),
-        select: { id: true, domainId: true, question: true, answer: true },
-      });
+      const { fieldId, ideas } = await writeCards(tx, { fieldId: row.fieldId, name, topics: m.topics, cards: sorted, dues, graceExtraDays, now });
       const marks = marksOf(row);
       await tx.goalPlan.update({
         where: { id: row.id },
         data: {
-          fieldId: field.id,
+          fieldId,
           marks: json({ ...marks, [key]: { ...marks[key], cards: ideas.map((x) => x.id), addedAt: now.toISOString() } }),
           plan: json({ ...plan, retry: undefined }),
           error: null,

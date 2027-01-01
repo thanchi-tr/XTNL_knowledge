@@ -1,0 +1,477 @@
+/**
+ * Gemini's work for the year's goals: what is due next for a goal, who is doing it, what it may cost, and saving it.
+ *
+ *   nextWork(…)      the one piece that is due now, from what is stored: nobody asks for it, and nothing is asked for twice
+ *   advanceGoal(…)   does pieces until none is due, the time is up or a limit is reached. Any number may run at once (a page,
+ *                    both nightly runs): a piece has one holder (YearWork.lease), and a save that lost its hold, or whose
+ *                    goal the user changed meanwhile (rev), saves nothing
+ *
+ * Every call is written down at the most it could cost before it is sent (YearCall): the limits hold however many run.
+ * Nothing here decides a day or puts anything on it: year-goal-day.ts does, and it never waits for this.
+ */
+import { randomUUID } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { prisma } from "./prisma";
+import { invalidate } from "./cache";
+import { geminiClientOrNull } from "./gemini";
+import { readCards, retryNote, type CardDraft, type Read } from "./goal-plan";
+import { settleCards, writeCards, type NewIdea } from "./goal-plan-server";
+import { recalculateLeveling } from "./leveling";
+import { addDays, dayStartOf, daysBetween, todayKey, type DayKey } from "./life-day";
+import { loadModifiers } from "./skill-effects";
+import * as Y from "./year-goal";
+import * as P from "./year-goal-plan";
+import { askYear, FIRST_SEED, type YearReply } from "./year-goal-model";
+import { servedOn } from "./year-goal-line";
+import { aimAhead, answersOf, bodyLoads, draftsOf, frameOf, fullOf, inputOf, monthAim, pacedOf, pastMonth, pastStep, periodRow, quartersOf, spanOf, stepOf, triedOf, type GoalRow, type MonthPlan, type MonthRow, type StepRow } from "./year-goal-view";
+
+// ── Limits ──────────────────────────────────────────────────────────────────
+
+export const YEAR_LIMITS = { callsADay: 60, usdADay: 1.2, usdAYear: 12, /** Daily steps stop here, so quarters, months and cards still come. */ stepsUsdAYear: 9 } as const;
+const USD_IN = 1.5;
+const USD_OUT = 7.5;
+export const usdOf = (tokensIn: number, tokensOut: number): number => (tokensIn * USD_IN + tokensOut * USD_OUT) / 1e6;
+/** Three characters a token is more tokens than English takes. */
+const mostOf = (r: P.YearRequest, note: string): number => usdOf(Math.ceil((r.prompt.length + note.length + JSON.stringify(r.schema).length + 4000) / 3), r.maxTokens);
+const LEASE_MS = 5 * 60_000;
+/** After the first try, which is asked again at once, and then ever later. */
+const BACKOFF_MIN = [0, 15, 60, 240, 720, 1440];
+export const backoffMs = (tries: number): number => BACKOFF_MIN[Math.min(tries, BACKOFF_MIN.length) - 1] * 60_000;
+/** A piece that failed this often no longer holds up what comes after it. */
+const GIVE_WAY = 3;
+/** And after this often it is not asked again. */
+const ENOUGH = 5;
+const STEPS_A_DAY = 3;
+const REWRITE_DAYS = 7;
+
+export interface YearDeps {
+  ask?: (r: P.YearRequest, note: string, seed: number) => Promise<YearReply>;
+  now?: () => Date;
+  /** Work for after a save that nothing waits for. */
+  later?: (work: () => Promise<void>) => void;
+}
+const NO_KEY: YearReply = { ok: false, raw: null, error: "Gemini isn't set up", used: { tokensIn: 0, tokensOut: 0 } };
+const askGemini = async (r: P.YearRequest, note: string, seed: number): Promise<YearReply> => {
+  const client = process.env.ROADMAP_CHECK === "1" ? null : geminiClientOrNull();
+  return client ? askYear(client, r, note, seed) : NO_KEY;
+};
+
+// ── What is known of a goal ─────────────────────────────────────────────────
+
+export interface WorkRow { call: string; period: string; rev: number; lease: string | null; leaseUntil: Date | null; tries: number; nextAt: Date | null; doneAt: Date | null; note: string }
+export interface YearFacts {
+  goal: GoalRow;
+  months: MonthRow[];
+  steps: StepRow[];
+  work: WorkRow[];
+  /** Sessions done by every BODY goal of the year, this one's apart: two hard days never meet. */
+  others: Y.Load[];
+  /** How much sooner each month's proof comes, by the head start. */
+  share: number;
+}
+/** The last steps are all that anything asks of a year's: a body's last month, the month's own line, what the writer is told. */
+const STEPS_READ = 90;
+export const recentSteps = (goalId: string, db: Prisma.TransactionClient = prisma): Promise<StepRow[]> => db.yearStep.findMany({ where: { goalId }, orderBy: { n: "desc" }, take: STEPS_READ }).then((rows) => rows.reverse());
+/** Sessions of the user's other goals of the body: two hard days never meet, whichever goal asks. */
+export async function othersOf(db: Prisma.TransactionClient, userId: string, goalId: string, today: DayKey): Promise<Y.Load[]> {
+  const since = addDays(today, -2);
+  const goals = await db.yearGoal.findMany({
+    where: { userId, id: { not: goalId }, state: { in: ["LIVE", "CLOSED"] }, toDay: { gte: since } },
+    include: { months: { where: { toDay: { gte: addDays(since, -31) }, fromDay: { lte: today } } }, steps: { where: { state: "DONE", doneDay: { gte: since } } } },
+  });
+  return goals.flatMap((g) => bodyLoads(g, g.months, g.steps)).filter((l) => l.day >= since);
+}
+export async function loadFacts(userId: string, goalId: string, share = 0, today: DayKey = todayKey()): Promise<YearFacts | null> {
+  const goal = await prisma.yearGoal.findFirst({ where: { id: goalId, userId } });
+  if (!goal) return null;
+  const [months, steps, work, others] = await Promise.all([
+    prisma.yearMonth.findMany({ where: { goalId }, orderBy: { no: "asc" } }),
+    recentSteps(goalId),
+    prisma.yearWork.findMany({ where: { goalId, rev: goal.rev } }),
+    frameOf(goal)?.kind === "BODY" ? othersOf(prisma, userId, goalId, today) : [],
+  ]);
+  return { goal, months, steps, work, others, share };
+}
+
+// ── What is due ─────────────────────────────────────────────────────────────
+
+export interface Work {
+  call: P.YearCall;
+  period: string;
+  month?: number;
+  /** STEPS: how many, the days they are for, and whether they take the place of those waiting. */
+  days?: DayKey[];
+  replace?: boolean;
+  /** MONTH: the model was asked often enough; its draft will do. */
+  plain?: boolean;
+}
+/** The steps a month wants written now. */
+export function stepsDue(f: YearFacts, m: MonthRow, today: DayKey): Pick<Work, "days" | "replace"> | null {
+  const p = pacedOf(f.goal);
+  const from = servedOn(f, today) ? addDays(today, 1) : today;
+  const days = Y.daysToFill(spanOf(m), p, triedOf(m), from, f.share);
+  const mine = f.steps.filter((s) => s.monthNo === m.no);
+  const open = mine.filter((s) => s.state === "OPEN").length;
+  const waiting = mine.filter((s) => s.state === "WAITING").length;
+  const fresh = !f.goal.rewroteDay || daysBetween(f.goal.rewroteDay, today) >= REWRITE_DAYS;
+  if (f.goal.staleAt && fresh && waiting > 0) {
+    const n = Math.min(Y.BATCH_MOST, days.length - open);
+    return n > 0 ? { days: days.slice(open, open + n), replace: true } : null;
+  }
+  const n = Y.batchOf(p, days.length, open, waiting);
+  return n > 0 ? { days: days.slice(open + waiting, open + waiting + n), replace: false } : null;
+}
+
+type Status = "DONE" | "WAIT" | "READY";
+/** The one piece that is due now; "WAIT" when what is due is being done or was tried a moment ago; null when nothing is. */
+export function nextWork(f: YearFacts, now: Date): Work | "WAIT" | null {
+  const today = todayKey(now);
+  const g = f.goal;
+  const at = (call: P.YearCall, period: string): { status: Status; tries: number } => {
+    const w = f.work.find((x) => x.call === call && x.period === period);
+    const held = (w?.leaseUntil && w.leaseUntil > now) || (w?.nextAt && w.nextAt > now);
+    return { status: w?.doneAt ? "DONE" : held ? "WAIT" : "READY", tries: w?.tries ?? 0 };
+  };
+  let waits = false;
+  const take = (w: Work): Work | null => {
+    const s = at(w.call, w.period).status;
+    if (s === "WAIT") waits = true;
+    return s === "READY" ? w : null;
+  };
+  const end = (): "WAIT" | null => (waits ? "WAIT" : null);
+  if (g.state === "DRAFT") return g.phase === "FRAME" ? (take({ call: "FRAME", period: `F${answersOf(g).length}` }) ?? end()) : null;
+  if (g.state !== "LIVE" || !g.toDay || today > g.toDay || f.months.length === 0) return null;
+  if (quartersOf(g).length === 0) return take({ call: "YEAR", period: "Y" }) ?? end();
+
+  const i = Math.max(0, f.months.findIndex((m) => m.toDay >= today));
+  const cur = f.months[i];
+  const next = f.months[i + 1];
+  const p = pacedOf(g);
+  const first = f.months[0].quarter;
+  const due = [cur, ...(next && Y.planNext(spanOf(cur), spanOf(next), p, triedOf(cur), today, f.share) ? [next] : [])];
+  for (const m of due) {
+    const q = at("QUARTER", `Q${m.quarter}`);
+    const opens = m.quarter !== first && f.months.find((x) => x.quarter === m.quarter) === m;
+    if (opens && !fullOf(m) && q.status !== "DONE") {
+      const w = take({ call: "QUARTER", period: `Q${m.quarter}`, month: m.no });
+      if (w) return w;
+      if (q.tries < GIVE_WAY) continue;
+    }
+    const full = fullOf(m);
+    if (!full) {
+      const w = take({ call: "MONTH", period: `M${m.no}`, month: m.no, plain: at("MONTH", `M${m.no}`).tries >= ENOUGH });
+      if (w) return w;
+      continue;
+    }
+    if (!full.checked && at("FACTS", `M${m.no}`).tries < GIVE_WAY + 2) {
+      const w = take({ call: "FACTS", period: `M${m.no}`, month: m.no });
+      if (w) return w;
+    }
+    // Written a few at a time, so each batch knows how the last one went.
+    const batches = f.work.filter((x) => x.call === "STEPS");
+    const todays = batches.filter((x) => x.doneAt && todayKey(x.doneAt) === today).length;
+    const last = batches.filter((x) => x.doneAt).map((x) => Number(x.period.slice(1))).sort((a, b) => b - a)[0];
+    if (last && at("CHECK", `S${last}`).status !== "DONE" && at("CHECK", `S${last}`).tries < GIVE_WAY && f.steps.some((s) => s.n >= last && s.state === "WAITING" && !s.extra)) {
+      const w = take({ call: "CHECK", period: `S${last}`, month: m.no });
+      if (w) return w;
+    }
+    const s = todays < STEPS_A_DAY ? stepsDue(f, m, today) : null;
+    if (s) {
+      const w = take({ call: "STEPS", period: `S${(f.steps[f.steps.length - 1]?.n ?? 0) + 1}`, month: m.no, ...s });
+      if (w) return w;
+    }
+    if (full.checked && full.topics.length > 0 && !m.cardsAt && today >= m.fromDay && at("CARDS", `M${m.no}`).tries < ENOUGH) {
+      const w = take({ call: "CARDS", period: `M${m.no}`, month: m.no });
+      if (w) return w;
+    }
+  }
+  return end();
+}
+
+// ── What each call is told, and how it is read ──────────────────────────────
+
+const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const dayWords = (d: DayKey): string => `${DAY_NAMES[Y.weekday(d) - 1]} ${Number(d.slice(8))} ${MONTH_NAMES[Number(d.slice(5, 7)) - 1]}`;
+
+export function contextOf(f: YearFacts, frame: P.Frame): P.YearContext {
+  return {
+    input: inputOf(f.goal),
+    frame,
+    months: f.months.flatMap((m) => pastMonth(m) ?? []),
+    steps: f.steps.flatMap((s) => pastStep(s) ?? []),
+  };
+}
+/** How far a body may safely be by the month's proof, when that proof is counted as its sessions are. */
+function reachOf(f: YearFacts, frame: P.Frame, row: MonthRow, today: DayKey): number | null {
+  const { unit, start } = Y.sessionUnit(frame);
+  const p = pacedOf(f.goal);
+  const by = Y.proofDayOf(spanOf(row), p, f.share);
+  if (frame.kind !== "BODY" || unit !== frame.unit.trim().toLowerCase() || !by) return null;
+  return Y.reachBy(bodyLoads(f.goal, f.months, f.steps), today, by, unit, start, p.days.length);
+}
+/** What a batch is asked for: its days, their parts and, for a body, the sessions code gives them. */
+export function stepsAskOf(f: YearFacts, frame: P.Frame, w: Work): P.StepsAsk | null {
+  const row = f.months.find((m) => m.no === w.month);
+  const full = row && fullOf(row);
+  if (!row || !full || !w.days?.length) return null;
+  const p = pacedOf(f.goal);
+  const span = spanOf(row);
+  const days = w.days;
+  const veryFirst = f.steps.length === 0 && row.no === f.months[0].no;
+  const proof = Y.proofDayOf(span, p, f.share);
+  const ahead = aimAhead(f.months, row.no);
+  const practice = Y.practiceDays(span, p);
+  const { unit, start } = Y.sessionUnit(frame);
+  // Those that stand before these days count as done by then.
+  const waiting = f.steps.filter((s) => (s.state === "OPEN" || s.state === "WAITING") && !s.extra && s.monthNo === row.no);
+  const before = practice.filter((d) => d < days[0]).slice(-waiting.length || practice.length);
+  const own = [...bodyLoads(f.goal, f.months, f.steps), ...(w.replace ? [] : waiting.flatMap((s, i) => { const l = stepOf(s)?.load; return l && before[i] ? [{ day: before[i], ...l }] : []; }))];
+  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, f.others, unit, start, p.days.length, practice, ahead.month ? (monthAim(ahead.month)?.figure ?? null) : null, f.goal.hurtAt !== null) : [];
+  return {
+    month: full,
+    aim: ahead.aim,
+    daysToProof: practice.filter((d) => d >= days[0] && proof !== null && d < proof).length || practice.filter((d) => d >= days[0]).length,
+    slots: days.map((d, i) => ({ day: dayWords(d), minutes: Y.minutesOf(f.goal.hoursPerWeek, p.days.length), part: Y.partOn(span, p, full.parts, d, veryFirst), ...(loads[i] ? { load: loads[i] } : {}) })),
+    rehearse: frame.kind !== "BODY" && proof !== null && practice[practice.indexOf(proof) - 1] === days[days.length - 1],
+  };
+}
+
+type Save = (tx: Prisma.TransactionClient, now: Date) => Promise<(() => Promise<void>) | void>;
+interface Job<T> {
+  req: P.YearRequest;
+  read: (raw: unknown, last: boolean) => Read<T>;
+  /** Told with the question, beside a refusal: what came back from CHECK. */
+  note?: string;
+  save: (value: T) => Save;
+}
+const job = <T>(j: Job<T>): Job<unknown> => j as unknown as Job<unknown>;
+const json = (v: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
+
+export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: Save } | null {
+  const g = f.goal;
+  const input = inputOf(g);
+  if (w.call === "FRAME") {
+    const asked = answersOf(g).length > 0;
+    return job<P.FrameReply>({
+      req: P.REQUEST.frame(input),
+      read: (raw, last) => P.readFrame(raw, asked, last),
+      save: (v) => async (tx) => {
+        const data: Prisma.YearGoalUpdateInput =
+          v.status === "OK" ? { phase: "CONFIRM", frame: json(v.frame), questions: Prisma.DbNull, fieldName: v.frame.name }
+          : v.status === "ASK" ? { phase: "ASK", questions: json(v.questions) }
+          : { phase: "REFUSED", questions: json({ why: v.why }) };
+        await tx.yearGoal.update({ where: { id: g.id }, data });
+      },
+    });
+  }
+  const frame = frameOf(g);
+  if (!frame) return null;
+  const p = pacedOf(g);
+  const minutes = Y.minutesOf(g.hoursPerWeek, p.days.length);
+  const periods = f.months.map((m) => periodRow(spanOf(m), p, f.share));
+  const c = contextOf(f, frame);
+  const row = f.months.find((m) => m.no === w.month);
+  if (w.call === "YEAR" || w.call === "QUARTER") {
+    // Asked again after a change, a year starts where it is now.
+    const left = w.call === "YEAR" ? periods.filter((x) => x.to >= todayKey(at)) : periods.filter((x) => x.no >= (w.month ?? 1));
+    return job<P.YearDraft>({
+      req: w.call === "YEAR" ? P.REQUEST.year(input, frame, left, minutes) : P.REQUEST.quarter(c, draftsOf(g, f.months), left, minutes),
+      read: (raw) => P.readYear(raw, frame, left, input),
+      save: (v) => async (tx) => {
+        const kept = quartersOf(g).filter((q) => !v.quarters.some((x) => x.quarter === q.quarter));
+        await tx.yearGoal.update({ where: { id: g.id }, data: { quarters: json([...kept, ...v.quarters].sort((a, b) => a.quarter - b.quarter)) } });
+        for (const m of v.months) await tx.yearMonth.updateMany({ where: { goalId: g.id, no: m.no }, data: { draft: json(m) } });
+      },
+    });
+  }
+  if (!row) return null;
+  const full = fullOf(row);
+  if (w.call === "MONTH") {
+    const draft = monthAim(row);
+    const quarter = quartersOf(g).find((q) => q.quarter === row.quarter);
+    if (!draft || !quarter) return null;
+    if (w.plain) return { plain: async (tx) => { await tx.yearMonth.update({ where: { id: row.id }, data: { full: json({ ...P.plainMonth(draft, frame), checked: true } satisfies MonthPlan) } }); } };
+    const ask: P.MonthAsk = { draft, quarter, period: periodRow(spanOf(row), p, f.share), minutes, reach: reachOf(f, frame, row, todayKey(at)), had: f.months.flatMap((m) => (m.no < row.no ? (fullOf(m)?.topics ?? []).map((t) => t.name) : [])) };
+    return job<P.MonthFull>({ req: P.REQUEST.month(c, ask), read: (raw, last) => P.readMonth(raw, c, ask, last), save: (v) => async (tx) => { await tx.yearMonth.update({ where: { id: row.id }, data: { full: json(v) } }); } });
+  }
+  if (!full) return null;
+  if (w.call === "FACTS")
+    return job<P.MonthTopic[]>({
+      req: P.REQUEST.facts(frame.name, full.topics),
+      read: (raw) => P.readFacts(raw, full.topics),
+      save: (topics) => async (tx) => { await tx.yearMonth.update({ where: { id: row.id }, data: { full: json({ ...full, topics, checked: true } satisfies MonthPlan) } }); },
+    });
+  if (w.call === "STEPS") {
+    const a = stepsAskOf(f, frame, w);
+    if (!a) return null;
+    const from = Number(w.period.slice(1));
+    const refused = f.steps.filter((s) => s.state === "DROPPED" && s.note.startsWith(REFUSED)).slice(-4);
+    return job<P.StepDraft[]>({
+      req: P.REQUEST.steps(c, a),
+      read: (raw) => P.readSteps(raw, c, a),
+      note: refused.length ? `\n\nThese were written before and sent back; write nothing like them: ${refused.map((s) => `"${stepOf(s)?.title ?? ""}" (${s.note.slice(REFUSED.length)})`).join("; ")}.` : "",
+      save: (v) => async (tx, now) => {
+        if (w.replace) await tx.yearStep.updateMany({ where: { goalId: g.id, state: "WAITING" }, data: { state: "DROPPED", note: "written anew" } });
+        // A step of code's own may have been put in meanwhile: no number is used twice.
+        const last = await tx.yearStep.aggregate({ where: { goalId: g.id }, _max: { n: true } });
+        const n = Math.max(from, (last._max.n ?? 0) + 1);
+        await tx.yearStep.createMany({ data: v.map((s, i) => ({ goalId: g.id, n: n + i, monthNo: row.no, rev: g.rev, body: json(s), minutes })) });
+        // Only what this batch was told of is answered by it: a word said meanwhile asks for another.
+        if (w.replace) await tx.yearGoal.updateMany({ where: { id: g.id }, data: { rewroteDay: todayKey(now) } });
+        if (g.staleAt) await tx.yearGoal.updateMany({ where: { id: g.id, staleAt: g.staleAt }, data: { staleAt: null } });
+      },
+    });
+  }
+  if (w.call === "CHECK") {
+    const from = Number(w.period.slice(1));
+    const batch = f.steps.filter((s) => s.n >= from && s.state === "WAITING" && !s.extra && stepOf(s));
+    const drafts = batch.map((s) => stepOf(s)!);
+    if (!batch.length) return null;
+    const ask: P.StepsAsk = { month: full, aim: aimAhead(f.months, row.no).aim, daysToProof: 0, slots: [], rehearse: false };
+    return job<P.StepVerdict[]>({
+      req: P.REQUEST.check(c, ask, drafts),
+      read: (raw) => P.readCheck(raw, c, drafts),
+      save: (v) => async (tx) => {
+        for (const [i, x] of v.entries()) {
+          if (x.redo) await tx.yearStep.updateMany({ where: { id: batch[i].id, state: "WAITING" }, data: { state: "DROPPED", note: `${REFUSED}${x.redo}`.slice(0, 300) } });
+          else if (x.dropTip) await tx.yearStep.updateMany({ where: { id: batch[i].id, state: "WAITING" }, data: { body: json({ ...drafts[i], tip: "" }) } });
+        }
+      },
+    });
+  }
+  const m = P.cardMilestone(full, frame.kind);
+  return job<CardDraft[]>({
+    req: P.REQUEST.cards(c, full),
+    read: (raw, last) => readCards(raw, m, P.familyOf(frame.kind), last),
+    save: (cards) => async (tx, now) => {
+      const order = new Map(m.topics.map((t, i) => [t.id, i]));
+      const sorted = [...cards].sort((a, b) => (order.get(a.topicId) ?? 0) - (order.get(b.topicId) ?? 0));
+      const today = todayKey(now);
+      const proof = Y.proofDayOf(spanOf(row), p, f.share) ?? row.toDay;
+      const span = Math.max(1, daysBetween(today, proof) - 3);
+      const graceExtraDays = await loadModifiers(g.userId).then((x) => x.graceExtraDays, () => 0);
+      const { fieldId, ideas } = await writeCards(tx, { fieldId: g.fieldId, name: g.fieldName ?? frame.name, topics: m.topics, cards: sorted, dues: sorted.map((_, i) => Math.floor((i * span) / sorted.length)), graceExtraDays, now });
+      await tx.yearGoal.update({ where: { id: g.id }, data: { fieldId } });
+      await tx.yearMonth.update({ where: { id: row.id }, data: { cardIds: ideas.map((x) => x.id), cardsAt: now } });
+      return () => afterCards(ideas);
+    },
+  });
+}
+const REFUSED = "refused: ";
+async function afterCards(ideas: readonly NewIdea[]): Promise<void> {
+  invalidate("fields", "ideas");
+  if (ideas[0]) await recalculateLeveling(ideas[0].domainId).catch((err) => console.error("year goals: the levels were not recomputed (the cards are saved).", err));
+  await settleCards(ideas);
+}
+
+// ── Doing it ────────────────────────────────────────────────────────────────
+
+const dbNow = (deps: YearDeps): Date => (deps.now ?? (() => new Date()))();
+
+/** The piece is this run's for five minutes, or somebody else's. */
+async function claim(goalId: string, rev: number, w: Work, now: Date): Promise<{ lease: string; tries: number; note: string } | null> {
+  const key = { goalId_call_period_rev: { goalId, call: w.call, period: w.period, rev } };
+  await prisma.yearWork.createMany({ data: [{ goalId, call: w.call, period: w.period, rev }], skipDuplicates: true });
+  const lease = randomUUID();
+  const { count } = await prisma.yearWork.updateMany({
+    where: { goalId, call: w.call, period: w.period, rev, doneAt: null, AND: [{ OR: [{ leaseUntil: null }, { leaseUntil: { lte: now } }] }, { OR: [{ nextAt: null }, { nextAt: { lte: now } }] }] },
+    data: { lease, leaseUntil: new Date(now.getTime() + LEASE_MS), tries: { increment: 1 } },
+  });
+  if (!count) return null;
+  const row = await prisma.yearWork.findUniqueOrThrow({ where: key });
+  return { lease, tries: row.tries, note: row.note };
+}
+
+/** Writes a call down at the most it could cost, or answers which limit it would pass. */
+export async function reserveCall(userId: string, goalId: string, call: string, usd: number, now: Date): Promise<{ id: string } | { limit: string }> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`year-calls:${userId}`}))`;
+    const today = todayKey(now);
+    const sum = (from: Date) => tx.yearCall.aggregate({ where: { userId, at: { gte: from } }, _sum: { usd: true }, _count: { _all: true } });
+    const [day, year] = [await sum(dayStartOf(today)), await sum(dayStartOf(`${today.slice(0, 4)}-01-01`))];
+    const spent = year._sum.usd ?? 0;
+    if (day._count._all >= YEAR_LIMITS.callsADay) return { limit: "calls a day" };
+    if ((day._sum.usd ?? 0) + usd > YEAR_LIMITS.usdADay) return { limit: "money a day" };
+    if (spent + usd > ((call === "STEPS" || call === "CHECK") ? YEAR_LIMITS.stepsUsdAYear : YEAR_LIMITS.usdAYear)) return { limit: "money a year" };
+    return tx.yearCall.create({ data: { userId, goalId, call, usd, at: now }, select: { id: true } });
+  });
+}
+
+export type Advanced = { did: number; stopped: "NOTHING" | "WAIT" | "TIME" | "LIMIT" | "GONE"; error?: string };
+/** `until`: no call is begun after it. `max`: at most this many pieces. */
+export async function advanceGoal(userId: string, goalId: string, opts: { until: Date; max?: number; share?: number }, deps: YearDeps = {}): Promise<Advanced> {
+  let did = 0;
+  let error: string | undefined;
+  for (;;) {
+    const now = dbNow(deps);
+    if (now >= opts.until || did >= (opts.max ?? 12)) return { did, stopped: "TIME", error };
+    const f = await loadFacts(userId, goalId, opts.share, todayKey(dbNow(deps)));
+    if (!f) return { did, stopped: "GONE" };
+    const w = nextWork(f, now);
+    if (w === null || w === "WAIT") return { did, stopped: w ?? "NOTHING", error };
+    const held = await claim(goalId, f.goal.rev, w, now);
+    // Somebody took it between the read and now: what is due is read again, and it says WAIT.
+    if (!held) { did++; continue; }
+    const j = jobOf(f, w, now);
+    const mine = { goalId, call: w.call, period: w.period, rev: f.goal.rev, lease: held.lease };
+    const letGo = (data: Prisma.YearWorkUpdateManyMutationInput) => prisma.yearWork.updateMany({ where: mine, data: { lease: null, leaseUntil: null, ...data } });
+    if (!j) {
+      // Nothing to ask: what it was for is gone.
+      await letGo({ doneAt: now });
+      continue;
+    }
+    if ("plain" in j) {
+      await saveWork(mine, j.plain, now);
+      continue;
+    }
+    const note = (j.note ?? "") + (held.note ? retryNote(held.note) : "");
+    const call = await reserveCall(userId, goalId, w.call, mostOf(j.req, note), now);
+    if ("limit" in call) {
+      await letGo({ tries: { decrement: 1 }, nextAt: new Date(now.getTime() + 60 * 60_000), error: `limit: ${call.limit}` });
+      return { did, stopped: "LIMIT", error: call.limit };
+    }
+    let reply: YearReply;
+    try {
+      reply = await (deps.ask ?? askGemini)(j.req, note, FIRST_SEED + held.tries - 1);
+    } catch (err) {
+      reply = { ok: false, raw: null, error: err instanceof Error ? err.message : "no answer", used: null };
+    }
+    did++;
+    const out = reply.ok ? j.read(reply.raw, held.tries >= 2) : null;
+    await prisma.yearCall.update({ where: { id: call.id }, data: { ok: out?.ok === true, ...(reply.used ? { usd: usdOf(reply.used.tokensIn, reply.used.tokensOut), tokensIn: reply.used.tokensIn, tokensOut: reply.used.tokensOut } : {}) } });
+    const then = dbNow(deps);
+    if (!out?.ok) {
+      error = out ? out.error : reply.error;
+      console.warn(`year goals: ${w.call} ${w.period} ${out ? "was refused" : "had no answer"} (try ${held.tries}): ${error.slice(0, 300)}`);
+      // An answer that was refused is asked again at once, told why. No answer: later.
+      await letGo({ nextAt: new Date(then.getTime() + backoffMs(out ? held.tries : held.tries + 1)), note: out ? error.slice(0, 1500) : held.note, error: error.slice(0, 300) });
+      if (!out) return { did, stopped: "WAIT", error };
+      continue;
+    }
+    try {
+      const after = await saveWork(mine, j.save(out.value), then);
+      if (after) (deps.later ?? ((work) => void work()))(after);
+      error = undefined;
+    } catch (err) {
+      // Paid for and not saved: once more, later.
+      console.error(`year goals: ${w.call} ${w.period} was not saved.`, err);
+      await letGo({ nextAt: new Date(then.getTime() + backoffMs(held.tries + 1)), error: "not saved" }).catch(() => undefined);
+      return { did, stopped: "WAIT", error: "not saved" };
+    }
+  }
+}
+
+/** Saves what was made, if it is still this run's and the goal still as it was. */
+async function saveWork(mine: { goalId: string; call: string; period: string; rev: number; lease: string }, save: Save, now: Date): Promise<(() => Promise<void>) | void> {
+  return prisma.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "YearGoal" WHERE id = ${mine.goalId} FOR UPDATE`;
+      const goal = await tx.yearGoal.findUnique({ where: { id: mine.goalId }, select: { rev: true, state: true } });
+      const { count } = await tx.yearWork.updateMany({ where: { ...mine, doneAt: null }, data: { doneAt: now, lease: null, leaseUntil: null, note: "", error: null } });
+      if (!count || !goal || goal.rev !== mine.rev || (goal.state !== "LIVE" && goal.state !== "DRAFT")) return;
+      return save(tx, now);
+    },
+    { maxWait: 10_000, timeout: 30_000 }
+  );
+}

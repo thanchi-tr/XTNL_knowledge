@@ -1,0 +1,159 @@
+/**
+ * The only test code that pays for a model. Every call is held against the US$4 stop (scripts/_year-spend.ts) before it is
+ * sent, and written down with its answer. The key stays in one local variable: nothing else in this process can use it.
+ *   npx tsx scripts/year-goal-lab.ts cost                 what is spent
+ *   npx tsx scripts/year-goal-lab.ts run <tag> <id...>    each goal: FRAME, YEAR, first MONTH, FACTS, STEPS, CHECK
+ *   npx tsx scripts/year-goal-lab.ts steps <tag> <id...>  MONTH onward again, on the run's own frame and year
+ *   npx tsx scripts/year-goal-lab.ts cards <tag> <id...>  the month's cards, on that run
+ */
+import "./_no-model";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import type { GoogleGenAI } from "@google/genai";
+import { geminiClientOrNull } from "../src/lib/gemini";
+import { readCards, retryNote, type CardDraft, type Read } from "../src/lib/goal-plan";
+import * as Y from "../src/lib/year-goal";
+import * as P from "../src/lib/year-goal-plan";
+import { askYear } from "../src/lib/year-goal-model";
+import { costOf, reserveUsd, settleUsd, spentUsd, startSpend, SPEND_FILE } from "./_year-spend";
+import { VISIBLE, type LabGoal } from "./_year-goals-visible";
+
+export const RUNS = "docs/life-plan/year-goal-runs";
+let client: GoogleGenAI | null = null;
+function paid(): GoogleGenAI {
+  if (client) return client;
+  const line = readFileSync(".env", "utf8").split(/\r?\n/).find((l) => /^\s*GEMINI_API_KEY\s*=/.test(l));
+  const key = (line ?? "").replace(/^[^=]*=\s*/, "").replace(/^["']|["']$/g, "").trim();
+  client = geminiClientOrNull({ GEMINI_API_KEY: key });
+  if (!client) throw new Error("No key in .env");
+  return client;
+}
+
+export interface LabCall { call: string; ms: number; usd: number | null; tokensIn: number; tokensOut: number; error: string; notes: string[]; raw: unknown }
+export interface LabRun {
+  id: string;
+  tag: string;
+  start: string;
+  calls: LabCall[];
+  input: P.YearInput;
+  frame?: P.Frame;
+  months?: Y.MonthSpan[];
+  year?: P.YearDraft;
+  month?: P.MonthFull;
+  slots?: P.StepSlot[];
+  ask?: P.StepsAsk;
+  steps?: P.StepDraft[];
+  verdicts?: P.StepVerdict[];
+  firstSteps?: P.StepDraft[];
+  cards?: CardDraft[];
+  stopped?: string;
+}
+
+const file = (tag: string, id: string): string => `${RUNS}/${tag}-${id}.json`;
+const save = (run: LabRun): void => writeFileSync(file(run.tag, run.id), JSON.stringify(run, null, 1) + "\n");
+async function one<T>(run: LabRun, req: P.YearRequest, read: (raw: unknown, last: boolean) => Read<T>, before = ""): Promise<T> {
+  let note = before;
+  for (const last of [false, true]) {
+    // Three characters a token is more tokens than English ever takes.
+    const most = costOf(Math.ceil((req.prompt.length + note.length + 4000 + JSON.stringify(req.schema).length) / 3), req.maxTokens);
+    const held = reserveUsd(`${run.tag} ${run.id} ${req.call}`, most);
+    const t0 = Date.now();
+    const r = await askYear(paid(), req, note, last ? 8 : 7, 280_000);
+    const usd = r.used ? costOf(r.used.tokensIn, r.used.tokensOut) : null;
+    if (usd) settleUsd(held, usd);
+    const out = r.ok ? read(r.raw, last) : { ok: false as const, error: r.error };
+    run.calls.push({ call: req.call, ms: Date.now() - t0, usd, tokensIn: r.used?.tokensIn ?? 0, tokensOut: r.used?.tokensOut ?? 0, error: out.ok ? "" : out.error, notes: out.ok ? out.notes : [], raw: r.raw });
+    if (out.ok) {
+      save(run);
+      return out.value;
+    }
+    save(run);
+    if (!r.ok) throw new Error(`${req.call}: ${out.error}`);
+    note = before + retryNote(out.error);
+  }
+  throw new Error(`${req.call}: refused twice: ${run.calls[run.calls.length - 1].error}`);
+}
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const dayWords = (d: string): string => `${DAYS[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7]} ${Number(d.slice(8))} ${MON[Number(d.slice(5, 7)) - 1]}`;
+export const pacedOf = (g: LabGoal, kind: Y.YearKind): Y.Paced => ({ slot: g.input.slot, kind, days: g.days, away: [] });
+export const periodsOf = (months: readonly Y.MonthSpan[], p: Y.Paced, from = 0): P.PeriodRow[] =>
+  months.slice(from).map((m) => ({ ...m, steps: Y.practiceDays(m, p).filter((d) => d < (Y.proofDayOf(m, p) ?? "")).length }));
+
+async function frameAndYear(run: LabRun, g: LabGoal): Promise<void> {
+  if (run.year) return;
+  const input = run.input;
+  let f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, input.answers.length > 0, last));
+  if (f.status === "ASK") {
+    // The tester answers with what this person knows.
+    input.answers = f.questions.map((q, i) => ({ q: q.text, a: i === 0 ? g.says : "See the first answer." }));
+    f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, true, last));
+  }
+  if (f.status !== "OK") {
+    run.stopped = JSON.stringify(f);
+    return;
+  }
+  run.frame = f.frame;
+  const p = pacedOf(g, f.frame.kind);
+  run.months = Y.makeMonths(2027, run.start, p);
+  const periods = periodsOf(run.months, p);
+  run.year = await one(run, P.REQUEST.year(input, f.frame, periods, Y.minutesOf(input.hoursPerWeek, g.days.length)), (raw) => P.readYear(raw, f.frame, periods, input));
+}
+
+async function monthAndSteps(run: LabRun, g: LabGoal): Promise<void> {
+  const { frame, months, year, input } = run;
+  if (!frame || !months || !year) return;
+  const p = pacedOf(g, frame.kind);
+  const minutes = Y.minutesOf(input.hoursPerWeek, g.days.length);
+  const c: P.YearContext = { input, frame, months: [], steps: [] };
+  const ask: P.MonthAsk = { draft: year.months[0], quarter: year.quarters[0], period: periodsOf(months, p)[0], minutes, had: [] };
+  let month = run.month;
+  if (!month) {
+    month = await one(run, P.REQUEST.month(c, ask), (raw) => P.readMonth(raw, c, ask));
+    const had = month.topics;
+    month.topics = await one(run, P.REQUEST.facts(frame.name, had), (raw) => P.readFacts(raw, had));
+    run.month = month;
+  }
+  const days = Y.daysToFill(months[0], p, [], run.start).slice(0, Y.BATCH_MOST);
+  const session = Y.sessionUnit(frame);
+  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, [], [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), month.figure, false) : [];
+  run.slots = days.map((d, i) => ({ day: dayWords(d), minutes, part: Y.partOn(months[0], p, month.parts, d, true), ...(loads[i] ? { load: loads[i] } : {}) }));
+  const sa: P.StepsAsk = { month, aim: month.proof, daysToProof: ask.period.steps, slots: run.slots, rehearse: false };
+  run.ask = sa;
+  const read = (raw: unknown) => P.readSteps(raw, c, sa);
+  run.steps = await one(run, P.REQUEST.steps(c, sa), read);
+  run.verdicts = await one(run, P.REQUEST.check(c, sa, run.steps), (raw) => P.readCheck(raw, c, run.steps!));
+  if (run.verdicts.some((v) => v.redo)) {
+    run.firstSteps = run.steps;
+    run.steps = await one(run, P.REQUEST.steps(c, sa), read, retryNote(P.redoNote(run.verdicts)));
+  }
+}
+
+async function main() {
+  const [, , what, tag, ...ids] = process.argv;
+  if (!existsSync(SPEND_FILE)) startSpend();
+  if (what === "cost") return console.log(`US$${spentUsd().toFixed(4)} of 4.00`);
+  mkdirSync(RUNS, { recursive: true });
+  const goals = ids.map((id) => VISIBLE.find((g) => g.id === id) ?? (() => { throw new Error(`No goal ${id}`); })());
+  await Promise.all(
+    goals.map(async (g) => {
+      const run: LabRun = what === "run" && !existsSync(file(tag, g.id)) ? { id: g.id, tag, start: "2027-01-04", calls: [], input: structuredClone(g.input) } : (JSON.parse(readFileSync(file(tag, g.id), "utf8")) as LabRun);
+      delete run.stopped;
+      if (what === "steps") for (const k of ["month", "steps", "firstSteps", "verdicts"] as const) delete run[k];
+      try {
+        if (what === "run") await frameAndYear(run, g);
+        if (what === "run" || what === "steps") await monthAndSteps(run, g);
+        if (what === "cards") {
+          const c: P.YearContext = { input: run.input, frame: run.frame!, months: [], steps: [] };
+          run.cards = await one(run, P.REQUEST.cards(c, run.month!), (raw, last) => readCards(raw, P.cardMilestone(run.month!, run.frame!.kind), P.familyOf(run.frame!.kind), last));
+        }
+      } catch (err) {
+        run.stopped = err instanceof Error ? err.message : String(err);
+      }
+      save(run);
+      console.log(`${g.id}: ${run.stopped ?? "done"} | ${run.calls.map((c) => `${c.call} ${Math.round(c.ms / 1000)}s ${c.tokensIn}/${c.tokensOut} $${c.usd?.toFixed(4) ?? "?"}${c.error ? ` REFUSED ${c.error.slice(0, 300)}` : ""}`).join(" | ")}`);
+    })
+  );
+  console.log(`US$${spentUsd().toFixed(4)} of 4.00`);
+}
+if (/year-goal-lab\.ts$/.test(process.argv[1] ?? "")) void main();

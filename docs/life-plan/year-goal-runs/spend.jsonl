@@ -1,0 +1,173 @@
+{"id":"start","kind":"start","usd":0,"at":"2027-01-01T15:34:39.502Z"}
+{"id":"c3bbf0ac-281e-4855-8013-7a5b35309cd3","kind":"reserve","usd":0.0493815,"work":"r1 guitar FRAME","at":"2027-01-01T15:34:39.505Z"}
+{"id":"c3bbf0ac-281e-4855-8013-7a5b35309cd3","kind":"settle","usd":0.00408,"at":"2027-01-01T15:34:43.453Z"}
+{"id":"3ebf1f90-42b0-4636-921a-2b0aff5a7021","kind":"reserve","usd":0.109347,"work":"r1 guitar YEAR","at":"2027-01-01T15:34:43.464Z"}
+{"id":"3ebf1f90-42b0-4636-921a-2b0aff5a7021","kind":"settle","usd":0.014679,"at":"2027-01-01T15:34:56.305Z"}
+{"id":"41554b11-5ca8-4a8e-84b2-3cb75982d6ec","kind":"reserve","usd":0.094425,"work":"r1 guitar MONTH","at":"2027-01-01T15:34:56.316Z"}
+{"id":"41554b11-5ca8-4a8e-84b2-3cb75982d6ec","kind":"settle","usd":0.005571,"at":"2027-01-01T15:35:03.829Z"}
+{"id":"ed1d552b-eae8-4689-9a9c-0b3b1791cd26","kind":"reserve","usd":0.0626445,"work":"r1 guitar FACTS","at":"2027-01-01T15:35:03.830Z"}
+{"id":"ed1d552b-eae8-4689-9a9c-0b3b1791cd26","kind":"settle","usd":0.0005595,"at":"2027-01-01T15:35:05.491Z"}
+{"id":"1c4f0b5a-a2e6-4acd-96fe-a1c4614cfccd","kind":"reserve","usd":0.0942465,"work":"r1 guitar STEPS","at":"2027-01-01T15:35:05.493Z"}
+{"id":"1c4f0b5a-a2e6-4acd-96fe-a1c4614cfccd","kind":"settle","usd":0.0094395,"at":"2027-01-01T15:35:16.290Z"}
+{"id":"cea4ef71-1209-4979-8df3-19c5e7c9c9c9","kind":"reserve","usd":0.0645,"work":"r1 guitar CHECK","at":"2027-01-01T15:35:16.293Z"}
+{"id":"cea4ef71-1209-4979-8df3-19c5e7c9c9c9","kind":"settle","usd":0.0045135,"at":"2027-01-01T15:35:19.615Z"}
+{"id":"170c8f41-ebb4-46a5-be70-7437cbbcb773","kind":"reserve","usd":0.094449,"work":"r1 guitar STEPS","at":"2027-01-01T15:35:19.617Z"}
+{"id":"170c8f41-ebb4-46a5-be70-7437cbbcb773","kind":"settle","usd":0.01014,"at":"2027-01-01T15:35:31.287Z"}
+{"id":"bdd14a9e-5e32-46de-a3fe-79aa8a7eeb38","kind":"reserve","usd":0.0494775,"work":"r2 guitar FRAME","at":"2027-01-01T15:38:26.417Z"}
+{"id":"1f8de989-e9e4-40e7-9091-215907c02220","kind":"reserve","usd":0.049455,"work":"r2 father FRAME","at":"2027-01-01T15:38:26.422Z"}
+{"id":"a4f14c32-5f45-42ad-b52f-24a9b536f913","kind":"reserve","usd":0.0494745,"work":"r2 run FRAME","at":"2027-01-01T15:38:26.423Z"}
+{"id":"c4f25323-9e9d-4e8f-89b5-b87857fd49ea","kind":"reserve","usd":0.0494835,"work":"r2 hedge FRAME","at":"2027-01-01T15:38:26.424Z"}
+{"id":"c4f25323-9e9d-4e8f-89b5-b87857fd49ea","kind":"settle","usd":0.0036615,"at":"2027-01-01T15:38:30.271Z"}
+{"id":"e0bf5217-1928-4a4d-b3a9-9bb663979cad","kind":"reserve","usd":0.0496515,"work":"r2 hedge FRAME","at":"2027-01-01T15:38:30.273Z"}
+{"id":"1f8de989-e9e4-40e7-9091-215907c02220","kind":"settle","usd":0.003564,"at":"2027-01-01T15:38:30.349Z"}
+{"id":"b75df6ad-e4ae-4bbf-9df1-4fa00f1d9591","kind":"reserve","usd":0.0496125,"work":"r2 father FRAME","at":"2027-01-01T15:38:30.351Z"}
+{"id":"a4f14c32-5f45-42ad-b52f-24a9b536f913","kind":"settle","usd":0.0039795,"at":"2027-01-01T15:38:30.642Z"}
+{"id":"8ff73dc8-204d-4f50-8d3c-33ed2f46723e","kind":"reserve","usd":0.109404,"work":"r2 run YEAR","at":"2027-01-01T15:38:30.655Z"}
+{"id":"bdd14a9e-5e32-46de-a3fe-79aa8a7eeb38","kind":"settle","usd":0.0054465,"at":"2027-01-01T15:38:32.683Z"}
+{"id":"4570f042-f44f-4f0c-8f30-b08f067f376a","kind":"reserve","usd":0.0496185,"work":"r2 guitar FRAME","at":"2027-01-01T15:38:32.684Z"}
+{"id":"e0bf5217-1928-4a4d-b3a9-9bb663979cad","kind":"settle","usd":0.0044775,"at":"2027-01-01T15:38:41.013Z"}
+{"id":"96ee2169-2a05-4a96-89aa-b872c6b1a006","kind":"reserve","usd":0.109752,"work":"r2 hedge YEAR","at":"2027-01-01T15:38:41.046Z"}
+{"id":"b75df6ad-e4ae-4bbf-9df1-4fa00f1d9591","kind":"settle","usd":0.004329,"at":"2027-01-01T15:38:45.236Z"}
+{"id":"7a39344b-f793-45b4-b982-fce9932aa84a","kind":"reserve","usd":0.1095855,"work":"r2 father YEAR","at":"2027-01-01T15:38:45.255Z"}
+{"id":"8ff73dc8-204d-4f50-8d3c-33ed2f46723e","kind":"settle","usd":0.045276,"at":"2027-01-01T15:39:22.165Z"}
+{"id":"03c5e862-721b-44d3-8df0-e590c46987c3","kind":"reserve","usd":0.09444,"work":"r2 run MONTH","at":"2027-01-01T15:39:22.180Z"}
+{"id":"4570f042-f44f-4f0c-8f30-b08f067f376a","kind":"settle","usd":0.004551,"at":"2027-01-01T15:39:27.430Z"}
+{"id":"8c9a74ff-dd98-4911-a7a5-4df182f0e392","kind":"reserve","usd":0.109635,"work":"r2 guitar YEAR","at":"2027-01-01T15:39:27.445Z"}
+{"id":"96ee2169-2a05-4a96-89aa-b872c6b1a006","kind":"settle","usd":0.0291075,"at":"2027-01-01T15:39:57.362Z"}
+{"id":"2dd9f811-a759-4984-9359-414a1fe8e833","kind":"reserve","usd":0.094881,"work":"r2 hedge MONTH","at":"2027-01-01T15:39:57.381Z"}
+{"id":"7a39344b-f793-45b4-b982-fce9932aa84a","kind":"settle","usd":0.0262335,"at":"2027-01-01T15:40:25.247Z"}
+{"id":"67b897a2-c1f1-473d-9450-b8edee3a6f89","kind":"reserve","usd":0.09468,"work":"r2 father MONTH","at":"2027-01-01T15:40:25.267Z"}
+{"id":"03c5e862-721b-44d3-8df0-e590c46987c3","kind":"settle","usd":0.0104595,"at":"2027-01-01T15:40:35.238Z"}
+{"id":"7e27a990-291d-4096-b1be-93216eabed83","kind":"reserve","usd":0.062952,"work":"r2 run FACTS","at":"2027-01-01T15:40:35.240Z"}
+{"id":"8c9a74ff-dd98-4911-a7a5-4df182f0e392","kind":"settle","usd":0.025719,"at":"2027-01-01T15:40:59.698Z"}
+{"id":"ddbe867d-3627-4c49-8dbc-a435c1f00a27","kind":"reserve","usd":0.09471,"work":"r2 guitar MONTH","at":"2027-01-01T15:40:59.706Z"}
+{"id":"2dd9f811-a759-4984-9359-414a1fe8e833","kind":"settle","usd":0.0171645,"at":"2027-01-01T15:41:15.250Z"}
+{"id":"11d0192a-5920-4e00-8114-37f490ec284e","kind":"reserve","usd":0.0629325,"work":"r2 hedge FACTS","at":"2027-01-01T15:41:15.251Z"}
+{"id":"67b897a2-c1f1-473d-9450-b8edee3a6f89","kind":"settle","usd":0.0069105,"at":"2027-01-01T15:41:22.181Z"}
+{"id":"e7c20d34-7029-4f67-be36-7201d289318f","kind":"reserve","usd":0.0628785,"work":"r2 father FACTS","at":"2027-01-01T15:41:22.183Z"}
+{"id":"7e27a990-291d-4096-b1be-93216eabed83","kind":"settle","usd":0.041643,"at":"2027-01-01T15:42:05.443Z"}
+{"id":"8920c3a1-3749-4347-8e58-b0e5dfcbee43","kind":"reserve","usd":0.0948735,"work":"r2 run STEPS","at":"2027-01-01T15:42:05.445Z"}
+{"id":"ddbe867d-3627-4c49-8dbc-a435c1f00a27","kind":"settle","usd":0.0100425,"at":"2027-01-01T15:42:16.520Z"}
+{"id":"e67fa6ab-b765-4886-83ba-f6697018d4ea","kind":"reserve","usd":0.0626655,"work":"r2 guitar FACTS","at":"2027-01-01T15:42:16.521Z"}
+{"id":"11d0192a-5920-4e00-8114-37f490ec284e","kind":"settle","usd":0.0360315,"at":"2027-01-01T15:42:54.848Z"}
+{"id":"25ad8778-d45f-448d-b4cb-6880c1b5bc9b","kind":"reserve","usd":0.094986,"work":"r2 hedge STEPS","at":"2027-01-01T15:42:54.849Z"}
+{"id":"e7c20d34-7029-4f67-be36-7201d289318f","kind":"settle","usd":0.0080535,"at":"2027-01-01T15:43:03.744Z"}
+{"id":"7ca23565-934c-4fc3-aed0-3fd03e01e962","kind":"reserve","usd":0.0948135,"work":"r2 father STEPS","at":"2027-01-01T15:43:03.745Z"}
+{"id":"8920c3a1-3749-4347-8e58-b0e5dfcbee43","kind":"settle","usd":0.018861,"at":"2027-01-01T15:43:20.732Z"}
+{"id":"7c443d5b-a77e-46ed-b3dd-94ea405e4268","kind":"reserve","usd":0.0949575,"work":"r2 run STEPS","at":"2027-01-01T15:43:20.735Z"}
+{"id":"25ad8778-d45f-448d-b4cb-6880c1b5bc9b","kind":"settle","usd":0.013893,"at":"2027-01-01T15:44:35.188Z"}
+{"id":"845392ac-51a8-4c98-86a2-78d5a49c3165","kind":"reserve","usd":0.065076,"work":"r2 hedge CHECK","at":"2027-01-01T15:44:35.191Z"}
+{"id":"611bfc1e-0d7a-408c-a9f2-414d5179201a","kind":"reserve","usd":0.0494745,"work":"r2 run FRAME","at":"2027-01-01T15:46:36.208Z"}
+{"id":"f963f200-0b08-453e-8894-d53768c05850","kind":"reserve","usd":0.0494835,"work":"r2 hedge FRAME","at":"2027-01-01T15:46:36.212Z"}
+{"id":"e0b2f507-e2f4-4edb-b401-feedab20bd89","kind":"reserve","usd":0.09471,"work":"r2 guitar MONTH","at":"2027-01-01T15:46:36.220Z"}
+{"id":"7084e128-5381-4449-8b49-96305ac0dbe2","kind":"reserve","usd":0.0948135,"work":"r2 father STEPS","at":"2027-01-01T15:46:36.238Z"}
+{"id":"f963f200-0b08-453e-8894-d53768c05850","kind":"settle","usd":0.0036615,"at":"2027-01-01T15:46:39.796Z"}
+{"id":"c2906ca8-8fc7-4f1f-b523-2eae55145020","kind":"reserve","usd":0.0496515,"work":"r2 hedge FRAME","at":"2027-01-01T15:46:39.797Z"}
+{"id":"611bfc1e-0d7a-408c-a9f2-414d5179201a","kind":"settle","usd":0.0039795,"at":"2027-01-01T15:46:40.297Z"}
+{"id":"1fefa5c5-cfc4-43d4-a4f2-e597d30e2128","kind":"reserve","usd":0.109404,"work":"r2 run YEAR","at":"2027-01-01T15:46:40.309Z"}
+{"id":"c2906ca8-8fc7-4f1f-b523-2eae55145020","kind":"settle","usd":0.0044775,"at":"2027-01-01T15:46:44.976Z"}
+{"id":"21856d0a-584a-4867-bd8f-d962064ec6b6","kind":"reserve","usd":0.109752,"work":"r2 hedge YEAR","at":"2027-01-01T15:46:44.993Z"}
+{"id":"e0b2f507-e2f4-4edb-b401-feedab20bd89","kind":"settle","usd":0.0100425,"at":"2027-01-01T15:46:46.992Z"}
+{"id":"e7aa094a-dbad-44f0-a17b-23cb080da22f","kind":"reserve","usd":0.0626655,"work":"r2 guitar FACTS","at":"2027-01-01T15:46:46.994Z"}
+{"id":"7084e128-5381-4449-8b49-96305ac0dbe2","kind":"settle","usd":0.028749,"at":"2027-01-01T15:47:03.063Z"}
+{"id":"69120e4a-20cc-4602-8346-6d05ad065a93","kind":"reserve","usd":0.064716,"work":"r2 father CHECK","at":"2027-01-01T15:47:03.066Z"}
+{"id":"1fefa5c5-cfc4-43d4-a4f2-e597d30e2128","kind":"settle","usd":0.045276,"at":"2027-01-01T15:47:20.368Z"}
+{"id":"4f9dbe28-0341-496f-b479-53e6e06ae6a4","kind":"reserve","usd":0.09444,"work":"r2 run MONTH","at":"2027-01-01T15:47:20.386Z"}
+{"id":"21856d0a-584a-4867-bd8f-d962064ec6b6","kind":"settle","usd":0.0291075,"at":"2027-01-01T15:47:49.862Z"}
+{"id":"5f13b01d-d746-4825-8b32-fc9cb8393b9f","kind":"reserve","usd":0.094881,"work":"r2 hedge MONTH","at":"2027-01-01T15:47:49.878Z"}
+{"id":"acc749aa-774f-4cc1-95ad-8e05541b8c56","kind":"reserve","usd":0.0272445,"work":"r3 father FRAME","at":"2027-01-01T15:51:55.502Z"}
+{"id":"8bf25b81-5733-4a82-8efb-dad7bb2edcf8","kind":"reserve","usd":0.027264,"work":"r3 run FRAME","at":"2027-01-01T15:51:55.508Z"}
+{"id":"cd536225-f006-41e4-87e5-ccbeacf00c44","kind":"reserve","usd":0.027267,"work":"r3 guitar FRAME","at":"2027-01-01T15:51:55.510Z"}
+{"id":"8bf25b81-5733-4a82-8efb-dad7bb2edcf8","kind":"settle","usd":0.00426,"at":"2027-01-01T15:52:00.242Z"}
+{"id":"44746854-23b2-493b-aad2-9eb82e82ef77","kind":"reserve","usd":0.094623,"work":"r3 run YEAR","at":"2027-01-01T15:52:00.257Z"}
+{"id":"cd536225-f006-41e4-87e5-ccbeacf00c44","kind":"settle","usd":0.005127,"at":"2027-01-01T15:52:00.940Z"}
+{"id":"717f2f32-199a-4d78-a1a6-8a3b99a01748","kind":"reserve","usd":0.0274065,"work":"r3 guitar FRAME","at":"2027-01-01T15:52:00.943Z"}
+{"id":"acc749aa-774f-4cc1-95ad-8e05541b8c56","kind":"settle","usd":0.0051945,"at":"2027-01-01T15:52:00.951Z"}
+{"id":"f4db7145-2f63-48bf-a81e-4b5fab3f2f38","kind":"reserve","usd":0.0274035,"work":"r3 father FRAME","at":"2027-01-01T15:52:00.954Z"}
+{"id":"44746854-23b2-493b-aad2-9eb82e82ef77","kind":"settle","usd":0.021594,"at":"2027-01-01T15:52:19.740Z"}
+{"id":"837f0786-0273-4221-a487-ef375730692d","kind":"reserve","usd":0.049566,"work":"r3 run MONTH","at":"2027-01-01T15:52:19.761Z"}
+{"id":"717f2f32-199a-4d78-a1a6-8a3b99a01748","kind":"settle","usd":0.004623,"at":"2027-01-01T15:52:23.674Z"}
+{"id":"b57ce83e-de76-4462-84b2-d8b689f5b149","kind":"reserve","usd":0.094836,"work":"r3 guitar YEAR","at":"2027-01-01T15:52:23.686Z"}
+{"id":"f4db7145-2f63-48bf-a81e-4b5fab3f2f38","kind":"settle","usd":0.0044715,"at":"2027-01-01T15:52:27.517Z"}
+{"id":"1f751423-ed1c-4272-ac1b-473a9ee12867","kind":"reserve","usd":0.09489,"work":"r3 father YEAR","at":"2027-01-01T15:52:27.561Z"}
+{"id":"837f0786-0273-4221-a487-ef375730692d","kind":"settle","usd":0.0098385,"at":"2027-01-01T15:52:37.937Z"}
+{"id":"ef5aa3e9-15d2-4e52-941d-e26cbea05c44","kind":"reserve","usd":0.032712,"work":"r3 run FACTS","at":"2027-01-01T15:52:37.941Z"}
+{"id":"b57ce83e-de76-4462-84b2-d8b689f5b149","kind":"settle","usd":0.023838,"at":"2027-01-01T15:53:02.856Z"}
+{"id":"5fc42f1f-8703-4ae8-b7c8-f9756e3325c0","kind":"reserve","usd":0.0497895,"work":"r3 guitar MONTH","at":"2027-01-01T15:53:02.870Z"}
+{"id":"1f751423-ed1c-4272-ac1b-473a9ee12867","kind":"settle","usd":0.0597165,"at":"2027-01-01T15:53:52.800Z"}
+{"id":"57a2d0fa-bf31-42ba-b3fe-8914b894c362","kind":"reserve","usd":0.0950115,"work":"r3 father YEAR","at":"2027-01-01T15:53:52.803Z"}
+{"id":"ef5aa3e9-15d2-4e52-941d-e26cbea05c44","kind":"settle","usd":0.030186,"at":"2027-01-01T15:54:23.559Z"}
+{"id":"945674fa-5a1d-4422-ba47-7249dd2fcd88","kind":"reserve","usd":0.057444,"work":"r3 run STEPS","at":"2027-01-01T15:54:23.564Z"}
+{"id":"5fc42f1f-8703-4ae8-b7c8-f9756e3325c0","kind":"settle","usd":0.010473,"at":"2027-01-01T15:54:33.898Z"}
+{"id":"65159996-b0c4-4ce0-8406-5c6d3a9996b2","kind":"reserve","usd":0.0326475,"work":"r3 guitar FACTS","at":"2027-01-01T15:54:33.900Z"}
+{"id":"57a2d0fa-bf31-42ba-b3fe-8914b894c362","kind":"settle","usd":0.088383,"at":"2027-01-01T15:55:50.223Z"}
+{"id":"8faec4a2-7468-4f5c-af97-5b4845dc51ac","kind":"reserve","usd":0.049842,"work":"r3 father MONTH","at":"2027-01-01T15:55:50.242Z"}
+{"id":"945674fa-5a1d-4422-ba47-7249dd2fcd88","kind":"settle","usd":0.01656,"at":"2027-01-01T15:56:05.138Z"}
+{"id":"a646cb57-cab1-41ea-a910-e520c1bb7a11","kind":"reserve","usd":0.057504,"work":"r3 run STEPS","at":"2027-01-01T15:56:05.142Z"}
+{"id":"65159996-b0c4-4ce0-8406-5c6d3a9996b2","kind":"settle","usd":0.0215655,"at":"2027-01-01T15:56:29.710Z"}
+{"id":"99fe6ded-f12c-4dde-b56c-f9e08a045fa7","kind":"reserve","usd":0.057327,"work":"r3 guitar STEPS","at":"2027-01-01T15:56:29.714Z"}
+{"id":"8faec4a2-7468-4f5c-af97-5b4845dc51ac","kind":"settle","usd":0.0165315,"at":"2027-01-01T15:56:50.259Z"}
+{"id":"eca48a64-e625-4d0d-8c5e-1236e7239809","kind":"reserve","usd":0.0327795,"work":"r3 father FACTS","at":"2027-01-01T15:56:50.261Z"}
+{"id":"a646cb57-cab1-41ea-a910-e520c1bb7a11","kind":"settle","usd":0.054687,"at":"2027-01-01T15:57:43.057Z"}
+{"id":"99fe6ded-f12c-4dde-b56c-f9e08a045fa7","kind":"settle","usd":0.0295725,"at":"2027-01-01T15:58:10.928Z"}
+{"id":"487abba6-39c1-4c4a-9395-9bfb9a7e4dfd","kind":"reserve","usd":0.0421455,"work":"r3 guitar CHECK","at":"2027-01-01T15:58:10.933Z"}
+{"id":"eca48a64-e625-4d0d-8c5e-1236e7239809","kind":"settle","usd":0.014883,"at":"2027-01-01T15:58:24.258Z"}
+{"id":"13ed8320-ca29-4f7a-8efd-4a32c088b6d0","kind":"reserve","usd":0.057369,"work":"r3 father STEPS","at":"2027-01-01T15:58:24.262Z"}
+{"id":"487abba6-39c1-4c4a-9395-9bfb9a7e4dfd","kind":"settle","usd":0.034599,"at":"2027-01-01T15:58:55.478Z"}
+{"id":"abacf104-4429-4dac-b7f3-607a3effac6d","kind":"reserve","usd":0.057495,"work":"r3 guitar STEPS","at":"2027-01-01T15:58:55.481Z"}
+{"id":"13ed8320-ca29-4f7a-8efd-4a32c088b6d0","kind":"settle","usd":0.0303405,"at":"2027-01-01T15:59:23.065Z"}
+{"id":"af8fc37a-a029-46c1-b6ec-66a7a8e205f6","kind":"reserve","usd":0.042012,"work":"r3 father CHECK","at":"2027-01-01T15:59:23.067Z"}
+{"id":"abacf104-4429-4dac-b7f3-607a3effac6d","kind":"settle","usd":0.039891,"at":"2027-01-01T15:59:59.561Z"}
+{"id":"af8fc37a-a029-46c1-b6ec-66a7a8e205f6","kind":"settle","usd":0.0390915,"at":"2027-01-01T16:00:34.840Z"}
+{"id":"72fe57e7-4a19-4931-a294-5be353b1dcf2","kind":"reserve","usd":0.04206,"work":"r3 father CHECK","at":"2027-01-01T16:00:34.843Z"}
+{"id":"72fe57e7-4a19-4931-a294-5be353b1dcf2","kind":"settle","usd":0.0174075,"at":"2027-01-01T16:00:49.719Z"}
+{"id":"66930185-f3fe-43ed-884b-91c638871a58","kind":"reserve","usd":0.0574305,"work":"r3 father STEPS","at":"2027-01-01T16:00:49.721Z"}
+{"id":"66930185-f3fe-43ed-884b-91c638871a58","kind":"settle","usd":0.0439605,"at":"2027-01-01T16:01:25.678Z"}
+{"id":"3c112c08-bd6f-46cc-acfb-0885d406aa1a","kind":"reserve","usd":0.027273,"work":"r3 hedge FRAME","at":"2027-01-01T16:02:20.360Z"}
+{"id":"d52e55f8-fccd-4783-8cc2-5a3b937313b1","kind":"reserve","usd":0.087519,"work":"r3 run STEPS","at":"2027-01-01T16:02:20.383Z"}
+{"id":"3c112c08-bd6f-46cc-acfb-0885d406aa1a","kind":"settle","usd":0.005892,"at":"2027-01-01T16:02:26.087Z"}
+{"id":"aefaf6e7-9f02-4e2d-9ee3-310d94ff65ef","kind":"reserve","usd":0.027465,"work":"r3 hedge FRAME","at":"2027-01-01T16:02:26.091Z"}
+{"id":"aefaf6e7-9f02-4e2d-9ee3-310d94ff65ef","kind":"settle","usd":0.0046005,"at":"2027-01-01T16:02:30.574Z"}
+{"id":"6504facd-2901-4530-bd7a-6201c9853c4c","kind":"reserve","usd":0.0948375,"work":"r3 hedge YEAR","at":"2027-01-01T16:02:30.594Z"}
+{"id":"d52e55f8-fccd-4783-8cc2-5a3b937313b1","kind":"settle","usd":0.0178425,"at":"2027-01-01T16:02:38.854Z"}
+{"id":"5f2d4e39-f53f-41e5-943f-7ca7848cd7a4","kind":"reserve","usd":0.0876045,"work":"r3 run STEPS","at":"2027-01-01T16:02:38.858Z"}
+{"id":"6504facd-2901-4530-bd7a-6201c9853c4c","kind":"settle","usd":0.0534285,"at":"2027-01-01T16:03:13.209Z"}
+{"id":"d4a1b18d-ebc6-4843-bd27-e28174d91d20","kind":"reserve","usd":0.0648255,"work":"r3 hedge MONTH","at":"2027-01-01T16:03:13.249Z"}
+{"id":"5f2d4e39-f53f-41e5-943f-7ca7848cd7a4","kind":"settle","usd":0.084771,"at":"2027-01-01T16:04:34.880Z"}
+{"id":"d4a1b18d-ebc6-4843-bd27-e28174d91d20","kind":"settle","usd":0.0105675,"at":"2027-01-01T16:04:44.229Z"}
+{"id":"863c8aba-7a4b-447b-ba38-2cb5fba0a56a","kind":"reserve","usd":0.055641,"work":"r3 hedge FACTS","at":"2027-01-01T16:04:44.231Z"}
+{"id":"863c8aba-7a4b-447b-ba38-2cb5fba0a56a","kind":"settle","usd":0.051564,"at":"2027-01-01T16:05:34.788Z"}
+{"id":"3ea99c83-db26-4937-8c99-574c7d94917e","kind":"reserve","usd":0.0874635,"work":"r3 hedge STEPS","at":"2027-01-01T16:05:34.791Z"}
+{"id":"3ea99c83-db26-4937-8c99-574c7d94917e","kind":"settle","usd":0.0308085,"at":"2027-01-01T16:06:03.864Z"}
+{"id":"c8742424-a403-42e3-9f37-ca7af4d9b086","kind":"reserve","usd":0.0724665,"work":"r3 hedge CHECK","at":"2027-01-01T16:06:03.870Z"}
+{"id":"c8742424-a403-42e3-9f37-ca7af4d9b086","kind":"settle","usd":0.06927,"at":"2027-01-01T16:07:02.127Z"}
+{"id":"4f2f6b8f-5ff1-48d3-bf65-117161b276fe","kind":"reserve","usd":0.0725145,"work":"r3 hedge CHECK","at":"2027-01-01T16:07:02.129Z"}
+{"id":"4f2f6b8f-5ff1-48d3-bf65-117161b276fe","kind":"settle","usd":0.069306,"at":"2027-01-01T16:08:03.760Z"}
+{"id":"6e0c736d-7eb1-4f4f-bfa3-d4c80e40c862","kind":"reserve","usd":0.065109,"work":"r3 father MONTH","at":"2027-01-01T16:10:01.548Z"}
+{"id":"82886895-600f-4996-87a3-c5e78ad94d5d","kind":"reserve","usd":0.064833,"work":"r3 run MONTH","at":"2027-01-01T16:10:01.562Z"}
+{"id":"9a350e64-90ba-4c59-aa93-6bb88853b4af","kind":"reserve","usd":0.0650925,"work":"r3 hedge MONTH","at":"2027-01-01T16:10:01.580Z"}
+{"id":"6e0c736d-7eb1-4f4f-bfa3-d4c80e40c862","kind":"settle","usd":0.0070485,"at":"2027-01-01T16:10:08.945Z"}
+{"id":"cf1bd6ae-df31-4a50-a32b-66d047f7b8c1","kind":"reserve","usd":0.055257,"work":"r3 father FACTS","at":"2027-01-01T16:10:08.949Z"}
+{"id":"82886895-600f-4996-87a3-c5e78ad94d5d","kind":"settle","usd":0.0111855,"at":"2027-01-01T16:10:13.603Z"}
+{"id":"5ab7b7a6-b586-43ac-ac65-8ba40ce0337f","kind":"reserve","usd":0.055404,"work":"r3 run FACTS","at":"2027-01-01T16:10:13.605Z"}
+{"id":"cf1bd6ae-df31-4a50-a32b-66d047f7b8c1","kind":"settle","usd":0.004374,"at":"2027-01-01T16:10:14.466Z"}
+{"id":"146b0511-1e29-44b6-b415-d99770de76f2","kind":"reserve","usd":0.087579,"work":"r3 father STEPS","at":"2027-01-01T16:10:14.468Z"}
+{"id":"5ab7b7a6-b586-43ac-ac65-8ba40ce0337f","kind":"settle","usd":0.003231,"at":"2027-01-01T16:10:17.847Z"}
+{"id":"16e19d53-16da-4f22-b4ec-e498d928aacb","kind":"reserve","usd":0.0877155,"work":"r3 run STEPS","at":"2027-01-01T16:10:17.851Z"}
+{"id":"9a350e64-90ba-4c59-aa93-6bb88853b4af","kind":"settle","usd":0.0205695,"at":"2027-01-01T16:10:20.907Z"}
+{"id":"df42841c-ee4d-4c61-8858-627b3290a6f2","kind":"reserve","usd":0.055503,"work":"r3 hedge FACTS","at":"2027-01-01T16:10:20.909Z"}
+{"id":"146b0511-1e29-44b6-b415-d99770de76f2","kind":"settle","usd":0.0132825,"at":"2027-01-01T16:10:31.681Z"}
+{"id":"8a3067c3-3e25-4b9b-9fa6-42392b8503ad","kind":"reserve","usd":0.0720495,"work":"r3 father CHECK","at":"2027-01-01T16:10:31.683Z"}
+{"id":"16e19d53-16da-4f22-b4ec-e498d928aacb","kind":"settle","usd":0.03315,"at":"2027-01-01T16:11:01.683Z"}
+{"id":"f77b3017-cb7e-47a7-846e-87062aa93c9b","kind":"reserve","usd":0.072102,"work":"r3 run CHECK","at":"2027-01-01T16:11:01.686Z"}
+{"id":"df42841c-ee4d-4c61-8858-627b3290a6f2","kind":"settle","usd":0.0008325,"at":"2027-01-01T16:11:03.040Z"}
+{"id":"47cd4d39-d027-4987-8838-4b52765aff8d","kind":"reserve","usd":0.0876975,"work":"r3 hedge STEPS","at":"2027-01-01T16:11:03.043Z"}
+{"id":"8a3067c3-3e25-4b9b-9fa6-42392b8503ad","kind":"settle","usd":0.0043485,"at":"2027-01-01T16:11:06.212Z"}
+{"id":"e2b9cbef-3dac-4331-a365-8f9766b5c6a7","kind":"reserve","usd":0.0876825,"work":"r3 father STEPS","at":"2027-01-01T16:11:06.214Z"}
+{"id":"f77b3017-cb7e-47a7-846e-87062aa93c9b","kind":"settle","usd":0.004704,"at":"2027-01-01T16:11:09.201Z"}
+{"id":"47cd4d39-d027-4987-8838-4b52765aff8d","kind":"settle","usd":0.040542,"at":"2027-01-01T16:11:44.690Z"}
+{"id":"8690a962-8d00-4ade-b30c-1fffed0f15db","kind":"reserve","usd":0.0725115,"work":"r3 hedge CHECK","at":"2027-01-01T16:11:44.694Z"}
+{"id":"e2b9cbef-3dac-4331-a365-8f9766b5c6a7","kind":"settle","usd":0.0362055,"at":"2027-01-01T16:12:15.819Z"}
+{"id":"8690a962-8d00-4ade-b30c-1fffed0f15db","kind":"settle","usd":0.005181,"at":"2027-01-01T16:12:20.241Z"}
+{"id":"c1cf5190-ea41-41aa-9f06-3ab989ff7715","kind":"reserve","usd":0.087966,"work":"r3 hedge STEPS","at":"2027-01-01T16:12:20.244Z"}
+{"id":"c1cf5190-ea41-41aa-9f06-3ab989ff7715","kind":"settle","usd":0.039588,"at":"2027-01-01T16:12:54.179Z"}

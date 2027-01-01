@@ -1,0 +1,1066 @@
+{
+ "id": "guitar",
+ "tag": "r3",
+ "start": "2027-01-04",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 5431,
+   "usd": 0.005127,
+   "tokensIn": 1118,
+   "tokensOut": 460,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "Which two or three specific songs do you want to play and sing for them?",
+      "options": []
+     },
+     {
+      "text": "How many friends do you picture sitting there when you do it?",
+      "options": [
+       "One close friend",
+       "Two or three friends",
+       "A whole room of friends"
+      ]
+     }
+    ],
+    "why": "We need the exact songs you will play so we can anchor your chord changes and vocal practice to real pieces rather than guesses.",
+    "kind": "SKILL",
+    "theme": "Arts and music",
+    "name": "Sing and play",
+    "activity": "",
+    "hardPart": "singing words without your strumming hand freezing when someone looks at you",
+    "result": "You play and sing two complete songs on acoustic guitar from start to finish in front of your friends without stopping.",
+    "proof": "Sit in your flat with at least two friends, play two agreed songs all the way through while singing, without stopping or apologizing if you miss a note.",
+    "startFigure": 0,
+    "yearFigure": 2,
+    "unit": "songs",
+    "because": "You can share music you love with your friends without freezing up or hiding when someone walks into the room.",
+    "changed": "",
+    "material": [
+     {
+      "name": "First song choice",
+      "toChoose": true
+     },
+     {
+      "name": "Second song choice",
+      "toChoose": true
+     },
+     {
+      "name": "Acoustic guitar",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "whether your friends sing along or praise your performance"
+    ],
+    "limits": [
+     "no amplifier",
+     "thin flat walls limit volume",
+     "two hours a week across three days"
+    ]
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 22731,
+   "usd": 0.004623,
+   "tokensIn": 1187,
+   "tokensOut": 379,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Arts and music",
+    "name": "Sing and play",
+    "activity": "",
+    "hardPart": "Keeping the strumming hand moving steadily on autopilot while your mouth sings words at a different rhythm.",
+    "result": "You can sing and play Stand By Me and Riptide on acoustic guitar straight through in front of friends without stopping.",
+    "proof": "Sit in a room with at least two friends, play and sing Stand By Me and Riptide back to back without stopping for mistakes.",
+    "startFigure": 0,
+    "yearFigure": 2,
+    "unit": "songs played and sung through",
+    "because": "You will share music you love with your friends without freezing or putting the guitar down when someone walks in.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Stand By Me chord progression and lyrics",
+      "toChoose": false
+     },
+     {
+      "name": "Riptide chord progression and lyrics",
+      "toChoose": false
+     },
+     {
+      "name": "Acoustic guitar",
+      "toChoose": false
+     },
+     {
+      "name": "Steady strumming pattern without vocal pauses",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Friends sing along or praise your performance"
+    ],
+    "limits": [
+     "No amp",
+     "Thin walls in flat",
+     "Two hours a week across three days"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 39170,
+   "usd": 0.023838,
+   "tokensIn": 1632,
+   "tokensOut": 2852,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can play and sing Stand By Me all the way through alone without your strumming hand freezing when you sing.",
+      "proof": "Play and sing Stand By Me from start to finish alone while audio recording, with zero stops or resets of the strumming hand.",
+      "figure": 1,
+      "because": "If your right hand cannot keep rhythm alone, adding another song or another person will make you stop instantly.",
+      "title": "Play and sing one full song alone"
+     },
+     {
+      "result": "You can play and sing Stand By Me all the way through with one person sitting right in front of you.",
+      "proof": "Sit across from one friend, play and sing Stand By Me from start to finish without pausing when you look at them.",
+      "figure": 1,
+      "because": "If one pair of eyes freezes your fingers, playing in front of two friends will shut you down immediately.",
+      "title": "Perform one song for a friend"
+     },
+     {
+      "result": "You can play and sing Stand By Me and Riptide back to back in front of one person without stopping.",
+      "proof": "Play and sing Stand By Me and Riptide back to back for one friend without stopping or restarting for chord errors.",
+      "figure": 2,
+      "because": "If you cannot chain both songs under light pressure, you will freeze up when two friends sit down together.",
+      "title": "Link both songs for an audience"
+     },
+     {
+      "result": "You can sing and play Stand By Me and Riptide on acoustic guitar straight through in front of friends without stopping.",
+      "proof": "Sit in a room with at least two friends, play and sing Stand By Me and Riptide back to back without stopping for mistakes.",
+      "figure": 2,
+      "because": "If you stop when you hit a bad chord, you will put the guitar down and walk away embarrassed.",
+      "title": "Perform both songs for your friends"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can change between G, Em, C, and D on time while speaking Stand By Me lyrics without dropping strums.",
+      "proof": "Strum the four chords of Stand By Me at full tempo and speak the verse words over it without pausing your pick.",
+      "figure": 0.5,
+      "because": "If your hand stops when you speak simple words, singing melody on top will completely break your strumming rhythm.",
+      "title": "Speak lyrics over steady guitar chords"
+     },
+     {
+      "result": "You can sing the first verse and chorus of Stand By Me while strumming the chords continuously at full tempo.",
+      "proof": "Record yourself singing the first verse and chorus of Stand By Me once through without breaking the down-up strumming pattern.",
+      "figure": 0.5,
+      "because": "If the verse-chorus handover halts your hand, you will never get through the full song from start to finish.",
+      "title": "Sing verse and chorus while strumming"
+     },
+     {
+      "result": "You can play and sing Stand By Me all the way through alone without your strumming hand freezing when you sing.",
+      "proof": "Play and sing Stand By Me from start to finish alone while audio recording, with zero stops or resets of the strumming hand.",
+      "figure": 1,
+      "because": "If you cannot finish one whole song alone, learning a second song will only double your unfinished attempts.",
+      "title": "Play Stand By Me completely alone"
+     },
+     {
+      "result": "You can switch Am, C, G, and F at tempo and speak Riptide words without stopping your right hand.",
+      "proof": "Strum the Am, G, C progression of Riptide for two minutes straight while speaking the opening lyrics without any pause.",
+      "figure": 1,
+      "because": "If the faster changes in Riptide trip your fingers, you will stall out as soon as singing begins.",
+      "title": "Lock in Riptide chord changes"
+     },
+     {
+      "result": "You can play and sing Riptide alone straight through from intro to outro without stopping for chord snags.",
+      "proof": "Record yourself playing and singing Riptide from start to finish alone, pushing through any muted strings without stopping your hand.",
+      "figure": 1,
+      "because": "If you stop when you hit a dead note alone, you will freeze completely when someone is watching you.",
+      "title": "Sing and play Riptide alone"
+     },
+     {
+      "result": "You can play and sing Stand By Me all the way through with one person sitting right in front of you.",
+      "proof": "Sit across from one friend, play and sing Stand By Me from start to finish without pausing when you look at them.",
+      "figure": 1,
+      "because": "If you cannot handle one person watching your first song, playing your second song for anyone is impossible.",
+      "title": "Play Stand By Me for someone"
+     },
+     {
+      "result": "You can play and sing Riptide straight through for one friend without stopping your strumming hand when you fumble.",
+      "proof": "Sit across from one friend, play and sing Riptide from start to finish with zero full stops or apologetic restarts.",
+      "figure": 1,
+      "because": "Without proving Riptide in front of another person, you will fall apart when switching songs in front of an audience.",
+      "title": "Play Riptide for one friend"
+     },
+     {
+      "result": "You can switch from Stand By Me right into Riptide alone with only a five-second breath between them.",
+      "proof": "Record yourself playing and singing Stand By Me, pausing five seconds, then playing and singing Riptide without stopping either song.",
+      "figure": 2,
+      "because": "If the transition between two rhythms breaks your concentration, you will not carry momentum when playing for others.",
+      "title": "Chain both songs together alone"
+     },
+     {
+      "result": "You can play and sing Stand By Me and Riptide back to back in front of one person without stopping.",
+      "proof": "Play and sing Stand By Me and Riptide back to back for one friend without stopping or restarting for chord errors.",
+      "figure": 2,
+      "because": "If you cannot hold attention across two songs for one listener, two listeners will make you quit mid-set.",
+      "title": "Play both songs to one listener"
+     },
+     {
+      "result": "You can keep playing and singing through both songs even if someone opens a door or enters the room.",
+      "proof": "Have a friend walk into the room during verse two of your run-through; finish both songs without stopping or looking away.",
+      "figure": 2,
+      "because": "Your old habit of stopping whenever anyone walks in will surface during your final goal if you do not face it.",
+      "title": "Keep playing through room walk-ins"
+     },
+     {
+      "result": "You can play and sing both songs with two friends sitting close, letting mistakes pass without dropping the rhythm.",
+      "proof": "Play and sing both songs back to back with two friends in the room, keeping your hand moving through at least three fumbles.",
+      "figure": 2,
+      "because": "If you pause to correct bad notes in front of two people, the performance breaks down into halting practice.",
+      "title": "Hold rhythm through audience mistakes"
+     },
+     {
+      "result": "You can sing and play Stand By Me and Riptide on acoustic guitar straight through in front of friends without stopping.",
+      "proof": "Sit in a room with at least two friends, play and sing Stand By Me and Riptide back to back without stopping for mistakes.",
+      "figure": 2,
+      "because": "Stopping when friends look at you leaves you hiding your guitar instead of sharing music you enjoy.",
+      "title": "Sing both songs to your friends"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 91027,
+   "usd": 0.010473,
+   "tokensIn": 1222,
+   "tokensOut": 1152,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your strumming hand hesitates or completely stops the moment your left hand prepares to change chords, especially when moving between G and Em or C and D while talking.",
+    "parts": [
+     "Keep hand swinging constantly on muted strings",
+     "Loop the G to Em switch without pausing",
+     "Loop the C to D switch without pausing",
+     "Speak verse lines over continuous down strums"
+    ],
+    "result": "You can change between G, Em, C, and D on time while speaking Stand By Me lyrics without dropping strums.",
+    "proof": "Strum the four chords of Stand By Me at full tempo and speak the verse words over it without pausing your pick.",
+    "figure": null,
+    "because": "Singing freezes your strumming arm unless your hand keeps time on its own while your mouth moves.",
+    "title": "Lock In Strumming While Speaking Lyrics",
+    "measure": "How many verse lines did you speak in a row without your strumming hand pausing?",
+    "topics": [
+     {
+      "name": "Stand By Me Chord Rhythm",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Progression count",
+        "fact": "Two bars of G, two of Em, one C, one D, two G."
+       },
+       {
+        "name": "Downbeat anchor",
+        "fact": "Fingers land on beat one of each bar without waiting for all strings."
+       },
+       {
+        "name": "Phantom strum",
+        "fact": "Arm swings continuously even when the pick intentionally skips hitting the strings."
+       },
+       {
+        "name": "Common finger pivot",
+        "fact": "Leave your index finger close to the fretboard when shifting G to Em."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Muting the strings removes note noise so you only feel the steady beat.",
+     "do": "Lay left-hand fingers flat across all strings to mute them. Strum straight down four times per measure. Speak the first verse of Stand By Me aloud. If your strumming arm stumbles on a word, keep your arm swinging and repeat the line.",
+     "rightWhen": "Your strumming hand hitches or slows whenever you say a word out loud.",
+     "tip": "Tap your foot on every down strum before you say a single word.",
+     "title": "Mute Strings and Speak Verse Words"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 115811,
+   "usd": 0.0215655,
+   "tokensIn": 377,
+   "tokensOut": 2800,
+   "error": "",
+   "notes": [
+    "Common finger pivot: \"Leave your index finger close to the fretboard when shifting G to Em.\" became \"Keep your index finger pressed down on the fifth string through the shift.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 4,
+      "right": "Keep your index finger pressed down on the fifth string through the shift."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 101216,
+   "usd": 0.0295725,
+   "tokensIn": 1450,
+   "tokensOut": 3653,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Your pick freezes because your strumming arm waits for your left hand fingers to land cleanly. To fix it, we first measure where the freeze hits, lock the right-hand motor rhythm on dead strings while talking, isolate the G to Em switch, add words over that switch, and drill the harder C to D jump cold.",
+    "steps": [
+     {
+      "because": "Without testing cold, you waste time practicing parts you already know instead of where the pick actually freezes.",
+      "do": "Pick up the acoustic guitar cold. Strum four downbeats per chord: G, Em, C, D. Speak \"When the night has come, and the land is dark\" over them. Count how many lines you finish before your right arm hesitates or stops. Log that exact number. Spend the rest of the 40 minutes repeating it five times.",
+      "rightWhen": "You write down the exact word where your right hand stalled on your best run.",
+      "tip": "Keep your right hand swinging even if your left hand plays open strings or thuds completely.",
+      "title": "Test the verse cold to find pauses"
+     },
+     {
+      "because": "Your pick will stop on lyrics if your right arm cannot swing steadily without guitar chords taking attention.",
+      "do": "Rest your left hand across the strings so they make a dry click. Swing your right hand in steady down-up strums. Count out loud 1-2-3-4. When steady, speak the first verse of Stand By Me clearly over the click. If your arm stumbles or slows down, start the line again. Do 10 clean verses.",
+      "rightWhen": "Ten full spoken verses completed with zero pauses or speed changes in your right arm swing.",
+      "tip": "Look at the wall, not your hands. Watching your pick makes your rhythm hitch on consonants.",
+      "title": "Speak verse words over muted pick swings"
+     },
+     {
+      "because": "Your arm locks up when fingers lift off the fretboard to search for the next shape.",
+      "do": "Mute strings lightly with your left palm. Strum steady down-up clicks. Without stopping the strum, drop fingers lightly onto G for four beats, then Em for four beats, without pressing down to ring. Just touch the shapes on time. If your strum breaks, slow down slightly. Complete 20 clean 8-beat cycles in a row.",
+      "rightWhen": "Twenty clean cycles of touching G and Em shapes on beat one without pick stalls.",
+      "tip": "",
+      "title": "Switch shapes in air while strumming muted"
+     },
+     {
+      "because": "Pressing into Em late makes your pick arm freeze on beat one of the new chord.",
+      "do": "Fret G and strum four downbeats. Switch to Em on beat one and strum four downbeats. Loop between G and Em. If your pick pauses before Em, strum the open strings on beat one while fingers drop into place. Never delay the pick. Complete 15 unbroken loops in a row at walking pace.",
+      "rightWhen": "Fifteen unbroken switches between G and Em with every downbeat landing right on time.",
+      "tip": "",
+      "title": "Loop G to Em chord changes cleanly"
+     },
+     {
+      "because": "Adding words to fretted chords triggers panic and halts your right hand on chord changes.",
+      "do": "Loop G (two bars) to Em (two bars). Keep the strum steady. Now speak \"When the night has come, and the land is dark\" across the loop. If your pick stops during the chord change, keep speaking and restart the strum immediately. Reach 8 clean attempts in a row where the pick never hesitates.",
+      "rightWhen": "Eight full spoken lines completed without a single pause in your right arm's strumming.",
+      "tip": "",
+      "title": "Speak the first line over G and Em"
+     },
+     {
+      "because": "The jump from C to D is your widest finger shift and will wreck the song's ending.",
+      "do": "Start cold without warm-up. Fret C, strum four downbeats, switch to D for four downbeats, then back. Focus on planting your index finger first on D. If your pick pauses, count that run as a zero. Repeat the loop until you hit 20 clean, uninterrupted chord changes at normal song speed.",
+      "rightWhen": "Twenty continuous switches between C and D with no gaps or hesitations between chords.",
+      "tip": "Lead the D chord with your third finger on the second string to guide the shape.",
+      "title": "Loop the C to D switch cold"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 44546,
+   "usd": 0.034599,
+   "tokensIn": 1246,
+   "tokensOut": 4364,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Strum the four chords of Stand By Me at full tempo and speak the verse words over it without pausing your pick",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "Repeating a two-line test five times takes less than two minutes, not forty minutes.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "speak the verse words over it without pausing your pick",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "Looking at your strumming hand does not make your speech catch on consonant sounds.",
+      "falseIn": "TIP"
+     },
+     {
+      "proofWords": "without pausing your pick",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "You cannot rest your left palm on the strings to mute them while using that same hand's fingers to form chord shapes.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "without pausing your pick",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "speak the verse words over it without pausing your pick",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "without pausing your pick",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "Telling you to lead with your third finger contradicts the step instruction to plant your index finger first.",
+      "falseIn": "TIP"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 64081,
+   "usd": 0.039891,
+   "tokensIn": 1529,
+   "tokensOut": 5013,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Your right hand freezes the instant your left hand hunts for a fret or your mouth starts words. Your pick waits for your fingers. We test your break point cold, lock your right arm into an unbroken pendulum on dead strings, speak over that swing, then lock the G-Em and C-D changes without pick pauses.",
+    "steps": [
+     {
+      "because": "You cannot fix what you do not measure, and guessing hides whether G to Em or C to D stops you first.",
+      "do": "Set a timer for 40 minutes. Strum 4 down-strokes per chord: G, Em, C, D. Try speaking the first verse. When your pick freezes, write down the exact chord change and word. Do 5-minute rounds with 1-minute rests, logging every pause.",
+      "rightWhen": "You have written down the exact word and chord change where your pick stopped across six rounds.",
+      "tip": "Keep your right wrist loose; stiffening the wrist to stay quiet in an apartment makes your hand lock up.",
+      "title": "Test the verse chord changes cold"
+     },
+     {
+      "because": "If your pick cannot swing like a loose pendulum on muted strings, it will instantly freeze during chord changes.",
+      "do": "Lay your left fingers flat across the strings without pressing down to mute them. Set a 40-minute timer. Strum continuous down-up strokes for two minutes straight, rest one minute, repeat ten times. Keep the right forearm swinging continuously like a clock pendulum without stopping. If you stop, restart the 2-minute round.",
+      "rightWhen": "You complete three consecutive two-minute rounds without the right hand pausing or hitching once.",
+      "tip": "Swing from your elbow and wrist together, not your fingers; let the pick brush lightly across the dead strings.",
+      "title": "Swing the pick over dead strings"
+     },
+     {
+      "because": "Speaking forces your mouth and strumming arm to run on two separate clocks or your pick stops dead.",
+      "do": "Lay your left hand flat across all six strings to mute them. Strum continuous steady down-up strokes. Speak the first verse of Stand By Me out loud over the noise. Do eight 4-minute rounds with 1-minute rests. If your pick stumbles when speaking a word, repeat that line until steady.",
+      "rightWhen": "You speak the entire four-line verse aloud four times in a row with zero pauses in strumming.",
+      "tip": "Say the words in a flat robot monotone first if your pick tries to match your vocal rhythm.",
+      "title": "Speak verse words over muted strums"
+     },
+     {
+      "because": "Hunting for the Em shape makes your pick freeze at the fourth beat, ruining the whole song groove.",
+      "do": "Strum G for four slow down-strokes, then Em for four down-strokes. Never stop the pick; if your fingers are late, strum open strings on beat one of Em while landing. Run four 8-minute blocks with 2-minute rests. Count how many continuous clean 8-beat loops you make without the pick stalling.",
+      "rightWhen": "You play twenty clean G to Em loops in a row with no hitch in the right hand.",
+      "tip": "Keep your index finger close to the strings; lifting fingers high into the air costs you half a second.",
+      "title": "Loop G to Em chord change"
+     },
+     {
+      "because": "Adding spoken words over moving chords will instantly pull your attention away and freeze your fretting fingers.",
+      "do": "Loop four down-strums of G into four down-strums of Em. While looping, speak: \"When the night has come, and the land is dark\". Work in five 6-minute blocks with 2-minute rests. If your right hand stops, do not stop the loop; drop the words, reset strumming, then speak again.",
+      "rightWhen": "You speak the opening two lines five times in a row while looping G and Em without stopping.",
+      "tip": "Keep your eyes off your left hand; looking at your fingers makes you hesitate before each chord drop.",
+      "title": "Speak line one looping G Em"
+     },
+     {
+      "because": "Lifting all three fingers from C to build D stops your pick cold right before the verse hook resolves.",
+      "do": "Strum C for four down-strokes, then switch to D for four down-strokes. Never stop your right hand swing; let the first strum of D hit open strings if needed. Run five 6-minute blocks with 2-minute rests. Keep your pick moving steadily at the same tempo as your G-Em work.",
+      "rightWhen": "You complete twenty continuous C to D cycles without a single hesitation from your strumming hand.",
+      "tip": "Lead the switch with your ring finger landing on the second string; the other two fingers follow naturally.",
+      "title": "Loop C to D chord change"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "hoursPerWeek": 2,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "Which two or three specific songs do you want to play and sing for them?",
+    "a": "The songs: Wonderwall is too hard; I like Stand By Me and Riptide. Acoustic guitar. I can't sing and strum at once yet."
+   },
+   {
+    "q": "How many friends do you picture sitting there when you do it?",
+    "a": "See the first answer."
+   }
+  ],
+  "words": "play guitar and sing in front of friends",
+  "reason": "I always stop when someone walks in",
+  "level": "I know G, C, D and Em, slow changes",
+  "limits": "no amp, flat with thin walls"
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "Sing and play",
+  "activity": "",
+  "result": "You can sing and play Stand By Me and Riptide on acoustic guitar straight through in front of friends without stopping.",
+  "because": "You will share music you love with your friends without freezing or putting the guitar down when someone walks in.",
+  "proof": "Sit in a room with at least two friends, play and sing Stand By Me and Riptide back to back without stopping for mistakes.",
+  "unit": "songs played and sung",
+  "startFigure": 0,
+  "yearFigure": 2,
+  "hardPart": "Keeping the strumming hand moving steadily on autopilot while your mouth sings words at a different rhythm.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Stand By Me chord progression and lyrics",
+    "known": true
+   },
+   {
+    "name": "Riptide chord progression and lyrics",
+    "known": true
+   },
+   {
+    "name": "Acoustic guitar",
+    "known": true
+   },
+   {
+    "name": "Steady strumming pattern without vocal pauses",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Friends sing along or praise your performance"
+  ],
+  "limits": [
+   "No amp",
+   "Thin walls in flat",
+   "Two hours a week across three days"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-31",
+   "no": 1,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-28",
+   "no": 2,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Play and sing one full song alone",
+    "result": "You can play and sing Stand By Me all the way through alone without your strumming hand freezing when you sing.",
+    "proof": "Play and sing Stand By Me from start to finish alone while audio recording, with zero stops or resets of the strumming hand.",
+    "because": "If your right hand cannot keep rhythm alone, adding another song or another person will make you stop instantly.",
+    "figure": 1
+   },
+   {
+    "quarter": 2,
+    "title": "Perform one song for a friend",
+    "result": "You can play and sing Stand By Me all the way through with one person sitting right in front of you.",
+    "proof": "Sit across from one friend, play and sing Stand By Me from start to finish without pausing when you look at them.",
+    "because": "If one pair of eyes freezes your fingers, playing in front of two friends will shut you down immediately.",
+    "figure": 1
+   },
+   {
+    "quarter": 3,
+    "title": "Link both songs for an audience",
+    "result": "You can play and sing Stand By Me and Riptide back to back in front of one person without stopping.",
+    "proof": "Play and sing Stand By Me and Riptide back to back for one friend without stopping or restarting for chord errors.",
+    "because": "If you cannot chain both songs under light pressure, you will freeze up when two friends sit down together.",
+    "figure": 2
+   },
+   {
+    "quarter": 4,
+    "title": "Perform both songs for your friends",
+    "result": "You can sing and play Stand By Me and Riptide on acoustic guitar straight through in front of friends without stopping.",
+    "proof": "Sit in a room with at least two friends, play and sing Stand By Me and Riptide back to back without stopping for mistakes.",
+    "because": "If you stop when you hit a bad chord, you will put the guitar down and walk away embarrassed.",
+    "figure": 2
+   }
+  ],
+  "months": [
+   {
+    "no": 1,
+    "title": "Speak lyrics over steady guitar chords",
+    "result": "You can change between G, Em, C, and D on time while speaking Stand By Me lyrics without dropping strums.",
+    "proof": "Strum the four chords of Stand By Me at full tempo and speak the verse words over it without pausing your pick.",
+    "because": "If your hand stops when you speak simple words, singing melody on top will completely break your strumming rhythm.",
+    "figure": 0.5
+   },
+   {
+    "no": 2,
+    "title": "Sing verse and chorus while strumming",
+    "result": "You can sing the first verse and chorus of Stand By Me while strumming the chords continuously at full tempo.",
+    "proof": "Record yourself singing the first verse and chorus of Stand By Me once through without breaking the down-up strumming pattern.",
+    "because": "If the verse-chorus handover halts your hand, you will never get through the full song from start to finish.",
+    "figure": 0.5
+   },
+   {
+    "no": 3,
+    "title": "Play Stand By Me completely alone",
+    "result": "You can play and sing Stand By Me all the way through alone without your strumming hand freezing when you sing.",
+    "proof": "Play and sing Stand By Me from start to finish alone while audio recording, with zero stops or resets of the strumming hand.",
+    "because": "If you cannot finish one whole song alone, learning a second song will only double your unfinished attempts.",
+    "figure": 1
+   },
+   {
+    "no": 4,
+    "title": "Lock in Riptide chord changes",
+    "result": "You can switch Am, C, G, and F at tempo and speak Riptide words without stopping your right hand.",
+    "proof": "Strum the Am, G, C progression of Riptide for two minutes straight while speaking the opening lyrics without any pause.",
+    "because": "If the faster changes in Riptide trip your fingers, you will stall out as soon as singing begins.",
+    "figure": 1
+   },
+   {
+    "no": 5,
+    "title": "Sing and play Riptide alone",
+    "result": "You can play and sing Riptide alone straight through from intro to outro without stopping for chord snags.",
+    "proof": "Record yourself playing and singing Riptide from start to finish alone, pushing through any muted strings without stopping your hand.",
+    "because": "If you stop when you hit a dead note alone, you will freeze completely when someone is watching you.",
+    "figure": 1
+   },
+   {
+    "no": 6,
+    "title": "Play Stand By Me for someone",
+    "result": "You can play and sing Stand By Me all the way through with one person sitting right in front of you.",
+    "proof": "Sit across from one friend, play and sing Stand By Me from start to finish without pausing when you look at them.",
+    "because": "If you cannot handle one person watching your first song, playing your second song for anyone is impossible.",
+    "figure": 1
+   },
+   {
+    "no": 7,
+    "title": "Play Riptide for one friend",
+    "result": "You can play and sing Riptide straight through for one friend without stopping your strumming hand when you fumble.",
+    "proof": "Sit across from one friend, play and sing Riptide from start to finish with zero full stops or apologetic restarts.",
+    "because": "Without proving Riptide in front of another person, you will fall apart when switching songs in front of an audience.",
+    "figure": 1
+   },
+   {
+    "no": 8,
+    "title": "Chain both songs together alone",
+    "result": "You can switch from Stand By Me right into Riptide alone with only a five-second breath between them.",
+    "proof": "Record yourself playing and singing Stand By Me, pausing five seconds, then playing and singing Riptide without stopping either song.",
+    "because": "If the transition between two rhythms breaks your concentration, you will not carry momentum when playing for others.",
+    "figure": 2
+   },
+   {
+    "no": 9,
+    "title": "Play both songs to one listener",
+    "result": "You can play and sing Stand By Me and Riptide back to back in front of one person without stopping.",
+    "proof": "Play and sing Stand By Me and Riptide back to back for one friend without stopping or restarting for chord errors.",
+    "because": "If you cannot hold attention across two songs for one listener, two listeners will make you quit mid-set.",
+    "figure": 2
+   },
+   {
+    "no": 10,
+    "title": "Keep playing through room walk-ins",
+    "result": "You can keep playing and singing through both songs even if someone opens a door or enters the room.",
+    "proof": "Have a friend walk into the room during verse two of your run-through; finish both songs without stopping or looking away.",
+    "because": "Your old habit of stopping whenever anyone walks in will surface during your final goal if you do not face it.",
+    "figure": 2
+   },
+   {
+    "no": 11,
+    "title": "Hold rhythm through audience mistakes",
+    "result": "You can play and sing both songs with two friends sitting close, letting mistakes pass without dropping the rhythm.",
+    "proof": "Play and sing both songs back to back with two friends in the room, keeping your hand moving through at least three fumbles.",
+    "because": "If you pause to correct bad notes in front of two people, the performance breaks down into halting practice.",
+    "figure": 2
+   },
+   {
+    "no": 12,
+    "title": "Sing both songs to your friends",
+    "result": "You can sing and play Stand By Me and Riptide on acoustic guitar straight through in front of friends without stopping.",
+    "proof": "Sit in a room with at least two friends, play and sing Stand By Me and Riptide back to back without stopping for mistakes.",
+    "because": "Stopping when friends look at you leaves you hiding your guitar instead of sharing music you enjoy.",
+    "figure": 2
+   }
+  ]
+ },
+ "month": {
+  "title": "Lock In Strumming While Speaking Lyrics",
+  "result": "You can change between G, Em, C, and D on time while speaking Stand By Me lyrics without dropping strums.",
+  "proof": "Strum the four chords of Stand By Me at full tempo and speak the verse words over it without pausing your pick.",
+  "because": "Singing freezes your strumming arm unless your hand keeps time on its own while your mouth moves.",
+  "figure": null,
+  "bottleneck": "Your strumming hand hesitates or completely stops the moment your left hand prepares to change chords, especially when moving between G and Em or C and D while talking.",
+  "parts": [
+   "Keep hand swinging constantly on muted strings",
+   "Loop the G to Em switch without pausing",
+   "Loop the C to D switch without pausing",
+   "Speak verse lines over continuous down strums"
+  ],
+  "measure": "How many verse lines did you speak in a row without your strumming hand pausing?",
+  "topics": [
+   {
+    "name": "Stand By Me Chord Rhythm",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Progression count",
+      "fact": "Two bars of G, two of Em, one C, one D, two G."
+     },
+     {
+      "name": "Downbeat anchor",
+      "fact": "Fingers land on beat one of each bar without waiting for all strings."
+     },
+     {
+      "name": "Phantom strum",
+      "fact": "Arm swings continuously even when the pick intentionally skips hitting the strings."
+     },
+     {
+      "name": "Common finger pivot",
+      "fact": "Keep your index finger pressed down on the fifth string through the shift."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Mute Strings and Speak Verse Words",
+   "do": "Lay left-hand fingers flat across all strings to mute them. Strum straight down four times per measure. Speak the first verse of Stand By Me aloud. If your strumming arm stumbles on a word, keep your arm swinging and repeat the line.",
+   "rightWhen": "Your strumming hand hitches or slows whenever you say a word out loud.",
+   "because": "Muting the strings removes note noise so you only feel the steady beat.",
+   "tip": "Tap your foot on every down strum before you say a single word."
+  }
+ },
+ "slots": [
+  {
+   "day": "Wed 6 Jan",
+   "minutes": 40,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Sat 9 Jan",
+   "minutes": 40,
+   "part": "Keep hand swinging constantly on muted strings"
+  },
+  {
+   "day": "Sun 10 Jan",
+   "minutes": 40,
+   "part": "Keep hand swinging constantly on muted strings"
+  },
+  {
+   "day": "Wed 13 Jan",
+   "minutes": 40,
+   "part": "Loop the G to Em switch without pausing"
+  },
+  {
+   "day": "Sat 16 Jan",
+   "minutes": 40,
+   "part": "Loop the G to Em switch without pausing"
+  },
+  {
+   "day": "Sun 17 Jan",
+   "minutes": 40,
+   "part": "Loop the C to D switch without pausing"
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Lock In Strumming While Speaking Lyrics",
+   "result": "You can change between G, Em, C, and D on time while speaking Stand By Me lyrics without dropping strums.",
+   "proof": "Strum the four chords of Stand By Me at full tempo and speak the verse words over it without pausing your pick.",
+   "because": "Singing freezes your strumming arm unless your hand keeps time on its own while your mouth moves.",
+   "figure": null,
+   "bottleneck": "Your strumming hand hesitates or completely stops the moment your left hand prepares to change chords, especially when moving between G and Em or C and D while talking.",
+   "parts": [
+    "Keep hand swinging constantly on muted strings",
+    "Loop the G to Em switch without pausing",
+    "Loop the C to D switch without pausing",
+    "Speak verse lines over continuous down strums"
+   ],
+   "measure": "How many verse lines did you speak in a row without your strumming hand pausing?",
+   "topics": [
+    {
+     "name": "Stand By Me Chord Rhythm",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Progression count",
+       "fact": "Two bars of G, two of Em, one C, one D, two G."
+      },
+      {
+       "name": "Downbeat anchor",
+       "fact": "Fingers land on beat one of each bar without waiting for all strings."
+      },
+      {
+       "name": "Phantom strum",
+       "fact": "Arm swings continuously even when the pick intentionally skips hitting the strings."
+      },
+      {
+       "name": "Common finger pivot",
+       "fact": "Keep your index finger pressed down on the fifth string through the shift."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Mute Strings and Speak Verse Words",
+    "do": "Lay left-hand fingers flat across all strings to mute them. Strum straight down four times per measure. Speak the first verse of Stand By Me aloud. If your strumming arm stumbles on a word, keep your arm swinging and repeat the line.",
+    "rightWhen": "Your strumming hand hitches or slows whenever you say a word out loud.",
+    "because": "Muting the strings removes note noise so you only feel the steady beat.",
+    "tip": "Tap your foot on every down strum before you say a single word."
+   }
+  },
+  "aim": "Strum the four chords of Stand By Me at full tempo and speak the verse words over it without pausing your pick.",
+  "daysToProof": 11,
+  "slots": [
+   {
+    "day": "Wed 6 Jan",
+    "minutes": 40,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Sat 9 Jan",
+    "minutes": 40,
+    "part": "Keep hand swinging constantly on muted strings"
+   },
+   {
+    "day": "Sun 10 Jan",
+    "minutes": 40,
+    "part": "Keep hand swinging constantly on muted strings"
+   },
+   {
+    "day": "Wed 13 Jan",
+    "minutes": 40,
+    "part": "Loop the G to Em switch without pausing"
+   },
+   {
+    "day": "Sat 16 Jan",
+    "minutes": 40,
+    "part": "Loop the G to Em switch without pausing"
+   },
+   {
+    "day": "Sun 17 Jan",
+    "minutes": 40,
+    "part": "Loop the C to D switch without pausing"
+   }
+  ],
+  "rehearse": false
+ },
+ "steps": [
+  {
+   "title": "Test the verse chord changes cold",
+   "do": "Set a timer for 40 minutes. Strum 4 down-strokes per chord: G, Em, C, D. Try speaking the first verse. When your pick freezes, write down the exact chord change and word. Do 5-minute rounds with 1-minute rests, logging every pause.",
+   "rightWhen": "You have written down the exact word and chord change where your pick stopped across six rounds.",
+   "because": "You cannot fix what you do not measure, and guessing hides whether G to Em or C to D stops you first.",
+   "tip": "Keep your right wrist loose; stiffening the wrist to stay quiet in an apartment makes your hand lock up.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Swing the pick over dead strings",
+   "do": "Lay your left fingers flat across the strings without pressing down to mute them. Set a 40-minute timer. Strum continuous down-up strokes for two minutes straight, rest one minute, repeat ten times. Keep the right forearm swinging continuously like a clock pendulum without stopping. If you stop, restart the 2-minute round.",
+   "rightWhen": "You complete three consecutive two-minute rounds without the right hand pausing or hitching once.",
+   "because": "If your pick cannot swing like a loose pendulum on muted strings, it will instantly freeze during chord changes.",
+   "tip": "Swing from your elbow and wrist together, not your fingers; let the pick brush lightly across the dead strings.",
+   "part": "Keep hand swinging constantly on muted strings",
+   "load": null
+  },
+  {
+   "title": "Speak verse words over muted strums",
+   "do": "Lay your left hand flat across all six strings to mute them. Strum continuous steady down-up strokes. Speak the first verse of Stand By Me out loud over the noise. Do eight 4-minute rounds with 1-minute rests. If your pick stumbles when speaking a word, repeat that line until steady.",
+   "rightWhen": "You speak the entire four-line verse aloud four times in a row with zero pauses in strumming.",
+   "because": "Speaking forces your mouth and strumming arm to run on two separate clocks or your pick stops dead.",
+   "tip": "Say the words in a flat robot monotone first if your pick tries to match your vocal rhythm.",
+   "part": "Keep hand swinging constantly on muted strings",
+   "load": null
+  },
+  {
+   "title": "Loop G to Em chord change",
+   "do": "Strum G for four slow down-strokes, then Em for four down-strokes. Never stop the pick; if your fingers are late, strum open strings on beat one of Em while landing. Run four 8-minute blocks with 2-minute rests. Count how many continuous clean 8-beat loops you make without the pick stalling.",
+   "rightWhen": "You play twenty clean G to Em loops in a row with no hitch in the right hand.",
+   "because": "Hunting for the Em shape makes your pick freeze at the fourth beat, ruining the whole song groove.",
+   "tip": "Keep your index finger close to the strings; lifting fingers high into the air costs you half a second.",
+   "part": "Loop the G to Em switch without pausing",
+   "load": null
+  },
+  {
+   "title": "Speak line one looping G Em",
+   "do": "Loop four down-strums of G into four down-strums of Em. While looping, speak: \"When the night has come, and the land is dark\". Work in five 6-minute blocks with 2-minute rests. If your right hand stops, do not stop the loop; drop the words, reset strumming, then speak again.",
+   "rightWhen": "You speak the opening two lines five times in a row while looping G and Em without stopping.",
+   "because": "Adding spoken words over moving chords will instantly pull your attention away and freeze your fretting fingers.",
+   "tip": "Keep your eyes off your left hand; looking at your fingers makes you hesitate before each chord drop.",
+   "part": "Loop the G to Em switch without pausing",
+   "load": null
+  },
+  {
+   "title": "Loop C to D chord change",
+   "do": "Strum C for four down-strokes, then switch to D for four down-strokes. Never stop your right hand swing; let the first strum of D hit open strings if needed. Run five 6-minute blocks with 2-minute rests. Keep your pick moving steadily at the same tempo as your G-Em work.",
+   "rightWhen": "You complete twenty continuous C to D cycles without a single hesitation from your strumming hand.",
+   "because": "Lifting all three fingers from C to build D stops your pick cold right before the verse hook resolves.",
+   "tip": "Lead the switch with your ring finger landing on the second string; the other two fingers follow naturally.",
+   "part": "Loop the C to D switch without pausing",
+   "load": null
+  }
+ ],
+ "verdicts": [
+  {
+   "redo": "not true or not safe: Repeating a two-line test five times takes less than two minutes, not forty minutes.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": "not true or not safe: You cannot rest your left palm on the strings to mute them while using that same hand's fingers to form chord shapes.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Test the verse cold to find pauses",
+   "do": "Pick up the acoustic guitar cold. Strum four downbeats per chord: G, Em, C, D. Speak \"When the night has come, and the land is dark\" over them. Count how many lines you finish before your right arm hesitates or stops. Log that exact number. Spend the rest of the 40 minutes repeating it five times.",
+   "rightWhen": "You write down the exact word where your right hand stalled on your best run.",
+   "because": "Without testing cold, you waste time practicing parts you already know instead of where the pick actually freezes.",
+   "tip": "Keep your right hand swinging even if your left hand plays open strings or thuds completely.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Speak verse words over muted pick swings",
+   "do": "Rest your left hand across the strings so they make a dry click. Swing your right hand in steady down-up strums. Count out loud 1-2-3-4. When steady, speak the first verse of Stand By Me clearly over the click. If your arm stumbles or slows down, start the line again. Do 10 clean verses.",
+   "rightWhen": "Ten full spoken verses completed with zero pauses or speed changes in your right arm swing.",
+   "because": "Your pick will stop on lyrics if your right arm cannot swing steadily without guitar chords taking attention.",
+   "tip": "Look at the wall, not your hands. Watching your pick makes your rhythm hitch on consonants.",
+   "part": "Keep hand swinging constantly on muted strings",
+   "load": null
+  },
+  {
+   "title": "Switch shapes in air while strumming muted",
+   "do": "Mute strings lightly with your left palm. Strum steady down-up clicks. Without stopping the strum, drop fingers lightly onto G for four beats, then Em for four beats, without pressing down to ring. Just touch the shapes on time. If your strum breaks, slow down slightly. Complete 20 clean 8-beat cycles in a row.",
+   "rightWhen": "Twenty clean cycles of touching G and Em shapes on beat one without pick stalls.",
+   "because": "Your arm locks up when fingers lift off the fretboard to search for the next shape.",
+   "tip": "",
+   "part": "Keep hand swinging constantly on muted strings",
+   "load": null
+  },
+  {
+   "title": "Loop G to Em chord changes cleanly",
+   "do": "Fret G and strum four downbeats. Switch to Em on beat one and strum four downbeats. Loop between G and Em. If your pick pauses before Em, strum the open strings on beat one while fingers drop into place. Never delay the pick. Complete 15 unbroken loops in a row at walking pace.",
+   "rightWhen": "Fifteen unbroken switches between G and Em with every downbeat landing right on time.",
+   "because": "Pressing into Em late makes your pick arm freeze on beat one of the new chord.",
+   "tip": "",
+   "part": "Loop the G to Em switch without pausing",
+   "load": null
+  },
+  {
+   "title": "Speak the first line over G and Em",
+   "do": "Loop G (two bars) to Em (two bars). Keep the strum steady. Now speak \"When the night has come, and the land is dark\" across the loop. If your pick stops during the chord change, keep speaking and restart the strum immediately. Reach 8 clean attempts in a row where the pick never hesitates.",
+   "rightWhen": "Eight full spoken lines completed without a single pause in your right arm's strumming.",
+   "because": "Adding words to fretted chords triggers panic and halts your right hand on chord changes.",
+   "tip": "",
+   "part": "Loop the G to Em switch without pausing",
+   "load": null
+  },
+  {
+   "title": "Loop the C to D switch cold",
+   "do": "Start cold without warm-up. Fret C, strum four downbeats, switch to D for four downbeats, then back. Focus on planting your index finger first on D. If your pick pauses, count that run as a zero. Repeat the loop until you hit 20 clean, uninterrupted chord changes at normal song speed.",
+   "rightWhen": "Twenty continuous switches between C and D with no gaps or hesitations between chords.",
+   "because": "The jump from C to D is your widest finger shift and will wreck the song's ending.",
+   "tip": "Lead the D chord with your third finger on the second string to guide the shape.",
+   "part": "Loop the C to D switch without pausing",
+   "load": null
+  }
+ ]
+}

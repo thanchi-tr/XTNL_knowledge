@@ -105,7 +105,7 @@ import { deferNoteOf, isDeferredNow, type DeferredItem, type TemplateDecisions }
 import { pagesGated, pagesTargetOf, priceProofOf, proofGated, timerBelongsTo, type ProofFacts, type ProofKind, type TimerView } from "./proof";
 import { streakLive, streakRunOn, streakViewOf, type BoardStreak, type StreakView } from "./streak-mult";
 import { completesItself } from "./life-types";
-import { goalTaskOf } from "./goal-day";
+import { goalWorkOf } from "./goal-day";
 import { SIDE_LABEL, sideExpiredOn, sideExpiredRefusalOf, sideExpiresOf, sideLabelOf, sideMoveRefusalOf } from "./side-quests";
 
 // ── Constants ─────────────────────────────────────────────────────────────
@@ -701,9 +701,9 @@ function momentumOf(p: PlanInput, mom: PlanMomentum, mode: LifePayMode): { price
   const band = effBand(t.band, t.bandOverride);
   if ((band === "DEMANDING" || band === "SEVERE") && mods.deepMult !== 1) parts.push(["D_DEEP", mods.deepMult]);
   if (reach.qualifies && p.day === p.today && p.slot === 0 && !!mom.frogTemplateId && mom.frogTemplateId === t.id && mods.frogMult !== 1) parts.push(["D_FROG", mods.frogMult]);
-  if (mods.practiceMult !== 1 && (isRoadmapItemKey(t.captureKey) || goalTaskOf(t.captureKey)?.kind === "p")) parts.push(["P_PRACTICE", mods.practiceMult]);
-  const goal = goalTaskOf(t.captureKey);
-  const head = goal?.kind === "p" ? (mom.heads?.[goal.goalId] ?? 0) : 0;
+  if (mods.practiceMult !== 1 && (isRoadmapItemKey(t.captureKey) || goalWorkOf(t.captureKey)?.practice)) parts.push(["P_PRACTICE", mods.practiceMult]);
+  const goal = goalWorkOf(t.captureKey);
+  const head = goal?.practice ? (mom.heads?.[goal.goalId] ?? 0) : 0;
   if (head > 0) parts.push(["HEAD", 1 + head]);
   const perks = parts.length > 0 ? { mult: parts.reduce((m, [, x]) => m * x, 1), names: parts.map(([code]) => (code === "HEAD" ? "Head start" : (perkOf(code)?.name ?? code))) } : null;
   if (!reach.qualifies) return { price: perks ? { perks } : null, ledger: undefined };

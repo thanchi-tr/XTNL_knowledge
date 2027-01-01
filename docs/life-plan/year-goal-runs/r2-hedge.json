@@ -1,0 +1,542 @@
+{
+ "id": "hedge",
+ "tag": "r2",
+ "start": "2027-01-04",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 3584,
+   "usd": 0.0036615,
+   "tokensIn": 941,
+   "tokensOut": 300,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "Which side of equity research are you aiming for?",
+      "options": [
+       "Buy-side (funds, asset managers)",
+       "Sell-side (investment banks, brokerages)"
+      ]
+     },
+     {
+      "text": "Which industry sector do you want to cover?",
+      "options": [
+       "A sector you audited",
+       "Consumer or retail",
+       "Technology or software",
+       "Industrials or energy"
+      ]
+     },
+     {
+      "text": "How many full valuation models or pitches have you built so far?",
+      "options": [
+       "0",
+       "1 to 2 basic ones",
+       "3 or more"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Business and career",
+    "name": "",
+    "activity": "",
+    "hardPart": "",
+    "result": "",
+    "proof": "",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "",
+    "changed": "",
+    "material": [],
+    "watch": [],
+    "limits": []
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 5178,
+   "usd": 0.0044775,
+   "tokensIn": 1015,
+   "tokensOut": 394,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Business and career",
+    "name": "Equity pitch",
+    "activity": "",
+    "hardPart": "Moving from historic audit precision to taking a defendable forward-looking stance on uncertain revenue drivers and valuation multiples.",
+    "result": "You can build a full 3-statement financial model, value a retail stock, and deliver a convincing 3-page equity pitch under timed interview conditions.",
+    "proof": "Pitch one unstudied listed retailer in 4 hours: build a 3-statement forecast model, DCF, and multiples valuation, then write a 3-page buy/sell note with price target.",
+    "startFigure": 0,
+    "yearFigure": 1,
+    "unit": "completed timed pitch",
+    "because": "You will be fully prepared to secure an equity analyst seat and transition out of audit before turning 30.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Retail sector financial statements",
+      "known": true
+     },
+     {
+      "name": "3-statement forecasting model",
+      "known": false
+     },
+     {
+      "name": "Discounted cash flow valuation",
+      "known": false
+     },
+     {
+      "name": "Comparable company multiples",
+      "known": false
+     },
+     {
+      "name": "3-page stock pitch note",
+      "known": false
+     }
+    ],
+    "watch": [
+     "Passing an actual equity analyst interview",
+     "Receiving a job offer from an equity research team"
+    ],
+    "limits": [
+     "Busy season workload in July limits study time",
+     "Max 7 hours per week (1 hour daily)"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 64869,
+   "usd": 0.0291075,
+   "tokensIn": 1540,
+   "tokensOut": 3573,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can build an integrated 3-statement forecast model for an unstudied retailer driven by unit economics rather than historical accounting trends.",
+      "proof": "Take one unstudied listed retailer. In 6 hours, build a dynamic 3-statement forecast model where balance sheet balances without plugs and revenue links to unit drivers.",
+      "figure": null,
+      "because": "Without linked operating drivers, your DCF in quarter two will compound mechanical accounting extrapolation instead of testing a commercial view.",
+      "title": "Model forward retail operational drivers"
+     },
+     {
+      "result": "You can complete a full retail valuation combining DCF and peer multiples, synthesising your commercial stance into a 3-page investment note.",
+      "proof": "For one unstudied retailer, build a forecast model, DCF, and trading comps, writing a 3-page buy/sell note with explicit price target in 8 hours.",
+      "figure": null,
+      "because": "Without finishing an entire note end to end, you cannot identify which valuation steps stall your pace under time limits.",
+      "title": "Produce full untimed equity pitches"
+     },
+     {
+      "result": "You can produce a complete retail valuation model and 3-page recommendation note from scratch in under six continuous hours.",
+      "proof": "Take one unstudied listed retailer. Build the 3-statement model, DCF, comps, and write the 3-page buy or sell note in 5.5 hours.",
+      "figure": null,
+      "because": "Without cutting your build time to five hours, four-hour interview case studies will leave your thesis unwritten.",
+      "title": "Compress complete pitch execution time"
+     },
+     {
+      "result": "You can build a full 3-statement financial model, value a retail stock, and deliver a convincing 3-page equity pitch under timed interview conditions.",
+      "proof": "Pitch one unstudied listed retailer in 4 hours: build a 3-statement forecast model, DCF, and multiples valuation, then write a 3-page buy/sell note with price target.",
+      "figure": 1,
+      "because": "Without executing cleanly in four hours, interviewers will discard your submission as incomplete regardless of accounting accuracy.",
+      "title": "Deliver timed four-hour retail pitch"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can forecast retail revenue using store count, square footage, and same-store sales growth instead of backward-looking audit run rates.",
+      "proof": "Model 3-year revenue for an unfamiliar listed retailer using store rollouts and same-store sales; state three explicit commercial assumptions in writing.",
+      "figure": null,
+      "because": "Auditors default to past growth rates; without forward volume drivers, your entire income statement forecast fails reality checks.",
+      "title": "Project forward retail revenue drivers"
+     },
+     {
+      "result": "You can integrate working capital, lease liabilities, capital expenditures, and debt schedules into a fully balancing retail three-statement model.",
+      "proof": "Build an integrated three-statement model for a retailer from raw filings; cash matches the balance sheet across all five forecast years.",
+      "figure": null,
+      "because": "Without an integrated cash flow statement, your debt schedules and interest expense will break your balance sheet balance.",
+      "title": "Link integrated three-statement financial mechanics"
+     },
+     {
+      "result": "You can build an integrated 3-statement forecast model for an unstudied retailer driven by unit economics rather than historical accounting trends.",
+      "proof": "Take one unstudied listed retailer. In 6 hours, build a dynamic 3-statement forecast model where balance sheet balances without plugs and revenue links to unit drivers.",
+      "figure": null,
+      "because": "Valuation models fail immediately if cash flows do not tie back to linked balance sheet working capital and capex.",
+      "title": "Construct full retail forecast models"
+     },
+     {
+      "result": "You can build an unlevered discounted cash flow valuation with transparent cost of capital and defendable terminal value assumptions.",
+      "proof": "Build a retail DCF off your three-statement forecast; write a one-page defence of your discount rate and terminal growth choice.",
+      "figure": null,
+      "because": "Without a clean DCF, you have no baseline intrinsic valuation to compare against current market enterprise values.",
+      "title": "Calculate intrinsic retail enterprise value"
+     },
+     {
+      "result": "You can build a comparable retail company peer grid using EV/EBITDAR, EV/Sales, and P/E to establish relative valuation ranges.",
+      "proof": "Build a six-peer comparable multiples sheet for a retailer, adjusting for operating leases, and calculate implied share price ranges.",
+      "figure": null,
+      "because": "A pitch with only a DCF gets rejected by interviewers who trade on sector-relative EBITDA and earnings multiples.",
+      "title": "Benchmark retail peer trading multiples"
+     },
+     {
+      "result": "You can complete a full retail valuation combining DCF and peer multiples, synthesising your commercial stance into a 3-page investment note.",
+      "proof": "For one unstudied retailer, build a forecast model, DCF, and trading comps, writing a 3-page buy/sell note with explicit price target in 8 hours.",
+      "figure": null,
+      "because": "Pacing collapses in speed rounds if you have never assembled the model and written note together in one sitting.",
+      "title": "Draft comprehensive three-page investment notes"
+     },
+     {
+      "result": "You can produce a structured one-page investment thesis with catalyst calendar and variant perception despite July audit busy season hours.",
+      "proof": "Write a one-page variant thesis, price target, and two identifiable upcoming catalysts for a chosen retailer in one 60-minute session.",
+      "figure": null,
+      "because": "Without clear written variant views, your pitch reads like an audit report rather than an actionable trade recommendation.",
+      "title": "Formulate defendable variant market views"
+     },
+     {
+      "result": "You can construct the complete forecast model, DCF, and comparable peer table for a new retailer within three and a half hours.",
+      "proof": "Take an unstudied retailer and complete the entire three-statement forecast, DCF, and multiples sheet from blank Excel in 3.5 hours.",
+      "figure": null,
+      "because": "If modeling consumes more than three hours, you will run out of time to write the investment thesis.",
+      "title": "Speed up Excel valuation modeling"
+     },
+     {
+      "result": "You can produce a complete retail valuation model and 3-page recommendation note from scratch in under six continuous hours.",
+      "proof": "Take one unstudied listed retailer. Build the 3-statement model, DCF, comps, and write the 3-page buy or sell note in 5.5 hours.",
+      "figure": null,
+      "because": "You cannot hit the four-hour mark until you routinely complete the full deliverable inside five and a half hours.",
+      "title": "Finish integrated pitches under pressure"
+     },
+     {
+      "result": "You can structure your 3-page pitch note layout and charts directly from your Excel output in under 45 minutes.",
+      "proof": "Take an existing valuation model and generate the completed 3-page pitch note with tables, thesis, and risks in 45 minutes.",
+      "figure": null,
+      "because": "Formatting delays in the final hour cause candidates to submit rough, unformatted notes that fail presentation standards.",
+      "title": "Standardize pitch note report templates"
+     },
+     {
+      "result": "You can build the financial model, DCF, comps, and complete 3-page research note for an unstudied retailer in 4.5 hours.",
+      "proof": "Take one unstudied retail stock filing; complete model, valuation, and 3-page pitch note in 4.5 hours without reference materials.",
+      "figure": null,
+      "because": "A thirty-minute buffer overage in practice turns into an incomplete model under actual high-stress interview conditions.",
+      "title": "Execute end-to-end pitches at pace"
+     },
+     {
+      "result": "You can build a full 3-statement financial model, value a retail stock, and deliver a convincing 3-page equity pitch under timed interview conditions.",
+      "proof": "Pitch one unstudied listed retailer in 4 hours: build a 3-statement forecast model, DCF, and multiples valuation, then write a 3-page buy/sell note with price target.",
+      "figure": 1,
+      "because": "Failing this timed pitch means staying stuck in audit past thirty instead of securing an equity research seat.",
+      "title": "Deliver timed four-hour retail pitch"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 110002,
+   "usd": null,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "timed out after 110000 ms",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "hoursPerWeek": 7,
+  "daysPerWeek": 7,
+  "answers": [
+   {
+    "q": "Which side of equity research are you aiming for?",
+    "a": "Auditor at a mid-size firm, works on retailers and logistics. Excel daily. Has never pitched a stock. Would like to cover retail."
+   },
+   {
+    "q": "Which industry sector do you want to cover?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "How many full valuation models or pitches have you built so far?",
+    "a": "See the first answer."
+   }
+  ],
+  "words": "be ready for an equity analyst interview",
+  "reason": "leave audit before I'm 30",
+  "level": "accountant, 4 years, good with statements, never valued a company",
+  "limits": "busy season in July"
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Business and career",
+  "name": "Equity pitch",
+  "activity": "",
+  "result": "You can build a full 3-statement financial model, value a retail stock, and deliver a convincing 3-page equity pitch under timed interview conditions.",
+  "because": "You will be fully prepared to secure an equity analyst seat and transition out of audit before turning 30.",
+  "proof": "Pitch one unstudied listed retailer in 4 hours: build a 3-statement forecast model, DCF, and multiples valuation, then write a 3-page buy/sell note with price target.",
+  "unit": "completed timed pitch",
+  "startFigure": 0,
+  "yearFigure": 1,
+  "hardPart": "Moving from historic audit precision to taking a defendable forward-looking stance on uncertain revenue drivers and valuation multiples.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Retail sector financial statements",
+    "known": true
+   },
+   {
+    "name": "3-statement forecasting model",
+    "known": false
+   },
+   {
+    "name": "Discounted cash flow valuation",
+    "known": false
+   },
+   {
+    "name": "Comparable company multiples",
+    "known": false
+   },
+   {
+    "name": "3-page stock pitch note",
+    "known": false
+   }
+  ],
+  "watch": [
+   "Passing an actual equity analyst interview",
+   "Receiving a job offer from an equity research team"
+  ],
+  "limits": [
+   "Busy season workload in July limits study time",
+   "Max 7 hours per week (1 hour daily)"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-31",
+   "no": 1,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-02-01",
+   "to": "2027-02-28",
+   "no": 2,
+   "quarter": 1,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Model forward retail operational drivers",
+    "result": "You can build an integrated 3-statement forecast model for an unstudied retailer driven by unit economics rather than historical accounting trends.",
+    "proof": "Take one unstudied listed retailer. In 6 hours, build a dynamic 3-statement forecast model where balance sheet balances without plugs and revenue links to unit drivers.",
+    "because": "Without linked operating drivers, your DCF in quarter two will compound mechanical accounting extrapolation instead of testing a commercial view.",
+    "figure": null
+   },
+   {
+    "quarter": 2,
+    "title": "Produce full untimed equity pitches",
+    "result": "You can complete a full retail valuation combining DCF and peer multiples, synthesising your commercial stance into a 3-page investment note.",
+    "proof": "For one unstudied retailer, build a forecast model, DCF, and trading comps, writing a 3-page buy/sell note with explicit price target in 8 hours.",
+    "because": "Without finishing an entire note end to end, you cannot identify which valuation steps stall your pace under time limits.",
+    "figure": null
+   },
+   {
+    "quarter": 3,
+    "title": "Compress complete pitch execution time",
+    "result": "You can produce a complete retail valuation model and 3-page recommendation note from scratch in under six continuous hours.",
+    "proof": "Take one unstudied listed retailer. Build the 3-statement model, DCF, comps, and write the 3-page buy or sell note in 5.5 hours.",
+    "because": "Without cutting your build time to five hours, four-hour interview case studies will leave your thesis unwritten.",
+    "figure": null
+   },
+   {
+    "quarter": 4,
+    "title": "Deliver timed four-hour retail pitch",
+    "result": "You can build a full 3-statement financial model, value a retail stock, and deliver a convincing 3-page equity pitch under timed interview conditions.",
+    "proof": "Pitch one unstudied listed retailer in 4 hours: build a 3-statement forecast model, DCF, and multiples valuation, then write a 3-page buy/sell note with price target.",
+    "because": "Without executing cleanly in four hours, interviewers will discard your submission as incomplete regardless of accounting accuracy.",
+    "figure": 1
+   }
+  ],
+  "months": [
+   {
+    "no": 1,
+    "title": "Project forward retail revenue drivers",
+    "result": "You can forecast retail revenue using store count, square footage, and same-store sales growth instead of backward-looking audit run rates.",
+    "proof": "Model 3-year revenue for an unfamiliar listed retailer using store rollouts and same-store sales; state three explicit commercial assumptions in writing.",
+    "because": "Auditors default to past growth rates; without forward volume drivers, your entire income statement forecast fails reality checks.",
+    "figure": null
+   },
+   {
+    "no": 2,
+    "title": "Link integrated three-statement financial mechanics",
+    "result": "You can integrate working capital, lease liabilities, capital expenditures, and debt schedules into a fully balancing retail three-statement model.",
+    "proof": "Build an integrated three-statement model for a retailer from raw filings; cash matches the balance sheet across all five forecast years.",
+    "because": "Without an integrated cash flow statement, your debt schedules and interest expense will break your balance sheet balance.",
+    "figure": null
+   },
+   {
+    "no": 3,
+    "title": "Construct full retail forecast models",
+    "result": "You can build an integrated 3-statement forecast model for an unstudied retailer driven by unit economics rather than historical accounting trends.",
+    "proof": "Take one unstudied listed retailer. In 6 hours, build a dynamic 3-statement forecast model where balance sheet balances without plugs and revenue links to unit drivers.",
+    "because": "Valuation models fail immediately if cash flows do not tie back to linked balance sheet working capital and capex.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Calculate intrinsic retail enterprise value",
+    "result": "You can build an unlevered discounted cash flow valuation with transparent cost of capital and defendable terminal value assumptions.",
+    "proof": "Build a retail DCF off your three-statement forecast; write a one-page defence of your discount rate and terminal growth choice.",
+    "because": "Without a clean DCF, you have no baseline intrinsic valuation to compare against current market enterprise values.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Benchmark retail peer trading multiples",
+    "result": "You can build a comparable retail company peer grid using EV/EBITDAR, EV/Sales, and P/E to establish relative valuation ranges.",
+    "proof": "Build a six-peer comparable multiples sheet for a retailer, adjusting for operating leases, and calculate implied share price ranges.",
+    "because": "A pitch with only a DCF gets rejected by interviewers who trade on sector-relative EBITDA and earnings multiples.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Draft comprehensive three-page investment notes",
+    "result": "You can complete a full retail valuation combining DCF and peer multiples, synthesising your commercial stance into a 3-page investment note.",
+    "proof": "For one unstudied retailer, build a forecast model, DCF, and trading comps, writing a 3-page buy/sell note with explicit price target in 8 hours.",
+    "because": "Pacing collapses in speed rounds if you have never assembled the model and written note together in one sitting.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Formulate defendable variant market views",
+    "result": "You can produce a structured one-page investment thesis with catalyst calendar and variant perception despite July audit busy season hours.",
+    "proof": "Write a one-page variant thesis, price target, and two identifiable upcoming catalysts for a chosen retailer in one 60-minute session.",
+    "because": "Without clear written variant views, your pitch reads like an audit report rather than an actionable trade recommendation.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Speed up Excel valuation modeling",
+    "result": "You can construct the complete forecast model, DCF, and comparable peer table for a new retailer within three and a half hours.",
+    "proof": "Take an unstudied retailer and complete the entire three-statement forecast, DCF, and multiples sheet from blank Excel in 3.5 hours.",
+    "because": "If modeling consumes more than three hours, you will run out of time to write the investment thesis.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Finish integrated pitches under pressure",
+    "result": "You can produce a complete retail valuation model and 3-page recommendation note from scratch in under six continuous hours.",
+    "proof": "Take one unstudied listed retailer. Build the 3-statement model, DCF, comps, and write the 3-page buy or sell note in 5.5 hours.",
+    "because": "You cannot hit the four-hour mark until you routinely complete the full deliverable inside five and a half hours.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Standardize pitch note report templates",
+    "result": "You can structure your 3-page pitch note layout and charts directly from your Excel output in under 45 minutes.",
+    "proof": "Take an existing valuation model and generate the completed 3-page pitch note with tables, thesis, and risks in 45 minutes.",
+    "because": "Formatting delays in the final hour cause candidates to submit rough, unformatted notes that fail presentation standards.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Execute end-to-end pitches at pace",
+    "result": "You can build the financial model, DCF, comps, and complete 3-page research note for an unstudied retailer in 4.5 hours.",
+    "proof": "Take one unstudied retail stock filing; complete model, valuation, and 3-page pitch note in 4.5 hours without reference materials.",
+    "because": "A thirty-minute buffer overage in practice turns into an incomplete model under actual high-stress interview conditions.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Deliver timed four-hour retail pitch",
+    "result": "You can build a full 3-statement financial model, value a retail stock, and deliver a convincing 3-page equity pitch under timed interview conditions.",
+    "proof": "Pitch one unstudied listed retailer in 4 hours: build a 3-statement forecast model, DCF, and multiples valuation, then write a 3-page buy/sell note with price target.",
+    "because": "Failing this timed pitch means staying stuck in audit past thirty instead of securing an equity research seat.",
+    "figure": 1
+   }
+  ]
+ },
+ "stopped": "MONTH: timed out after 110000 ms"
+}

@@ -2404,7 +2404,7 @@ model TaskSession {
 /// CHECK "LocationCheckin_tags_check" (at most 8), and "LocationCheckin_view_check", "LocationCheckin_calm_check",
 /// "LocationCheckin_access_check" and "LocationCheckin_worth_check" (each null or 1..5).
 model LocationCheckin {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
   /// What the user called it (places.ts NAME_MAX).
   placeName String
@@ -2416,32 +2416,32 @@ model LocationCheckin {
   lng       Float?
   /// The reading's accuracy in whole metres; null without a location.
   accuracyM Int?
-  visitedAt DateTime @db.Timestamptz(3)
+  visitedAt DateTime  @db.Timestamptz(3)
   /// The life day of visitedAt (src/lib/life-day.ts dayKeyOf).
-  day       DateTime @db.Date
+  day       DateTime  @db.Date
   /// 1..5 stars each; null is "Not rated".
-  service   Int?     @db.SmallInt
-  food      Int?     @db.SmallInt
-  premises  Int?     @db.SmallInt
-  parking   Int?     @db.SmallInt
+  service   Int?      @db.SmallInt
+  food      Int?      @db.SmallInt
+  premises  Int?      @db.SmallInt
+  parking   Int?      @db.SmallInt
   /// A scenery's own ratings, as the four above.
-  view      Int?     @db.SmallInt
-  calm      Int?     @db.SmallInt
-  access    Int?     @db.SmallInt
-  worth     Int?     @db.SmallInt
+  view      Int?      @db.SmallInt
+  calm      Int?      @db.SmallInt
+  access    Int?      @db.SmallInt
+  worth     Int?      @db.SmallInt
   /// 'restaurant', 'scenery' or 'other'; null on a visit saved before kinds (places.ts kindOf).
   kind      String?
   /// Up to 8 (places.ts TAGS_MAX), as typed.
-  tags      String[] @default([])
+  tags      String[]  @default([])
   /// The place is a favourite: every visit to it carries the same answer.
-  favourite Boolean  @default(false)
+  favourite Boolean   @default(false)
   /// Plain text, at most 280 characters (places.ts SUMMARY_MAX).
   summary   String?
   /// When it was last changed by Edit; null: never. A check-in sent again never writes over an edit.
   editedAt  DateTime? @db.Timestamptz(3)
   clientId  String
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
 
   @@unique([userId, clientId])
   /// The list's read: a user's visits, newest first.
@@ -2547,6 +2547,201 @@ model SiteLogin {
   tries        Json      @default("{}")
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@schema("public")
+}
+
+// ── The year's goals (migration 20270111000000_year_goals). Row level security is on with no policy. ──
+
+/// One of a year's three goals: slot 0 the main one, 1 and 2 the side ones (src/lib/year-goal.ts).
+model YearGoal {
+  id           String    @id @default(cuid())
+  userId       String
+  year         Int
+  slot         Int
+  /// The user's words, never rewritten.
+  words        String
+  reason       String    @default("")
+  level        String    @default("")
+  limits       String    @default("")
+  hoursPerWeek Float
+  /// Weekdays practised on, 1 is Monday.
+  days         Int[]
+  /// [{q, a}]
+  answers      Json      @default("[]")
+  /// What was asked and not answered yet.
+  questions    Json?
+  /// FRAME | ASK | CONFIRM | LIVE: what comes next.
+  phase        String    @default("FRAME")
+  /// DRAFT | LIVE | CLOSED (its year is over) | AWAY (put away by the user).
+  state        String    @default("DRAFT")
+  /// year-goal-plan.ts Frame.
+  frame        Json?
+  /// year-goal-plan.ts YearDraft quarters, as they stand now.
+  quarters     Json?
+  fieldName    String?
+  /// Where its cards are kept. A plain id, no foreign key.
+  fieldId      String?
+  /// Life days, YYYY-MM-DD.
+  fromDay      String?
+  toDay        String?
+  /// Goes up when the user changes the goal: work begun before doesn't save.
+  rev          Int       @default(1)
+  /// [{from, to}]
+  away         Json      @default("[]")
+  /// The waiting steps are to be written again.
+  staleAt      DateTime? @db.Timestamptz(3)
+  rewroteDay   String?
+  /// Something hurt, and it isn't cleared.
+  hurtAt       DateTime? @db.Timestamptz(3)
+  hideWords    Boolean   @default(false)
+  muted        Boolean   @default(false)
+  closedAt     DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  months YearMonth[]
+  steps  YearStep[]
+  notes  YearNote[]
+  work   YearWork[]
+
+  @@index([userId, year])
+  @@schema("public")
+}
+
+/// One month of a goal, made when the goal is confirmed. Its proof's day is worked out, never stored.
+model YearMonth {
+  goal    YearGoal  @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  id      String    @id @default(cuid())
+  goalId  String
+  no      Int
+  quarter Int
+  /// MONTH | QUARTER | YEAR
+  closes  String
+  fromDay String
+  toDay   String
+  /// AimDraft
+  draft   Json
+  /// MonthFull, once it is planned.
+  full    Json?
+  /// PLANNED | OPEN | PASSED | NOT_YET | UNTESTED
+  state   String    @default("PLANNED")
+  /// [{day, passed, figure}]
+  tries   Json      @default("[]")
+  taskTry Int       @default(0)
+  /// The day its proof is on the day.
+  openDay String?
+  cardIds String[]  @default([])
+  cardsAt DateTime? @db.Timestamptz(3)
+
+  @@unique([goalId, no])
+  @@schema("public")
+}
+
+/// One daily step. At most one OPEN a goal, by a partial unique index Prisma 6 can't declare.
+model YearStep {
+  goal     YearGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  id       String   @id @default(cuid())
+  goalId   String
+  /// Never used again, so a step written anew is a new row.
+  n        Int
+  monthNo  Int
+  rev      Int
+  /// year-goal-plan.ts StepDraft
+  body     Json
+  minutes  Int
+  /// WAITING | OPEN | DONE | SKIPPED | DROPPED
+  state    String   @default("WAITING")
+  /// Written by code, and why: FIRST | OFF | HURT | LIMIT | AGAIN | SPARE
+  extra    String?
+  taskTry  Int      @default(0)
+  openDay  String?
+  doneDay  String?
+  /// Small versions done of it.
+  small    Int      @default(0)
+  /// EASY | RIGHT | HARD | HURT. Null: not said, never taken as right.
+  said     String?
+  recorded String   @default("")
+  note     String   @default("")
+
+  @@unique([goalId, n])
+  @@index([goalId, state])
+  @@schema("public")
+}
+
+/// What was sent of a goal, or waits to be: each level of each period once.
+model YearNote {
+  goal      YearGoal  @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  id        String    @id @default(cuid())
+  userId    String
+  goalId    String
+  /// YEAR | QUARTER | MONTH | DAY
+  level     String
+  /// 2027, Q2, M5, or the day.
+  period    String
+  rev       Int
+  title     String
+  body      String
+  /// Never empty: CHECK YearNote_because_check.
+  because   String
+  dueDay    String
+  /// {subscription id: when its push service took it}
+  accepted  Json      @default("{}")
+  sentAt    DateTime? @db.Timestamptz(3)
+  seenAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@unique([goalId, level, period, rev])
+  @@index([userId, dueDay])
+  @@schema("public")
+}
+
+/// One piece of Gemini's work and who is doing it: nobody else starts it while the lease lasts.
+model YearWork {
+  goal       YearGoal  @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  id         String    @id @default(cuid())
+  goalId     String
+  call       String
+  period     String
+  rev        Int
+  /// Its holder's own word: a save names it.
+  lease      String?
+  leaseUntil DateTime? @db.Timestamptz(3)
+  tries      Int       @default(0)
+  /// Not before this, after a failure.
+  nextAt     DateTime? @db.Timestamptz(3)
+  doneAt     DateTime? @db.Timestamptz(3)
+  /// Why the last answer was refused: the next try is told.
+  note       String    @default("")
+  error      String?
+
+  @@unique([goalId, call, period, rev])
+  @@schema("public")
+}
+
+/// One Gemini call for a year goal, counted at the most it could cost until it has answered: the limits add these up.
+model YearCall {
+  id        String   @id @default(cuid())
+  userId    String
+  goalId    String
+  call      String
+  ok        Boolean  @default(false)
+  tokensIn  Int      @default(0)
+  tokensOut Int      @default(0)
+  usd       Float
+  at        DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, at])
+  @@schema("public")
+}
+
+/// The key pair this site signs its notifications with, made once when the environment has none (src/lib/push-server.ts).
+model PushKey {
+  /// Always 1: CHECK PushKey_one_check.
+  id         Int      @id @default(1)
+  publicKey  String
+  privateKey String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
 
   @@schema("public")
 }
