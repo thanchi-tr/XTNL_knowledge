@@ -175,6 +175,7 @@ import {
   type Branch,
   type PerkCode,
 } from "@/lib/momentum";
+import { SESSION_REFUSE, splitLabel } from "@/lib/exercise";
 import {
   ADHERENCE_FLOOR,
   ADHERENCE_MIN_BAND,
@@ -396,7 +397,7 @@ function GroundRules({ momentumOn }: { momentumOn: boolean }) {
           Fatigue breaker: full rate to {KNEE_FULL_RATE} raw a day, half rate at {KNEE_HALF_RATE_AT} raw, and the day
           stops at {KNEE_CAP} XP.{" "}
           {momentumOn
-            ? "It is the daily knee (below) on what tasks and walks pay; the chest, personal bests and the roadmap's pay sit outside it, limited by their counts."
+            ? "It is the daily knee (below) on what tasks, walks and workouts pay; the chest, personal bests and the roadmap's pay sit outside it, limited by their counts."
             : "It is the daily knee (below), shared by all life XP."}
         </li>
         <li>
@@ -610,7 +611,7 @@ const MODE_WORDS: Record<LifePayMode, string> = {
   MVV: "The task's minimum version ('min: 10 pushups'). No streak bonus.",
   PLAY: "#play: logged and kept in the streak, never paid, so something done for its own sake is not turned into a job.",
   STUDY: "Study-linked ('review 20', 'add 3 ideas'): the reviews and ideas already paid, so the task pays nothing on top.",
-  SESSION: "Paid by the walk: an exercise task a logged walk completed. The walk already paid (Walks, below), so the task pays nothing on top; it still keeps the run.",
+  SESSION: "Paid by the walk: an exercise task a logged walk completed. The walk already paid (Walks and workouts, below), so the task pays nothing on top; it still keeps the run.",
 };
 
 const WEEKDAY_AFTER_SUNDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -736,9 +737,11 @@ function TracksRules() {
           least {KEPT_MIN_RAW} raw XP.
         </li>
         <li>
-          {TRACK_LABEL.BODY} needs the same, plus {BODY_EFFORT_MINUTES} effort minutes from {CATEGORY_LABEL[EFFORT_CATEGORY]} tasks: minutes ×{" "}
+          {TRACK_LABEL.BODY} needs the same, plus {BODY_EFFORT_MINUTES} effort minutes from {CATEGORY_LABEL[EFFORT_CATEGORY]}{" "}
+          tasks, walks and workouts. A task&apos;s minutes ×{" "}
           {EFFORT_WEIGHT.STANDARD} at {BAND_META.STANDARD.label}, × {EFFORT_WEIGHT.DEMANDING} at {BAND_META.DEMANDING.label} or{" "}
-          {BAND_META.SEVERE.label}, × {EFFORT_WEIGHT.INTRO} at {BAND_META.INTRO.label}.
+          {BAND_META.SEVERE.label}, × {EFFORT_WEIGHT.INTRO} at {BAND_META.INTRO.label}. A walk&apos;s or a workout&apos;s × {MOMENTUM.EX_EFFORT_WEIGHT.MODERATE} when Moderate, ×{" "}
+          {MOMENTUM.EX_EFFORT_WEIGHT.VIGOROUS} when Vigorous. A gym session earns XP but adds no effort minutes of its own.
         </li>
         <li>
           {TRACK_LABEL.DUTY}: any missed must breaks the week. With {DUTY_MIN_OCCURRENCES} or more musts due that week,{" "}
@@ -843,7 +846,7 @@ function TracksRules() {
 
 /** One line for each thing the screens show, in their words. level-check holds the figures to the code that pays. */
 const REWARD_LINES: readonly (readonly [name: string, line: string])[] = [
-  ["Level", "Tasks, walks, cards and milestones add XP. XP fills your level, and a level is never lost for a missed day."],
+  ["Level", "Tasks, walks, workouts, cards and milestones add XP. XP fills your level, and a level is never lost for a missed day."],
   ["Chest", "Two of three things open the day's chest: your goal, your body, one task."],
   ["Week medal", "3 days with something done is bronze, 5 silver, 6 gold."],
   ["Skill points", "Each level gives one skill point. Spend it on a perk."],
@@ -885,7 +888,7 @@ function RewardRules() {
         <Samples head={["level", "XP"]} rows={LEVEL_SAMPLES.map((n) => [String(n), levelStart(n).toLocaleString("en-GB")])} />
         <ul className="rules-bullets">
           <li>
-            Tasks, habits, practice, walks, milestones and chests add their XP in full. A card you remember adds {CARD_XP.kept}{" "}
+            Tasks, habits, practice, walks, workouts, milestones and chests add their XP in full. A card you remember adds {CARD_XP.kept}{" "}
             XP, or {CARD_XP.keptLong} when you had not seen it for {CARD_XP.longDays} days. A new card adds {CARD_XP.write}, at
             most {CARD_XP.writeDayMax} a day. A card adds {CARD_XP.sameDay} on the day you wrote it, and {CARD_XP.again}{" "}
             while it recovers from a miss. Cards add at most {CARD_DAY_MAX} XP a day.
@@ -1149,7 +1152,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             A day counts with any task of your own ticked (the minimum and #play count), a walk of {MOMENTUM.EX_STREAK_MIN}{" "}
             minutes or more, a card answered, a new card, a checkpoint taken, or a milestone of your goal that pays. An undo takes
             its tick back. A work tab is never part of it, and neither is a card the app files from an older note. A
-            run, ride, swim or gym session of {MOVED_DAY_MIN}{" "}minutes or more counts too. It pays no XP.
+            run, ride, swim or gym session of {MOVED_DAY_MIN}{" "}minutes or more counts too.
           </li>
           <li>
             The day number is every such day since {longDayLabel(launchDay)}. A missed day takes nothing from it.
@@ -1327,7 +1330,7 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
         </ul>
       </Card>
 
-      <Card title="Walks" sub="Body XP from a logged walk, through one curve a day">
+      <Card title="Walks and workouts" sub="Body XP from what you log, through one curve a day">
         <Formula>
           X(W) = {MOMENTUM.EX_A} · (1 − e^(−W / {MOMENTUM.EX_H})), W = the day&apos;s weighted minutes, at most {MOMENTUM.EX_DAY_W_CAP}
         </Formula>
@@ -1336,17 +1339,30 @@ function MomentumRules({ launchDay, duty }: { launchDay: DayKey; duty: { live: b
             A walk&apos;s intensity comes from its pace and slope (the ACSM walking equation): Light, under{" "}
             {MOMENTUM.EX_MET_MODERATE} MET, counts × {MOMENTUM.EX_PAY_WEIGHT.LIGHT} ({withPerk("V_WARM").lightWeight} with Warm-up);
             Moderate × {MOMENTUM.EX_PAY_WEIGHT.MODERATE}; Vigorous, from {MOMENTUM.EX_MET_VIGOROUS} MET, ×{" "}
-            {MOMENTUM.EX_PAY_WEIGHT.VIGOROUS}. At most {MOMENTUM.EX_SESSION_MINUTES_CAP} minutes a walk.
+            {MOMENTUM.EX_PAY_WEIGHT.VIGOROUS}. At most {MOMENTUM.EX_SESSION_MINUTES_CAP} minutes a session.
           </li>
           <li>
-            The curve is the day&apos;s and sits inside the daily knee, so two walks pay exactly what one walk of both would.
-            A walk under {EX_SESSION_MIN_MINUTES} minutes, or faster than {MOMENTUM.EX_SPEED_REFUSE_KMH} km/h, is recorded and
-            pays nothing. A walk pays on its own day or up to {EX_PAY_BACK_DAYS} day back; older ones are records only.
+            A run, a ride, a swim or a row is judged by its speed or its watts. The gym, yoga, a sport and the rest have a set
+            value each, and the gym&apos;s is Moderate. How hard it felt, your heart rate and the weight on the bar never change it.
           </li>
           <li>
-            A walk that counts as an exercise task completes it, and the task pays nothing on top (K: paid by the walk). A
+            The curve is the day&apos;s and sits inside the daily knee, so two sessions pay exactly what one session of
+            both would. One under {EX_SESSION_MIN_MINUTES} minutes pays nothing. Nor does a walk faster than{" "}
+            {MOMENTUM.EX_SPEED_REFUSE_KMH} km/h, a run slower than {SESSION_REFUSE.RUN_MIN_KMH} or faster than{" "}
+            {SESSION_REFUSE.RUN_MAX_KMH} km/h, a ride faster than {SESSION_REFUSE.CYCLE_MAX_KMH} km/h, a swim faster than{" "}
+            {splitLabel(SESSION_REFUSE.SWIM_MIN_SEC_PER_100, 100)}, or a row faster than{" "}
+            {splitLabel(SESSION_REFUSE.ROW_MIN_SEC_PER_500, 500)}. A session pays on its own day or up to {EX_PAY_BACK_DAYS} day
+            back; older ones are only recorded.
+          </li>
+          <li>
+            Walks earn XP when Health Connect brings them in. Any other workout from there is only recorded. To earn its XP, log
+            it here, then delete the one from Health Connect. It won&apos;t come back.
+          </li>
+          <li>
+            A walk that counts as an exercise task completes it, and the task pays nothing on top (K: paid by the walk). Any
+            other session that counts as a task ticks it at the task&apos;s own price, then adds what it is worth above that. A
             walking best pays {MOMENTUM.PR_XP} XP ({withPerk("V_PACER").prXp} with Pacer), once a measure a life week, after{" "}
-            {MOMENTUM.PR_MIN_PRIOR_SESSIONS} paid walks.
+            {MOMENTUM.PR_MIN_PRIOR_SESSIONS} paid walks. No other best pays.
           </li>
         </ul>
       </Card>
@@ -2552,7 +2568,7 @@ export default async function RulesPage() {
 
         <Card
           title="The daily knee"
-          sub={momentumOn ? "What tasks and walks pay; shown on receipts, never as a bar" : "Shared by all life XP; shown on receipts, never as a bar"}
+          sub={momentumOn ? "What tasks, walks and workouts pay; shown on receipts, never as a bar" : "Shared by all life XP; shown on receipts, never as a bar"}
           wide
         >
           <Formula>

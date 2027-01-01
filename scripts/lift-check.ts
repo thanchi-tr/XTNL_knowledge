@@ -1009,7 +1009,7 @@ console.log("— ghosts and the summary");
   const words = [...Object.values(SET_COPY), ...Object.values(REPS_ONLY_COPY), ...Object.values(BIG_JUMP_COPY), ...Object.values(LIFT_COPY), ...Object.values(SERVER_COPY), ...Object.values(HARD_SET_BAND_LABEL), TRAINING_NOT_READY];
   // SET_COPY's two Failure refusals name the flag the brief calls Failure (the kind chip's word), never the person.
   const shamed = words.filter((w) => SHAME.test(w.replace(/\bmarked Failure\b|\bA Failure set\b/g, "")));
-  check("every line the logger and the server can say: no praise, no shame (Failure is the flag's own name), no '!', nothing said as paid, no CJK", words.every((w) => !PRAISE.test(w) && !w.includes("!") && !PAID.test(w) && !CJK.test(w)) && shamed.length === 0, json(shamed));
+  check("every line the logger and the server can say: no praise, no shame (Failure is the flag's own name), no '!', no CJK; XP is named in the two notes that say what earns it", words.every((w) => !PRAISE.test(w) && !w.includes("!") && !CJK.test(w)) && json(words.filter((w) => PAID.test(w))) === json([LIFT_COPY.START_NOTE, LIFT_COPY.FIN_NOTE]) && shamed.length === 0, json(shamed));
 }
 
 // ── §12 (cont.) The page model ────────────────────────────────────────────
@@ -1253,7 +1253,7 @@ const METHODS = ["findMany", "findFirst", "findFirstOrThrow", "findUnique", "fin
 const installed = new Map<string, unknown>();
 function install() {
   for (const m of MODELS) {
-    const d = (TABLES as readonly string[]).includes(m) ? delegate(m as Table) : Object.fromEntries(METHODS.map((k) => [k, () => lazy(`${m}.${k}`, () => Promise.reject(new Error(`lift-check: no database (${m}.${k})`)))]));
+    const d = (TABLES as readonly string[]).includes(m) ? delegate(m as Table) : Object.fromEntries(METHODS.map((k) => [k, () => lazy(`${m}.${k}`, () => (ledgerEmpty && `${m}.${k}` === "activityEvent.findMany" ? Promise.resolve([]) : Promise.reject(new Error(`lift-check: no database (${m}.${k})`))))]));
     DBX[m] = d;
     installed.set(m, d);
   }
@@ -1330,6 +1330,8 @@ async function liftOn(day: number, rows: { key: string; sets: Record<string, unk
   return { id: s.session.id, finish: f, ids };
 }
 
+/** A delete reads whether the lift paid: while it does, the ledger answers that it has no row of it. */
+let ledgerEmpty = false;
 async function serverChecks() {
   console.log("— server (in-memory client)");
   install();
@@ -1533,6 +1535,9 @@ async function serverChecks() {
   const o = must(await safe(() => startLiftCore(U, { clientId: "start-27" }, step(at(27, 18)))), "start 27");
   const oe = must(await safe(() => addEntryCore(U, { sessionId: o.session.id, movementKey: "back_squat" }, step(at(27, 18, 1)))), "entry 27");
   must(await safe(() => logSetCore(U, { entryId: oe.entry.id, clientId: "s27-1", weightKg: 100, reps: 5 }, step(at(27, 18, 10)))), "set 27");
+  view = await safe(() => loadLiftView(U, step(at(28, 8, 59))));
+  check("a page where the life ledger may not be written (a dev server, a preview) leaves it for the live app to close and pay, and shows nothing open", view.open === null && view.closed.length === 0 && tables.exerciseSession.find((s) => s.id === o.session.id)?.endedAt == null, json([view.open, view.closed]));
+  process.env.XTNL_LIFE_JUDGE = "1";
   view = await safe(() => loadLiftView(U, step(at(28, 9))));
   const closed = tables.exerciseSession.find((s) => s.id === o.session.id);
   check(
@@ -1570,14 +1575,18 @@ async function serverChecks() {
   check("taking a movement out of the open lift takes its sets, in one transaction", out.ok && out.value.deleted && out.value.sets === 1 && !tables.exerciseSet.some((s) => s.entryId === de2.entry.id) && !tables.exerciseEntry.some((e) => e.id === de2.entry.id), json(out));
   must(await safe(() => finishLiftCore(U, { sessionId: del.session.id }, step(at(31, 10, 9)))), "finish d");
   calls.length = 0;
+  ledgerEmpty = true;
   const gone = await safe(() => deleteSessionCore(U, del.session.id));
   check(
-    "deleteSessionCore on a finished lift (the card's Delete): the session with its movements and sets, in one transaction, and no ledger call",
+    "deleteSessionCore on a finished lift (the card's Delete): the session with its movements and sets, in one transaction, and no ledger write",
     gone.ok && !tables.exerciseSession.some((s) => s.id === del.session.id) && !tables.exerciseEntry.some((e) => e.sessionId === del.session.id) && !tables.exerciseSet.some((s) => s.sessionId === del.session.id) && calls.includes("$transaction") && ledger().length === 0,
     json([gone, calls])
   );
   tables.exerciseSession.push({ id: "walk1", userId: U, day: dateColumn("2026-10-31"), kind: "WALK", angleDeg: 0, distanceKm: 3, durationMin: 40, note: null, createdAt: at(31, 8), updatedAt: at(31, 8) });
   const walkDel = await safe(() => deleteSessionCore(U, "walk1"));
+  ledgerEmpty = false;
+  const unread = await safe(() => deleteSessionCore(U, "walk1"));
+  check("…and when its pay can't be read nothing is deleted, so no XP is left behind", errOfRes(unread as never) === "Couldn't delete that. Try again." && tables.exerciseSession.some((s) => s.id === "walk1"), json(unread));
   check("…a walk's id deletes nothing here (its pay comes back through deleteExerciseCore first)", errOfRes(walkDel) === "That session is no longer here." && tables.exerciseSession.some((s) => s.id === "walk1"), json(walkDel));
 
   // The sweep: a session gone (deleteExerciseCore, the walk's, leaves a lift's rows) has its movements and sets swept.
@@ -1976,40 +1985,41 @@ const serverDecls = declsOf(serverSrc);
   );
   const values = new Map(importsOf(serverCode, "src/lib/training-server.ts").map((i) => [i.spec, i.names] as const));
   eq(
-    "training-server imports from the economy only these values: exercise-server's linkRecord, habitCountedBy and isMissingSessionColumns, momentumLive, the manual tick's snapshot and detector, withMoments",
+    "training-server imports from the economy only these values: exercise-server's link, pay and moments questions, momentumLive, the manual tick's snapshot and detector, withMoments",
     [values.get("./exercise-server"), values.get("./momentum"), values.get("./celebrations"), values.get("./today-board")],
-    [["habitCountedBy", "isMissingSessionColumns", "linkRecord"], ["momentumLive"], ["captureSnapshot", "detectCelebrations"], ["withMoments"]]
+    [["habitToCount", "isMissingSessionColumns", "linkRecord", "paySession", "sessionMomentScope", "sessionMoved"], ["momentumLive"], ["captureSnapshot", "detectCelebrations"], ["withMoments"]]
   );
   const specs = [...values.keys()].sort();
   eq(
-    "…and nothing else that pays: no activity, xp, mastery, tasks, momentum-server, life-economy, rewards, side quests, calibration or competency module",
+    "…and nothing else that pays: no activity, xp, mastery, tasks, momentum-server, rewards, side quests, calibration or competency module",
     specs,
-    ["./cache", "./celebration-types", "./celebrations", "./exercise", "./exercise-server", "./life-day", "./momentum", "./prisma", "./today-board", "./training", "./training-library", "./weight", "./weight-server", "@prisma/client"].sort()
+    ["./cache", "./celebration-types", "./celebrations", "./exercise", "./exercise-server", "./life-day", "./life-economy", "./momentum", "./prisma", "./today-board", "./training", "./training-library", "./weight", "./weight-server", "@prisma/client"].sort()
   );
-  const PAYS = /\b(activityOp|activityData|recordActivity|activityEvent|ingestEventInput|walkEventInput|prEventInput|reversalInputOf|priceWalk|payWalkCore|payOnce|walkReceiptOf|momentumRoll|lifeLockOp|freshnessGuardOp|settledDayGuardOp|invalidateActivity|completeLinkedCore|celebrationEvent|masteryLedgerEntry|capitalLedgerEntry|SESSION_PAY_LAUNCH_DAY|sessionPayOn|walkPaysOn|lifeWritesEnabled)\b|\$executeRaw|\$queryRaw/;
-  check("training-server writes no ledger row and names nothing that pays (no ActivityEvent, price, receipt, roll, lock, raw SQL, pay switch)", !LEDGER_WRITES.test(serverCode) && !PAYS.test(serverCode), PAYS.exec(serverCode)?.[0] ?? "");
+  const PAYS = /\b(activityOp|activityData|recordActivity|activityEvent|ingestEventInput|walkEventInput|prEventInput|reversalInputOf|priceWalk|payWalkCore|payOnce|walkReceiptOf|momentumRoll|lifeLockOp|freshnessGuardOp|settledDayGuardOp|invalidateActivity|completeLinkedCore|celebrationEvent|masteryLedgerEntry|capitalLedgerEntry|SESSION_PAY_LAUNCH_DAY|sessionPayOn|sessionPaysAt|priceSession|sessionEventInput|walkPaysOn)\b|\$executeRaw|\$queryRaw/;
+  check("training-server writes no ledger row and prices nothing (no ActivityEvent, price, receipt, roll, lock, raw SQL, pay switch): paySession is asked", !LEDGER_WRITES.test(serverCode) && !PAYS.test(serverCode), PAYS.exec(serverCode)?.[0] ?? "");
   const models = [...new Set([...serverCode.matchAll(/\b(?:prisma|tx)\.(\w+)\.(\w+)\(/g)].map((m) => m[1]))].sort();
   const written = [...new Set([...serverCode.matchAll(/\b(?:prisma|tx)\.(\w+)\.(create|createMany|update|updateMany|upsert|delete|deleteMany)\(/g)].map((m) => m[1]))].sort();
   eq("…it reads the lift's own tables and the body weight, and writes only ExerciseSession, ExerciseEntry, ExerciseSet and UserMovement", [models, written], [["bodyWeight", "exerciseEntry", "exerciseSession", "exerciseSet", "userMovement"], ["exerciseEntry", "exerciseSession", "exerciseSet", "userMovement"]]);
   const moments = codeOf(serverDecls.get("finishLiftMomentsCore") ?? "");
   const uses = (re: RegExp) => [...serverDecls].filter(([n, b]) => n !== "finishLiftMomentsCore" && re.test(codeOf(b))).map(([n]) => n);
   check(
-    "finishLiftMomentsCore is logSessionMomentsCore's rule: with no 'Counts as' or on a day momentum is not live it is finishLiftCore exactly; else the manual tick's snapshot (scope 'tick', the habit) and moments, a second only after a new COUNTED tick",
-    /if \(!countsAs \|\| !momentumLive\(todayKey\(now\)\)\) return finishLiftCore\(userId, raw, now, opts\);/.test(moments) &&
-      /snapshot: \(\) => captureSnapshot\(userId, \{ scope: "tick", templateIds: \[countsAs\] \}\),/.test(moments) &&
-      /detect: \(before, after\) => detectCelebrations\(before, after, \{ cause: "tick", now \}\),/.test(moments) &&
-      /write: \(\) => finishLiftCore\(userId, raw, now, \{ countsAs \}\),/.test(moments) &&
-      /changed: \(v\) => v\.link\?\.kind === "COUNTED" && !v\.replay,/.test(moments) &&
-      (moments.match(/\bwithMoments\(/g) ?? []).length === 1 &&
-      uses(/\b(withMoments|captureSnapshot|detectCelebrations|momentumLive)\(/).length === 0,
+    "finishLiftMomentsCore is logSessionMomentsCore's rule: the same question decides what is read, and when nothing could move it is finishLiftCore exactly",
+    /const scope = sessionMomentScope\("LIFT", today, momentumLive\(today\) \? countsAs : null, today\);\s*if \(!scope\) return write\(\);/.test(moments) && /const write = \(\) => finishLiftCore\(userId, raw, now, \{ countsAs \}\);/.test(moments) && /changed: sessionMoved,/.test(moments) &&
+      (moments.match(/\bwithMoments\(/g) ?? []).length === 1 && json(uses(/\b(withMoments|captureSnapshot|detectCelebrations|momentumLive)\(/)) === json(["payClosed"]),
     json(uses(/\b(withMoments|captureSnapshot|detectCelebrations|momentumLive)\(/))
+  );
+  const closedPay = codeOf(serverDecls.get("payClosed") ?? "");
+  const stale = codeOf(serverDecls.get("closeStaleCore") ?? "");
+  check(
+    "a lift pays at Finish, after its habit's tick, and when it is closed for the user: before the close is written, so one that failed is tried again, and never from a page read where the life ledger may not be written",
+    /const pay = await paySession\(userId, session, countsAs, link, now, \{ replay \}\);/.test(codeOf(serverDecls.get("finishLiftCore") ?? "")) && stale.indexOf("await payClosed(") > 0 && stale.indexOf("await payClosed(") < stale.indexOf("exerciseSession.updateMany(") && /\?\.kind === "UNPAID"\) continue;/.test(stale) && /paySession\(userId, s, null, null, now\)/.test(closedPay) && /const closes = first\.stale && lifeWritesEnabled\(\);/.test(codeOf(serverDecls.get("loadLiftView") ?? "")) && (serverCode.match(/\blifeWritesEnabled\(/g) ?? []).length === 1
   );
   const fin = codeOf(serverDecls.get("finishLiftCore") ?? "");
   check(
     "finishLiftCore: 'Counts as' exactly as a record session's (only for a lift dated today; a refused one says it can't count and never reaches the habit; a replay asks the habit its first Finish ticked), through linkRecord once",
-    /const counted = replay && !refusal && session\.day === today \? await habitCountedBy\(userId, session\) : null;\s*const countsAs = counted \?\? asked;/.test(fin) &&
+    /const countsAs = await habitToCount\(userId, session, asked, replay && !refusal && session\.day === today\);/.test(fin) &&
       /if \(countsAs && session\.day === today\) \{\s*link = refusal \? \{ kind: "NOT_COUNTED", error: "this session can't count" \} : await linkRecord\(userId, countsAs, session, now\);\s*\}/.test(fin) &&
-      (serverCode.match(/\blinkRecord\(/g) ?? []).length === 1 && (serverCode.match(/\bhabitCountedBy\(/g) ?? []).length === 1
+      (serverCode.match(/\blinkRecord\(/g) ?? []).length === 1 && (serverCode.match(/\bhabitToCount\(/g) ?? []).length === 1
   );
   const ex = declsOf(read("src/lib/exercise-server.ts"));
   check(
@@ -2018,10 +2028,10 @@ const serverDecls = declsOf(serverSrc);
   );
   const callers = srcFiles().flatMap((f) => [...readCode(f).matchAll(/\bcompleteLinkedCore\(\{([^}]*)\}\)/g)].map((m) => `${f}: ${m[1].trim()}`));
   check("completeLinkedCore still has its two callers (the walk's linkWalk and the record's linkRecord): the lift adds none", callers.length === 2 && callers.every((c) => c.startsWith("src/lib/exercise-server.ts: ")), json(callers));
-  const delLift = codeOf(ex.get("deleteLiftRows") ?? "");
+  const liftRows = codeOf(ex.get("sessionDeletes") ?? "");
   check(
-    "exercise-server's deleteLiftRows: one transaction of the lift's sets, its movements and the LIFT row (never a walk), and no ledger row",
-    /prisma\.exerciseSet\.deleteMany\(\{ where: \{ userId, sessionId: id \} \}\),\s*prisma\.exerciseEntry\.deleteMany\(\{ where: \{ userId, sessionId: id \} \}\),\s*prisma\.exerciseSession\.deleteMany\(\{ where: \{ id, userId, kind: "LIFT" \} \}\),/.test(delLift) && !LEDGER_WRITES.test(delLift) && /return \(await deleteLiftRows\(userId, id\)\) \? \{ ok: true, value: null \} : \{ ok: false, error: GONE \};/.test(codeOf(ex.get("deleteSessionCore") ?? ""))
+    "exercise-server's lift delete: the lift's sets, its movements and the LIFT row (never a walk), together",
+    /prisma\.exerciseSet\.deleteMany\(\{ where: \{ userId, sessionId: id \} \}\), prisma\.exerciseEntry\.deleteMany\(\{ where: \{ userId, sessionId: id \} \}\), session\]/.test(liftRows) && /kind: lift \? "LIFT"/.test(liftRows) && /prisma\.\$transaction\(sessionDeletes\(userId, id, true\)\)/.test(codeOf(ex.get("deleteLiftRows") ?? ""))
   );
   const writers = writerModulesOf(srcFiles(), readCode);
   const fixtures = ["src/components/train/fixtures.ts", "src/app/dev/style/train/TrainFixtures.tsx"];
@@ -2035,7 +2045,7 @@ const serverDecls = declsOf(serverSrc);
   };
   const rowSources: [string, string][] = [
     ...LIFT_FILES.map((f): [string, string] => [f, readCode(f)]),
-    ["src/components/train/fixtures.ts (lift)", liftPart("src/components/train/fixtures.ts", "export const LIFT_FIXTURE_TODAY")],
+    ["src/components/train/fixtures.ts (lift)", liftPart("src/components/train/fixtures.ts", "export const LIFT_FIXTURE_TODAY").replace(/export function fixturePay[\s\S]*?\n\}\n/, "")],
     ["src/app/dev/style/train/TrainFixtures.tsx (lift)", liftPart("src/app/dev/style/train/TrainFixtures.tsx", "function liftFakesOf(")],
   ];
   const rowish = rowSources.filter(([, c]) => c.length === 0 || /source: "(WORKOUT|PR|INGEST)"|["'`]pr:LIFT|\bpr:LIFT\b|\b(rawXp|xp|mp)\s*:/.test(c)).map(([f]) => f);
@@ -2089,12 +2099,12 @@ const serverDecls = declsOf(serverSrc);
     "src/lib/exercise-server.ts": {
       logWalkCore: "ff6589683dc312fc",
       logWalkMomentsCore: "78d2809b2050a253",
-      readLiveWalks: "f64b58308f745208",
+      readLivePaid: "c896142986a05f18",
       linkWalk: "a0581d87276aab07",
-      payOnce: "e806af286ca77bd8",
+      payOnce: "51af0a3f989b93e6",
       payWalkCore: "52142aa8abc8d17b",
       deleteRecord: "eab3cbe3faf88095",
-      deleteExerciseCore: "04cb830d366392b1",
+      deleteExerciseCore: "90b9817ff7ebc5a5",
       createIngested: "5d43c33c0cebcd6e",
     },
     "src/lib/momentum.ts": { sessionWeights: "62c6bc9cacb5f386", exerciseDayRaw: "bc8ac67bfd826b29", sessionRaw: "9af1852e6162ca62", walkSessionRaw: "33e91027a427abe0", walkPaysOn: "92cf372b002fd4dc" },
@@ -2353,8 +2363,8 @@ function uiChecks() {
   const menu = /<div class="wt-ex-opts wt-lift-menu" role="group" aria-label="[^"]+">([\s\S]*?)<\/div>/.exec(logger.kinds)?.[1] ?? "";
   eq("the number chip's menu (two taps): Warm-up, Working, Drop, Rest-pause, Failure, AMRAP, and Remove row on a row not logged yet", [...menu.matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]), ["Warm-up", "Working", "Drop", "Rest-pause", "Failure", "AMRAP", "Remove row"]);
   check(
-    "Finish: the minutes it will count ('35 min, from the start to now'), how hard 0-10 (7 pressed), 'Counts as: Gym session' pre-selected, and the record line (the habit's tick pays, the lift doesn't)",
-    text("finish").includes("35 min, from the start to now") && /aria-pressed="true">7<\/button>/.test(logger.finish) && /aria-pressed="true">Counts as: (<!-- -->)?Gym session<\/button>/.test(logger.finish) && text("finish").includes(SESSION_RECORD_COPY.NOTE_LINKED)
+    "Finish: the minutes it will count ('35 min, from the start to now'), how hard 0-10 (7 pressed), 'Counts as: Gym session' pre-selected, and the note: the habit's tick, then the rest",
+    text("finish").includes("35 min, from the start to now") && /aria-pressed="true">7<\/button>/.test(logger.finish) && /aria-pressed="true">Counts as: (<!-- -->)?Gym session<\/button>/.test(logger.finish) && text("finish").includes(SESSION_RECORD_COPY.NOTE_TOP_UP)
   );
   check(
     "the summary: the logged line, the totals, each top set, the new bests as plain lines ('New best · Bench press · heaviest 67.5 kg (was 65)'); a set over 2× held with Confirm",
@@ -2373,8 +2383,8 @@ function uiChecks() {
   const shamed = names.filter((k) => SHAME.test(textOf(logger[k].replace(failureChip, "$1$2"))));
   const withChip = names.filter((k) => SHAME.test(text(k)));
   check("no shaming word on any state; the one hit the sweep exempts is the kind menu's 'Failure' chip (the brief's own word for the flag), in the kinds fixture alone", shamed.length === 0 && json(withChip) === json(["kinds"]), json([shamed, withChip]));
-  const paid = swept.filter(([, t]) => PAID.test(t)).map(([k, t]) => `${k}: ${PAID.exec(t)?.[0]}`);
-  check("nothing on the logger says paid (no XP, MP, Paid, streak, reward, bonus or Seal): a lift is a record, its one effect the habit's own tick", paid.length === 0, paid.join(", "));
+  const paid = swept.map(([k, t]) => [k, t.replaceAll(LIFT_COPY.START_NOTE, "").replaceAll(LIFT_COPY.FIN_NOTE, "").replace(/\+\d+(\.\d)? XP on top\./g, "")] as const).filter(([, t]) => PAID.test(t)).map(([k, t]) => `${k}: ${PAID.exec(t)?.[0]}`);
+  check("the logger names XP only in its notes and the summary's one line (no MP, Paid, streak, reward, bonus or Seal): a best never pays", paid.length === 0, paid.join(", "));
   check("fixtures save nothing: drawing every state called no action", uiCalls.length === 0, uiCalls.join(", "));
   const page = code("src/app/train/exercise/page.tsx");
   check(

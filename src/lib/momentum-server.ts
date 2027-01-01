@@ -57,7 +57,7 @@ import { lifeMintData, mintLifeMasteryOps, type LifeMint } from "./mastery";
 import { checkedOn } from "./checked-day";
 import { LIFE_TZ, addDays, dateColumn, dayEndOf, dayKeyOf, daysBetween, keyOfDateColumn, todayKey, weekStartKeyOf, type DayKey } from "./life-day";
 import { dueCutoff } from "./due";
-import { DAY_MINUTES, EXERCISE_KINDS, isExerciseKind, sessionRefusalOf } from "./exercise";
+import { DAY_MINUTES, EXERCISE_KINDS, isExerciseKind, paidCountedEffortOf, sessionRefusalOf } from "./exercise";
 import { reviewsOn } from "./recall-score";
 import { MINT_DETAIL_SEP, ROADMAP_MP_WINDOWS, effortWeightOfB, lifeWritesEnabled, parseMintDetail, round2, type MomentumMpReason } from "./life-economy";
 import { estEff, isTrack, roundTo } from "./life-grade";
@@ -810,8 +810,11 @@ export function weekEffortOf(rows: readonly { id: string; source: string; dedupe
     if (r.source === "TASK" && r.category !== "EXERCISE") continue;
     if (r.source !== "TASK" && r.source !== "WORKOUT") continue;
     if (r.source === "TASK" && !exerciseMinutesCount(r.receipt as Receipt | null)) continue;
+    // A session that topped up a tick counts only the minutes that tick did not.
+    const counted = r.source === "WORKOUT" ? paidCountedEffortOf(r.receipt) : null;
     const minutes = minutesOfReceipt(r.receipt);
-    if (Number.isFinite(minutes) && minutes > 0) effort += minutes * effortWeightOfB(bOf(r.receipt));
+    if (counted != null) effort += counted;
+    else if (Number.isFinite(minutes) && minutes > 0) effort += minutes * effortWeightOfB(bOf(r.receipt));
   }
   return Math.round(effort);
 }
@@ -1053,7 +1056,7 @@ export interface MomentumLedger {
   rest?: ReadonlySet<DayKey>;
   /** The days set aside as ill or away: they are in `rest` too, so the run holds and no rest day is spent on them. */
   away?: ReadonlySet<DayKey>;
-  /** The days a run or a lift counts for (movesDay). They are days done (daysInputOf) and nothing else: no XP, no pay, no rest day. */
+  /** The days a run or a lift counts for (movesDay). They are days done (daysInputOf) whether they were paid or not: one Health Connect brought in has no row. */
   moved?: ReadonlySet<DayKey>;
   /** COLLECT rows (what was won, picked, set and taken) and BOOST rows. Absent: not read. */
   collect?: LedgerRow[];
@@ -1182,20 +1185,21 @@ export function pointsOf(owned: ReadonlySet<string>, level: number): PointsView 
 
 /** They do something only with an active roadmap. */
 const ROADMAP_PERKS: ReadonlySet<PerkCode> = new Set<PerkCode>(["P_SURVEY", "P_RATIONS", "P_CAMP"]);
-/** They pay on a logged walk alone. */
-const WALK_PERKS: ReadonlySet<PerkCode> = new Set<PerkCode>(["V_STRIDE", "V_PACER", "V_BREATH", "V_SPARK", "V_ENDURE", "V_PEAK"]);
+/** They pay on a logged walk or session. Only a walk has a best that pays, so Pacer needs one. */
+const SESSION_PERKS: ReadonlySet<PerkCode> = new Set<PerkCode>(["V_STRIDE", "V_BREATH", "V_SPARK", "V_ENDURE", "V_PEAK"]);
 
 /** What the user has that a perk needs. What could not be read is not there: an offer never guesses. */
 export interface PerkNeeds {
   /** A roadmap is active. */
   roadmap: boolean;
-  /** A walk was logged, ever. */
+  /** A walk was logged, ever; a walk or any other session was. */
   walked: boolean;
+  trained: boolean;
   /** Shelves with something done for them and an object still to come (collection.ts wishTopics): Scout picks among them. */
   shelves: number;
 }
-export const NO_NEEDS: PerkNeeds = { roadmap: false, walked: false, shelves: 0 };
-const worksFor = (code: PerkCode, has: PerkNeeds): boolean => (ROADMAP_PERKS.has(code) ? has.roadmap : WALK_PERKS.has(code) ? has.walked : code === "P_SCOUT" ? has.shelves >= 2 : true);
+export const NO_NEEDS: PerkNeeds = { roadmap: false, walked: false, trained: false, shelves: 0 };
+const worksFor = (code: PerkCode, has: PerkNeeds): boolean => (ROADMAP_PERKS.has(code) ? has.roadmap : code === "V_PACER" ? has.walked : SESSION_PERKS.has(code) ? has.trained : code === "P_SCOUT" ? has.shelves >= 2 : true);
 
 /** The cheapest perk of each branch that can be taken now, in PERKS' order. One that would do nothing for this user is not offered: the Life perks page still has it. */
 export function perkOfferOf(owned: ReadonlySet<string>, level: number, has: PerkNeeds): PerkOffer[] {
@@ -2391,7 +2395,7 @@ export async function loadMomentum(userId: string, day?: DayKey, deps: MomentumD
   const receipts = chestReceiptsOf(L);
   const ownedCos = ownedCosmeticIndexes(receipts.map((x) => x.r.cosmetic));
   // Whether a roadmap is active is read only when it would change what is on offer.
-  const needs: PerkNeeds = counted?.facts ? { roadmap: false, walked: counted.facts.sessions.some((x) => x.kind === "WALK" && x.n > 0), shelves: wishTopics(won, counted.tally).length } : NO_NEEDS;
+  const needs: PerkNeeds = counted?.facts ? { roadmap: false, walked: counted.facts.sessions.some((x) => x.kind === "WALK" && x.n > 0), trained: counted.facts.sessions.some((x) => x.n > 0), shelves: wishTopics(won, counted.tally).length } : NO_NEEDS;
   let perkOffer = perkOfferOf(owned, level, needs);
   const withRoadmap = perkOfferOf(owned, level, { ...needs, roadmap: true });
   if (ctx.store.hasRoadmap && JSON.stringify(perkOffer) !== JSON.stringify(withRoadmap) && (await ctx.store.hasRoadmap(userId))) perkOffer = withRoadmap;
@@ -2636,7 +2640,7 @@ export async function readDayFacts(userId: string, days: readonly DayKey[]): Pro
         if (!isMissingRoadmapTable(err)) throw err;
         return [] as { measureKey: string; day: Date }[];
       }),
-    // A session that is no walk pays nothing, but it moved the body: 'Move n min' takes it. A walk counts by its WORKOUT row.
+    // A session that is no walk moves the body whether it was paid or not: 'Move n min' takes it. A walk counts by its WORKOUT row. Minutes are never added up, so a paid one is not counted twice.
     prisma.exerciseSession
       .findMany({
         where: { userId, day: { in: cols }, kind: { in: EXERCISE_KINDS.filter((k) => k !== "WALK") } },

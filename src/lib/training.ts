@@ -5,10 +5,9 @@
  * Prisma, no clock (every instant is passed in), no env, no randomness. The set logger, the Finish summary, a
  * movement's records, the server's checks and (later) the phone read the same rules here.
  *
- * A record, never a reward (D12, D14): nothing here pays or costs anything, nothing in the economy imports this file,
- * and it imports nothing from the economy. A lift writes no ActivityEvent of its own (no WORKOUT, no PR row, no XP or
- * MP) and feeds no streak, quest, kept week, competency, Vitality, side quest or calibration; its one effect is
- * "Counts as" at Finish, the record sessions' path in exercise-server.ts. A PR moment here is a value the Finish
+ * A record, never a reward (D14): nothing here pays or costs anything, nothing in the economy imports this file, and it
+ * imports nothing from the economy. What a finished lift pays is its minutes, as any session's (exercise-server.ts
+ * paySession); no set, load or best adds to it. A PR moment here is a value the Finish
  * summary and the movement's records show; nothing here, or anywhere for a lift, writes it.
  *
  * Loads are self-reported and cannot be checked (dropped.md:4), so every rule that could raise a best is the

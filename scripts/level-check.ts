@@ -177,7 +177,7 @@ async function server() {
   // The eight lines (spec 2) are typed as sentences, so their figures are held here to the code that pays.
   const page = src("src/app/today/rules/page.tsx");
   const lines = [
-    "Tasks, walks, cards and milestones add XP. XP fills your level, and a level is never lost for a missed day.",
+    "Tasks, walks, workouts, cards and milestones add XP. XP fills your level, and a level is never lost for a missed day.",
     "Two of three things open the day's chest: your goal, your body, one task.",
     "3 days with something done is bronze, 5 silver, 6 gold.",
     "Each level gives one skill point. Spend it on a perk.",

@@ -304,10 +304,12 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
       const res = await reach(() => quickLift({ key, sets, reps, kg, clientId: w.keys.nonce }));
       if (!res.ok) return no(res.error);
       const { sessionId, entryId } = res.value;
-      const ticked = r.tick ? w.tick(r.tick.id, { joined: true }) : null;
+      // One lift is one tick: added to an open lift, the habit waits for that lift's Finish.
+      const ticked = r.tick && !entryId ? w.tick(r.tick.id, { joined: true }) : null;
       return {
         ok: true,
-        said: `${name} logged`,
+        // Typed after the fact it has no minutes, which are what a lift is paid for. One added to an open lift is paid at its Finish.
+        said: entryId ? (r.tick ? `${name} added. ${r.tick.title} isn't ticked yet` : `${name} added to your open lift`) : ticked ? `${name} logged` : `${name} logged. No minutes, so no XP`,
         log: { name, what: r.more ?? "", href: "/train/exercise" },
         undo: {
           what: name,
@@ -337,13 +339,17 @@ export async function saveBox(r: Reading, w: SaveWith): Promise<Saved> {
       }
       const res = await reach(() => logSession({ ...(r.session as LogSessionInput), clientId: w.keys.nonce, ...counts }));
       if (!res.ok) return no(res.error);
-      const { id, link, celebrations } = res.value;
+      const { id, link, pay, celebrations } = res.value;
+      const xp = pay?.kind === "PAID" ? pay.xp : 0;
+      // The habit's own XP is on its row: this is what the session adds.
+      const ticked = link?.kind === "COUNTED" ? `, ${link.title} ticked` : "";
+      const paid = xp > 0 ? `, ${paidXp(xp)}${pay?.kind === "PAID" && pay.topUp ? " on top" : ""}` : "";
       presentAll(celebrations);
       playSmall(celebrations);
       const counted = link?.kind === "COUNTED" ? r.tick?.id : undefined;
       return {
         ok: true,
-        said: link?.kind === "NOT_COUNTED" ? `${r.title} logged, not ticked. ${link.error}` : `${r.title} logged`,
+        said: link?.kind === "NOT_COUNTED" ? `${r.title} logged${paid}, not ticked. ${link.error}` : `${r.title} logged${ticked}${paid}`,
         log: { name: r.title ?? capital(s.kind.toLowerCase()), what, href: "/train/exercise" },
         undo: { what: `the ${(r.title ?? "session").toLowerCase()}`, ms: CAPTURE_UNDO_MS, run: async () => (await untick(counted, w)) || why(await reach(() => deleteSession(id))) },
       };

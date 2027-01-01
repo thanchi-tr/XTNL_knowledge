@@ -397,10 +397,28 @@ export function sessionWeights(s: WalkLike, lightWeight: number = MOMENTUM.EX_PA
   return { w: minutes * payWeight, effort: minutes * MOMENTUM.EX_EFFORT_WEIGHT[intensity], met, intensity, minutes };
 }
 
+/** Every other kind's W and effort from its MET (exercise.ts sessionMetOf): a walk's weights and caps, without its speed rule. */
+export function curveWeightsOf(met: number, durationMin: number, lightWeight: number = MOMENTUM.EX_PAY_WEIGHT.LIGHT): { w: number; effort: number; intensity: Intensity; minutes: number } | null {
+  if (!Number.isFinite(met) || !(met > 0) || !Number.isFinite(durationMin) || !(durationMin > 0)) return null;
+  const intensity = intensityOf(met);
+  const minutes = Math.min(MOMENTUM.EX_SESSION_MINUTES_CAP, durationMin);
+  const payWeight = intensity === "LIGHT" ? lightWeight : MOMENTUM.EX_PAY_WEIGHT[intensity];
+  return { w: minutes * payWeight, effort: minutes * MOMENTUM.EX_EFFORT_WEIGHT[intensity], intensity, minutes };
+}
+
 /** X(W) = A·(1 − e^(−W/H)), W clamped to the day cap. */
 export function exerciseDayRaw(w: number, a: number = MOMENTUM.EX_A, h: number = MOMENTUM.EX_H): number {
   const W = Math.min(MOMENTUM.EX_DAY_W_CAP, Math.max(0, w));
   return a * (1 - Math.exp(-W / h));
+}
+
+/** The W that moves the day's curve on from `wBefore` by `share` (0..1) of what `w` would: what a topped-up session takes of it. */
+export function curveShareW(wBefore: number, w: number, share: number, a: number = MOMENTUM.EX_A, h: number = MOMENTUM.EX_H): number {
+  if (!(share > 0) || !(w > 0)) return 0;
+  if (share >= 1) return w;
+  const from = Math.min(MOMENTUM.EX_DAY_W_CAP, Math.max(0, wBefore));
+  const at = exerciseDayRaw(from, a, h) + share * sessionRaw(from, w, a, h);
+  return Math.min(w, Math.max(0, roundTo(-h * Math.log(1 - at / a) - from, 3)));
 }
 
 /** A session's raw: X(W_before + w) − X(W_before). Splitting a session into two pays exactly the same. */
@@ -932,15 +950,15 @@ export const PERKS: readonly Perk[] = [
   { code: "P_CAMP", branch: "PATHFINDER", tier: 3, cost: 3, name: "Forward camp", effect: "A roadmap week with 80% of it done counts as kept" },
   { code: "P_SUMMIT", branch: "PATHFINDER", tier: 3, cost: 3, name: "Summit fire", effect: `Finishing a goal, or a roadmap milestone, pays ${MOMENTUM.SUMMIT_XP} XP instead of ${MOMENTUM.MILESTONE_XP}` },
   { code: "P_CHEST", branch: "PATHFINDER", tier: 4, cost: 5, name: "Summit chest", effect: "Finishing a goal, or a roadmap milestone, also opens a rare chest" },
-  { code: "V_WARM", branch: "VITALITY", tier: 1, cost: 1, name: "Warm-up", effect: "Move 10 minutes before you open the chest: it holds two finds, and you pick one. Easy walks count three quarters, not half" },
-  { code: "V_STRIDE", branch: "VITALITY", tier: 1, cost: 1, name: "Stride", effect: "Walks pay 5% more" },
+  { code: "V_WARM", branch: "VITALITY", tier: 1, cost: 1, name: "Warm-up", effect: "Move 10 minutes before you open the chest: it holds two finds, and you pick one. Easy exercise counts three quarters, not half" },
+  { code: "V_STRIDE", branch: "VITALITY", tier: 1, cost: 1, name: "Stride", effect: "Walks and workouts pay 5% more" },
   { code: "V_PACER", branch: "VITALITY", tier: 1, cost: 1, name: "Pacer", effect: "A walking best pays 22 XP instead of 15" },
-  { code: "V_BREATH", branch: "VITALITY", tier: 2, cost: 2, name: "Quick breath", effect: "A 30-minute walk pays 13.8 XP instead of 12.2" },
-  { code: "V_SPARK", branch: "VITALITY", tier: 2, cost: 2, name: "Body spark", effect: "A walk pays double 8% of the time" },
+  { code: "V_BREATH", branch: "VITALITY", tier: 2, cost: 2, name: "Quick breath", effect: "30 minutes of moderate exercise pay 13.8 XP instead of 12.2" },
+  { code: "V_SPARK", branch: "VITALITY", tier: 2, cost: 2, name: "Body spark", effect: "A walk or workout pays double 8% of the time" },
   { code: "V_IRON", branch: "VITALITY", tier: 2, cost: 2, name: "Iron lungs", effect: "A kept Body week pays 21 MP instead of 18" },
   { code: "V_RECOVER", branch: "VITALITY", tier: 3, cost: 3, name: "Recovery", effect: "A kept Body week earns a rest day" },
-  { code: "V_ENDURE", branch: "VITALITY", tier: 3, cost: 3, name: "Endurance", effect: "A day's walking can pay up to 38.7 XP instead of 33.9" },
-  { code: "V_PEAK", branch: "VITALITY", tier: 4, cost: 5, name: "Peak", effect: "Walks pay 20% more on a day the Body one of the three is done" },
+  { code: "V_ENDURE", branch: "VITALITY", tier: 3, cost: 3, name: "Endurance", effect: "A day's exercise can pay up to 38.7 XP instead of 33.9" },
+  { code: "V_PEAK", branch: "VITALITY", tier: 4, cost: 5, name: "Peak", effect: "Walks and workouts pay 20% more on a day the Body one of the three is done" },
 ];
 
 export function perkOf(code: string | null | undefined): Perk | null {

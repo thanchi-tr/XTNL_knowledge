@@ -65,7 +65,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Prisma } from "@prisma/client";
 import { LIFE_TZ, addDays, dateColumn, zonedToInstant, type DayKey } from "../src/lib/life-day";
 import { BODY_EFFORT_MINUTES } from "../src/lib/life-economy";
-import { MOMENTUM, EX_PAY_BACK_DAYS, EX_SESSION_MIN_MINUTES, intensityOf, lifeModsOf, sessionWeights, walkRefusal } from "../src/lib/momentum";
+import { MOMENTUM, EX_PAY_BACK_DAYS, EX_SESSION_MIN_MINUTES, curveShareW, exerciseDayRaw, intensityOf, lifeModsOf, sessionWeights, walkRefusal } from "../src/lib/momentum";
 import { MAX_KG, MIN_KG } from "../src/lib/weight";
 import { roundTo } from "../src/lib/life-grade";
 import {
@@ -137,6 +137,18 @@ import {
   type SessionInput,
   type SessionLike,
   type SessionView,
+  curveWOf,
+  isPaidReceipt,
+  isSessionReceipt,
+  isWalkReceipt,
+  paidCountedEffortOf,
+  priceSession,
+  sessionEventInput,
+  sessionPayLineOf,
+  sessionPaysAt,
+  sessionReceiptOf,
+  tickUsedBy,
+  type SessionPay,
 } from "../src/lib/exercise";
 import {
   BODY_FRACTION,
@@ -186,6 +198,8 @@ import {
   logSessionMomentsCore,
   logWalkCore,
   recordLinkErrorOf,
+  sessionMomentScope,
+  sessionMoved,
   type ExerciseView,
 } from "../src/lib/exercise-server";
 import { LINKED_KIND_REFUSAL, LINKED_NOT_EXERCISE, LINKED_NOT_LIVE, LINKED_STUDY_REFUSAL, LINKED_WORK_REFUSAL, linkedTickPlanOf } from "../src/lib/today-board";
@@ -270,9 +284,9 @@ const COPY: string[] = [];
 
 // ── §1 The switch ─────────────────────────────────────────────────────────
 console.log("— switch");
-// The inert pin: the launch commit (phase 5, after readLiveSessions, the 'session-1' receipt and the sims) re-pins it.
-check("SESSION_PAY_LAUNCH_DAY is null in code: every kind but a walk is a record (the inert pin)", SESSION_PAY_LAUNCH_DAY === null);
-check("…as the source says it: `export const SESSION_PAY_LAUNCH_DAY = null as DayKey | null;`", /\nexport const SESSION_PAY_LAUNCH_DAY = null as DayKey \| null;\n/.test(exSrc));
+// Live since the life day 2027-01-01, on the user's own words ("yes, turn on XP for gym, run and swim sessions").
+check("SESSION_PAY_LAUNCH_DAY is 2027-01-01 in code: every kind logged here pays from that life day", SESSION_PAY_LAUNCH_DAY === "2027-01-01");
+check("…as the source says it", /\nexport const SESSION_PAY_LAUNCH_DAY = "2027-01-01" as DayKey \| null;\n/.test(exSrc));
 eq("its override is XTNL_SESSION_PAY_LAUNCH_DAY", SESSION_PAY_LAUNCH_DAY_ENV, "XTNL_SESSION_PAY_LAUNCH_DAY");
 eq(
   "the override is honoured outside production only, trimmed, and only as a real day (2026-02-30 is not one)",
@@ -294,14 +308,17 @@ check(
   /return \{ NODE_ENV: process\.env\.NODE_ENV, XTNL_SESSION_PAY_LAUNCH_DAY: process\.env\.XTNL_SESSION_PAY_LAUNCH_DAY \};/.test(exSrc)
 );
 {
-  // Nothing reads the switch yet (phase 5 does, in the pay): no call anywhere in src but its own definition and default.
+  // One reader: sessionPaysAt, which the payer and the moments ask. No call anywhere else in src.
   const callers = srcFiles().filter((f) => f !== "src/lib/exercise.ts" && /\b(sessionPayOn|sessionPayLaunchDayOf|SESSION_PAY_LAUNCH_DAY)\b/.test(readCode(f)));
   const own = codeOf(exSrc);
-  check("nothing calls sessionPayOn or reads SESSION_PAY_LAUNCH_DAY outside exercise.ts (the switch is inert: no payer reads it)", callers.length === 0, callers.join(", "));
+  check("nothing outside exercise.ts reads the switch itself (sessionPaysAt is the one question)", callers.length === 0, callers.join(", "));
+  check("…and only exercise-server asks it: the payer and its moments", json(srcFiles().filter((f) => f !== "src/lib/exercise.ts" && /\bsessionPaysAt\(/.test(readCode(f)))) === json(["src/lib/exercise-server.ts"]));
   check(
-    "…and inside exercise.ts only its own definitions use them (sessionPayOn defined once and called nowhere; the launch day read by sessionPayOn's default alone)",
-    (own.match(/\bsessionPayOn\(/g) ?? []).length === 1 && (own.match(/\bsessionPayLaunchDayOf\(/g) ?? []).length === 2 && (own.match(/\bSESSION_PAY_LAUNCH_DAY\b/g) ?? []).length === 2
+    "…and inside exercise.ts only sessionPaysAt calls sessionPayOn (the launch day read by the two defaults alone)",
+    (own.match(/\bsessionPayOn\(/g) ?? []).length === 2 && (own.match(/\bsessionPayLaunchDayOf\(/g) ?? []).length === 3 && (own.match(/\bSESSION_PAY_LAUNCH_DAY\b/g) ?? []).length === 2
   );
+  const S = (kind: ExerciseKind, day: DayKey, clientId: string | null = null) => sessionPaysAt({ kind, day, clientId }, L);
+  eq("sessionPaysAt: every kind but a walk from the launch day, never the day before, never one Health Connect brought in", [RECORD_KINDS.every((k) => S(k, L)), RECORD_KINDS.some((k) => S(k, addDays(L, -1))), RECORD_KINDS.some((k) => S(k, L, "hc:abc")), S("WALK", L), S("RUN", L, "typed-key")], [true, false, false, false, true]);
   const trainFiles = readdirSync(join(ROOT, "src/components/train")).filter((f) => /\.tsx?$/.test(f));
   const envReaders = trainFiles.filter((f) => /process\.env|\bsessionPayOn\(|\bsessionPayLaunchDayOf\(/.test(code(`src/components/train/${f}`)));
   check("no train component reads the env or decides a switch (the server decides; the client only shows)", envReaders.length === 0, envReaders.join(", "));
@@ -699,13 +716,86 @@ eq("the MET table, value by value (2024 Adult Compendium; r-training §6)", SESS
   // Nothing reads the MET table, the effort or the WHO week to pay (they are for the WHO line now, the pay at phase 5).
   const NAMES = /\b(SESSION_MET|bandMetOf|sessionMetOf|sessionEffortOf|whoWeekOf|WHO_EFFORT_MINUTES|SESSION_REFUSE)\b/;
   const users = srcFiles().filter((f) => f !== "src/lib/exercise.ts" && NAMES.test(readCode(f)));
-  check("outside exercise.ts only the week's card (ExerciseWeek.tsx) reads any of them, for the WHO line", json(users) === json(["src/components/train/ExerciseWeek.tsx"]), users.join(", "));
+  check("outside exercise.ts only the week's card reads any of them, for the WHO line, and the rules page, which prints the limits", json(users) === json(["src/app/today/rules/page.tsx", "src/components/train/ExerciseWeek.tsx"]), users.join(", "));
   const files = srcFiles();
   const writers = writerModulesOf(files, readCode);
   const reach = [...writers].filter((f) => importsOf(readCode(f), f).some((i) => i.resolved === "src/lib/exercise.ts" && i.names.some((n) => NAMES.test(n) || n === "*")));
   check(`no ledger writer (${writers.size} modules: anything that writes XP, MP or credits, or an action that does) imports any of them`, reach.length === 0, reach.join(", "));
   const region = walkRegionOf(exSrc);
   check("the walk's own rules in exercise.ts (cleanWalkInput … WALK_PAY_BACK_DAYS) name none of them", region.length > 20_000 && !NAMES.test(codeOf(region)));
+}
+
+// ── §5b What a session pays ───────────────────────────────────────────────
+console.log("— session pay");
+{
+  const sess = (o: Partial<SessionView>): SessionView => asSessionView({ id: "s1", kind: "RUN", day: T, angleDeg: 0, distanceKm: 0, durationMin: 45, note: null, ...o } as SessionView);
+  const mods = lifeModsOf(new Set());
+  const X = (w: number) => exerciseDayRaw(w);
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  const price = (s: SessionView, o: Partial<Parameters<typeof priceSession>[0]> = {}) => priceSession({ session: s, wBefore: 0, rawBefore: 0, mods, peak: false, critU: null, tickedRaw: 0, ...o });
+  const lift60 = sess({ kind: "LIFT", durationMin: 60 });
+  eq("a 60 minute lift is moderate minutes on the walks' curve, 20.1, with no effort minutes (D19)", [price(lift60)?.raw, price(lift60)?.w, price(lift60)?.effort, price(lift60)?.intensity], [r1(X(60)), 60, 0, "MODERATE"]);
+  const run45 = sess({ distanceKm: 8 });
+  eq("a 45 minute run counts twice its minutes", [price(run45)?.raw, price(run45)?.w, price(run45)?.effort], [r1(X(90)), 90, 90]);
+  eq("…after a walk of 45 it pays the rest of the same curve", price(run45, { wBefore: 45 })?.raw, r1(X(135) - X(45)));
+  eq("…no session counts past 180 minutes, no day past 240 weighted ones", [price(sess({ kind: "LIFT", durationMin: 400 }))?.w, price(run45, { wBefore: 240 })?.raw], [180, 0]);
+  check("how hard it felt, a heart rate or a name never move the price", json(price({ ...run45, sessionRpe: 10, avgHr: 190, maxHr: 200, label: "All out" })) === json(price(run45)));
+  eq("a walk, a refused session and one of no minutes have no price here", [price(sess({ kind: "WALK", distanceKm: 3 })), price(sess({ distanceKm: 30 })), price(sess({ kind: "HIIT", durationMin: 4 })), price(sess({ kind: "LIFT", durationMin: 0 }))], [null, null, null, null]);
+
+  // "Counts as": the tick at its own price, then the rest. The day never pays less than it did while a session was a record.
+  const day = (order: ("S" | "W")[], s: SessionView, tick: number, walkW: number) => {
+    let w = 0;
+    let raw = tick;
+    for (const x of order) {
+      if (x === "W") {
+        raw += r1(X(w + walkW) - X(w));
+        w += walkW;
+        continue;
+      }
+      const p = price(s, { wBefore: w, tickedRaw: tick })!;
+      raw += p.raw;
+      w += p.w;
+    }
+    return raw;
+  };
+  const worst: string[] = [];
+  let tried = 0;
+  for (const tick of [0.1, 2, 5, 11.7, 17, 20, 23.3, 25, 34.9, 70]) {
+    for (const min of [5, 20, 45, 60, 90, 180]) {
+      for (const s of [sess({ kind: "LIFT", durationMin: min }), sess({ durationMin: min, distanceKm: min / 6 })]) {
+        for (const walkW of [3, 30, 60, 180]) {
+          const was = tick + r1(X(walkW));
+          for (const order of [["S", "W"], ["W", "S"]] as ("S" | "W")[][]) {
+            tried++;
+            const now = day(order, s, tick, walkW);
+            if (now < was - 0.101) worst.push(`${s.kind} ${min} tick ${tick} walk ${walkW} ${order.join("")}: ${now.toFixed(1)} < ${was.toFixed(1)}`);
+          }
+        }
+      }
+    }
+  }
+  check(`a session counted as a habit, before or after a walk, never leaves the day under what it paid as a record (${tried} days)`, tried === 960 && worst.length === 0, worst.slice(0, 4).join(" | "));
+  eq("…alone, the tick and the rest are the better of the two", [11.7, 23.3].map((t) => r1(t + price(lift60, { tickedRaw: t })!.raw)), [20.1, 23.3]);
+  eq("…and what it takes of the curve is what it paid of it (all with no tick, none when the tick covers it)", [price(lift60, { tickedRaw: 0 })?.w, price(lift60, { tickedRaw: 30 })?.w, r1(X(price(lift60, { tickedRaw: 11.7 })!.w))], [60, 0, 8.4]);
+  // One curve: no mix of sessions in a day is worth more than the day's cap.
+  let w = 0;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    const p = price(i % 2 ? run45 : lift60, { wBefore: w })!;
+    w += p.w;
+    sum += p.raw;
+  }
+  check("twelve sessions in a day stay under the curve's own cap (33.9 raw), as walks do", sum <= X(MOMENTUM.EX_DAY_W_CAP) + 0.6 && X(MOMENTUM.EX_DAY_W_CAP) < 33.9, String(sum));
+
+  const p = price(run45, { tickedRaw: 10 })!;
+  const topUp = { templateId: "h1", title: "Cardio", tickedRaw: 10, tickedAt: "09:10", tickedEffort: 30 };
+  const receipt = sessionReceiptOf(p, run45, { stride: 1, topUp });
+  const row = sessionEventInput(run45, receipt, NOW);
+  eq("its row: one WORKOUT of BODY, through the knee, keyed by the session, counted for the day from 10 minutes", [row.source, row.sink, row.track, row.sourceId, row.dedupeKey, row.rawXp, row.xp, row.qty, row.countsForStreak, row.day], ["WORKOUT", "TRACK", "BODY", "s1", "workout:s1", p.raw, p.xp, 45, true, T]);
+  eq("…its receipt is its own, never a walk's, and both are on the curve", [receipt.v, isSessionReceipt(receipt), isWalkReceipt(receipt), isPaidReceipt(receipt), curveWOf(receipt) === p.w, isSessionReceipt({ v: "session-1" }), isPaidReceipt(null)], ["session-1", true, false, true, true, false, false]);
+  eq("…the week counts the minutes the tick did not (90 less 30), and nothing for a lift", [paidCountedEffortOf(receipt), paidCountedEffortOf(sessionReceiptOf(price(lift60)!, lift60, { stride: 1, topUp: null })), paidCountedEffortOf({ v: "life-4" })], [60, 0, null]);
+  eq("…and what it took of the tick is known to the next session of that habit, and of no other", [tickUsedBy(receipt, "h1"), tickUsedBy(receipt, "h2")], [{ raw: 10, effort: 30 }, { raw: 0, effort: 0 }]);
+  eq("a part of the curve, inverted: none, all, half of its worth", [curveShareW(0, 60, 0), curveShareW(30, 60, 1), r1(X(30 + curveShareW(30, 60, 0.5)) - X(30))], [0, 60, r1((X(90) - X(30)) / 2)]);
 }
 
 // ── §6 The refusals ───────────────────────────────────────────────────────
@@ -845,8 +935,8 @@ const WEEK: SessionView[] = [
   const lifeWeeks = code("src/lib/life-weeks.ts");
   const fromExercise = importsOf(lifeWeeks, "src/lib/life-weeks.ts").filter((i) => i.resolved === "src/lib/exercise.ts").flatMap((i) => i.names);
   check(
-    "the WHO line is never BODY's kept week: life-weeks.ts takes only the walk's walkCountedEffortOf from exercise.ts (that week reads paid WORKOUT rows only)",
-    json(fromExercise) === json(["walkCountedEffortOf"]) && !/whoWeekOf|sessionEffortOf|WHO_EFFORT_MINUTES/.test(lifeWeeks),
+    "the WHO line is never BODY's kept week: life-weeks.ts takes only paidCountedEffortOf from exercise.ts (that week reads paid WORKOUT rows only)",
+    json(fromExercise) === json(["paidCountedEffortOf"]) && !/whoWeekOf|sessionEffortOf|WHO_EFFORT_MINUTES/.test(lifeWeeks),
     json(fromExercise)
   );
 }
@@ -946,10 +1036,11 @@ console.log("— words");
   ]);
   COPY.push(...lines);
   eq("the record copy", SESSION_RECORD_COPY, {
-    // A run counts as a day done, so nothing here calls it a record or says it pays nothing.
-    NOTE: "Walks earn XP. Everything else counts as a day done.",
+    NOTE: "This earns XP. Ten minutes also counts as a day done.",
     NOTE_LINKED: "This ticks the habit too.",
-    NOTE_REFUSED: "This one won't count as the habit.",
+    NOTE_TOP_UP: "This ticks the habit. If the session is worth more, you get the rest too.",
+    NOTE_NO_XP: "No XP for this one.",
+    NOTE_REFUSED: "No XP for this one, and it won't tick the habit.",
     LIFT_NEXT: "The lift logger arrives next: movements, sets, rest and bests. Until then, tick your gym habit on Today.",
   });
   COPY.push(...Object.values(SESSION_RECORD_COPY));
@@ -975,9 +1066,61 @@ console.log("— words");
   COPY.push(...saved, countedAsLineOf("Gym legs"));
   eq("counted as: 'Counted as Gym legs'", countedAsLineOf("Gym legs"), "Counted as Gym legs");
   const deletes = (["RUN", "SPORT", "HIIT", "ELLIPTICAL", "YOGA"] as const).map((k) => sessionDeleteLineOf(k));
-  eq("a record's delete: '<Noun> deleted.' (it paid nothing, so nothing comes back)", deletes, ["Run deleted.", "Game deleted.", "HIIT session deleted.", "Elliptical session deleted.", "Yoga session deleted."]);
+  eq("a record's delete: '<Noun> deleted.' (one that paid nothing says no more)", deletes, ["Run deleted.", "Game deleted.", "HIIT session deleted.", "Elliptical session deleted.", "Yoga session deleted."]);
   const kept = [sessionDeleteLineOf("RUN", "Cardio 30 min"), sessionDeleteLineOf("RUN", null), recordDeleteNote("Cardio 30 min")];
   eq("…a record that counted as a habit: the tick stays (its Undo is on Today), and the line and the Sure? step say so", kept, ["Run deleted · Cardio 30 min stays ticked", "Run deleted.", "Cardio 30 min stays ticked · undo it on Today"]);
+  eq(
+    "…and its own pay: taken back on the day, kept later, with the habit named after it",
+    [sessionDeleteLineOf("RUN", null, { kind: "REVERSED", xp: 18.8 }), sessionDeleteLineOf("LIFT", "Gym legs", { kind: "REVERSED", xp: 8.4 }), sessionDeleteLineOf("SWIM", null, { kind: "KEPT", xp: 12, day: "2026-10-27" })],
+    ["Run deleted · 18.8 XP taken back", "Lift deleted · 8.4 XP taken back · Gym legs stays ticked", "Swim deleted · Paid Tue · the XP stays"]
+  );
+  {
+    const paid = (xp: number, topUp = false, crit = false): SessionPay => ({ kind: "PAID", xp, raw: xp, intensity: "MODERATE", effortMinutes: 0, crit, prs: 0, topUp: topUp ? { title: "Gym legs", tickedAt: "09:10", tickedRaw: 11.7 } : null, linkError: null });
+    const C = { kind: "COUNTED" as const, title: "Gym legs" };
+    const A = { kind: "ALREADY" as const, title: "Gym legs" };
+    const say = (k: ExerciseKind, pay: SessionPay, link: Parameters<typeof sessionPayLineOf>[2] = null) => sessionPayLineOf(k, pay, link);
+    const said = [
+      say("RUN", paid(18.8)),
+      say("RUN", paid(18.8, false, true)),
+      say("LIFT", paid(8.4, true), C),
+      say("LIFT", paid(0, true), C),
+      say("LIFT", paid(8.4, true), A),
+      say("LIFT", paid(0, true), A),
+      say("RUN", paid(18.8), { kind: "NOT_COUNTED", error: "That task is archived." }),
+      say("RUN", paid(0)),
+      say("RUN", { kind: "OLD" }),
+      say("RUN", { kind: "SETTLED" }),
+      say("RUN", { kind: "UNPAID" }),
+      say("LIFT", { kind: "UNPAID" }),
+      ...(["RUN", "CYCLE", "SWIM", "ROW"] as const).map((k) => say(k, { kind: "REFUSED", reason: "TOO_FAST" })),
+      say("RUN", { kind: "REFUSED", reason: "TOO_SLOW" }),
+      say("HIIT", { kind: "REFUSED", reason: "TOO_SHORT" }, { kind: "NOT_COUNTED", error: "this session can't count" }),
+      say("RUN", { kind: "REFUSED", reason: "INVALID" }),
+    ];
+    eq("what a session paid, in one line: its XP, on top of the habit's tick, covered by it, or why there is none", said, [
+      "+18.8 XP.",
+      "+18.8 XP, doubled by a Body spark.",
+      "Counted as Gym legs. +8.4 XP on top.",
+      "Counted as Gym legs.",
+      "Gym legs was ticked already today. +8.4 XP on top.",
+      "Gym legs was ticked already today, and its XP covers this.",
+      "Not counted as the habit: That task is archived. +18.8 XP.",
+      "That's all the exercise XP a day can hold.",
+      "XP comes only for today or yesterday.",
+      "That day is closed, so no XP.",
+      "The XP couldn't be added. Delete it and log it again.",
+      "The XP couldn't be added.",
+      "Faster than 25 km/h, so no XP.",
+      "Faster than 60 km/h, so no XP.",
+      "Faster than 1:00 per 100 m, so no XP.",
+      "Faster than 1:20 per 500 m, so no XP.",
+      "Slower than 5 km/h, so no XP.",
+      "Under 5 minutes, so no XP.",
+      "No XP for this one.",
+    ]);
+    check("…with no praise, no shame and no '!'", said.every((l) => !PRAISE.test(l) && !SHAME.test(l) && !l.includes("!")));
+    eq("…said after what was saved", sessionLoggedLineOf(ride, null, C, paid(8.4, true)), "Ride saved. 18.4 km in 45 min. Counted as Gym legs. +8.4 XP on top.");
+  }
   COPY.push(...deletes, ...kept);
   const plan = linkedTickPlanOf({ template: { kind: "IDEA_DRAFT", category: "EXERCISE", autoMetric: null }, live: true, workoutId: "R", done: [] });
   const linkWords = [plan.kind === "refuse" ? recordLinkErrorOf(plan.error) : plan.kind, ...[LINKED_NOT_EXERCISE, LINKED_WORK_REFUSAL, LINKED_NOT_LIVE, LINKED_STUDY_REFUSAL, "That task is archived."].map(recordLinkErrorOf)];
@@ -1364,7 +1507,7 @@ function walkRegionOf(src: string): string {
 {
   const decls = declsOf(serverSrc);
   const writing = [...decls].filter(([, b]) => LEDGER_WRITES.test(codeOf(b))).map(([n]) => n);
-  eq("exercise-server's ledger writes sit in the walk's three places only: the Health Connect walk (createIngested), the walk's pay (payOnce) and its same-day reversal (deleteExerciseCore)", writing, ["createIngested", "payOnce", "deleteExerciseCore"]);
+  eq("exercise-server's ledger writes sit in three places only: the Health Connect walk (createIngested), any pay (writePay) and its same-day reversal (takeBack)", writing, ["createIngested", "writePay", "takeBack"]);
   // Re-pinned for D21 (health-2026-10-27.md): Health Connect's record path (importSessionCore, a deleted import's kept
   // key) joins the record path, and writes no ledger row either.
   const RECORD = [
@@ -1376,7 +1519,6 @@ function walkRegionOf(src: string): string {
     "recordLinkErrorOf",
     "linkRecord",
     "logSessionCore",
-    "deleteSessionCore",
     "recordTicksOf",
     "ImportedSession",
     "IMPORT_KEY_REFUSED",
@@ -1386,18 +1528,24 @@ function walkRegionOf(src: string): string {
   ];
   const PAYS = /\b(activityOp|activityData|recordActivity|activityEvent|ingestEventInput|walkEventInput|prEventInput|reversalInputOf|priceWalk|payWalkCore|payOnce|walkReceiptOf|withMoments|detectCelebrations|captureSnapshot|momentumRoll|lifeLockOp|freshnessGuardOp|settledDayGuardOp|invalidateActivity|\$transaction|\$executeRaw|\$queryRaw)\b/;
   const leaks = RECORD.filter((n) => !decls.has(n) || PAYS.test(codeOf(decls.get(n)!)));
-  check("the record path (logSessionCore, linkRecord, sessionByClientId, habitCountedBy, the refusal words, deleteSessionCore, the view's recordTicksOf) writes no ledger row: no ActivityEvent, no price, no receipt, no moments, no lock, no raw SQL", leaks.length === 0, leaks.join(", "));
+  check("the record path (logSessionCore, linkRecord, sessionByClientId, habitCountedBy, the refusal words, the view's recordTicksOf) writes no ledger row: no ActivityEvent, no price, no receipt, no moments, no lock, no raw SQL", leaks.length === 0, leaks.join(", "));
   const moments = codeOf(decls.get("logSessionMomentsCore") ?? "");
   check(
-    "logSessionMomentsCore: the moments a manual tick returns, only for a 'Counts as' on a session dated today on a live day (else logSessionCore exactly, no snapshot); the manual tick's own snapshot (scope 'tick', the habit), a second one only after a new COUNTED tick; no ledger write of its own",
-    /if \(!countsAs \|\| day !== today \|\| !momentumLive\(today\)\) return logSessionCore\(userId, raw, now, opts\);/.test(moments) &&
-      /snapshot: \(\) => captureSnapshot\(userId, \{ scope: "tick", templateIds: \[countsAs\] \}\),/.test(moments) &&
-      /detect: \(before, after\) => detectCelebrations\(before, after, \{ cause: "tick", now \}\),/.test(moments) &&
-      /write: \(\) => logSessionCore\(userId, raw, now, \{ countsAs \}\),/.test(moments) &&
-      /changed: \(v\) => v\.link\?\.kind === "COUNTED" && !v\.replay,/.test(moments) &&
-      !/\b(activityOp|activityData|recordActivity|activityEvent|priceWalk|payOnce|walkReceiptOf|momentumRoll|lifeLockOp|freshnessGuardOp|settledDayGuardOp|\$transaction|\$executeRaw|\$queryRaw)\b/.test(moments) &&
-      (moments.match(/\bwithMoments\(/g) ?? []).length === 1
+    "logSessionMomentsCore: the moments of a session that can pay or ticks a habit today, from one snapshot before and one after; else logSessionCore exactly; no ledger write of its own",
+    /const linked = countsAs && day === today && momentumLive\(today\) \? countsAs : null;/.test(moments) && /const scope = sessionMomentScope\(raw\?\.kind, day, linked, today\);\s*if \(!scope\) return write\(\);/.test(moments) &&
+      /changed: sessionMoved,/.test(moments) && !/\b(activityOp|activityData|recordActivity|activityEvent|priceWalk|payOnce|lifeLockOp|\$transaction)\b/.test(moments) && (moments.match(/\bwithMoments\(/g) ?? []).length === 1
   );
+  eq(
+    "…a run today reads what a walk does, with its habit when it has one; a day before the launch only the habit's tick, and two days back nothing",
+    [sessionMomentScope("RUN", T, null, T), sessionMomentScope("RUN", T, "tpl", T), sessionMomentScope("WALK", T, null, T), sessionMomentScope("nope", T, null, T)],
+    [null, { scope: "tick", templateIds: ["tpl"] }, null, null]
+  );
+  {
+    const on = "2027-01-01" as DayKey;
+    const scope = (day: DayKey, linked: string | null) => sessionMomentScope("LIFT", day, linked, on);
+    check("…from the launch day the walk's parts", [scope(on, null), scope(on, "tpl")].every((x) => Array.isArray(x?.scope) && x.scope.includes("levels") && x.scope.includes("momentum")) && (scope(on, "tpl")?.scope as string[]).includes("habits") && scope("2026-12-31", null) === null && scope(addDays(on, 30), null) === null, json([scope(on, null), scope(on, "tpl")]));
+    eq("…and it may have moved when it paid or ticked, a resend too (its first try may have stopped before the pay)", [{ link: null, pay: { kind: "PAID" }, replay: false }, { link: { kind: "COUNTED" }, pay: null, replay: false }, { link: null, pay: { kind: "OLD" }, replay: false }, { link: { kind: "COUNTED" }, pay: { kind: "PAID" }, replay: true }].map((v) => sessionMoved(v as never)), [true, true, false, true]);
+  }
   const log = codeOf(decls.get("logSessionCore") ?? "");
   check(
     "logSessionCore: checks with cleanSessionInput, refuses a walk (logWalkCore is its one path) and a lift (the set logger is next) before any write, then one ExerciseSession create with the row's own kind",
@@ -1409,9 +1557,10 @@ function walkRegionOf(src: string): string {
       /kind: v\.kind,/.test(log) && /invalidate\("exercise"\);/.test(log)
   );
   check(
-    "…'Counts as' only for a session dated today that is not refused; a refused one says it can't count and never reaches the habit; a resend answers from the habit its first save ticked",
+    "…'Counts as' only for a session dated today that is not refused; a refused one says it can't count and never reaches the habit; a resend answers from the habit its first save ticked, and ticks none once it was paid without one",
     /if \(countsAs && session\.day === today\) \{\s*link = refusal \? \{ kind: "NOT_COUNTED", error: "this session can't count" \} : await linkRecord\(userId, countsAs, session, now\);\s*\}/.test(log) && /const refusal = sessionRefusalOf\(session\);/.test(log) &&
-      /const counted = replay && !refusal && session\.day === today \? await habitCountedBy\(userId, session\) : null;\s*const countsAs = counted \?\? asked;/.test(log)
+      /const countsAs = await habitToCount\(userId, session, asked, replay && !refusal && session\.day === today\);/.test(log) &&
+      /if \(!resent\) return asked;[\s\S]*if \(counted \|\| !asked \|\| !sessionPaysAt\(s\)\) return counted \?\? asked;\s*return \(await livePayOf\(userId, s\.id\)\.catch\(\(\) => true\)\) \? null : asked;/.test(codeOf(decls.get("habitToCount") ?? ""))
   );
   check("SESSION_CORE_KINDS is every record kind but LIFT (never WALK)", /const SESSION_CORE_KINDS: readonly ExerciseKind\[\] = RECORD_KINDS\.filter\(\(k\) => k !== "LIFT"\);/.test(serverSrc));
   const link = codeOf(decls.get("linkRecord") ?? "");
@@ -1426,12 +1575,24 @@ function walkRegionOf(src: string): string {
     ["src/lib/exercise-server.ts: userId, templateId, day: s.day, workoutId: s.id, minutes: Math.round(s.durationMin), at: now", "src/lib/exercise-server.ts: userId, templateId, day: s.day, workoutId: s.id, minutes: Math.max(1, Math.round(s.durationMin)), at: now, asTick: true"]
   );
   const del = codeOf(decls.get("deleteSessionCore") ?? "");
-  // Re-pinned for the lift logger (phase 4): a lift's delete takes its movements and sets in one transaction.
-  const delLift = codeOf(decls.get("deleteLiftRows") ?? "");
+  const rowsGone = codeOf(decls.get("sessionDeletes") ?? "");
   check(
-    "deleteSessionCore deletes a kind logSessionCore writes as the row alone, and a lift with its movements and sets in one transaction (deleteLiftRows: the LIFT row only); never a walk, whose pay comes back first (deleteExerciseCore); no ledger row either way",
-    /prisma\.exerciseSession\.deleteMany\(\{ where: \{ id, userId, kind: \{ in: \[\.\.\.SESSION_CORE_KINDS\] \} \} \}\)/.test(del) && /invalidate\("exercise"\);/.test(del) && /return \(await deleteLiftRows\(userId, id\)\) \? \{ ok: true, value: null \} : \{ ok: false, error: GONE \};/.test(del) &&
-      /prisma\.exerciseSession\.deleteMany\(\{ where: \{ id, userId, kind: "LIFT" \} \}\)/.test(delLift) && /prisma\.exerciseSet\.deleteMany\(\{ where: \{ userId, sessionId: id \} \}\)/.test(delLift) && /prisma\.exerciseEntry\.deleteMany\(\{ where: \{ userId, sessionId: id \} \}\)/.test(delLift) && !LEDGER_WRITES.test(delLift)
+    "deleteSessionCore: an import's key first, then a paid one's reversal with its rows in one transaction on the life day it was paid (the WORKOUT row's own instant: a lift starts before it is paid), then the plain delete; never a walk",
+    del.indexOf("keepImportKey(") > 0 && del.indexOf("livePayOf(") > del.indexOf("keepImportKey(") && /if \(!s \|\| s\.kind === "WALK"\) return \{ ok: false, error: GONE \};/.test(del) &&
+      /dayKeyOf\(pay\.at\) === todayKey\(now\) \? await takeBack\(userId, pay, sessionDeletes\(userId, id, s\.kind === "LIFT"\), now\) : "KEPT"/.test(del) &&
+      /prisma\.exerciseSession\.deleteMany\(\{ where: \{ id, userId, kind: \{ in: \[\.\.\.SESSION_CORE_KINDS\] \} \} \}\)/.test(del) && /return \(await deleteLiftRows\(userId, id\)\) \? \{ ok: true, value: outcome \} : \{ ok: false, error: GONE \};/.test(del)
+  );
+  check(
+    "…its rows: the session of a kind that is no walk, and a lift's sets and movements",
+    /kind: lift \? "LIFT" : \{ in: \[\.\.\.SESSION_CORE_KINDS\] \}/.test(rowsGone) && /prisma\.exerciseSet\.deleteMany\(\{ where: \{ userId, sessionId: id \} \}\)/.test(rowsGone) && /prisma\.exerciseEntry\.deleteMany\(\{ where: \{ userId, sessionId: id \} \}\)/.test(rowsGone) && !LEDGER_WRITES.test(rowsGone)
+  );
+  const payer = codeOf(decls.get("paySession") ?? "");
+  const once = codeOf(decls.get("paySessionOnce") ?? "");
+  check(
+    "paySession: the switch and the import rule before any read, then the refusal; a stored row is the answer before the day is judged; the tick is read from its own rows; the callers are the form's save, a lift's Finish and a lift left open",
+    payer.indexOf("sessionPaysAt(s)) return null;") > 0 && payer.indexOf("sessionPaysAt") < payer.indexOf("sessionRefusalOf") && payer.indexOf("sessionRefusalOf") < payer.indexOf("paySessionOnce(") &&
+      once.indexOf("if (mine) return") > 0 && once.indexOf("if (mine) return") < once.indexOf('return { kind: "OLD" }') && once.indexOf('return { kind: "OLD" }') < once.indexOf("tickLeftOf(") &&
+      json(srcFiles().flatMap((f) => [...readCode(f).matchAll(/await paySession\(/g)].map(() => f))) === json(["src/lib/exercise-server.ts", "src/lib/training-server.ts", "src/lib/training-server.ts"])
   );
   const actions = read("src/app/actions/exercise.ts");
   const ad = declsOf(actions);
@@ -1450,10 +1611,9 @@ function walkRegionOf(src: string): string {
   const w = fresh.filter((f) => writers.has(f) || LEDGER_WRITES.test(readCode(f)));
   check("the rules, the library, the cards and the fixtures write nothing and import no ledger writer's value", w.length === 0, w.join(", "));
   const builders = srcFiles().filter((f) => /source: "(WORKOUT|PR)",\s*sink:/.test(readCode(f)));
-  const rowCalls = srcFiles().filter((f) => f !== "src/lib/exercise.ts" && /\b(walkEventInput|prEventInput)\(/.test(readCode(f)));
-  check("a WORKOUT or PR row is still built by the walk's walkEventInput and prEventInput alone (exercise.ts) and written by payOnce alone", json(builders) === json(["src/lib/exercise.ts"]) && json(rowCalls) === json(["src/lib/exercise-server.ts"]) && (codeOf(decls.get("payOnce") ?? "").match(/\b(walkEventInput|prEventInput)\(/g) ?? []).length === 2);
-  const sessionReceipt = srcFiles().filter((f) => /["'`]session-1["'`]/.test(readCode(f)));
-  check("no 'session-1' receipt yet (phase 5): readLiveWalks reads 'walk-1' alone and a record has no row for it to read", sessionReceipt.length === 0 && /if \(!isWalkReceipt\(r\.receipt\)\) continue;/.test(decls.get("readLiveWalks") ?? ""), sessionReceipt.join(", "));
+  const rowCalls = srcFiles().filter((f) => f !== "src/lib/exercise.ts" && /\b(walkEventInput|prEventInput|sessionEventInput)\(/.test(readCode(f)));
+  check("a WORKOUT or PR row is built by exercise.ts alone: a walk's and its bests in payOnce, a session's (no best) in paySessionOnce", json(builders) === json(["src/lib/exercise.ts"]) && json(rowCalls) === json(["src/lib/exercise-server.ts"]) && (codeOf(decls.get("payOnce") ?? "").match(/\b(walkEventInput|prEventInput)\(/g) ?? []).length === 2 && (once.match(/\bsessionEventInput\(/g) ?? []).length === 1 && !/prEventInput|personalBestsOf/.test(once));
+  check("the day's curve reads both receipts, and a walk's bests the walks alone", /if \(!isPaidReceipt\(r\.receipt\)\) continue;/.test(decls.get("readLivePaid") ?? "") && /const walks = d\.live\.filter\(isLiveWalk\);/.test(decls.get("payOnce") ?? "") && /wBefore: dayPaid\.reduce\(\(n, w\) => n \+ curveWOf\(w\.receipt\), 0\)/.test(decls.get("readPayDay") ?? ""));
   // Re-pinned on purpose for D21 (phase 5): Health Connect brings walks and hikes as walks, and every record kind as a
   // record (health-ingest-check holds the rest: no ledger row, once per record, the twin rule kind by kind).
   check(
@@ -1466,7 +1626,7 @@ function walkRegionOf(src: string): string {
     "importSessionCore (D21): cleanSessionInput, a walk refused, then one ExerciseSession create under the import's key with its Health Connect minutes; no habit tick, no ledger row",
     /const clean = cleanSessionInput\(\{ \.\.\.\(raw \?\? \{\}\), clientId: undefined \}, todayKey\(now\)\);/.test(imp) && imp.indexOf('if (v.kind === "WALK") return { ok: false, error: SESSION_WALK_ELSEWHERE };') > 0 &&
       imp.indexOf("prisma.exerciseSession.create(") > imp.indexOf("SESSION_WALK_ELSEWHERE") && (imp.match(/prisma\.\w+\.(create|createMany|update|updateMany|upsert|delete|deleteMany)\(/g) ?? []).length === 1 &&
-      /clientId: key,/.test(imp) && /startedAt: start,\s*endedAt: end,/.test(imp) && !/linkRecord|completeLinkedCore|countsAs/.test(imp)
+      /clientId: key,/.test(imp) && /startedAt: start,\s*endedAt: end,/.test(imp) && !/linkRecord|completeLinkedCore|countsAs|paySession/.test(imp)
   );
 }
 {
@@ -1474,7 +1634,9 @@ function walkRegionOf(src: string): string {
   // the declaration's LF text. Re-pin one only when a walk's pay is meant to change (MOMENTUM is live: walks pay BODY XP).
   // Re-pinned 2026-12-28 for the walk's save key and the delete's own failure words: LoggedWalk, LogWalkOptions,
   // logWalkCore, deleteRecord, deleteExerciseCore, LogWalkInput, logWalk and the card's submit. The price, the receipt
-  // and the pay itself (payOnce, payWalkCore, linkWalk, storedPay, logWalkMomentsCore) keep HEAD's digests.
+  // and the pay itself (payOnce, payWalkCore, linkWalk, storedPay, logWalkMomentsCore) keep HEAD's digests. Re-pinned
+  // 2027-01-02 for session pay: LiveWalk, storedPay, peakOn, payOnce and deleteExerciseCore, whose shared halves are
+  // readLivePaid, readPayDay, writePay, livePayOf and takeBack; a walk alone on its day pays what it paid (session-pay-rehearse).
   const WALK_DECLS: Record<string, Record<string, string>> = {
     "src/lib/exercise-server.ts": {
       LoggedWalk: "da9b264b62dcfa93",
@@ -1489,20 +1651,24 @@ function walkRegionOf(src: string): string {
       logWalkMomentsCore: "78d2809b2050a253",
       PAY_ATTEMPTS: "279c6e06207f8359",
       RETRY: "0f5bbdf4be1df2b8",
-      LiveWalk: "292280e5ebaefd09",
-      readLiveWalks: "f64b58308f745208",
+      LiveWalk: "0b7bad4f3b4e15e3",
+      readLivePaid: "c896142986a05f18",
+      readPayDay: "ff78c8bedb16dad4",
+      writePay: "f6a8903187893653",
+      livePayOf: "9587dd620df37fc9",
+      takeBack: "9b4e71f7d4285c4f",
       factsOfReceipt: "1739f1716bb50035",
-      storedPay: "fca8e1a0528e45e5",
+      storedPay: "e8a43ea17d70bc74",
       clockOf: "beb0b885b2c62310",
       effortOfReceipt: "2f9da69a58bfe28a",
       LinkOutcome: "3a20ed09ad8dc30f",
       linkWalk: "a0581d87276aab07",
-      peakOn: "2559199a1ac07d44",
+      peakOn: "9ed85c685370f5f3",
       metricOfPrKey: "38fce70254401c04",
-      payOnce: "e806af286ca77bd8",
+      payOnce: "51af0a3f989b93e6",
       payWalkCore: "52142aa8abc8d17b",
       deleteRecord: "eab3cbe3faf88095",
-      deleteExerciseCore: "04cb830d366392b1",
+      deleteExerciseCore: "90b9817ff7ebc5a5",
     },
     "src/lib/momentum.ts": {
       walkMet: "9b58d5186294bbae",
@@ -1557,6 +1723,8 @@ function walkRegionOf(src: string): string {
   // never its minimum on top, and that receipt is marked a whole tick's (subtasks.ts wholeTickReceipt: any other is unchanged).
   const soReduced = so
     .replaceAll(" : a.countedBy ? { workoutId: a.countedBy } : {})", " : {})")
+    // A tick over an undone one names its own session or none (a hand tick used to keep the undone one's).
+    .replace(/\n {8}\/\/ A tick by hand over an undone one names no session[^\n]*\n {8}workoutId: a\.workoutId \?\? a\.countedBy \?\? null,/, "\n        ...(a.workoutId ? { workoutId: a.workoutId } : {}),")
     .replace(/\n {2}\/\/ A one-off whose steps paid a part[^\n]*\n {2}const before = rule \? 0 : await stepsPaidElsewhere\(userId, t\.id, a\.day, history\);/, "")
     .replace("\n    ...(before > 0 ? { steps: restShareOf({ done: 1, total: 1, before }), finishes: true } : {}),", "")
     .replace("\n  // Nor its minimum on top of that part.\n  if (a.mvv && t.mvv && before > 0) return fail(partPaidRefusal(t.title));", "")
@@ -1601,7 +1769,7 @@ console.log("— readers");
     /prisma\.exerciseSession\.findMany\(\{ where, orderBy, select: FULL_SELECT \}\)/.test(load) && /if \(!isMissingSessionColumns\(err\)\) throw err;/.test(load) &&
       /prisma\.exerciseSession\.findMany\(\{ where: \{ \.\.\.where, kind: "WALK" \}, orderBy, select: SESSION_SELECT \}\)/.test(load) && /week: exerciseWeekOf\(sessions\.filter\(isWalk\), today\)/.test(load) && /kindsReady: false/.test(load)
   );
-  check("…its pay lookups are walks' ids only (a record has no pay to show)", /const ids = sessions\.filter\(isWalk\)\.map\(\(s\) => s\.id\);/.test(decls.get("loadWalkMomentum") ?? ""));
+  check("…its pay lookups are every listed session's; one that added nothing is left out, and one that is no walk is taken back on the day it was paid", /const ids = sessions\.map\(\(s\) => s\.id\);/.test(decls.get("loadWalkMomentum") ?? "") && /if \(walk == null && !\(r\.xp > 0\)\) continue;/.test(decls.get("loadWalkMomentum") ?? "") && /reversible: \(walk \?\? dayKeyOf\(r\.occurredAt\)\) === today/.test(decls.get("loadWalkMomentum") ?? ""));
   check("H3: the hand-log twin guard (importedWalksOn) reads walks only: a run is never a walk's twin", /where: \{ userId, day: dateColumn\(day\), kind: "WALK" \}/.test(decls.get("importedWalksOn") ?? ""));
   check("H3: Health Connect's match (health-ingest-server sessionsOn) reads walks only", /where: \{ userId, day: \{ in: days\.map\(dateColumn\) \}, kind: "WALK" \}/.test(code("src/lib/health-ingest-server.ts")));
   // Every ExerciseSession read in src: walks only, lifts only (the lift logger, training-server.ts: phase 4), keyed by id
@@ -1645,9 +1813,13 @@ console.log("— readers");
       "src/lib/exercise-server.ts: walks",
       "src/lib/exercise-server.ts: by id",
       "src/lib/exercise-server.ts: walks",
+      // tickLeftBehind: which of the day's ticks name a session that is gone.
+      "src/lib/exercise-server.ts: by id",
       "src/lib/exercise-server.ts: by id",
       // sessionByClientId, for a resent record session and a resent walk (logWalkCore checks the row is a WALK).
       "src/lib/exercise-server.ts: by clientId",
+      // deleteSessionCore's kind, read only for one that paid.
+      "src/lib/exercise-server.ts: by id",
       "src/lib/growth-server.ts: counted by day",
       "src/lib/health-ingest-server.ts: walks",
       "src/lib/health-ingest-server.ts: by clientId",
@@ -2074,7 +2246,7 @@ async function serverChecks() {
   // one (a lift, a walk, one gone) then tries the lift branch, one transaction of the lift's sets, its movements and the
   // LIFT row (exercise-server deleteLiftRows), which deletes nothing for a walk. Re-pinned for D21: first the import's
   // kept key (keepImportKey, one updateMany that matches only a record kind's import), which touches nothing else.
-  const noImport = { "exerciseSession.updateMany": () => ({ count: 0 }) };
+  const noImport = { "exerciseSession.updateMany": () => ({ count: 0 }), "activityEvent.findMany": () => [] };
   answer({});
   const gone = await deleteSessionCore("u1", "bad id");
   answer({ ...noImport, "exerciseSession.deleteMany": () => ({ count: 1 }) });
@@ -2103,9 +2275,9 @@ async function serverChecks() {
       "ex_1",
       "u1",
       RECORD_KINDS.filter((k) => k !== "LIFT"),
-      ["exerciseSession.updateMany", "exerciseSession.deleteMany"],
+      ["exerciseSession.updateMany", "activityEvent.findMany", "exerciseSession.deleteMany"],
       { ok: false, error: "That session is no longer here." },
-      ["exerciseSession.updateMany", "exerciseSession.deleteMany", "exerciseSet.deleteMany", "exerciseEntry.deleteMany", "exerciseSession.deleteMany", "$transaction"],
+      ["exerciseSession.updateMany", "activityEvent.findMany", "exerciseSession.deleteMany", "exerciseSession.deleteMany", "exerciseSet.deleteMany", "exerciseEntry.deleteMany", "$transaction"],
       { id: "a_walk", userId: "u1", kind: "LIFT" },
       { ok: true, value: null },
     ]
@@ -2221,7 +2393,7 @@ function uiChecks() {
   check("empty: one line, and no figure of 0", text("empty").includes("This week No exercise yet. Ten minutes counts.") && !/\b0 (workouts|of)|Recent sessions/.test(text("empty")));
   check(
     "Run picked: its form, the Again chip (the last run on today's date), 'Counts as' pre-selected with the linked note",
-    /<form class="wt-ex-form" novalidate="" aria-label="Log a run">/i.test(html.again) && text("again").includes("Again: 5 km · 27 min") && /aria-pressed="true">Counts as: (<!-- -->)?Cardio 30 min<\/button>/.test(html.again) && text("again").includes(SESSION_RECORD_COPY.NOTE_LINKED) && text("again").includes("Log run")
+    /<form class="wt-ex-form" novalidate="" aria-label="Log a run">/i.test(html.again) && text("again").includes("Again: 5 km · 27 min") && /aria-pressed="true">Counts as: (<!-- -->)?Cardio 30 min<\/button>/.test(html.again) && text("again").includes(SESSION_RECORD_COPY.NOTE_TOP_UP) && text("again").includes("Log run")
   );
   check("a run typed in: its live pace and speed (5 km in 26:30 is 5:18 /km, 11.3 km/h), the surface chips with Road pressed", text("run").includes("5:18 /km · 11.3 km/h") && /aria-pressed="true">Road<\/button>/.test(html.run) && text("run").includes("Surface Road"));
   check(
@@ -2231,7 +2403,7 @@ function uiChecks() {
   check("a game: the sport from a list, leading the form; Tennis picked", /<label class="wt-ex-f"><span class="wt-label">Sport<\/span><select class="wt-input">/.test(html.sport) && /<option value="TENNIS" selected="">Tennis, singles<\/option>/.test(html.sport) && /<option value="">Pick a (<!-- -->)?sport<\/option>/.test(html.sport));
   check("yoga: the style chips (required, so no 'optional'), Vinyasa pressed, no heart rate asked", /aria-pressed="true">Vinyasa<\/button>/.test(html.yoga) && text("yoga").includes("Style Hatha Vinyasa Power Pilates") && !text("yoga").includes("Style (optional)") && !text("yoga").includes("heart rate"));
   check("a ride saved and counted: the server's line", text("counted").includes("Ride saved. 18.4 km in 45 min. Counted as Cardio 30 min."));
-  check("a refusal: the record's line, then why it can't count and that the habit wasn't counted", text("refused").includes("Run saved. 10 km in 20 min. Recorded · faster than 25 km/h · not counted as the habit"));
+  check("a refusal: what was saved, then why it earned nothing", text("refused").includes("Run saved. 10 km in 20 min. Faster than 25 km/h, so no XP."));
   check(
     "no habit due: no 'Counts as' chip and no word of a habit, and the saved line says what was saved (8:10 to the second)",
     !/Counts as/.test(html.recordOnly) && text("recordOnly").includes(SESSION_RECORD_COPY.NOTE) && !text("recordOnly").includes("habit") && text("recordOnly").includes("Row saved. 2,000 m in 8:10.")
@@ -2306,24 +2478,23 @@ function uiChecks() {
   );
   check("each record form's button logs its own noun, and its form is named for it", FORM_KINDS.every((k) => new RegExp(`aria-label="Log an? ${KIND_SPECS[k].noun}"`).test(forms[k]) && textOf(forms[k]).includes(`Log ${KIND_SPECS[k].noun}`)));
   check(
-    "the note: on a live day 'Walks earn XP. Everything else counts as a day done.', before it nothing; with a habit due, 'Counts as' pre-selected and 'This ticks the habit too.'",
-    FORM_KINDS.every(
-      (k) =>
-        !textOf(forms[k]).includes(SESSION_RECORD_COPY.NOTE) && !/Counts as|habit/.test(textOf(forms[k])) && textOf(linked[k]).includes(SESSION_RECORD_COPY.NOTE_LINKED) &&
-        /aria-pressed="true">Counts as: (<!-- -->)?Cardio 30 min<\/button>/.test(linked[k])
-    ) && text("again").includes(`${SESSION_RECORD_COPY.NOTE} ${SESSION_RECORD_COPY.NOTE_LINKED}`)
+    "the note: on a live day what it earns, before it nothing; with a habit due, 'Counts as' pre-selected, the tick first and the rest after (a walk is its habit's one payment)",
+    FORM_KINDS.every((k) => !textOf(forms[k]).includes(SESSION_RECORD_COPY.NOTE) && !/Counts as|habit/.test(textOf(forms[k])) && /aria-pressed="true">Counts as: (<!-- -->)?Cardio 30 min<\/button>/.test(linked[k])) &&
+      text("again").includes(SESSION_RECORD_COPY.NOTE_TOP_UP) && !text("again").includes(SESSION_RECORD_COPY.NOTE) && text("kinds").includes(`${SESSION_RECORD_COPY.NOTE} ${SESSION_RECORD_COPY.NOTE_LINKED}`)
   );
   check("no form calls a session a record or says it pays nothing (it counts as a day done)", [...Object.values(html), ...Object.values(forms), ...Object.values(linked)].every((h) => !/a record|pays nothing|only walks/i.test(textOf(h))));
   {
     // A draft the server would refuse never promises the habit's tick: the live line says why, the note that it won't count.
-    const draft = (k: FormKind, d: Record<string, unknown>, withLink = true) => textOf(renderToStaticMarkup(createElement(SessionForm, { kind: k, today: T, sessions: [], link: withLink ? { templateId: "t1", title: "Cardio 30 min" } : null, logSession, initial: d })));
+    const draft = (k: FormKind, d: Record<string, unknown>, withLink = true) => textOf(renderToStaticMarkup(createElement(SessionForm, { kind: k, today: T, sessions: [], link: withLink ? { templateId: "t1", title: "Cardio 30 min" } : null, live: true, logSession, initial: d })));
+    const old = draft("RUN", { distance: "5", duration: "27", day: addDays(T, -2) });
+    check("a day before yesterday: the note says XP comes only for today or yesterday", old.includes(WALK_PAY_COPY.OLD) && !old.includes(SESSION_RECORD_COPY.NOTE), old);
     const short = draft("HIIT", { duration: "4" });
     const fast = draft("RUN", { distance: "10", duration: "20" });
     const unlinked = draft("HIIT", { duration: "4" }, false);
     check(
       "a refused draft (4 min of HIIT, a run at 30 km/h) with Counts as on: the live line says why ('under 5 minutes', 'faster than 25 km/h') and the note says it won't count, never NOTE_LINKED; unlinked, no word of a habit",
       short.includes("Under 5 minutes") && !short.includes(SESSION_RECORD_COPY.NOTE_LINKED) && short.includes(SESSION_RECORD_COPY.NOTE_REFUSED) && fast.includes("faster than 25 km/h") && fast.includes(SESSION_RECORD_COPY.NOTE_REFUSED) && !fast.includes(SESSION_RECORD_COPY.NOTE_LINKED) &&
-        !/Recorded ·/.test(short + fast) && !unlinked.includes(SESSION_RECORD_COPY.NOTE_REFUSED),
+        !/Recorded ·/.test(short + fast) && !unlinked.includes(SESSION_RECORD_COPY.NOTE_REFUSED) && unlinked.includes(SESSION_RECORD_COPY.NOTE_NO_XP) && !unlinked.includes(SESSION_RECORD_COPY.NOTE),
       `${short} | ${fast}`
     );
     // Metres as the app writes them: '1,500' is 1500, '10,000' 10000; '1,5' is still 1.5 (and refused).
@@ -2390,15 +2561,15 @@ function uiChecks() {
   const cardSrc = codeOf(read("src/components/train/ExerciseCard.tsx"));
   check("SessionForm and ExerciseWeek never mark, chime, celebrate or queue (a record has no XP and no moments of its own)", ![formSrc, weekSrc].some((s) => /\b(mark|enqueue|chime|celebrate)\(/.test(s)) && /import \{ announce \} from "@\/lib\/celebrate";/.test(formSrc));
   check(
-    "a record or a lift that counted as a habit has its level played by the card, once, after the form's own line",
-    /logSession=\{logRecord\}/.test(cardSrc) && /actions=\{liftWrites\} initial/.test(cardSrc) && (cardSrc.match(/\.then\(withLevel\)/g) ?? []).length === 2 && /if \(res\.ok\) playLevel\(res\.value\.celebrations\);/.test(cardSrc) && /e\.kind === "level-up" && e\.tier === 1/.test(codeOf(read("src/components/reward/moments.ts")))
+    "a session's and a finished lift's XP is marked and their moments shown by the card, once each, after the form's own line",
+    /logSession=\{logRecord\}/.test(cardSrc) && /actions=\{liftWrites\} initial/.test(cardSrc) && (cardSrc.match(/\bmarkPay\(res\.value/g) ?? []).length === 2 && (cardSrc.match(/return withMoments\(res\);/g) ?? []).length === 2 && /if \(res\.ok && !res\.value\.replay\) markPay\(res\.value\.session/.test(cardSrc) && /playLevel\(res\.value\.celebrations\);/.test(cardSrc)
   );
-  check("ExerciseCard still marks and queues once each, for the walk (H12)", (cardSrc.match(/\bmark\(/g) ?? []).length === 1 && (cardSrc.match(/\benqueue\(/g) ?? []).length === 1);
-  check("the record form states only the server's answer (sessionLoggedLineOf of what came back) and prices nothing", /const line = sessionLoggedLineOf\(res\.value, res\.value\.refusal, res\.value\.link\);/.test(formSrc) && !/sessionMetOf|SESSION_MET|sessionEffortOf|priceWalk|xpText/.test(formSrc));
+  check("ExerciseCard marks and queues once for the walk and once for every other kind (H12)", (cardSrc.match(/\bmark\(/g) ?? []).length === 2 && (cardSrc.match(/\benqueue\(/g) ?? []).length === 2);
+  check("the form states only the server's answer (sessionLoggedLineOf of what came back) and prices nothing", /const line = sessionLoggedLineOf\(res\.value, res\.value\.refusal, res\.value\.link, res\.value\.pay\);/.test(formSrc) && !/sessionMetOf|SESSION_MET|sessionEffortOf|priceWalk|priceSession|xpText/.test(formSrc));
   check("each save carries the key kept with what is typed (a retried tap, or one after a reload, answers the first row), and the cleared form has none", /const clientId = f\.key \|\| newClientId\(\);/.test(formSrc) && /if \(f\.key === ""\) put\(\{ \.\.\.f, key: clientId \}\);/.test(formSrc) && /const res = await reach\(\(\) => logSession\(\{ \.\.\.raw, clientId, \.\.\.\(countsAsId \? \{ countsAs: countsAsId \} : \{\}\) \}\)\);/.test(formSrc) && NO_FIELDS.key === "");
   check("'Counts as' is offered on a record form only for a session dated today, and the card passes the habit only on a live day", /const linked = link && day === today \? link : null;/.test(formSrc) && /link=\{view\.live \? \(view\.link \?\? null\) : null\}/.test(cardSrc));
-  check("a record's Delete is deleteSession (nothing to take back); a walk's is deleteExercise (its pay first)", /if \(s\.kind !== "WALK"\) \{\s*const res = await reach\(\(\) => actions\.deleteSession\(s\.id\)\);/.test(cardSrc) && /const res = await reach\(\(\) => actions\.deleteExercise\(s\.id\)\);/.test(cardSrc));
-  check("…and a record's delete line names the habit it counted as, which stays ticked (view.counted, live days only)", /else say\(sessionDeleteLineOf\(s\.kind, view\.live \? \(view\.counted\?\.\[s\.id\] \?\? null\) : null\)\);/.test(cardSrc));
+  check("a session's Delete is deleteSession, a walk's deleteExercise; each says what became of its XP", /if \(s\.kind !== "WALK"\) \{\s*const res = await reach\(\(\) => actions\.deleteSession\(s\.id\)\);/.test(cardSrc) && /const res = await reach\(\(\) => actions\.deleteExercise\(s\.id\)\);/.test(cardSrc));
+  check("…and a session's delete line names the habit it counted as, which stays ticked (view.counted, live days only)", /else say\(sessionDeleteLineOf\(s\.kind, view\.live \? \(view\.counted\?\.\[s\.id\] \?\? null\) : null, res\.value\)\);/.test(cardSrc));
   {
     // What is typed goes with the kind: 27:30 is 27.5 minutes on a walk (it has no seconds of its own), metres become km, a pool's lengths its metres.
     const typed = { ...NO_FIELDS, kind: "RUN", key: "k", duration: "27", seconds: "30", distance: "5", angle: "2", variant: "ROAD", day: "2026-10-28" };

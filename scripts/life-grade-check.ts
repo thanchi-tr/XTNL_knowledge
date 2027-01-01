@@ -952,7 +952,9 @@ console.log("— momentum: one payment for one walk (§A.6, completeLinkedCore) 
     "…asTick (a run, a swim, a game: a record) writes the habit's own plain tick: no workoutId (never SESSION), the session as countedBy on the instance, the manual tick's refusals; a walk's arguments are as before",
     /input\.asTick\s*\?\s*\{ day, today, slot: 0, minutes, now: at, countedBy: workoutId \}\s*:\s*\{ day, today, slot: 0, minutes, now: at, countsForStreak: true, detail: "completed by a walk", workoutId \}/.test(fn) &&
       /if \(input\.asTick\) \{\s*const manual = completableReason\(t, row\) \?\? deferredRefusalOf\(t, at\) \?\? \(read\.decidedNotKept \? DECIDED_NOT_KEPT : null\);/.test(fn) &&
-      (tasks.match(/a\.workoutId \? \{ workoutId: a\.workoutId \} : a\.countedBy \? \{ workoutId: a\.countedBy \} : \{\}/g) ?? []).length === 2
+      (tasks.match(/a\.workoutId \? \{ workoutId: a\.workoutId \} : a\.countedBy \? \{ workoutId: a\.countedBy \} : \{\}/g) ?? []).length === 1 &&
+      // A tick over an undone one: this session, or none.
+      (tasks.match(/workoutId: a\.workoutId \?\? a\.countedBy \?\? null,/g) ?? []).length === 1
   );
   check(
     "…decides by linkedTickPlanOf on momentumLive(day), then writes through settleCompletion (the lock, the freshness guard) with the walk, after Duty's refusal and the board's rule",

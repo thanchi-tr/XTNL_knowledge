@@ -1,17 +1,17 @@
 "use client";
 
 /**
- * Finish and its summary (health-brief §3.5: one tap, plus one). A record, never a reward (D12, D14).
+ * Finish and its summary (health-brief §3.5: one tap, plus one). Its minutes earn XP; its loads and bests never do (D14).
  *
  *   FinishPanel  the minutes it will count (training.ts finishMinutesOf: the least of what you type, start to now, the
  *                last set plus the grace, and 180), the name, "How hard was it", 0 to 10, "Counts as:
- *                <habit>" pre-selected when the server found one due today (its tick pays as usual; nothing else
- *                here does), then Finish lift. Rows without ✓ are left out; while a set is still on its way to the
+ *                <habit>" pre-selected when the server found one due today (its tick pays as usual, and the lift
+ *                what it is worth above it), then Finish lift. Rows without ✓ are left out; while a set is still on its way to the
  *                server Finish waits ("Saving sets…"). Discard asks twice. Opening it moves the focus to its heading.
  *   LiftSummary  the server's answer, said as it came: the logged line (exercise.ts sessionLoggedLineOf), the totals,
  *                each movement (its sets, top set and e1RM), the new bests (PR moments: lines, never a celebration
  *                or a ledger row), a big jump held back with its Keep or Confirm, and the hard sets per group. No
- *                praise, no "!", nothing said as paid. It takes the focus on opening (Finish lift is gone), and "Fix
+ *                praise, no "!". It takes the focus on opening (Finish lift is gone), and "Fix
  *                sets" opens the lift's sets under it (LiftFix, `children`): a wrong figure is put right, not deleted.
  */
 import { useEffect, useId, useRef, type ReactNode } from "react";
@@ -85,7 +85,7 @@ export function FinishPanel({
   const { minutes, by } = finishPreviewOf(lift, draft, lastSetMs);
   const refused = by !== "NO_SETS" && sessionRefusalOf({ kind: "LIFT", distanceKm: 0, durationMin: minutes, angleDeg: 0, poolM: null, avgWatts: null, variant: null }) != null;
   const counting = link != null && draft.countsAs;
-  const note = counting ? (refused ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_LINKED) : LIFT_COPY.FIN_NOTE;
+  const note = counting ? (refused ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_TOP_UP) : refused ? SESSION_RECORD_COPY.NOTE_NO_XP : LIFT_COPY.FIN_NOTE;
   return (
     <section className="wt-lift-fin" aria-labelledby={`${id}-h`}>
       <h4 id={`${id}-h`} ref={heading} tabIndex={-1} className="wt-lift-name">

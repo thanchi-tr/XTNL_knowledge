@@ -359,14 +359,15 @@ console.log("— momentum: what a walk pays (§A.6) —");
   const srv = read("src/lib/exercise-server.ts").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   check(
     "the server: the pay is the knee's (lifeLockOp, the freshness guard, then the WORKOUT row and its PR rows in one array); OLD, then a refusal, then the link, then the pay",
-    /lifeLockOp\(userId\),\s*\.\.\.\(needsSettledGuard\(day, today, now\) \? \[settledDayGuardOp\(userId, day\)\] : \[\]\),\s*freshnessGuardOp\(userId, day, kneeRows, null, \{ notFrozen: day < today \}\),\s*activityOp\(userId, walkEventInput\(s\.id, day, receipt, now\)\),\s*\.\.\.pbs\.map/.test(srv) &&
+    /lifeLockOp\(userId\),\s*\.\.\.\(needsSettledGuard\(day, today, now\) \? \[settledDayGuardOp\(userId, day\)\] : \[\]\),\s*freshnessGuardOp\(userId, day, kneeRows, null, \{ notFrozen: day < today \}\),\s*\.\.\.rows\.map\(\(r\) => activityOp\(userId, r\)\),/.test(srv) &&
+      /\[walkEventInput\(s\.id, day, receipt, now\), \.\.\.pbs\.map/.test(srv) &&
       /if \(!walkPaysOn\(s\.day, today\)\) return \{ kind: "OLD" \};\s*const refusal = walkRefusal\(s\);\s*if \(refusal\) return \{ kind: "REFUSED", reason: refusal \};/.test(srv) &&
-      /momentumRoll\(excritKey\(userId, day, dayWalks\.length \+ 1\)\)/.test(srv) &&
+      /momentumRoll\(excritKey\(userId, day, dayPaid\.length \+ 1\)\)/.test(srv) &&
       /completeLinkedCore\(\{ userId, templateId, day: s\.day, workoutId: s\.id, minutes: Math\.round\(s\.durationMin\), at: now \}\)/.test(srv)
   );
   check(
     "the server: a delete on the life day it was logged writes the reversals and deletes in one transaction; a later delete keeps the pay",
-    /if \(dayKeyOf\(session\.createdAt\) !== today\) return kept\(\);/.test(srv) && /\.\.\.live\.map\(\(r\) =>\s*activityOp\(\s*userId,\s*reversalInputOf\(/.test(srv) && /prisma\.exerciseSession\.deleteMany\(\{ where: \{ id, userId \} \}\),\s*\];/.test(srv)
+    /if \(dayKeyOf\(session\.createdAt\) !== today\) return kept\(\);/.test(srv) && /\.\.\.pay\.rows\.map\(\(r\) => activityOp\(userId, reversalInputOf\(/.test(srv) && /\.\.\.deletes,\s*\];/.test(srv) && /takeBack\(userId, pay, \[prisma\.exerciseSession\.deleteMany\(\{ where: \{ id, userId \} \}\)\], now\)/.test(srv)
   );
   check(
     "inert before launch (or with no launch day, an explicit null): a walk is the record alone, no moments are taken, a delete is the record's, the view is the record's",

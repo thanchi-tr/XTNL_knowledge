@@ -69,7 +69,7 @@
  *                 momentumLaunchDay): today's 1.5 a kept track inside 8 before launch, 18 inside 91 from it.
  *   Walks         WeekTaskRow.source gains WORKOUT: a walk's row ('workout:<sessionId>', category EXERCISE)
  *                 counts for BODY like a TASK row (its day, raw and effort minutes, exercise.ts
- *                 walkCountedEffortOf); a WORKOUT row keyed 'undo:<id>' (a walk under 10 minutes taken back)
+ *                 paidCountedEffortOf); a WORKOUT row keyed 'undo:<id>' (a walk under 10 minutes taken back)
  *                 takes its row back like an UNDO. A TASK row paid by the walk (K 'paid by the walk') adds no
  *                 effort minutes of its own: the walk's row carries them.
  *   Perks         WeekJudgeState.perks (owned now): Iron lungs (+3 MP on a kept BODY week), Surveyor and Trail
@@ -107,7 +107,7 @@ import { MAKEUP_RESTORE_DAYS, firstDutyDay, fullDayMintKey, isDutyLaunched, sett
 import { expectedOn, ruleOn, type DutyTemplate } from "./duty-rule";
 import { MODE_LABEL } from "./life-grade";
 import { MOMENTUM, lifeModsOf, lifeMpModelOfWeek, planWeekMintKey } from "./momentum";
-import { walkCountedEffortOf } from "./exercise";
+import { paidCountedEffortOf } from "./exercise";
 import { exerciseMinutesCount } from "./proof";
 import { TRACKS, type Category, type InstanceStatus, type Receipt, type TaskKind, type Track } from "./life-types";
 import type { LifeLedger } from "./life-tracks";
@@ -423,7 +423,7 @@ function bFactorOf(receipt: Receipt | null): number {
 }
 
 /** A TASK receipt paid by a walk (momentum's SESSION mode, K 'paid by the walk'): the walk's WORKOUT row carries its effort. */
-function paidByWalk(receipt: Receipt | null): boolean {
+export function paidByWalk(receipt: Receipt | null): boolean {
   const k = receipt?.factors?.find((f) => f.key === "K");
   return k?.label === MODE_LABEL.SESSION && k.value === 0;
 }
@@ -454,8 +454,8 @@ function trackWeekOf(rows: readonly WeekTaskRow[], track: Track, from: DayKey, t
     raw += keptRawOf(r);
     if (track === "BODY" && r.category === EFFORT_CATEGORY && r.receipt) {
       if (r.source === "WORKOUT") {
-        // A walk: its counted effort (a topped-up tick's own minutes already taken off), else minutes × weight of B.
-        const counted = walkCountedEffortOf(r.receipt);
+        // A walk or a session: its counted effort (the tick's own minutes already taken off), else minutes × weight of B.
+        const counted = paidCountedEffortOf(r.receipt);
         const minutes = Number(r.receipt.minutes);
         if (counted != null) effort += counted;
         else if (Number.isFinite(minutes) && minutes > 0) effort += minutes * effortWeightOfB(bFactorOf(r.receipt));

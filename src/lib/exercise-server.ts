@@ -19,27 +19,31 @@
  * Every other kind (health-2026-10-27.md D10-D13; health-brief-2026-10-27.md §3.6 H2, H3). The view lists every
  * kind (viewOf keeps the row's kind) while its `week` and every walk reader stay walks only: the view's week, the
  * walks' pay, the hand-log twin guard (importedWalksOn) and Health Connect's match (health-ingest-server sessionsOn)
- * read kind 'WALK' alone, and the ledger readers (readLiveWalks, competency-server, snapshot) are untouched, so a
- * record is never a walk's twin, never on the walks' curve and never a walk's personal best.
+ * read kind 'WALK' alone. The day's one curve is both's (readLivePaid: 'walk-1' and 'session-1' receipts); the personal
+ * bests and the skill hours are the walks' alone, so no other kind is a walk's twin or a walk's best.
  *   logSessionCore(userId, raw, now?, opts?)  → { ok, value: LoggedSession } | { ok: false, error }
  *                                            a run, a ride, a swim, a row, an elliptical, HIIT or circuit session, a
  *                                            game, yoga or mobility (never a walk, never a lift: the set logger is
  *                                            next): the ExerciseSession row alone, with its kind, variant, name and
- *                                            clientId (a resend answers the row it wrote, once). A RECORD: no
- *                                            ActivityEvent, no pay, no streak, quest, kept week, skill hour, Vitality,
- *                                            side quest or calibration input. "Counts as" (a session dated today and
+ *                                            clientId (a resend answers the row it wrote, once), then what it pays
+ *                                            (paySession, from SESSION_PAY_LAUNCH_DAY). "Counts as" (a session dated today and
  *                                            not refused) ticks the user's own linked EXERCISE habit as a manual tick
  *                                            would, at the habit's own price (tasks.ts completeLinkedCore asTick); a
  *                                            habit ticked already that day (by hand or by a walk) is left as it is; a
  *                                            resend answers from the habit its first save ticked, never a second one;
  *                                            a walk's refusal words are said for a record (recordLinkErrorOf)
- *   logSessionMomentsCore(userId, raw, now?, opts?)  logSessionCore, and for a "Counts as" tick on a live day the
- *                                            moments a manual tick returns (a streak milestone, a habit rung, the
- *                                            BODY quest done); the record has no moments of its own
- *   deleteSessionCore(userId, id)          → { ok, value: null } | { ok: false, error }  a record's delete: the row
- *                                            alone, since nothing was paid (a walk's delete is deleteExerciseCore's), and
- *                                            a lift's with its movements and sets in one transaction (deleteLiftRows);
- *                                            the view names the habit a record ticked (view.counted), which stays
+ *   paySession(userId, s, countsAs, link, now, opts?)  → SessionPay | null  one WORKOUT row (workout:<sessionId>,
+ *                                            'session-1') on the walks' curve: the whole session, or what it is worth
+ *                                            above the habit's tick it counted as. Always a row, 0 XP too, so a resend
+ *                                            answers it and a second session knows what of the tick was used. Null: this
+ *                                            session never pays (before the launch day, or brought in by Health Connect)
+ *   logSessionMomentsCore(userId, raw, now?, opts?)  logSessionCore inside the moments of a walk that paid (a level, the
+ *                                            kept week, the BODY quest) and of its habit's tick
+ *   deleteSessionCore(userId, id, now?)    → { ok, value: WalkDeleteOutcome | null } | { ok: false, error }  one that
+ *                                            paid is taken back first on the life day it was paid, and keeps its XP
+ *                                            later (a walk's delete is deleteExerciseCore's); a lift goes with its
+ *                                            movements and sets in one transaction; the habit it ticked (view.counted)
+ *                                            stays ticked
  *   importSessionCore(userId, raw, now, { clientId, at })  → { ok, value: ImportedSession } | { ok: false, error }
  *                                            (health-2026-10-27.md D21; health-ingest-server ingestHealthCore) a Health
  *                                            Connect session of any record kind, a lift included as its minutes alone:
@@ -76,6 +80,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { cached, invalidate } from "./cache";
 import { activityOp, invalidateActivity, isDuplicateActivity } from "./activity";
+import { paidByWalk } from "./life-weeks";
 import { HC_WALK_INGESTED, alreadyHereLineOf, importedTwinOf, ingestEventInput, isIngestReceipt, type IngestReceipt, type SameDaySession } from "./health-ingest";
 import { LIFE_TZ, addDays, dateColumn, dayKeyOf, keyOfDateColumn, todayKey, weekKeyOf, type DayKey } from "./life-day";
 import {
@@ -88,23 +93,34 @@ import {
   cleanWalkInput,
   exerciseWeekOf,
   isExerciseKind,
+  curveWOf,
   isImportedSession,
+  isPaidReceipt,
+  isSessionReceipt,
   isWalkReceipt,
   linkCandidateOf,
   paidFactsOf,
   personalBestsOf,
   prEventInput,
+  priceSession,
   priceWalk,
   reversalInputOf,
+  sessionEventInput,
+  sessionPaysAt,
+  sessionReceiptOf,
   sessionRefusalOf,
+  tickUsedBy,
   walkEventInput,
   walkReceiptOf,
   type ExerciseKind,
   type ExerciseSessionView,
   type ExerciseWeek,
+  type PaidReceipt,
   type RawSessionInput,
   type SessionLinkOutcome,
+  type SessionPay,
   type SessionPayView,
+  type SessionReceipt,
   type SessionRefusal,
   type SessionView,
   type WalkDeleteOutcome,
@@ -130,6 +146,7 @@ import {
   type LifeMods,
   type PrMetric,
   type QuestSwap,
+  workoutRowKey,
 } from "./momentum";
 import { momentumRoll } from "./momentum-roll";
 import { effortWeightOfB } from "./life-economy";
@@ -148,9 +165,9 @@ import {
 import { captureSnapshot, detectCelebrations } from "./celebrations";
 import { LINKED_KIND_REFUSAL, LINKED_NOT_EXERCISE, LINKED_NOT_LIVE, LINKED_WORK_REFUSAL, isDoneStatus, withMoments } from "./today-board";
 import { goalTaskOf } from "./goal-day";
-import type { SnapshotPart } from "./celebration-detect";
+import type { SnapshotPart, SnapshotScope } from "./celebration-detect";
 import type { CelebrationEvent } from "./celebration-types";
-import type { Receipt, Track } from "./life-types";
+import type { ActivityInput, Receipt, Track } from "./life-types";
 
 export type ExerciseResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -216,6 +233,8 @@ export interface LoggedSession extends SessionView {
   refusal: SessionRefusal | null;
   /** What "Counts as" did; null when it was not asked for (or the session is not dated today). */
   link: SessionLinkOutcome | null;
+  /** What it paid by itself (paySession); null before SESSION_PAY_LAUNCH_DAY. */
+  pay: SessionPay | null;
   /** A resend of the same clientId: the row that key wrote first, nothing new written. */
   replay: boolean;
   /** That first row is not what this send asked for (its figures or its day were changed since): the stored ones stand. */
@@ -363,12 +382,13 @@ export async function loadExerciseView(userId: string, now: Date = new Date(), o
 }
 
 /**
- * The live day's extras: each listed walk's pay (live WORKOUT and PR rows; a record kind writes none) and the "Counts
+ * The live day's extras: each listed session's pay (live WORKOUT and PR rows; one that added nothing is left out) and the "Counts
  * as" habit (a walk's, and a record session's, which ticks it at its own price), and the habit each listed record
  * ticked (recordTicksOf). Fail soft.
  */
 async function loadWalkMomentum(userId: string, today: DayKey, sessions: readonly ExerciseSessionView[]): Promise<Pick<ExerciseView, "live" | "link" | "paid" | "counted">> {
-  const ids = sessions.filter(isWalk).map((s) => s.id);
+  const ids = sessions.map((s) => s.id);
+  const walkIds = sessions.filter(isWalk).map((s) => s.id);
   // Records only: a walk's SESSION tick carries its id too, and its pay line already says what it did.
   const recordIds = sessions.filter((s) => !isWalk(s)).map((s) => s.id);
   // Logging and deleting invalidate 'exercise'; a tick or an undo on the board, 'life' and 'activity'.
@@ -379,10 +399,10 @@ async function loadWalkMomentum(userId: string, today: DayKey, sessions: readonl
         ids.length
           ? prisma.activityEvent.findMany({
               where: { userId, sourceId: { in: ids }, source: { in: ["WORKOUT", "PR", "UNDO"] } },
-              select: { id: true, source: true, sourceId: true, day: true, xp: true, dedupeKey: true },
+              select: { id: true, source: true, sourceId: true, day: true, xp: true, dedupeKey: true, occurredAt: true },
             })
           : Promise.resolve([]),
-        ids.length ? prisma.exerciseSession.findMany({ where: { userId, id: { in: ids } }, select: { id: true, createdAt: true } }) : Promise.resolve([]),
+        walkIds.length ? prisma.exerciseSession.findMany({ where: { userId, id: { in: walkIds } }, select: { id: true, createdAt: true } }) : Promise.resolve([]),
         prisma.taskTemplate.findMany({
           // The personal Board only (work-boards.ts): a work tab's task is never a walk's habit. Nor is a deferred one,
           // while it is off the board (task-decisions.ts).
@@ -405,9 +425,11 @@ async function loadWalkMomentum(userId: string, today: DayKey, sessions: readonl
       const paid: Record<string, SessionPayView> = {};
       for (const r of rows) {
         if ((r.source !== "WORKOUT" && r.source !== "PR") || r.dedupeKey?.startsWith("undo:") || reversed.has(r.id) || !r.sourceId) continue;
+        const walk = loggedDay.get(r.sourceId);
+        if (walk == null && !(r.xp > 0)) continue;
         const prev = paid[r.sourceId];
         const day = r.source === "WORKOUT" || !prev ? keyOfDateColumn(r.day) : prev.day;
-        paid[r.sourceId] = { xp: Math.round(((prev?.xp ?? 0) + r.xp) * 1000) / 1000, day, reversible: loggedDay.get(r.sourceId) === today };
+        paid[r.sourceId] = { xp: Math.round(((prev?.xp ?? 0) + r.xp) * 1000) / 1000, day, reversible: (walk ?? dayKeyOf(r.occurredAt)) === today };
       }
       const instances = templates.length
         ? await prisma.taskInstance.findMany({
@@ -559,7 +581,7 @@ function differsFrom(stored: Partial<SessionView>, sent: Partial<SessionView>): 
  */
 async function replayedPay(userId: string, s: SessionView, now: Date, opts: LogWalkOptions): Promise<WalkPay> {
   try {
-    if ((await readLiveWalks(userId)).some((w) => w.sessionId === s.id)) {
+    if ((await readLivePaid(userId)).some((w) => w.sessionId === s.id)) {
       const stored = await payOnce(userId, s, null, now);
       if (stored !== RETRY) return stored;
     }
@@ -649,25 +671,27 @@ export async function logWalkMomentsCore(
 const PAY_ATTEMPTS = 3;
 const RETRY = Symbol("retry");
 
-/** A live WORKOUT row (never reversed), with its walk's facts from the receipt. */
-interface LiveWalk {
+/** A live WORKOUT row (never reversed), a walk's or a session's, with its receipt. */
+interface LivePaid<R extends PaidReceipt = PaidReceipt> {
   id: string;
   sessionId: string | null;
   day: DayKey;
-  receipt: WalkReceipt;
+  receipt: R;
 }
+type LiveWalk = LivePaid<WalkReceipt>;
+const isLiveWalk = (w: LivePaid): w is LiveWalk => isWalkReceipt(w.receipt);
 
-/** Every live WORKOUT row of the user: the day's curve (W before, the crit's k) and the PB history read these. */
-async function readLiveWalks(userId: string): Promise<LiveWalk[]> {
+/** Every live WORKOUT row of the user: the day's curve (W before, the crit's k) reads them all, the PB history its walks. */
+async function readLivePaid(userId: string): Promise<LivePaid[]> {
   const rows = await prisma.$queryRaw<{ id: string; day: Date; sourceId: string | null; receipt: Prisma.JsonValue }[]>`
     SELECT e."id", e."day", e."sourceId", e."receipt"
     FROM "ActivityEvent" e
     WHERE e."userId" = ${userId} AND e."source" = 'WORKOUT' AND e."dedupeKey" LIKE 'workout:%'
       AND NOT EXISTS (SELECT 1 FROM "ActivityEvent" u WHERE u."userId" = e."userId" AND u."dedupeKey" = 'undo:' || e."id")
   `;
-  const out: LiveWalk[] = [];
+  const out: LivePaid[] = [];
   for (const r of rows) {
-    if (!isWalkReceipt(r.receipt)) continue;
+    if (!isPaidReceipt(r.receipt)) continue;
     out.push({ id: r.id, sessionId: r.sourceId, day: keyOfDateColumn(new Date(r.day)), receipt: r.receipt });
   }
   return out;
@@ -683,7 +707,7 @@ const factsOfReceipt = (r: WalkReceipt): WalkFactsPaid => ({
 });
 
 /** A stored walk's pay, as the card states it (a retried or concurrent pay of the same session). */
-function storedPay(r: WalkReceipt, prs: number): WalkPay {
+function storedPay(r: WalkReceipt, prs: number, linkError: string | null = null): WalkPay & { kind: "PAID" } {
   const t = r.walk.topUp;
   return {
     kind: "PAID",
@@ -694,7 +718,7 @@ function storedPay(r: WalkReceipt, prs: number): WalkPay {
     crit: r.walk.crit?.hit === true,
     prs,
     topUp: t ? { title: t.title, tickedAt: t.tickedAt, tickedRaw: t.tickedRaw } : null,
-    linkError: null,
+    linkError,
   };
 }
 
@@ -754,8 +778,8 @@ async function linkWalk(userId: string, templateId: string, s: ExerciseSessionVi
   }
 }
 
-/** Is Today's BODY quest done with this walk (the Peak perk)? Read only when Peak is owned. */
-async function peakOn(userId: string, day: DayKey, s: ExerciseSessionView, linkedTemplateId: string | null, dayWalks: readonly LiveWalk[]): Promise<boolean> {
+/** Is Today's BODY quest done with this walk or session (the Peak perk)? Read only when Peak is owned. */
+async function peakOn(userId: string, day: DayKey, s: ExerciseSessionView, linkedTemplateId: string | null, dayPaid: readonly LivePaid[]): Promise<boolean> {
   const [questRows, instances] = await Promise.all([
     prisma.activityEvent.findMany({ where: { userId, source: "QUEST_SET", day: dateColumn(day) }, select: { dedupeKey: true, receipt: true } }),
     prisma.taskInstance.findMany({ where: { userId, day: dateColumn(day) }, select: { templateId: true, status: true, minutes: true, template: { select: { category: true } } } }),
@@ -768,7 +792,7 @@ async function peakOn(userId: string, day: DayKey, s: ExerciseSessionView, linke
   return bodyQuestDoneBy(body, {
     walkMinutes: Math.min(180, s.durationMin),
     linkedTemplateId,
-    earlierWalkMinutes: dayWalks.map((w) => w.receipt.minutes),
+    earlierWalkMinutes: dayPaid.map((w) => w.receipt.minutes),
     instances: instances.map((i) => ({ templateId: i.templateId, status: i.status, minutes: i.minutes, exercise: i.template.category === "EXERCISE" })),
   });
 }
@@ -778,75 +802,195 @@ const metricOfPrKey = (key: string | null): PrMetric | null => {
   return m && (PR_METRICS as readonly string[]).includes(m) ? (m as PrMetric) : null;
 };
 
-/**
- * One try at a walk's pay: read the day (knee base and rows, the day's live walks, this week's PR keys, the perks),
- * price it on the day's curve, and write the WORKOUT row and its PR rows after the lock and the freshness guard (and
- * the settled-day guard where a tick would carry it). RETRY when the day moved under it.
- */
-async function payOnce(userId: string, s: ExerciseSessionView, link: LinkOutcome | null, now: Date): Promise<WalkPay | typeof RETRY> {
-  const today = todayKey(now);
-  const day = s.day;
-  const week = weekKeyOf(day);
-  const [totals, liveWalks, prRows, perkRows] = await Promise.all([
+/** What any pay reads of its day: the knee's base and rows, every live WORKOUT row, and the perks owned now. */
+async function readPayDay(userId: string, day: DayKey, now: Date) {
+  const [totals, live, perkRows] = await Promise.all([
     readDayTotals(userId, [day]),
-    readLiveWalks(userId),
-    prisma.activityEvent.findMany({ where: { userId, dedupeKey: { in: PR_METRICS.map((m) => prRowKey(m, week)) } }, select: { dedupeKey: true } }),
+    readLivePaid(userId),
     prisma.activityEvent.findMany({ where: { userId, source: { in: ["PERK", "RESPEC"] } }, select: { source: true, detail: true, occurredAt: true } }),
   ]);
-  // Paid already (a retried action): what was stored is the answer.
-  const mine = liveWalks.find((w) => w.sessionId === s.id);
-  if (mine) {
-    const prs = await prisma.activityEvent.count({ where: { userId, source: "PR", sourceId: s.id, dedupeKey: { startsWith: "pr:" } } });
-    return storedPay(mine.receipt, prs);
-  }
   const mods: LifeMods = lifeModsOf(ownedPerksOf(perkRows, now));
-  const rawBefore = totals.filter((r) => keyOfDateColumn(r.day) === day).reduce((n, r) => n + r.raw, 0);
-  const kneeRows = kneeRowsOf(day, totals);
-  const dayWalks = liveWalks.filter((w) => w.day === day);
-  const wBefore = dayWalks.reduce((n, w) => n + w.receipt.walk.w, 0);
-  const linked = link && "templateId" in link ? link : null;
-  // Body spark: k = 1 + the day's earlier paid walks, so a delete and a re-log meet the same roll.
-  const critU = mods.exerciseCrit ? momentumRoll(excritKey(userId, day, dayWalks.length + 1)) : null;
-  const peak = mods.peakMult !== 1 ? await peakOn(userId, day, s, linked?.templateId ?? null, dayWalks) : false;
-  const price = priceWalk({ walk: s, wBefore, rawBefore, mods, peak, critU, tickedRaw: linked?.topUp?.tickedRaw ?? null });
-  if (!price) return { kind: "REFUSED", reason: walkRefusal(s) ?? "INVALID" };
-  const facts = paidFactsOf(s);
-  const receipt = walkReceiptOf(price, facts, s.id, { stride: mods.exerciseMult, topUp: linked?.topUp ?? null });
-  const taken = new Set(prRows.map((r) => metricOfPrKey(r.dedupeKey)).filter((m): m is PrMetric => m != null));
-  const pbs = personalBestsOf(
-    liveWalks.map((w) => factsOfReceipt(w.receipt)),
-    facts,
-    taken
-  );
+  const dayPaid = live.filter((w) => w.day === day);
+  return {
+    live,
+    mods,
+    dayPaid,
+    rawBefore: totals.filter((r) => keyOfDateColumn(r.day) === day).reduce((n, r) => n + r.raw, 0),
+    kneeRows: kneeRowsOf(day, totals),
+    wBefore: dayPaid.reduce((n, w) => n + curveWOf(w.receipt), 0),
+    // Body spark: k = 1 + the day's earlier paid sessions, so a delete and a re-log meet the same roll.
+    critU: mods.exerciseCrit ? momentumRoll(excritKey(userId, day, dayPaid.length + 1)) : null,
+  };
+}
 
+/** The pay's rows, after the lock and the guards a tick carries. RETRY when the day moved under it, SETTLED when it is closed. */
+async function writePay(userId: string, day: DayKey, kneeRows: ReturnType<typeof kneeRowsOf>, rows: readonly ActivityInput[], now: Date): Promise<"WRITTEN" | "SETTLED" | typeof RETRY> {
+  const today = todayKey(now);
   const ops: Prisma.PrismaPromise<unknown>[] = [
     lifeLockOp(userId),
     ...(needsSettledGuard(day, today, now) ? [settledDayGuardOp(userId, day)] : []),
     freshnessGuardOp(userId, day, kneeRows, null, { notFrozen: day < today }),
-    activityOp(userId, walkEventInput(s.id, day, receipt, now)),
-    ...pbs.map((pb) => activityOp(userId, prEventInput(pb, s.id, day, mods.prXp, now))),
+    ...rows.map((r) => activityOp(userId, r)),
   ];
   try {
     await prisma.$transaction(ops);
+    return "WRITTEN";
   } catch (err) {
-    if (isSettledDay(err)) return { kind: "SETTLED" };
+    if (isSettledDay(err)) return "SETTLED";
     // Another write landed on the day (the knee moved), or a PR week key was claimed first: re-read and re-price.
     if (isStaleRead(err) || isDuplicateActivity(err)) return RETRY;
     throw err;
   } finally {
     invalidate("life", "activity", "exercise");
   }
+}
+
+/**
+ * One try at a walk's pay: read the day (knee base and rows, the day's live rows, this week's PR keys, the perks),
+ * price it on the day's curve, and write the WORKOUT row and its PR rows after the lock and the freshness guard (and
+ * the settled-day guard where a tick would carry it). RETRY when the day moved under it.
+ */
+async function payOnce(userId: string, s: ExerciseSessionView, link: LinkOutcome | null, now: Date): Promise<WalkPay | typeof RETRY> {
+  const day = s.day;
+  const week = weekKeyOf(day);
+  const [d, prRows] = await Promise.all([
+    readPayDay(userId, day, now),
+    prisma.activityEvent.findMany({ where: { userId, dedupeKey: { in: PR_METRICS.map((m) => prRowKey(m, week)) } }, select: { dedupeKey: true } }),
+  ]);
+  const walks = d.live.filter(isLiveWalk);
+  // Paid already (a retried action): what was stored is the answer.
+  const mine = walks.find((w) => w.sessionId === s.id);
+  if (mine) {
+    const prs = await prisma.activityEvent.count({ where: { userId, source: "PR", sourceId: s.id, dedupeKey: { startsWith: "pr:" } } });
+    return storedPay(mine.receipt, prs);
+  }
+  const linked = link && "templateId" in link ? link : null;
+  const peak = d.mods.peakMult !== 1 ? await peakOn(userId, day, s, linked?.templateId ?? null, d.dayPaid) : false;
+  // A tick is taken off once: what the day's sessions took of this one is not taken again.
+  const used = linked?.topUp ? d.dayPaid.filter((w) => isSessionReceipt(w.receipt)).map((w) => tickUsedBy(w.receipt, linked.templateId)) : [];
+  const topUp = linked?.topUp ? lessUsed(linked.topUp, used) : null;
+  const price = priceWalk({ walk: s, wBefore: d.wBefore, rawBefore: d.rawBefore, mods: d.mods, peak, critU: d.critU, tickedRaw: topUp?.tickedRaw ?? null });
+  if (!price) return { kind: "REFUSED", reason: walkRefusal(s) ?? "INVALID" };
+  const facts = paidFactsOf(s);
+  const receipt = walkReceiptOf(price, facts, s.id, { stride: d.mods.exerciseMult, topUp });
+  const taken = new Set(prRows.map((r) => metricOfPrKey(r.dedupeKey)).filter((m): m is PrMetric => m != null));
+  const pbs = personalBestsOf(
+    walks.map((w) => factsOfReceipt(w.receipt)),
+    facts,
+    taken
+  );
+  const res = await writePay(userId, day, d.kneeRows, [walkEventInput(s.id, day, receipt, now), ...pbs.map((pb) => prEventInput(pb, s.id, day, d.mods.prXp, now))], now);
+  if (res !== "WRITTEN") return res === "SETTLED" ? { kind: "SETTLED" } : res;
+  return storedPay(receipt, pbs.length, link && "error" in link ? link.error : null);
+}
+
+/** What a stored session paid, as the card states it. */
+function storedSessionPay(r: SessionReceipt): SessionPay {
+  const t = r.session.topUp;
   return {
     kind: "PAID",
-    xp: price.xp,
-    raw: price.raw,
-    intensity: price.intensity,
-    effortMinutes: price.effort,
-    crit: price.crit,
-    prs: pbs.length,
-    topUp: linked?.topUp ? { title: linked.topUp.title, tickedAt: linked.topUp.tickedAt, tickedRaw: linked.topUp.tickedRaw } : null,
-    linkError: link && "error" in link ? link.error : null,
+    xp: r.xp,
+    raw: r.raw,
+    intensity: r.session.intensity,
+    effortMinutes: r.session.effort,
+    crit: r.session.crit?.hit === true,
+    prs: 0,
+    topUp: t ? { title: t.title, tickedAt: t.tickedAt, tickedRaw: t.tickedRaw } : null,
+    linkError: null,
   };
+}
+
+/** A tick less what the day's earlier sessions took of it; null when nothing is left to take. */
+function lessUsed(tick: WalkTopUp, used: readonly { raw: number; effort: number }[]): WalkTopUp | null {
+  const left = (of: number, taken: number): number => (taken > 0 ? Math.max(0, Math.round((of - taken) * 10) / 10) : of);
+  const tickedRaw = left(tick.tickedRaw, used.reduce((n, u) => n + u.raw, 0));
+  const tickedEffort = left(tick.tickedEffort, used.reduce((n, u) => n + u.effort, 0));
+  return tickedRaw > 0 || tickedEffort > 0 ? { ...tick, tickedRaw, tickedEffort } : null;
+}
+
+/** The habit a session counted as. `instanceId`: only that tick of it (a deleted session's), never one the user did again by hand. */
+type CountedTick = { templateId: string; title: string; instanceId?: string };
+
+/** What is still to take off a session for the tick it counted as: the day's live TASK rows of the habit, less what its earlier sessions took. */
+async function tickLeftOf(userId: string, { templateId, title, instanceId }: CountedTick, day: DayKey, dayPaid: readonly LivePaid[]): Promise<WalkTopUp | null> {
+  const rows = await prisma.activityEvent.findMany({
+    where: { userId, templateId, day: dateColumn(day), source: { in: ["TASK", "UNDO"] }, ...(instanceId ? { sourceId: instanceId } : {}) },
+    orderBy: { occurredAt: "desc" },
+    select: { id: true, source: true, dedupeKey: true, occurredAt: true, rawXp: true, receipt: true },
+  });
+  const undone = new Set(rows.filter((r) => r.dedupeKey?.startsWith("undo:")).map((r) => r.dedupeKey!.slice(5)));
+  // A tick a walk paid for holds nothing of its own: the walk's row carries its XP and its minutes.
+  const ticks = rows.filter((r) => r.source === "TASK" && !undone.has(r.id) && !paidByWalk(r.receipt as Receipt | null));
+  if (ticks.length === 0) return null;
+  const sum = (of: (r: (typeof ticks)[number]) => number) => Math.round(ticks.reduce((n, r) => n + of(r), 0) * 10) / 10;
+  const tick: WalkTopUp = { templateId, title, tickedRaw: sum((r) => Math.max(0, r.rawXp ?? 0)), tickedAt: clockOf(ticks[0].occurredAt), tickedEffort: sum((r) => effortOfReceipt(r.receipt)) };
+  return lessUsed(tick, dayPaid.map((w) => tickUsedBy(w.receipt, templateId)));
+}
+
+/**
+ * The habit a session that is gone left ticked on this day: "delete it and log it again" is one session, so a new one of
+ * the same kind tops that tick up, once (paySessionOnce). Another kind is another session, and owes it nothing.
+ */
+async function tickLeftBehind(userId: string, day: DayKey, kind: ExerciseKind): Promise<CountedTick | null> {
+  const ticked = (
+    await prisma.taskInstance.findMany({ where: { userId, day: dateColumn(day), workoutId: { not: null }, template: { category: "EXERCISE" } }, select: { id: true, templateId: true, status: true, workoutId: true, source: true, template: { select: { title: true } } } })
+  ).filter((i) => isDoneStatus(i.status) && i.source !== "auto:workout");
+  if (ticked.length === 0) return null;
+  const ids = ticked.map((i) => i.workoutId as string);
+  const here = new Set((await prisma.exerciseSession.findMany({ where: { userId, id: { in: ids } }, select: { id: true } })).map((s) => s.id));
+  const gone = ids.filter((id) => !here.has(id));
+  if (gone.length === 0) return null;
+  // Its row stays in the ledger beside its reversal, and says what kind it was.
+  const rows = await prisma.activityEvent.findMany({ where: { userId, dedupeKey: { in: gone.map(workoutRowKey) } }, select: { sourceId: true, receipt: true } });
+  const same = new Set(rows.filter((r) => isSessionReceipt(r.receipt) && r.receipt.session.kind === kind).map((r) => r.sourceId));
+  const left = ticked.find((i) => same.has(i.workoutId));
+  return left ? { templateId: left.templateId, title: left.template.title, instanceId: left.id } : null;
+}
+
+/** One try at a session's pay: payOnce for every kind but a walk, with no personal best. `left`: a deleted session's tick, for its replacement. */
+async function paySessionOnce(userId: string, s: SessionView, counted: CountedTick | null, left: CountedTick | null, now: Date): Promise<SessionPay | typeof RETRY> {
+  const d = await readPayDay(userId, s.day, now);
+  const mine = d.live.find((w) => w.sessionId === s.id);
+  if (mine) return isWalkReceipt(mine.receipt) ? storedPay(mine.receipt, 0) : storedSessionPay(mine.receipt);
+  if (!walkPaysOn(s.day, todayKey(now))) return { kind: "OLD" };
+  // The deleted session is replaced once: after that, another of its kind is a session of its own.
+  const replaced = left && d.dayPaid.some((w) => isSessionReceipt(w.receipt) && w.receipt.session.kind === s.kind && w.receipt.session.topUp?.templateId === left.templateId);
+  const as = counted ?? (replaced ? null : left);
+  const [topUp, peak] = await Promise.all([
+    as ? tickLeftOf(userId, as, s.day, d.dayPaid) : null,
+    d.mods.peakMult !== 1 ? peakOn(userId, s.day, s, as?.templateId ?? null, d.dayPaid) : false,
+  ]);
+  const price = priceSession({ session: s, wBefore: d.wBefore, rawBefore: d.rawBefore, mods: d.mods, peak, critU: d.critU, tickedRaw: topUp?.tickedRaw ?? 0 });
+  if (!price) return { kind: "REFUSED", reason: sessionRefusalOf(s) ?? "INVALID" };
+  const receipt = sessionReceiptOf(price, s, { stride: d.mods.exerciseMult, topUp });
+  const res = await writePay(userId, s.day, d.kneeRows, [sessionEventInput(s, receipt, now)], now);
+  if (res !== "WRITTEN") return res === "SETTLED" ? { kind: "SETTLED" } : res;
+  return storedSessionPay(receipt);
+}
+
+/**
+ * What a saved session of any other kind pays by itself (D13), once its "Counts as" tick is written: its worth on the
+ * day's one curve, less what that tick paid. One WORKOUT row (workout:<sessionId>) whatever it comes to, 0 XP too, so a
+ * resend answers the stored pay and the next session of the day knows what this one took. Null: it is a record (before
+ * SESSION_PAY_LAUNCH_DAY, or brought in by Health Connect). Never throws: the session is saved whatever happens here.
+ */
+export async function paySession(userId: string, s: SessionView, countsAs: string | null, link: SessionLinkOutcome | null, now: Date, opts: { replay?: boolean } = {}): Promise<SessionPay | null> {
+  if (!momentumLive(s.day) || !sessionPaysAt(s)) return null;
+  const refusal = sessionRefusalOf(s);
+  if (refusal) return { kind: "REFUSED", reason: refusal };
+  try {
+    const ticked = countsAs && link && link.kind !== "NOT_COUNTED" ? { templateId: countsAs, title: link.title } : null;
+    const before = !ticked && opts.replay ? await habitCountedBy(userId, s) : null;
+    const counted = ticked ?? (before ? { templateId: before, title: "the habit" } : null);
+    const left = counted ? null : await tickLeftBehind(userId, s.day, s.kind);
+    for (let attempt = 1; attempt <= PAY_ATTEMPTS; attempt++) {
+      const res = await paySessionOnce(userId, s, counted, left, now);
+      if (res !== RETRY) return res;
+    }
+  } catch (err) {
+    console.error("Exercise: a session's pay wasn't recorded.", err);
+  }
+  return { kind: "UNPAID" };
 }
 
 /**
@@ -886,6 +1030,39 @@ async function deleteRecord(userId: string, id: string): Promise<ExerciseResult<
   }
 }
 
+/** A session's live pay: its WORKOUT and PR rows nothing has taken back, their XP, the day and the instant it was paid. Null: none. */
+async function livePayOf(userId: string, sessionId: string) {
+  const rows = await prisma.activityEvent.findMany({
+    where: { userId, sourceId: sessionId, source: { in: ["WORKOUT", "PR", "UNDO"] } },
+    select: { id: true, source: true, sink: true, track: true, day: true, sourceId: true, xp: true, rawXp: true, countsForStreak: true, dedupeKey: true, occurredAt: true },
+  });
+  const reversed = new Set(rows.filter((r) => r.dedupeKey?.startsWith("undo:")).map((r) => r.dedupeKey!.slice(5)));
+  const live = rows.filter((r) => (r.source === "WORKOUT" || r.source === "PR") && !r.dedupeKey?.startsWith("undo:") && !reversed.has(r.id));
+  if (live.length === 0) return null;
+  const first = live.find((r) => r.source === "WORKOUT") ?? live[0];
+  return { rows: live, xp: Math.round(live.reduce((n, r) => n + r.xp, 0) * 1000) / 1000, day: keyOfDateColumn(first.day), at: first.occurredAt };
+}
+
+/** The reversal of each row of a session's pay and the record's own deletes, in one transaction. ALREADY: a double tap, the first one's rows stand. */
+async function takeBack(userId: string, pay: NonNullable<Awaited<ReturnType<typeof livePayOf>>>, deletes: Prisma.PrismaPromise<unknown>[], now: Date): Promise<"REVERSED" | "SETTLED" | "ALREADY"> {
+  const ops: Prisma.PrismaPromise<unknown>[] = [
+    lifeLockOp(userId),
+    ...(needsSettledGuard(pay.day, todayKey(now), now) ? [settledDayGuardOp(userId, pay.day)] : []),
+    ...pay.rows.map((r) => activityOp(userId, reversalInputOf({ ...r, track: (r.track as Track | null) ?? null, day: keyOfDateColumn(r.day) }, now))),
+    ...deletes,
+  ];
+  try {
+    await prisma.$transaction(ops);
+    return "REVERSED";
+  } catch (err) {
+    if (isSettledDay(err)) return "SETTLED";
+    if (!isDuplicateActivity(err)) throw err;
+    return "ALREADY";
+  } finally {
+    invalidate("exercise", "life", "activity");
+  }
+}
+
 /**
  * Deletes a walk. With no momentum launch day this is exactly the record's delete. Once there is one, a paid walk
  * deleted on the life day it was logged is taken back first (reversal rows for its WORKOUT and PR rows, one
@@ -895,19 +1072,10 @@ export async function deleteExerciseCore(userId: string, id: string, now: Date =
   if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) return { ok: false, error: GONE };
   if (momentumLaunchDay() == null) return deleteRecord(userId, id);
   try {
-    const [session, rows] = await Promise.all([
-      prisma.exerciseSession.findFirst({ where: { id, userId }, select: { id: true, createdAt: true } }),
-      prisma.activityEvent.findMany({
-        where: { userId, sourceId: id, source: { in: ["WORKOUT", "PR", "UNDO"] } },
-        select: { id: true, source: true, sink: true, track: true, day: true, sourceId: true, xp: true, rawXp: true, countsForStreak: true, dedupeKey: true },
-      }),
-    ]);
+    const [session, pay] = await Promise.all([prisma.exerciseSession.findFirst({ where: { id, userId }, select: { id: true, createdAt: true } }), livePayOf(userId, id)]);
     if (!session) return { ok: false, error: GONE };
-    const reversed = new Set(rows.filter((r) => r.dedupeKey?.startsWith("undo:")).map((r) => r.dedupeKey!.slice(5)));
-    const live = rows.filter((r) => (r.source === "WORKOUT" || r.source === "PR") && !r.dedupeKey?.startsWith("undo:") && !reversed.has(r.id));
-    if (live.length === 0) return deleteRecord(userId, id);
-    const xp = Math.round(live.reduce((n, r) => n + r.xp, 0) * 1000) / 1000;
-    const paidDay = keyOfDateColumn((live.find((r) => r.source === "WORKOUT") ?? live[0]).day);
+    if (!pay) return deleteRecord(userId, id);
+    const { xp, day: paidDay } = pay;
     const today = todayKey(now);
     const kept = async (): Promise<ExerciseResult<WalkDeleteOutcome | null>> => {
       const del = await deleteRecord(userId, id);
@@ -915,41 +1083,10 @@ export async function deleteExerciseCore(userId: string, id: string, now: Date =
     };
     if (dayKeyOf(session.createdAt) !== today) return kept();
 
-    const ops: Prisma.PrismaPromise<unknown>[] = [
-      lifeLockOp(userId),
-      ...(needsSettledGuard(paidDay, today, now) ? [settledDayGuardOp(userId, paidDay)] : []),
-      ...live.map((r) =>
-        activityOp(
-          userId,
-          reversalInputOf(
-            {
-              id: r.id,
-              source: r.source,
-              sink: r.sink,
-              track: (r.track as Track | null) ?? null,
-              day: keyOfDateColumn(r.day),
-              sourceId: r.sourceId,
-              xp: r.xp,
-              rawXp: r.rawXp,
-              countsForStreak: r.countsForStreak,
-            },
-            now
-          )
-        )
-      ),
-      prisma.exerciseSession.deleteMany({ where: { id, userId } }),
-    ];
-    try {
-      await prisma.$transaction(ops);
-    } catch (err) {
-      // Settled between the read and the write: the pay stands, the record goes.
-      if (isSettledDay(err)) return kept();
-      // Taken back already (a double tap on Delete): the first one's rows stand.
-      if (!isDuplicateActivity(err)) throw err;
-      await deleteRecord(userId, id);
-    } finally {
-      invalidate("exercise", "life", "activity");
-    }
+    const back = await takeBack(userId, pay, [prisma.exerciseSession.deleteMany({ where: { id, userId } })], now);
+    // Settled between the read and the write: the pay stands, the record goes.
+    if (back === "SETTLED") return kept();
+    if (back === "ALREADY") await deleteRecord(userId, id);
     return { ok: true, value: { kind: "REVERSED", xp } };
   } catch (err) {
     if (isMissingExerciseTable(err)) return { ok: false, error: EXERCISE_NOT_READY };
@@ -984,6 +1121,18 @@ async function sessionByClientId(userId: string, clientId: string): Promise<Sess
 export async function habitCountedBy(userId: string, s: SessionView): Promise<string | null> {
   const rows = await prisma.taskInstance.findMany({ where: { userId, day: dateColumn(s.day), workoutId: s.id }, select: { templateId: true, status: true } }).catch(() => []);
   return rows.find((r) => isDoneStatus(r.status))?.templateId ?? null;
+}
+
+/**
+ * The habit a save may tick. A resend answers from the one its first save ticked (a "Counts as" changed since never
+ * ticks a second), and one that was paid in full with no habit ticks none: its XP would come on top of the tick's. A
+ * pay that can't be read counts as paid.
+ */
+export async function habitToCount(userId: string, s: SessionView, asked: string | null, resent: boolean): Promise<string | null> {
+  if (!resent) return asked;
+  const counted = await habitCountedBy(userId, s);
+  if (counted || !asked || !sessionPaysAt(s)) return counted ?? asked;
+  return (await livePayOf(userId, s.id).catch(() => true)) ? null : asked;
 }
 
 /** linkRecord's answer for a session Health Connect brought in (D21): an import ticks no habit. */
@@ -1027,10 +1176,8 @@ export async function linkRecord(userId: string, templateId: string, s: SessionV
 /**
  * Logs a session of a record kind (a run, a ride, a swim, a row, an elliptical, HIIT or circuit session, a game, yoga
  * or mobility): exercise.ts cleanSessionInput checks it, then one ExerciseSession row with its kind, variant, name
- * and clientId. A RECORD: no ActivityEvent of its own (no WORKOUT, PR or INGEST row), no pay, and nothing for the
- * streak, a quest, a kept week, a skill hour, Vitality, a side quest or calibration (SESSION_PAY_LAUNCH_DAY is null and
- * nothing here reads it). A walk is refused here (logWalkCore is its one path), and so is a lift (the set logger is
- * next). A clientId already written answers the row it wrote (replay), and "Counts as" runs again only through its
+ * and clientId; the habit's tick, when one was asked; then what the session pays (paySession). A walk is refused here (logWalkCore is its one path), and so is a lift (the set
+ * logger's). A clientId already written answers the row it wrote (replay), and "Counts as" runs again only through its
  * own idempotent path, on the habit the first save ticked (habitCountedBy) whatever the resend asks: one session
  * never ticks a second habit. "Counts as" (opts.countsAs) is tried for a session dated today that sessionRefusalOf
  * does not refuse (a walk's rule: a refused walk counts as no habit either).
@@ -1081,23 +1228,19 @@ export async function logSessionCore(userId: string, raw: RawSessionInput, now: 
   }
   const refusal = sessionRefusalOf(session);
   const asked = typeof opts.countsAs === "string" && ID_RE.test(opts.countsAs) ? opts.countsAs : null;
-  // A resend answers from the habit its first save ticked (a "Counts as" changed since never ticks a second one).
-  const counted = replay && !refusal && session.day === today ? await habitCountedBy(userId, session) : null;
-  const countsAs = counted ?? asked;
+  const countsAs = await habitToCount(userId, session, asked, replay && !refusal && session.day === today);
   let link: SessionLinkOutcome | null = null;
   if (countsAs && session.day === today) {
     link = refusal ? { kind: "NOT_COUNTED", error: "this session can't count" } : await linkRecord(userId, countsAs, session, now);
   }
-  return { ok: true, value: { ...session, refusal, link, replay, ...(replay && differsFrom(session, v) ? { differs: true } : {}) } };
+  const pay = await paySession(userId, session, countsAs, link, now, { replay });
+  return { ok: true, value: { ...session, refusal, link, pay, replay, ...(replay && differsFrom(session, v) ? { differs: true } : {}) } };
 }
 
 /**
- * logSession's path (actions/exercise.ts): logSessionCore, and for a "Counts as" tick on a live day the moments a
- * manual tick returns (actions/tasks.ts completeTask's aroundTick: a streak milestone, a habit rung, the BODY quest
- * done), from the snapshot a manual tick takes (scope 'tick', the habit's template), returned as `celebrations`. The
- * record has no moments of its own: with no "Counts as", a session not dated today, or a day momentum is not live,
- * it is logSessionCore exactly (no snapshot, no extra read); a refused, repeated or already-ticked link takes no
- * second snapshot.
+ * logSession's path (actions/exercise.ts): logSessionCore, with the moments its pay and its "Counts as" tick bring (a
+ * level, a streak milestone, a habit rung, the BODY quest done) returned as `celebrations`. A session that neither pays
+ * nor ticks is logSessionCore exactly (no snapshot, no extra read).
  */
 export async function logSessionMomentsCore(
   userId: string,
@@ -1108,14 +1251,26 @@ export async function logSessionMomentsCore(
   const today = todayKey(now);
   const countsAs = typeof opts.countsAs === "string" && ID_RE.test(opts.countsAs) ? opts.countsAs : null;
   const day = raw && typeof raw.day === "string" && raw.day !== "" ? raw.day : today;
-  if (!countsAs || day !== today || !momentumLive(today)) return logSessionCore(userId, raw, now, opts);
+  const linked = countsAs && day === today && momentumLive(today) ? countsAs : null;
+  const write = () => logSessionCore(userId, raw, now, { countsAs });
+  const scope = sessionMomentScope(raw?.kind, day, linked, today);
+  if (!scope) return write();
   return withMoments({
-    snapshot: () => captureSnapshot(userId, { scope: "tick", templateIds: [countsAs] }),
+    snapshot: () => captureSnapshot(userId, scope),
     detect: (before, after) => detectCelebrations(before, after, { cause: "tick", now }),
-    write: () => logSessionCore(userId, raw, now, { countsAs }),
-    changed: (v) => v.link?.kind === "COUNTED" && !v.replay,
+    write,
+    changed: sessionMoved,
   });
 }
+
+/** What a session's moments read before and after it: a walk's when it can pay, a manual tick's when it only ticks its habit, null for neither. */
+export function sessionMomentScope(kind: unknown, day: DayKey, linked: string | null, today: DayKey): { scope: SnapshotScope | readonly SnapshotPart[]; templateIds?: string[] } | null {
+  const pays = isExerciseKind(kind) && momentumLive(day) && walkPaysOn(day, today) && sessionPaysAt({ kind, day, clientId: null });
+  if (!pays) return linked ? { scope: "tick", templateIds: [linked] } : null;
+  return linked ? { scope: WALK_PARTS_LINKED, templateIds: [linked] } : { scope: WALK_PARTS };
+}
+/** May this save have changed what a moment reads? A resend too: its first try may have stopped before the pay, and one that changed nothing shows nothing. */
+export const sessionMoved = (v: { link: SessionLinkOutcome | null; pay: SessionPay | null }): boolean => v.link?.kind === "COUNTED" || v.pay?.kind === "PAID";
 
 // ── Health Connect's records (health-2026-10-27.md D21) ────────────────────
 
@@ -1242,22 +1397,35 @@ export async function keepMatchedImportKey(userId: string, key: string, at: { st
 }
 
 /**
- * Deletes a record session: the row alone for a kind logSessionCore writes, since a record wrote no ledger row and paid
- * nothing; a lift (the set logger's, training-server.ts) with its movements and sets, in one transaction
- * (deleteLiftRows), since nothing was paid for it either. A habit either counted as stays ticked, as a manual tick does
- * (its own Undo is on Today). A walk is never deleted here (deleteExerciseCore takes its pay back first). A session
- * Health Connect brought in (D21) keeps its key (keepImportKey), so the next sync never brings it back.
+ * Deletes a session of any kind but a walk (deleteExerciseCore's), a lift with its movements and sets. One that paid is
+ * taken back first when it is deleted on the life day it was paid (a lift's start may be the day before), in one
+ * transaction with the delete; later, the record goes and the XP stays. A habit it counted as stays ticked, as a manual
+ * tick does (its own Undo is on Today). One Health Connect brought in paid nothing and keeps its key (keepImportKey), so
+ * the next sync never brings it back.
  */
-export async function deleteSessionCore(userId: string, id: string): Promise<ExerciseResult<null>> {
+export async function deleteSessionCore(userId: string, id: string, now: Date = new Date()): Promise<ExerciseResult<WalkDeleteOutcome | null>> {
   if (typeof id !== "string" || !ID_RE.test(id)) return { ok: false, error: GONE };
   try {
     if (await keepImportKey(userId, id)) return { ok: true, value: null };
+    const pay = momentumLaunchDay() == null ? null : await livePayOf(userId, id);
+    let outcome: WalkDeleteOutcome | null = null;
+    if (pay) {
+      const s = await prisma.exerciseSession.findFirst({ where: { id, userId }, select: { kind: true } });
+      if (!s || s.kind === "WALK") return { ok: false, error: GONE };
+      const back = dayKeyOf(pay.at) === todayKey(now) ? await takeBack(userId, pay, sessionDeletes(userId, id, s.kind === "LIFT"), now) : "KEPT";
+      // One its habit's tick covered added nothing, so there is nothing to say of it.
+      if (pay.xp > 0) outcome = back === "REVERSED" || back === "ALREADY" ? { kind: "REVERSED", xp: pay.xp } : { kind: "KEPT", xp: pay.xp, day: pay.day };
+      if (back === "REVERSED") {
+        invalidate("training");
+        return { ok: true, value: outcome };
+      }
+    }
     const out = await prisma.exerciseSession.deleteMany({ where: { id, userId, kind: { in: [...SESSION_CORE_KINDS] } } });
     invalidate("exercise");
-    if (out.count > 0) return { ok: true, value: null };
+    if (out.count > 0) return { ok: true, value: outcome };
     // Not a kind logSessionCore writes: a lift, or nothing (a walk's id, one gone). A record kind's delete never reads
     // the lift tables, so it works on a database the strength_sets migration has not reached.
-    return (await deleteLiftRows(userId, id)) ? { ok: true, value: null } : { ok: false, error: GONE };
+    return (await deleteLiftRows(userId, id)) ? { ok: true, value: outcome } : { ok: false, error: GONE };
   } catch (err) {
     if (isMissingExerciseTable(err)) return { ok: false, error: EXERCISE_NOT_READY };
     console.error("Exercise: a session wasn't deleted.", err);
@@ -1265,17 +1433,19 @@ export async function deleteSessionCore(userId: string, id: string): Promise<Exe
   }
 }
 
+/** The rows of a session that is no walk: a lift's sets and movements too (no foreign keys). */
+function sessionDeletes(userId: string, id: string, lift: boolean) {
+  const session = prisma.exerciseSession.deleteMany({ where: { id, userId, kind: lift ? "LIFT" : { in: [...SESSION_CORE_KINDS] } } });
+  return lift ? [prisma.exerciseSet.deleteMany({ where: { userId, sessionId: id } }), prisma.exerciseEntry.deleteMany({ where: { userId, sessionId: id } }), session] : [session];
+}
+
 /**
  * A LIFT session's delete with its ExerciseEntry and ExerciseSet rows (no foreign keys: the delete removes them, in
  * the same transaction), true when there was one. A walk's id, or one gone, deletes nothing: only a lift has entries
- * and sets, and only a LIFT row is deleted. Writes no ledger row (a lift paid nothing).
+ * and sets, and only a LIFT row is deleted. No ledger row: deleteSessionCore took a paid one back already.
  */
 async function deleteLiftRows(userId: string, id: string): Promise<boolean> {
-  const [, , session] = await prisma.$transaction([
-    prisma.exerciseSet.deleteMany({ where: { userId, sessionId: id } }),
-    prisma.exerciseEntry.deleteMany({ where: { userId, sessionId: id } }),
-    prisma.exerciseSession.deleteMany({ where: { id, userId, kind: "LIFT" } }),
-  ]);
+  const session = (await prisma.$transaction(sessionDeletes(userId, id, true))).at(-1)!;
   if (session.count > 0) invalidate("exercise", "training");
   return session.count > 0;
 }

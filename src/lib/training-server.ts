@@ -55,7 +55,7 @@
  *                                             movements' lifts whole, with the answers the call carries, so the summary
  *                                             and each movement's records agree). A Finish of a finished lift is a
  *                                             replay: no write, the summary again (the summary's Confirm), "Counts as"
- *                                             on the habit the first Finish ticked (habitCountedBy). A lift Health
+ *                                             on the habit the first Finish ticked (habitToCount). A lift Health
  *                                             Connect brought in (D21) is never finished here: NO_LIFT
  *   finishLiftMomentsCore(…)                → finishLiftCore, and for a "Counts as" tick on a live day the moments a
  *                                             manual tick returns (exercise-server logSessionMomentsCore's rule)
@@ -71,10 +71,9 @@
  *                                             library movement and none of the user's live ones has; MOVEMENTS_MAX live)
  *   archiveMovementCore(userId, id, now?)   → archived, never deleted: a set logged with it keeps its key
  *
- * A record, never a reward (D12, D14; momentum is live). A lift writes no ActivityEvent of its own (no WORKOUT, no PR
- * row, no XP or MP) and feeds no streak, quest, kept week, competency, Vitality, side quest or calibration: nothing
- * here writes a ledger table, prices anything or reads SESSION_PAY_LAUNCH_DAY. Its one effect is "Counts as" at
- * Finish, exercise-server linkRecord (tasks.ts completeLinkedCore asTick), which ticks the user's linked EXERCISE habit
+ * What a lift earns (D12-D14): its minutes at Finish (or at a lazy close), through exercise-server paySession, as any
+ * other session; never its loads, its sets or a new best. Nothing here writes a ledger table or prices anything. "Counts
+ * as" at Finish is exercise-server linkRecord (tasks.ts completeLinkedCore asTick), which ticks the user's linked EXERCISE habit
  * as a manual tick would, at the habit's own price, for a lift dated today that sessionRefusalOf does not refuse (under
  * 5 minutes). PR moments are derived (training.ts liftMomentsOf) for the Finish summary and a movement's records, and
  * never stored: no celebration is written for one (a Seal is a persisted CelebrationEvent whose 'pr' kind reads the
@@ -93,8 +92,9 @@ import { cached, invalidate } from "./cache";
 import { addDays, dateColumn, dayStartOf, keyOfDateColumn, todayKey, weekStartKeyOf, type DayKey } from "./life-day";
 import { roundKg, type WeightUnit } from "./weight";
 import { isMissingTable as isMissingWeightTable, loadWeightGoal } from "./weight-server";
-import { SESSION_LIMITS, againLineOf, isImportedSession, sessionLoggedLineOf, sessionRefusalOf, type SessionLinkOutcome, type SessionRefusal, type SessionView } from "./exercise";
-import { habitCountedBy, isMissingSessionColumns, linkRecord } from "./exercise-server";
+import { SESSION_LIMITS, againLineOf, isImportedSession, sessionLoggedLineOf, sessionRefusalOf, type SessionLinkOutcome, type SessionPay, type SessionRefusal, type SessionView } from "./exercise";
+import { habitToCount, isMissingSessionColumns, linkRecord, paySession, sessionMomentScope, sessionMoved } from "./exercise-server";
+import { lifeWritesEnabled } from "./life-economy";
 import { momentumLive } from "./momentum";
 import { captureSnapshot, detectCelebrations } from "./celebrations";
 import { withMoments } from "./today-board";
@@ -791,7 +791,7 @@ function recentEntryIdsOf(keys: readonly string[], entries: readonly EntryRow[],
 }
 
 /** The last set's time in a lift, or null with none. */
-async function lastSetAtOf(userId: string, sessionId: string): Promise<Date | null> {
+export async function lastSetAtOf(userId: string, sessionId: string): Promise<Date | null> {
   const r = await prisma.exerciseSet.aggregate({ where: { userId, sessionId }, _max: { doneAt: true } });
   return r._max.doneAt ?? null;
 }
@@ -923,7 +923,10 @@ interface ViewRead {
 export async function loadLiftView(userId: string, now: Date = new Date()): Promise<LiftView> {
   const first = await readView(userId, now);
   if (!first.stale && first.orphans.length === 0) return first.view;
-  const closed = first.stale ? await closeStaleCore(userId, now) : ok<ClosedLift[]>([]);
+  // Closing pays, so a page's read closes only where the life ledger may be written; the view leaves the lift out either way.
+  const closes = first.stale && lifeWritesEnabled();
+  if (!closes && first.orphans.length === 0) return first.view;
+  const closed = closes ? await closeStaleCore(userId, now) : ok<ClosedLift[]>([]);
   if (first.orphans.length > 0) await sweepOrphans(userId, first.orphans);
   const again = await readView(userId, now);
   return { ...again.view, closed: closed.ok ? closed.value : [] };
@@ -1111,7 +1114,7 @@ export async function closeStaleCore(userId: string, now: Date = new Date()): Pr
   try {
     const open = await prisma.exerciseSession.findMany({
       where: { userId, kind: "LIFT", startedAt: { not: null }, endedAt: null, day: { lt: dateColumn(today) } },
-      select: HEADER_SELECT,
+      select: SESSION_SELECT,
     });
     if (open.length === 0) return ok([]);
     const last = await prisma.exerciseSet.groupBy({ by: ["sessionId"], where: { userId, sessionId: { in: open.map((s) => s.id) } }, _max: { doneAt: true, updatedAt: true } });
@@ -1133,8 +1136,11 @@ export async function closeStaleCore(userId: string, now: Date = new Date()): Pr
       // grace (finishMinutesOf's LAST_SET bound).
       const endedAt = new Date(Math.max(end, wroteBy.get(s.id)?.getTime() ?? end));
       const { minutes } = finishMinutesOf({ startedAt: s.startedAt, endedAt, lastSetAt });
+      // It pays as Finish would, and first: nothing asks for a closed lift's pay again, so one that failed stays open for the next visit.
+      if ((await payClosed(userId, liftSessionOf({ ...s, endedAt, durationMin: minutes }), now))?.kind === "UNPAID") continue;
       const res = await prisma.exerciseSession.updateMany({ where: { id: s.id, userId, endedAt: null }, data: { endedAt, durationMin: minutes } });
-      if (res.count > 0) out.push({ id: s.id, day, endedAt: endedAt.toISOString(), durationMin: minutes, discarded: false });
+      if (res.count === 0) continue;
+      out.push({ id: s.id, day, endedAt: endedAt.toISOString(), durationMin: minutes, discarded: false });
     }
     if (out.length > 0) invalidate("training", "exercise");
     return ok(out);
@@ -1143,8 +1149,21 @@ export async function closeStaleCore(userId: string, now: Date = new Date()): Pr
   }
 }
 
+/** What a lift closed for the user pays, with the moments it brings kept for the next screen (a level, as a Finish would show). */
+async function payClosed(userId: string, s: SessionView, now: Date): Promise<SessionPay | null> {
+  const scope = sessionMomentScope("LIFT", s.day, null, todayKey(now));
+  if (!scope) return paySession(userId, s, null, null, now);
+  const res = await withMoments({
+    snapshot: () => captureSnapshot(userId, scope),
+    detect: (before, after) => detectCelebrations(before, after, { cause: "settle", now }),
+    write: async () => ok({ pay: await paySession(userId, s, null, null, now) }),
+    changed: (v) => v.pay?.kind === "PAID" && v.pay.xp > 0,
+  });
+  return res.ok ? res.value.pay : null;
+}
+
 /** A lift with no set, gone with its planned movements; never one that has a set (checked in the transaction). */
-function discardEmpty(userId: string, sessionId: string): Promise<boolean> {
+export function discardEmpty(userId: string, sessionId: string): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
     if ((await tx.exerciseSet.count({ where: { userId, sessionId } })) > 0) return false;
     const s = await tx.exerciseSession.deleteMany({ where: { id: sessionId, userId, kind: "LIFT", endedAt: null } });
@@ -1805,6 +1824,8 @@ export interface FinishedLift {
   refusal: SessionRefusal | null;
   /** What "Counts as" did; null when it was not asked for (or the lift is not dated today). */
   link: SessionLinkOutcome | null;
+  /** What its minutes paid (exercise-server paySession); null before the launch. */
+  pay: SessionPay | null;
   /** The lift was finished already: nothing written, the summary again. */
   replay: boolean;
   unit: WeightUnit;
@@ -1921,14 +1942,13 @@ export async function finishLiftCore(userId: string, raw: RawFinishInput, now: D
     }
     const session = liftSessionOf(s);
     const refusal = sessionRefusalOf(session);
-    // "Counts as", exactly as a record session's (exercise-server logSessionCore): a lift dated today that is not
-    // refused; a replay asks the habit its first Finish ticked, so one lift never ticks a second habit.
-    const counted = replay && !refusal && session.day === today ? await habitCountedBy(userId, session) : null;
-    const countsAs = counted ?? asked;
+    // "Counts as", exactly as any other session's (exercise-server logSessionCore): a lift dated today that is not refused.
+    const countsAs = await habitToCount(userId, session, asked, replay && !refusal && session.day === today);
     let link: SessionLinkOutcome | null = null;
     if (countsAs && session.day === today) {
       link = refusal ? { kind: "NOT_COUNTED", error: "this session can't count" } : await linkRecord(userId, countsAs, session, now);
     }
+    const pay = await paySession(userId, session, countsAs, link, now, { replay });
 
     const unit = goal.unit;
     const resolve = resolverOf(movements);
@@ -1947,13 +1967,14 @@ export async function finishLiftCore(userId: string, raw: RawFinishInput, now: D
       by,
       refusal,
       link,
+      pay,
       replay,
       unit,
       summary,
       moments,
       held,
       records: recordsBrokenOf(prior, current, resolve),
-      line: sessionLoggedLineOf(session, refusal, link),
+      line: sessionLoggedLineOf(session, refusal, link, pay),
       lines: summaryLinesOf(summary, unit, moments, held),
     });
   } catch (err) {
@@ -1962,11 +1983,8 @@ export async function finishLiftCore(userId: string, raw: RawFinishInput, now: D
 }
 
 /**
- * finishLift's path (actions/training.ts): finishLiftCore, and for a "Counts as" tick on a live day the moments a manual
- * tick returns (a streak milestone, a habit rung, the BODY quest done), from the snapshot a manual tick takes (scope
- * 'tick', the habit), as exercise-server logSessionMomentsCore does for a record session. The lift has no moments of
- * its own (a PR moment is the summary's, never a celebration): with no "Counts as" or on a day momentum is not live it
- * is finishLiftCore exactly; a refused, repeated or already-ticked link takes no second snapshot.
+ * finishLift's path (actions/training.ts): finishLiftCore, with the moments its pay and its "Counts as" tick bring, as
+ * exercise-server logSessionMomentsCore does for any other session. A new best is the summary's, never a celebration.
  */
 export async function finishLiftMomentsCore(
   userId: string,
@@ -1975,12 +1993,15 @@ export async function finishLiftMomentsCore(
   opts: FinishLiftOptions = {}
 ): Promise<TrainingResult<FinishedLift & { celebrations?: CelebrationEvent[] }>> {
   const countsAs = typeof opts.countsAs === "string" && ID_RE.test(opts.countsAs) ? opts.countsAs : null;
-  if (!countsAs || !momentumLive(todayKey(now))) return finishLiftCore(userId, raw, now, opts);
+  const today = todayKey(now);
+  const write = () => finishLiftCore(userId, raw, now, { countsAs });
+  const scope = sessionMomentScope("LIFT", today, momentumLive(today) ? countsAs : null, today);
+  if (!scope) return write();
   return withMoments({
-    snapshot: () => captureSnapshot(userId, { scope: "tick", templateIds: [countsAs] }),
+    snapshot: () => captureSnapshot(userId, scope),
     detect: (before, after) => detectCelebrations(before, after, { cause: "tick", now }),
-    write: () => finishLiftCore(userId, raw, now, { countsAs }),
-    changed: (v) => v.link?.kind === "COUNTED" && !v.replay,
+    write,
+    changed: sessionMoved,
   });
 }
 

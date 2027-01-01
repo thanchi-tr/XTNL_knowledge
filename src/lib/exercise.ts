@@ -10,7 +10,8 @@
  *
  * Momentum (docs/life-plan/momentum.md §A.6, §A.7; live since MOMENTUM_LAUNCH_DAY, 2026-10-12, and off on a day
  * momentumLive is false): what a logged walk pays, pure. exercise-server.ts reads the day and writes; the card only
- * shows what the server returned. Only a walk pays: nothing in the session-kind part below prices anything.
+ * shows what the server returned. Every other kind pays on the same day's curve from SESSION_PAY_LAUNCH_DAY
+ * (priceSession, below).
  *
  *   priceWalk(input)                    the walk's raw and kneed XP on its day's one curve (§A.6), or null when refused
  *   walkReceiptOf(price, facts, …)      the WORKOUT row's receipt (B 5/10/20 by intensity, minutes, the walk's facts)
@@ -21,16 +22,22 @@
  *   linkCandidateOf(templates, instances, today)   the personal EXERCISE template a walk "counts as" today
  *   walkPayLine(pay) · WALK_PAY_COPY     the card's words for what the server paid
  *
- * Every other kind (health-2026-10-27.md D12, D13, D19; health-brief-2026-10-27.md §3.1) is a RECORD until
- * SESSION_PAY_LAUNCH_DAY (null in code; nothing reads it to pay yet). A session of such a kind writes no ledger row of
- * its own (no WORKOUT, PR or INGEST row), pays nothing, and feeds no streak, quest, kept week, skill hour, Vitality,
- * side quest or calibration. Its one economic effect is "Counts as": the user's own linked EXERCISE habit is ticked as
- * a manual tick would be, at the habit's own price (never through a walk's top-up rule). Only objective inputs (a
+ * Every other kind (health-2026-10-27.md D12, D13, D19; health-brief-2026-10-27.md §3.1) was a RECORD until
+ * SESSION_PAY_LAUNCH_DAY. From that day one logged here (a lift at its Finish too) writes one WORKOUT row with a
+ * 'session-1' receipt, on the walks' own curve, caps, knee and perks. One Health Connect brought in stays a record: it
+ * has no guard against the same session logged by hand. "Counts as" ticks the linked EXERCISE habit as a manual tick
+ * would, at the habit's own price, and the session then pays only what it is worth above that tick, so linking never
+ * pays less than not logging did, and one session is never paid twice. No kind but a walk has a best that pays, and
+ * none adds skill hours. Only objective inputs (a
  * speed, watts, a split, a swim pace) set a kind's intensity; a chosen effort, a session RPE, a sport or a style only
  * picks the Compendium's own value for that activity and never raises it past one (dropped.md:8). No kcal is shown
  * (Byrne 2005: 1 MET overstates resting VO2 by about 35 %).
  *   Launch     SESSION_PAY_LAUNCH_DAY · SESSION_PAY_LAUNCH_DAY_ENV · SessionPayEnv · sessionPayLaunchDayOf(env?)
- *              sessionPayOn(day, launchDay?) (the pay switch, inert: nothing reads it to pay yet)
+ *              sessionPayOn(day, launchDay?) · sessionPaysAt(session, launchDay?) (the pay switch)
+ *   Pay        SESSION_RECEIPT_VERSION · SessionPriceInput · SessionPrice · priceSession(input) · SessionReceipt
+ *              sessionReceiptOf(price, session, topUp, stride) · isSessionReceipt · sessionEventInput(…) (the WORKOUT row)
+ *              PaidReceipt · isPaidReceipt · curveWOf · tickUsedBy · paidCountedEffortOf (a walk's and a session's alike)
+ *              SessionPay · sessionPayLineOf(kind, pay, link)
  *   Kinds      EXERCISE_KINDS · ExerciseKind · EXERCISE_LABEL · isExerciseKind · RECORD_KINDS · isRecordKind
  *              FieldNeed · IntensityBasis · VariantOption · VariantSpec · KindSpec · KIND_SPECS · variantOptionOf(kind, key)
  *   Input      SESSION_LIMITS · RawSessionInput · SessionInput · SessionView · SessionLike · cleanSessionInput(raw, today)
@@ -48,7 +55,7 @@
  *   Words      sessionDurationLabel(kind, min) ('8:10' to the second under an hour; a walk's is durationLabel's)
  *              sessionRecordLineOf(session) · SESSION_RECORD_COPY · countedAsLineOf(title) · SessionLinkOutcome
  *              sessionLoggedLineOf(session, refusal, link) (the card's line once a record is saved)
- *              sessionDeleteLineOf(kind, counted?) ('Run deleted.', 'Run deleted · Cardio 30 min stays ticked')
+ *              sessionDeleteLineOf(kind, counted?, outcome?) ('Run deleted.', 'Run deleted · Cardio 30 min stays ticked')
  *              recordDeleteNote(title) (a counted record's Sure? step)
  *   Imported   IMPORTED_CLIENT_ID_PREFIX · isImportedSession(s) · IMPORTED_FROM · DELETED_IMPORT_KIND (D21: a session
  *              Health Connect brought in is a record of its kind under the key 'hc:<record id>', its row says "from
@@ -61,6 +68,8 @@ import {
   EX_SESSION_MIN_MINUTES,
   MOMENTUM,
   WALK_B_OF_INTENSITY,
+  curveShareW,
+  curveWeightsOf,
   intensityOf,
   prRowKey,
   reversalSourceOf,
@@ -730,19 +739,19 @@ export function walkDeleteNote(p: SessionPayView): string {
 export const WALK_PAY_BACK_DAYS = EX_PAY_BACK_DAYS;
 
 // ════════════════════════════════════════════════════════════════════════════
-// Every kind (health-2026-10-27.md D10-D13, D19; health-brief-2026-10-27.md §3.1). Records until SESSION_PAY_LAUNCH_DAY:
-// nothing here prices, writes or pays. A walk keeps every rule above, byte for byte; where a function below takes a
+// Every kind (health-2026-10-27.md D10-D13, D19; health-brief-2026-10-27.md §3.1). Records before SESSION_PAY_LAUNCH_DAY,
+// priced by priceSession from it. A walk keeps every rule above, byte for byte; where a function below takes a
 // walk it answers with the walk's own rule (walkRefusal, sessionWeights, walkFactsOf, cleanWalkInput).
 // ════════════════════════════════════════════════════════════════════════════
 
-// ── The pay switch (D13; inert) ─────────────────────────────────────────────
+// ── The pay switch (D13) ────────────────────────────────────────────────────
 
 /**
- * The first life day a session of a kind other than WALK may be priced on the day's one curve (phase 5: after
- * readLiveSessions, the 'session-1' receipt and the momentum sims). Null keeps every such kind a record. Nothing reads
- * it to pay yet, and a walk's pay never depends on it. Set in the launch commit only, on the user's direct go.
+ * The first life day a session of a kind other than WALK pays, on the day's one curve. Null would keep every such kind a
+ * record. A walk's pay never depends on it. Set on the user's direct go (2027-01-02: "yes, turn on XP for gym, run and
+ * swim sessions").
  */
-export const SESSION_PAY_LAUNCH_DAY = null as DayKey | null;
+export const SESSION_PAY_LAUNCH_DAY = "2027-01-01" as DayKey | null;
 
 /** Outside production, a valid 'YYYY-MM-DD' here overrides SESSION_PAY_LAUNCH_DAY (the rehearsal server). */
 export const SESSION_PAY_LAUNCH_DAY_ENV = "XTNL_SESSION_PAY_LAUNCH_DAY";
@@ -778,9 +787,14 @@ export function sessionPayLaunchDayOf(env?: SessionPayEnv): DayKey | null {
   return SESSION_PAY_LAUNCH_DAY;
 }
 
-/** The switch is on for life day `day`: on and after the launch day; never while there is none. Read by no payer yet. */
+/** The switch is on for life day `day`: on and after the launch day; never while there is none. */
 export function sessionPayOn(day: DayKey, launchDay: DayKey | null = sessionPayLaunchDayOf()): boolean {
   return launchDay != null && day >= launchDay;
+}
+
+/** Does this session pay by itself? Every kind but a walk (which has its own rule), logged here, from the launch day. */
+export function sessionPaysAt(s: Pick<SessionInput, "kind" | "day" | "clientId">, launchDay: DayKey | null = sessionPayLaunchDayOf()): boolean {
+  return s.kind !== "WALK" && !isImportedSession(s) && sessionPayOn(s.day, launchDay);
 }
 
 // ── Kinds ───────────────────────────────────────────────────────────────────
@@ -789,10 +803,10 @@ export function isExerciseKind(x: unknown): x is ExerciseKind {
   return typeof x === "string" && (EXERCISE_KINDS as readonly string[]).includes(x);
 }
 
-/** The kinds that are records (D12, D13): every kind but WALK, which momentum pays (§A.6). */
+/** Every kind but WALK: a record in ExerciseSession alone before SESSION_PAY_LAUNCH_DAY, paid on the walks' curve from it. */
 export const RECORD_KINDS: readonly ExerciseKind[] = EXERCISE_KINDS.filter((k) => k !== "WALK");
 
-/** A record kind: it writes no ledger row of its own and pays nothing (its "Counts as" tick is the habit's own). */
+/** Not a walk: its "Counts as" tick is the habit's own, and what it pays is priceSession's. */
 export function isRecordKind(kind: ExerciseKind): boolean {
   return kind !== "WALK";
 }
@@ -1421,8 +1435,7 @@ export interface SessionMet {
  * A session's MET and band, or null when it is refused (sessionRefusalOf). A walk's is sessionWeights' (ACSM walking).
  * A ride: its watts when given, else a mountain bike's or a spin class's own value, else its speed. A swim: a
  * breaststroke's or backstroke's own value, else its speed as freestyle. A row: the watts of its split. LIFT is a fixed
- * MODERATE (3.5) whatever the RPE or RIR (D12). Read by the WHO line now and by the pay only once SESSION_PAY_LAUNCH_DAY
- * flips (phase 5).
+ * MODERATE (3.5) whatever the RPE or RIR (D12). Read by the WHO line and by priceSession.
  */
 export function sessionMetOf(s: SessionLike): SessionMet | null {
   if (sessionRefusalOf(s) != null) return null;
@@ -1535,6 +1548,162 @@ export function kindOfferOf(kind: ExerciseKind, reason: SessionRefusal | null): 
   if (kind === "WALK" && reason === "TOO_FAST") return { kind: "RUN", line: "Log it as a run?" };
   if (kind === "RUN" && reason === "TOO_SLOW") return { kind: "WALK", line: "Log it as a walk?" };
   return null;
+}
+
+// ── What a session pays (D13): the walks' curve, one a day ──────────────────
+
+/** The WORKOUT receipt's version for every kind but a walk. */
+export const SESSION_RECEIPT_VERSION = "session-1";
+
+export interface SessionPriceInput extends Omit<WalkPriceInput, "walk" | "tickedRaw"> {
+  session: SessionLike;
+  /** The raw of the habit's tick still to be taken off ("Counts as"), 0 for none. */
+  tickedRaw: number;
+}
+
+export interface SessionPrice extends WalkPrice {
+  /** What set its MET. */
+  basis: SessionMet["basis"];
+}
+
+/**
+ * What a session pays on its day, as priceWalk does for a walk: its W (minutes × the weight of its band) on the day's one
+ * curve, the same multipliers, less the tick it counted as, then the knee. Topping up a tick it takes only its paid share
+ * of the curve (`w`), so a walk after it pays at least what it paid when a session was a record. A strength kind adds no
+ * effort minutes (D19). Null when refused (sessionRefusalOf).
+ */
+export function priceSession(i: SessionPriceInput): SessionPrice | null {
+  const m = sessionMetOf(i.session);
+  const wt = m && curveWeightsOf(m.met, i.session.durationMin, i.mods.lightWeight);
+  if (!m || !wt || i.session.kind === "WALK") return null;
+  const critU = i.critU != null && Number.isFinite(i.critU) ? i.critU : null;
+  const crit = i.mods.exerciseCrit && critU != null && critU < MOMENTUM.CRIT_P;
+  const peak = i.peak && i.mods.peakMult !== 1;
+  const wBefore = Number.isFinite(i.wBefore) ? Math.max(0, i.wBefore) : 0;
+  const sessionRaw = walkSessionRaw(wBefore, wt.w, i.mods, { peak, crit });
+  const ticked = Number.isFinite(i.tickedRaw) ? Math.max(0, i.tickedRaw) : 0;
+  const raw = Math.max(0, roundTo(sessionRaw - ticked, 1));
+  const kneeBefore = roundTo(Math.max(0, Number.isFinite(i.rawBefore) ? i.rawBefore : 0), 3);
+  return {
+    basis: m.basis,
+    intensity: m.intensity,
+    met: m.met,
+    minutes: wt.minutes,
+    w: ticked > 0 ? curveShareW(wBefore, wt.w, sessionRaw > 0 ? raw / sessionRaw : 0, i.mods.exerciseA, i.mods.exerciseH) : wt.w,
+    wBefore,
+    effort: STRENGTH_KINDS.includes(i.session.kind) ? 0 : wt.effort,
+    peak,
+    crit,
+    critU: i.mods.exerciseCrit ? critU : null,
+    sessionRaw,
+    raw,
+    kneeBefore,
+    xp: roundTo(kneePay(kneeBefore, raw), 3),
+  };
+}
+
+/** What a session's WORKOUT receipt carries: the session, its curve position and its multipliers (WalkReceiptDetail's twin). */
+export interface SessionReceiptDetail {
+  sessionId: string;
+  day: DayKey;
+  kind: ExerciseKind;
+  variant: string | null;
+  durationMin: number;
+  distanceKm: number;
+  met: number;
+  intensity: Intensity;
+  basis: SessionMet["basis"];
+  /** What it takes of the day's curve, and the day's W before it. */
+  w: number;
+  wBefore: number;
+  effort: number;
+  /** What BODY's kept week counts: effort, less the tick's own minutes (one session, counted once). */
+  countedEffort: number;
+  stride: number;
+  peak: boolean;
+  crit: { u: number; p: number; hit: boolean } | null;
+  sessionRaw: number;
+  /** The tick it counted as: `tickedRaw` and `tickedEffort` are what earlier sessions had left of it. */
+  topUp: WalkTopUp | null;
+}
+
+export interface SessionReceipt extends Receipt {
+  v: typeof SESSION_RECEIPT_VERSION;
+  session: SessionReceiptDetail;
+}
+
+export function sessionReceiptOf(price: SessionPrice, s: SessionView, opts: { stride: number; topUp: WalkTopUp | null }): SessionReceipt {
+  return {
+    v: SESSION_RECEIPT_VERSION,
+    factors: [{ key: "B", label: `${INTENSITY_WORD[price.intensity]} ${KIND_SPECS[s.kind].noun}`, value: WALK_B_OF_INTENSITY[price.intensity] }],
+    minutes: price.minutes,
+    raw: price.raw,
+    kneeBefore: price.kneeBefore,
+    xp: price.xp,
+    track: "BODY",
+    session: {
+      sessionId: s.id,
+      day: s.day,
+      kind: s.kind,
+      variant: s.variant,
+      durationMin: s.durationMin,
+      distanceKm: s.distanceKm,
+      met: price.met,
+      intensity: price.intensity,
+      basis: price.basis,
+      w: price.w,
+      wBefore: price.wBefore,
+      effort: price.effort,
+      countedEffort: Math.max(0, roundTo(price.effort - Math.max(0, opts.topUp?.tickedEffort ?? 0), 1)),
+      stride: opts.stride,
+      peak: price.peak,
+      crit: price.critU != null ? { u: price.critU, p: MOMENTUM.CRIT_P, hit: price.crit } : null,
+      sessionRaw: price.sessionRaw,
+      topUp: opts.topUp,
+    },
+  };
+}
+
+export function isSessionReceipt(x: unknown): x is SessionReceipt {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return false;
+  const r = x as Partial<SessionReceipt>;
+  const s = r.session as Partial<SessionReceiptDetail> | undefined;
+  return r.v === SESSION_RECEIPT_VERSION && !!s && typeof s === "object" && isExerciseKind(s.kind) && finiteNum(s.w) && finiteNum(s.sessionRaw) && finiteNum(s.effort) && typeof s.day === "string";
+}
+
+/** The WORKOUT row of a session, keyed and counted as a walk's. */
+export function sessionEventInput(s: SessionView, receipt: SessionReceipt, now: Date): ActivityInput {
+  return {
+    source: "WORKOUT",
+    sink: "TRACK",
+    track: "BODY",
+    occurredAt: now,
+    day: s.day,
+    sourceId: s.id,
+    xp: receipt.xp,
+    rawXp: receipt.raw,
+    qty: receipt.minutes,
+    countsForStreak: walkCountsForStreak(s.durationMin),
+    receipt,
+    detail: `${KIND_SPECS[s.kind].noun} · ${sessionWhatOf(s)}`,
+    dedupeKey: workoutRowKey(s.id),
+  };
+}
+
+/** A paid WORKOUT row's receipt, a walk's or a session's: they share the day's curve. */
+export type PaidReceipt = WalkReceipt | SessionReceipt;
+export const isPaidReceipt = (x: unknown): x is PaidReceipt => isWalkReceipt(x) || isSessionReceipt(x);
+/** What it takes of the day's curve. */
+export const curveWOf = (r: PaidReceipt): number => (isWalkReceipt(r) ? r.walk.w : r.session.w);
+/** How much of a tick of `templateId` this row already took off (a tick is taken off once, however many sessions count as it). */
+export function tickUsedBy(r: PaidReceipt, templateId: string): { raw: number; effort: number } {
+  const d = isWalkReceipt(r) ? r.walk : r.session;
+  if (d.topUp?.templateId !== templateId) return { raw: 0, effort: 0 };
+  return { raw: Math.min(d.topUp.tickedRaw, d.sessionRaw), effort: Math.min(d.topUp.tickedEffort, d.effort) };
+}
+/** The effort minutes a WORKOUT row adds to BODY's week (countedEffort), or null when it is neither receipt. */
+export function paidCountedEffortOf(receipt: unknown): number | null {
+  return isSessionReceipt(receipt) ? Math.max(0, finiteNum(receipt.session.countedEffort) ? receipt.session.countedEffort : receipt.session.effort) : walkCountedEffortOf(receipt);
 }
 
 // ── The WHO line (D19): a record of the week, never a target or a debt ──────
@@ -1776,11 +1945,14 @@ export function sessionRecordLineOf(s: Pick<SessionInput, "kind" | "variant" | "
 
 export const SESSION_RECORD_COPY = {
   /** The form's one line, before a save. */
-  NOTE: "Walks earn XP. Everything else counts as a day done.",
-  /** "Counts as" on: the habit's tick is what pays, at its usual price. */
+  NOTE: "This earns XP. Ten minutes also counts as a day done.",
+  /** "Counts as" on, for a walk: the walk is the one payment. */
   NOTE_LINKED: "This ticks the habit too.",
-  /** "Counts as" on, for a draft the server would refuse (too short, too fast): no habit tick follows. */
-  NOTE_REFUSED: "This one won't count as the habit.",
+  /** "Counts as" on, for any other kind: the habit's tick at its own price, then what the session is worth above it. */
+  NOTE_TOP_UP: "This ticks the habit. If the session is worth more, you get the rest too.",
+  /** A draft the server would refuse (too short, too fast), and the same with "Counts as" on. */
+  NOTE_NO_XP: "No XP for this one.",
+  NOTE_REFUSED: "No XP for this one, and it won't tick the habit.",
   /** LIFT without its tables: a placeholder in the picker, nothing saved (D24 phase 4). */
   LIFT_NEXT: "The lift logger arrives next: movements, sets, rest and bests. Until then, tick your gym habit on Today.",
 } as const;
@@ -1821,14 +1993,61 @@ export function sessionSavedLineOf(s: Pick<SessionInput, "kind" | "variant" | "l
 export function sessionLoggedLineOf(
   s: Pick<SessionInput, "kind" | "variant" | "label" | "distanceKm" | "durationMin" | "angleDeg" | "avgWatts">,
   refusal: SessionRefusal | null,
-  link: SessionLinkOutcome | null
+  link: SessionLinkOutcome | null,
+  pay: SessionPay | null = null
 ): string {
   const saved = sessionSavedLineOf(s);
+  if (pay) return [saved, sessionPayLineOf(s.kind, pay, link)].filter(Boolean).join(" ");
   if (refusal) return `${saved} ${sessionRefusalLineOf(s.kind, refusal)}${link ? " · not counted as the habit" : ""}`;
   if (link?.kind === "COUNTED") return `${saved} ${countedAsLineOf(link.title)}.`;
   if (link?.kind === "ALREADY") return `${saved} ${link.title} was ticked already today.`;
   if (link?.kind === "NOT_COUNTED") return `${saved} Not counted as the habit: ${link.error.replace(/\.$/, "")}.`;
   return saved;
+}
+
+/** What the server did with a session's pay (exercise-server paySession); null before the launch and for an import. */
+export type SessionPay = Exclude<WalkPay, { kind: "REFUSED" }> | { kind: "REFUSED"; reason: SessionRefusal };
+
+/** Why a refused session pays nothing, by kind. */
+const NO_XP: Readonly<Record<string, string>> = {
+  RUN_TOO_FAST: `Faster than ${SESSION_REFUSE.RUN_MAX_KMH} km/h, so no XP.`,
+  RUN_TOO_SLOW: `Slower than ${SESSION_REFUSE.RUN_MIN_KMH} km/h, so no XP.`,
+  CYCLE_TOO_FAST: `Faster than ${SESSION_REFUSE.CYCLE_MAX_KMH} km/h, so no XP.`,
+  SWIM_TOO_FAST: "Faster than 1:00 per 100 m, so no XP.",
+  ROW_TOO_FAST: "Faster than 1:20 per 500 m, so no XP.",
+};
+export function sessionNoXpLineOf(kind: ExerciseKind, reason: SessionRefusal): string {
+  return reason === "TOO_SHORT" ? WALK_PAY_COPY.TOO_SHORT : (NO_XP[`${kind}_${reason}`] ?? WALK_PAY_COPY.INVALID);
+}
+
+/** The day's curve is used up: another session adds nothing today. */
+export const DAY_FULL = "That's all the exercise XP a day can hold.";
+export const LIFT_UNPAID = "The XP couldn't be added.";
+
+/**
+ * What follows 'Run saved. 5 km in 27 min.': '+18.8 XP.', 'Counted as Cardio. +6.6 XP on top.', 'Counted as Cardio.' when
+ * the habit's own XP covers it, 'Gym legs was ticked already, and its XP covers this.', or why there is none.
+ */
+export function sessionPayLineOf(kind: ExerciseKind, pay: SessionPay, link: SessionLinkOutcome | null): string {
+  const notCounted = link?.kind === "NOT_COUNTED" && pay.kind !== "REFUSED" ? `Not counted as the habit: ${link.error.replace(/\.$/, "")}.` : null;
+  const counted = link?.kind === "COUNTED" ? `${countedAsLineOf(link.title)}.` : link?.kind === "ALREADY" ? `${link.title} was ticked already today.` : notCounted;
+  const say = (line: string | null) => [counted, line].filter(Boolean).join(" ");
+  switch (pay.kind) {
+    case "PAID": {
+      // Nothing was asked to count, and a tick was still taken off: the habit a deleted session left ticked.
+      if (!link && pay.topUp) return pay.xp > 0 ? `${pay.topUp.title} was ticked already. +${xpText(pay.xp)} XP on top${pay.crit ? ", doubled by a Body spark" : ""}.` : `${pay.topUp.title} was ticked already, and its XP covers this.`;
+      if (pay.xp > 0) return say(`+${xpText(pay.xp)} XP${pay.topUp ? " on top" : ""}${pay.crit ? ", doubled by a Body spark" : ""}.`);
+      if (!pay.topUp) return say(DAY_FULL);
+      return link?.kind === "ALREADY" ? `${link.title} was ticked already today, and its XP covers this.` : say(null);
+    }
+    case "REFUSED":
+      return sessionNoXpLineOf(kind, pay.reason);
+    case "UNPAID":
+      // A lift is not logged again for it: its sets would be lost.
+      return say(kind === "LIFT" ? LIFT_UNPAID : WALK_PAY_COPY.UNPAID);
+    default:
+      return say(WALK_PAY_COPY[pay.kind]);
+  }
 }
 
 /** Today as Exercise reads it: the day number, whether today has a deed, and whether the body's thing of the day is done. */
@@ -1862,14 +2081,16 @@ export function savedFirstLineOf(s: Parameters<typeof sessionRecordLineOf>[0]): 
 }
 
 /**
- * 'Run deleted.', 'Game deleted.', 'HIIT session deleted.': a record's delete. The record paid nothing, so nothing
- * comes back; a habit it counted as (`counted`, the habit's title) stays ticked, as a manual tick does: 'Run deleted ·
- * Cardio 30 min stays ticked'.
+ * 'Run deleted.', 'Run deleted · 18.8 XP taken back', 'Run deleted · Paid Tue · the XP stays': what its own pay did, and a
+ * habit it counted as (`counted`, the habit's title) stays ticked, as a manual tick does: 'Run deleted · Cardio 30 min
+ * stays ticked'.
  */
-export function sessionDeleteLineOf(kind: ExerciseKind, counted?: string | null): string {
+export function sessionDeleteLineOf(kind: ExerciseKind, counted?: string | null, outcome?: WalkDeleteOutcome | null): string {
   const noun = KIND_SPECS[kind].noun;
   const said = `${noun.charAt(0).toUpperCase()}${noun.slice(1)} deleted`;
-  return counted ? `${said} · ${counted} stays ticked` : `${said}.`;
+  const back = !outcome ? null : outcome.kind === "REVERSED" ? `${xpText(outcome.xp)} XP taken back` : `Paid ${weekdayWord(outcome.day)} · the XP stays`;
+  const parts = [said, back, counted ? `${counted} stays ticked` : null].filter(Boolean);
+  return parts.length > 1 ? parts.join(" · ") : `${said}.`;
 }
 
 /** Under a counted record on its Sure? step: 'Cardio 30 min stays ticked · undo it on Today'. */
@@ -1886,7 +2107,7 @@ export function recordDeleteNote(title: string): string {
  */
 export const IMPORTED_CLIENT_ID_PREFIX = "hc:";
 
-/** A session Health Connect brought in (its key is 'hc:<record id>'): a record that pays nothing, whatever its kind. */
+/** A session Health Connect brought in (its key is 'hc:<record id>'): it pays nothing, whatever its kind (sessionPaysAt). */
 export function isImportedSession(s: Pick<SessionInput, "clientId">): boolean {
   return typeof s.clientId === "string" && s.clientId.startsWith(IMPORTED_CLIENT_ID_PREFIX) && s.clientId.length > IMPORTED_CLIENT_ID_PREFIX.length;
 }

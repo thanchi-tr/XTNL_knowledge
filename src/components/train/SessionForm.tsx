@@ -2,8 +2,8 @@
 
 /**
  * Body › Exercise: the one form for every kind but a lift. Minutes, distance, day, Log; the rest is folded under More.
- * It says what the server returned and prices nothing. It never marks, chimes or enqueues: a walk's one mark is
- * ExerciseCard's (saveWalk), and any other kind has no XP and no moments of its own.
+ * It says what the server returned and prices nothing. It never marks, chimes or enqueues: a session's one mark is
+ * ExerciseCard's (saveWalk for a walk, logRecord for every other kind).
  *
  *   again    one tap: the last session of this kind on today's date ("Again: 5 km · 27 min"), then Log
  *   fields   what KIND_SPECS asks for: the minutes, the distance (km, or m for a swim and a row, where '1,500' is 1500;
@@ -45,10 +45,12 @@ import {
   sessionRefusalLineOf,
   sessionRefusalOf,
   walkFactsOf,
+  WALK_PAY_COPY,
   type ExerciseKind,
   type SessionInput,
   type SessionView,
 } from "@/lib/exercise";
+import { walkPaysOn } from "@/lib/momentum";
 import type { ExerciseResult, LoggedSession } from "@/lib/exercise-server";
 import { DAY_MOVED_ON } from "./DayTurn";
 import { DayPick } from "./DayPick";
@@ -138,7 +140,7 @@ export function SessionForm({
   today,
   sessions,
   link,
-  live: paysWalks = false,
+  live: pays = false,
   logSession,
   saveWalk,
   initial,
@@ -160,7 +162,7 @@ export function SessionForm({
   sessions: readonly SessionView[];
   /** The personal EXERCISE habit due today and not done (a live day), or null. */
   link: { templateId: string; title: string } | null;
-  /** A walk pays on this day: the note says what earns XP. Before that it says nothing. */
+  /** Momentum is live: the note says what it earns. Before that it says nothing. */
   live?: boolean;
   logSession: LogSessionAction;
   saveWalk?: SaveWalk;
@@ -287,7 +289,7 @@ export function SessionForm({
         landedFirst(savedFirstLineOf(res.value));
         return;
       }
-      const line = sessionLoggedLineOf(res.value, res.value.refusal, res.value.link);
+      const line = sessionLoggedLineOf(res.value, res.value.refusal, res.value.link, res.value.pay);
       announce(line);
       landed(line);
     });
@@ -315,7 +317,13 @@ export function SessionForm({
   );
   const needed = spec.distance === "REQUIRED" ? ", needed" : "";
 
-  const note = [paysWalks ? SESSION_RECORD_COPY.NOTE : null, counting ? (refusal ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_LINKED) : null].filter(Boolean).join(" ");
+  // What it earns, as the server will price it: nothing when refused or older than yesterday, and with a habit its tick first.
+  const note = [
+    !pays ? null : refusal ? (counting ? SESSION_RECORD_COPY.NOTE_REFUSED : SESSION_RECORD_COPY.NOTE_NO_XP) : !walkPaysOn(day, today) ? WALK_PAY_COPY.OLD : counting && !walk ? SESSION_RECORD_COPY.NOTE_TOP_UP : SESSION_RECORD_COPY.NOTE,
+    counting && walk && !refusal ? SESSION_RECORD_COPY.NOTE_LINKED : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <form className="wt-ex-form" onSubmit={submit} noValidate aria-label={`Log ${/^[aeiou]/i.test(spec.noun) ? "an" : "a"} ${spec.noun}`}>
       {again && (

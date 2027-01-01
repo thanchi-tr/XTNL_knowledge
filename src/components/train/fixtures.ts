@@ -45,7 +45,8 @@ import type { FinishedLift, LiftSessionView, LiftSetView, LiftView, MovementHist
 import { MIN_READINGS_FOR_RATE, STALE_AFTER_DAYS, TREND_ALPHA, type WeightGoalView, type WeightTrendPoint, type WeightView } from "@/lib/weight";
 import { EMPTY_PREFS, emptyMindView, mindViewOf, olderFromOf, receiptLineOf, type MindPrefsView, type MindView, type MoodCheckView } from "@/lib/mind";
 import type { LoggedCheck } from "@/lib/mind-server";
-import { againLineOf, exerciseWeekOf, sessionLoggedLineOf, sessionRefusalOf, type SessionView } from "@/lib/exercise";
+import { againLineOf, exerciseWeekOf, priceSession, sessionLoggedLineOf, sessionRefusalOf, type SessionPay, type SessionView } from "@/lib/exercise";
+import { DEFAULT_LIFE_MODS } from "@/lib/momentum";
 import type { ExerciseView } from "@/lib/exercise-server";
 import type { ExerciseCardInitial } from "./ExerciseCard";
 import { dropDraftOf, liftResolverOf, rowsOf } from "./lift-model";
@@ -341,7 +342,7 @@ function exerciseViewOf(sessions: readonly SessionView[], over: Partial<Exercise
     kindsReady: true,
     live: true,
     link: EX_LINK,
-    paid: { "ex-w1": { xp: 14.2, day: EXERCISE_FIXTURE_TODAY, reversible: true } },
+    paid: { "ex-w1": { xp: 14.2, day: EXERCISE_FIXTURE_TODAY, reversible: true }, "ex-r1": { xp: 18.8, day: EXERCISE_FIXTURE_TODAY, reversible: true } },
     ...over,
   };
 }
@@ -445,7 +446,7 @@ export const EXERCISE_FIXTURES: Record<ExerciseFixtureName, ExerciseFixture> = {
   counted: {
     label: "Exercise · a ride saved, counted as the habit",
     view: MIXED,
-    initial: { kind: "CYCLE", saved: sessionLoggedLineOf(A_RIDE, null, { kind: "COUNTED", title: EX_LINK.title }) },
+    initial: { kind: "CYCLE", saved: sessionLoggedLineOf(A_RIDE, null, { kind: "COUNTED", title: EX_LINK.title }, fixturePay(A_RIDE, EX_LINK.title)) },
   },
   countedDelete: {
     label: "Exercise · a ride that counted as the habit, on its Sure? step: the habit stays ticked",
@@ -455,12 +456,12 @@ export const EXERCISE_FIXTURES: Record<ExerciseFixtureName, ExerciseFixture> = {
   refused: {
     label: "Exercise · a refusal: a run faster than 25 km/h, saved as a record that never counts",
     view: MIXED,
-    initial: { kind: "RUN", saved: sessionLoggedLineOf(FAST_RUN, sessionRefusalOf(FAST_RUN), { kind: "NOT_COUNTED", error: "this session can't count" }) },
+    initial: { kind: "RUN", saved: sessionLoggedLineOf(FAST_RUN, sessionRefusalOf(FAST_RUN), { kind: "NOT_COUNTED", error: "this session can't count" }, fixturePay(FAST_RUN, null)) },
   },
   recordOnly: {
     label: "Exercise · the record-only line (no habit due): a row saved",
     view: exerciseViewOf(EXERCISE_SESSIONS, { link: null }),
-    initial: { kind: "ROW", saved: sessionLoggedLineOf(A_ROW, null, null) },
+    initial: { kind: "ROW", saved: sessionLoggedLineOf(A_ROW, null, null, fixturePay(A_ROW, null)) },
   },
   walkOffer: {
     label: "Exercise · a walk faster than a walk: Log it as a run?",
@@ -783,6 +784,13 @@ const BENCH = LIFT_FIXTURE_RESOLVE("bench_press");
 const JUMP_SET = JUMP_LIFT.entries[0].sets[1];
 const JUMP = BENCH ? bigJumpOf(JUMP_SET, BENCH, null, jumpBaselineOf(LIFT_FIXTURE_HISTORY, "bench_press", LIFT_FIXTURE_TODAY, LIFT_FIXTURE_RESOLVE)) : null;
 
+/** What the server would pay for a session on a day with nothing else on it, less a 10 XP tick when it counted as a habit. */
+export function fixturePay(s: SessionView, counted: string | null): SessionPay {
+  const price = priceSession({ session: s, wBefore: 0, rawBefore: 0, mods: DEFAULT_LIFE_MODS, peak: false, critU: null, tickedRaw: counted ? 10 : 0 });
+  if (!price) return { kind: "REFUSED", reason: sessionRefusalOf(s) ?? "INVALID" };
+  return { kind: "PAID", xp: price.xp, raw: price.raw, intensity: price.intensity, effortMinutes: price.effort, crit: false, prs: 0, topUp: counted ? { title: counted, tickedAt: "18:00", tickedRaw: 10 } : null, linkError: null };
+}
+
 /** A lift finished at 19:00 (closed), summed up as finishLiftCore sums it (its new bests over the four weeks before it). */
 function finishedOf(current: LiftSessionView): FinishedLift & { closed: LiftSessionView } {
   const closed: LiftSessionView = { ...current, endedAt: liftAt(0, 19, 0), durationMin: 58 };
@@ -792,7 +800,8 @@ function finishedOf(current: LiftSessionView): FinishedLift & { closed: LiftSess
   const session = sessionOf(closed.id, 0, { kind: "LIFT", label: closed.label, durationMin: 58, startedAt: closed.startedAt, endedAt: closed.endedAt });
   const link = { kind: "COUNTED" as const, title: GYM_LINK.title };
   const summary = sessionSummaryOf(closed, LIFT_FIXTURE_RESOLVE);
-  return { session, by: "CLOCK", refusal: null, link, replay: false, unit: "kg", summary, moments, held, records: [], line: sessionLoggedLineOf(session, null, link), lines: summaryLinesOf(summary, "kg", moments, held), closed };
+  const pay = fixturePay(session, link.title);
+  return { session, by: "CLOCK", refusal: null, link, pay, replay: false, unit: "kg", summary, moments, held, records: [], line: sessionLoggedLineOf(session, null, link, pay), lines: summaryLinesOf(summary, "kg", moments, held), closed };
 }
 
 /** The summary as a FinishedLift (the closed lift kept apart, for the fakes' replay). */
@@ -897,7 +906,7 @@ export const LIFT_FIXTURES: Record<LiftFixtureName, LiftFixture> = {
     initial: onLift({ finish: { label: "Push day", minutes: "", rpe: 7, countsAs: true, nowMs: Date.parse(lastSetIsoOf(FINISH_LIFT) ?? liftAt(0, 19, 0)) + 4 * 60_000 } }),
   },
   summary: {
-    label: "Lift · the Finish summary: sets, volume, each top set and the new bests (no XP, no celebration)",
+    label: "Lift · the Finish summary: sets, volume, each top set, the new bests and what its minutes earned",
     view: LIFT_EX_VIEW,
     lift: liftViewOf(null),
     initial: onLift({ finished: asFinished(DONE) }),

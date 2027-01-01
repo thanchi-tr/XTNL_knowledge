@@ -398,7 +398,7 @@ console.log("\n§5 perks");
   eq("the texts of the new effects say the figures that count", [text("D_STEADY"), text("P_WINDS"), text("V_WARM"), text("V_PACER")], [
     `A rest day for every ${STEADY_FREEZE_EVERY} days, not ${MOMENTUM.FREEZE_EVERY}. Tasks done in full pay ${Math.round((all.taskFullMult - 1) * 100)}% more`,
     `A rare chest is ${odds(all.windsRareBonus)} instead of ${odds(0)}, and one comes within ${WINDS_PITY_AFTER} chests, not ${MOMENTUM.CHEST.PITY_AFTER}`,
-    `Move ${WARM_MINUTES} minutes before you open the chest: it holds two finds, and you pick one. Easy walks count three quarters, not half`,
+    `Move ${WARM_MINUTES} minutes before you open the chest: it holds two finds, and you pick one. Easy exercise counts three quarters, not half`,
     `A walking best pays ${all.prXp} XP instead of ${MOMENTUM.PR_XP}`,
   ]);
   check("the minutes of Warm-up are the ones that make a day one moved", WARM_MINUTES === DAY_MINUTES && all.lightWeight === 0.75 && lifeModsOf(new Set()).lightWeight === 0.5);

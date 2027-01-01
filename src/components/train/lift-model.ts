@@ -514,10 +514,10 @@ export function fixChangeOf(
 
 // ── Copy ──────────────────────────────────────────────────────────────────
 
-/** The logger's plain lines (no praise, no "!", nothing said as paid). The server's own refusals arrive as its error. */
+/** The logger's plain lines (no praise, no "!"). The server's own refusals arrive as its error. */
 export const LIFT_COPY = {
   START: "Start lift",
-  START_NOTE: "Your sets, rest and bests. A finished lift counts as a day done.",
+  START_NOTE: "Your sets, rest and bests. A finished lift earns XP and counts as a day done.",
   NOT_LOADED: "The lift logger couldn't load just now. Reload to try again.",
   ALREADY_OPEN: "A lift is open already. Here it is.",
   CLOSED: "Your last lift was left open past its day, so it was closed at its last set.",
@@ -543,7 +543,7 @@ export const LIFT_COPY = {
   FIX_CLOSE: "Close sets",
   FIX_LOADING: "Loading its sets…",
   FIX_NONE: "No sets left. Delete the lift from the list if you don't want it.",
-  FIN_NOTE: "A finished lift counts as a day done.",
+  FIN_NOTE: "A finished lift earns XP for its minutes.",
   RPE: "How hard was it, 0 to 10",
   NAME: "Name (optional)",
   MINUTES: "Minutes, if fewer",

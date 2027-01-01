@@ -24,7 +24,7 @@
  *            once view.kindsReady), so trying again answers what the first try saved, once
  *
  * On a live day the card marks the walk's paid XP (T0) and the server's own Seals (a personal best); nothing is priced
- * here. A record kind never marks, chimes or enqueues, and neither does the lift logger.
+ * here. Every other kind and a finished lift are marked and presented here too; their forms and the lift logger never do it.
  *
  * `actions` are the server actions (page) or fakes (fixtures); `initial` opens a fixture on a kind, a draft, a saved
  * line, More open or a row's Sure? step (and `initial.lift` the logger on a state). `lift` and `liftActions` are the
@@ -58,6 +58,7 @@ import {
   sessionDeleteLineOf,
   sessionDurationLabel,
   sessionSavedLineOf,
+  sessionWhatOf,
   variantOptionOf,
   walkDeleteLine,
   walkDeleteNote,
@@ -67,6 +68,7 @@ import {
   type DayMark,
   type ExerciseKind,
   type ExerciseSessionView,
+  type SessionPay,
   type SessionView,
   type WalkDeleteOutcome,
   type WalkPay,
@@ -96,10 +98,10 @@ export interface ExerciseActions {
     clientId?: string;
   }) => Promise<{ ok: true; value: ExerciseSessionView & { pay?: WalkPay; differs?: boolean; celebrations?: CelebrationEvent[] } } | { ok: false; error: string }>;
   deleteExercise: (id: string) => Promise<{ ok: true; value: WalkDeleteOutcome | null } | { ok: false; error: string }>;
-  /** Every other kind (a record): actions/exercise.ts logSession. */
+  /** Every other kind: actions/exercise.ts logSession. */
   logSession: LogSessionAction;
-  /** A record's delete (nothing to take back): actions/exercise.ts deleteSession. */
-  deleteSession: (id: string) => Promise<{ ok: true; value: null } | { ok: false; error: string }>;
+  /** Its delete, with what became of its pay: actions/exercise.ts deleteSession. */
+  deleteSession: (id: string) => Promise<{ ok: true; value: WalkDeleteOutcome | null } | { ok: false; error: string }>;
 }
 
 /** A fixture's opening state: the kind picked, the form's draft, a saved line, More open, a row on its Sure? step. */
@@ -114,10 +116,17 @@ export interface ExerciseCardInitial {
   lift?: LiftLoggerInitial;
 }
 
-/** An answer passed on as it came, once the level it brought is on its way. */
-function withLevel<R extends { ok: true; value: { celebrations?: CelebrationEvent[] } } | { ok: false }>(res: R): R {
-  if (res.ok) playLevel(res.value.celebrations);
+/** An answer passed on as it came, once the moments it brought are on their way. */
+function withMoments<R extends { ok: true; value: { celebrations?: CelebrationEvent[] } } | { ok: false }>(res: R): R {
+  if (!res.ok) return res;
+  playLevel(res.value.celebrations);
+  for (const ev of res.value.celebrations ?? []) if (ev.tier >= 2) enqueue(ev);
   return res;
+}
+
+/** The paid XP of a session that is no walk, marked as a walk's is. */
+function markPay(s: { id: string }, pay: SessionPay | null | undefined, what: string) {
+  if (pay?.kind === "PAID" && pay.xp > 0) void mark({ kind: "tick", id: `session:${s.id}`, text: `${what} · paid ${xpText(pay.xp)} XP exactly`, amount: { kind: "xp", value: pay.xp }, from: null, say: false });
 }
 
 const isFields = (v: unknown): v is ExerciseFields => typeof v === "object" && v !== null && Object.keys(NO_FIELDS).every((k) => typeof (v as Record<string, unknown>)[k] === "string");
@@ -236,9 +245,23 @@ export function ExerciseCard({
   const resolve = useMemo(() => liftResolverOf(ownMovements ?? []), [ownMovements]);
   const readLift = liftReady ? liftActions?.readLift : undefined;
 
-  // A record that counts as a habit ticks it, and that can bring a level: played here, the forms say the rest themselves.
-  const logRecord: LogSessionAction = (input) => actions.logSession(input).then(withLevel);
-  const liftWrites = useMemo<LiftActions | undefined>(() => liftActions && { ...liftActions, finishLift: (input) => liftActions.finishLift(input).then(withLevel) }, [liftActions]);
+  // What it paid is marked, and a level or a bigger moment it brought is shown here: the forms say the rest themselves.
+  const logRecord: LogSessionAction = (input) => actions.logSession(input).then((res) => {
+    if (res.ok) markPay(res.value, res.value.pay, `${sessionWhatOf(res.value)}`);
+    return withMoments(res);
+  });
+  const liftWrites = useMemo<LiftActions | undefined>(
+    () =>
+      liftActions && {
+        ...liftActions,
+        finishLift: (input) =>
+          liftActions.finishLift(input).then((res) => {
+            if (res.ok && !res.value.replay) markPay(res.value.session, res.value.pay, sessionWhatOf(res.value.session));
+            return withMoments(res);
+          }),
+      },
+    [liftActions]
+  );
   /** A lift was finished: what it did for the day follows its summary. */
   const onFinished = (s: { day: DayKey; durationMin: number }) => setCounted({ ...s, before: dayMark });
 
@@ -314,12 +337,11 @@ export function ExerciseCard({
       focusIfLost(() => document.getElementById(`${id}-said`), { preventScroll: true });
     };
     start(async () => {
-      // A record paid nothing: its own delete, the row alone. A walk's may take its pay back.
       if (s.kind !== "WALK") {
         const res = await reach(() => actions.deleteSession(s.id));
         if (!res.ok) say(res.error, true);
         // A habit it counted as stays ticked (its own Undo is on Today): the line says so.
-        else say(sessionDeleteLineOf(s.kind, view.live ? (view.counted?.[s.id] ?? null) : null));
+        else say(sessionDeleteLineOf(s.kind, view.live ? (view.counted?.[s.id] ?? null) : null, res.value));
         return;
       }
       const res = await reach(() => actions.deleteExercise(s.id));
@@ -430,6 +452,8 @@ export function ExerciseCard({
                   const r = recordRowOf(s);
                   const noun = KIND_SPECS[s.kind].noun;
                   const counted = view.live ? view.counted?.[s.id] : undefined;
+                  const paid = view.live ? view.paid?.[s.id] : undefined;
+                  const sub = [r.sub, paid ? `+${xpText(paid.xp)}\u00a0XP` : null].filter(Boolean).join(" · ");
                   const fixable = readLift != null && s.kind === "LIFT" && !isImportedSession(s);
                   const fixing = fixable && fixOf === s.id;
                   const row = (
@@ -439,7 +463,8 @@ export function ExerciseCard({
                         <span>
                           <b>{r.name}</b> · {r.main}
                         </span>
-                        {r.sub && <span className="t-meta wt-ex-item-sub">{r.sub}</span>}
+                        {sub && <span className="t-meta wt-ex-item-sub">{sub}</span>}
+                        {paid && confirm === s.id && <span className="t-meta wt-ex-item-sub">{walkDeleteNote(paid)}</span>}
                         {counted && confirm === s.id && <span className="t-meta wt-ex-item-sub">{recordDeleteNote(counted)}</span>}
                         {fixable && (
                           <Button variant="quiet" className="wt-ex-fix" aria-expanded={fixing} onClick={() => setFixOf(fixing ? null : s.id)} aria-label={`${fixing ? LIFT_COPY.FIX_CLOSE : LIFT_COPY.FIX_SETS}: ${r.name}, ${dayWords(s.day, today)}`}>

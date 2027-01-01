@@ -422,8 +422,9 @@ function trainMoments(): { ok: boolean; why: string } {
       if (marks || enqueues) why.push(`${f} marks or enqueues`);
       continue;
     }
-    if (marks !== 1 || !/if \(pay\.kind === "PAID" && pay\.xp > 0\) \{\s*void mark\(\{[\s\S]*?amount: \{ kind: "xp", value: pay\.xp \}/.test(code)) why.push("ExerciseCard's one mark is not the server's paid XP");
-    if (enqueues !== 1 || !/for \(const ev of res\.value\.celebrations \?\? \[\]\) if \(ev\.tier >= 2\) enqueue\(ev\);/.test(code)) why.push("ExerciseCard enqueues something other than the action's T2/T3 celebrations");
+    // The walk's mark, and markPay's for every other kind and a finished lift: each the server's paid XP.
+    if (marks !== 2 || !/if \(pay\?\.kind === "PAID" && pay\.xp > 0\) void mark\(\{[^\n]*amount: \{ kind: "xp", value: pay\.xp \}/.test(code) || !/if \(pay\.kind === "PAID" && pay\.xp > 0\) \{\s*void mark\(\{[\s\S]*?amount: \{ kind: "xp", value: pay\.xp \}/.test(code)) why.push("one of ExerciseCard's two marks is not the server's paid XP");
+    if (enqueues !== 2 || (code.match(/for \(const ev of res\.value\.celebrations \?\? \[\]\) if \(ev\.tier >= 2\) enqueue\(ev\);/g)?.length ?? 0) !== 2 || !/for \(const ev of res\.value\.celebrations \?\? \[\]\) if \(ev\.tier >= 2\) enqueue\(ev\);/.test(code)) why.push("ExerciseCard enqueues something other than the action's T2/T3 celebrations");
     if (!/const pay = res\.value\.pay;/.test(code) || !/const line = sessionSavedLineOf\(asSessionView\(res\.value\)\);\s*if \(!pay\) \{\s*announce\(line\);\s*return \{ ok: true, line \};/.test(code)) {
       why.push("ExerciseCard: without the server's pay it no longer says exactly the record's line");
     }

@@ -57,6 +57,7 @@ import {
   type MindFixture,
   type MindFixtureName,
   type WeightFixtureName,
+  fixturePay,
 } from "@/components/train/fixtures";
 import type { WeightActions } from "@/components/train/types";
 import { ExerciseCard, type ExerciseActions } from "@/components/train/ExerciseCard";
@@ -131,7 +132,7 @@ const FAKE_EX: ExerciseActions = {
     const session = { ...clean.value, id: `fixture-ex-${++exSeq}` };
     const refusal = sessionRefusalOf(session);
     const link = input.countsAs ? (refusal ? { kind: "NOT_COUNTED" as const, error: "this session can't count" } : { kind: "COUNTED" as const, title: "Cardio 30 min" }) : null;
-    return { ok: true, value: { ...session, refusal, link, replay: false } };
+    return { ok: true, value: { ...session, refusal, link, pay: fixturePay(session, link?.title ?? null), replay: false } };
   },
   deleteSession: async () => {
     await wait();
@@ -258,7 +259,8 @@ function liftFakesOf(f: LiftFixture): LiftActions {
     const refusal = sessionRefusalOf(session);
     const link = refusal ? null : { kind: "COUNTED" as const, title: "Gym session" };
     const summary = sessionSummaryOf(s, resolve);
-    return { session, by: null, refusal, link, replay, unit, summary, moments, held, records: [], line: sessionLoggedLineOf(session, refusal, link), lines: summaryLinesOf(summary, unit, moments, held) };
+    const pay = fixturePay(session, link?.title ?? null);
+    return { session, by: null, refusal, link, pay, replay, unit, summary, moments, held, records: [], line: sessionLoggedLineOf(session, refusal, link, pay), lines: summaryLinesOf(summary, unit, moments, held) };
   };
   return {
     startLift: async (input) => {

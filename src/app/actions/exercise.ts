@@ -16,11 +16,10 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
  * or { ok: false, error } and never throws. Each re-renders the current route.
  *
  * Every other kind (health-2026-10-27.md D10-D13): logSession saves a run, a ride, a swim, a row, an elliptical, HIIT
- * or circuit session, a game, yoga or mobility as a RECORD (no ledger row of its own, no pay, no moments of its own),
- * checked again in the core (exercise.ts cleanSessionInput); its "Counts as" ticks the linked habit as a manual tick
- * would, and returns that tick's moments as `celebrations` as a manual tick does (exercise-server
- * logSessionMomentsCore). deleteSession takes one back (nothing was paid, so nothing is reversed). A walk never goes
- * through either.
+ * or circuit session, a game, yoga or mobility, checked again in the core (exercise.ts cleanSessionInput). "Counts as"
+ * ticks the linked habit at its own price; the session then pays what it is worth above that (exercise-server
+ * paySession), and the moments of both come back as `celebrations`. deleteSession takes one back, a lift too, with its XP
+ * on the day it was paid. A walk never goes through either.
  */
 async function run<T>(label: string, fn: (userId: string) => Promise<ExerciseResult<T>>): Promise<ExerciseResult<T>> {
   try {
@@ -63,7 +62,7 @@ export async function deleteExercise(id: string): Promise<ExerciseResult<WalkDel
   return run("deleteExercise", (userId) => deleteExerciseCore(userId, id));
 }
 
-/** A record session as the form sends it: strings or numbers, checked again in the core (cleanSessionInput). */
+/** A session of any other kind as the form sends it: strings or numbers, checked again in the core (cleanSessionInput). */
 export interface LogSessionInput {
   kind: string;
   /** A life day; today when omitted. */
@@ -100,6 +99,6 @@ export async function logSession(input: LogSessionInput): Promise<ExerciseResult
   });
 }
 
-export async function deleteSession(id: string): Promise<ExerciseResult<null>> {
+export async function deleteSession(id: string): Promise<ExerciseResult<WalkDeleteOutcome | null>> {
   return run("deleteSession", (userId) => deleteSessionCore(userId, id));
 }

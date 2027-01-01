@@ -219,6 +219,8 @@ A logged walk (`ExerciseSession`) writes a `WORKOUT` row: sink TRACK, track BODY
 | Delete | A delete on the same life day the session was logged writes `UNDO` rows for its WORKOUT and PR rows (`undo:<eventId>`), then deletes the record. A later delete removes the record and keeps the pay ("Paid Tue · the XP stays"). |
 | One payment for one walk | The form pre-selects "Counts as: <title>" when a personal EXERCISE template is due today and not done. That completes its instance (`source auto:workout`, `workoutId`), whose TASK row has new pay mode `SESSION` (K = 0, "paid by the walk", `countsForStreak` true). If the user already ticked it today, the walk tops up: raw = max(0, raw − the tick's raw), with the note "tops up Walk (ticked 07:12, 11.4)". |
 
+**Every other kind, since 2027-01-01** (exercise.ts `priceSession`, exercise-server.ts `paySession`; `SESSION_PAY_LAUNCH_DAY`). A run, ride, swim, row, lift and the rest logged in the app share the same curve, caps, knee, perks, back-dating and delete rules, with intensity from the Compendium (`SESSION_MET`) and their own speed limits (`SESSION_REFUSE`). One difference is "Counts as": the habit keeps its own tick at its own price, and the session pays max(0, its worth − what is left of the tick), taking only that share of W. Its row is a `WORKOUT` with a `session-1` receipt, written even at 0 XP. No bests, no skill hours. A lift has no effort minutes. Health Connect sessions that are no walk stay records.
+
 Goldens:
 
 | Walk | MET | Intensity | W | Raw |

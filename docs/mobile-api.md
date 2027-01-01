@@ -1396,7 +1396,7 @@ Keep, Fix, Delete and Finish (with its "Counts as") stay on the web (Train › E
   be lost. The web's Finish summary asks again (Keep, or Confirm for more than twice the best) before the set can count
   as a new best, and a wrong figure is fixed on the web (Fix). `line` is the core's question less "Keep it?", then that;
   `webHref` is the page. Unanswered, the set stays a record, never a PR moment: the safe side.
-- A record (D12): a set writes no ledger row, no XP, MP or credit, no streak, quest or celebration; the lift's one
-  effect, "Counts as" at Finish, is the web's. Nothing about a lift is a mood value: its words ("Next: Bench press 60 kg
+- A record (D12): a set writes no ledger row, no XP, MP or credit, no streak, quest or celebration. What a lift earns
+  (its minutes, since 2027-01-01) and its "Counts as" come at Finish, which is the web's. Nothing about a lift is a mood value: its words ("Next: Bench press 60 kg
   × 8") may show on a later cover-widget row and in a later ongoing notification; today they show on Check's lift card
   only.

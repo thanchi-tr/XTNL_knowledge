@@ -2470,7 +2470,8 @@ async function settleOnce(userId: string, read: CompletionRead, a: SettleArgs): 
         completedAt: a.now,
         minutes,
         xpPaid: plan.receipt.xp,
-        ...(a.workoutId ? { workoutId: a.workoutId } : a.countedBy ? { workoutId: a.countedBy } : {}),
+        // A tick by hand over an undone one names no session: the one it named before has nothing to do with it.
+        workoutId: a.workoutId ?? a.countedBy ?? null,
         ...(pagesCols ?? {}),
       },
     }),
@@ -2717,7 +2718,8 @@ const LINK_ATTEMPTS = 2;
  * idea-draft or deferred template, a must decided not kept). The instance
  * carries the session (countedBy), so the same session again answers
  * tickedRaw null and writes nothing; any other tick that day answers its raw
- * and nothing is written (there is no top-up: the session pays nothing).
+ * and nothing is written (the session itself then pays what it is worth above
+ * that tick: exercise-server.ts paySession).
  * Without it, the walk's tick exactly as above.
  */
 export async function completeLinkedCore(input: {
@@ -3055,7 +3057,7 @@ async function stepTickOnce(
       prisma.taskInstance.upsert({
         where: { templateId_day_slot: { templateId: t.id, day: dayCol, slot: 0 } },
         create: { id: instanceId, userId, templateId: t.id, day: dayCol, slot: 0, status: plan.status, source: plan.source, completedAt: now, minutes, xpPaid: plan.receipt.xp },
-        update: { status: plan.status, source: plan.source, completedAt: now, minutes, xpPaid: plan.receipt.xp },
+        update: { status: plan.status, source: plan.source, completedAt: now, minutes, xpPaid: plan.receipt.xp, workoutId: null },
       }),
       activityOp(
         userId,

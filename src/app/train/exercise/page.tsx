@@ -38,9 +38,9 @@ async function dayMarkOf(userId: string): Promise<DayMark | null> {
 }
 
 /**
- * Body › Exercise: log a session, this week's lines and the recent sessions. A walk pays BODY XP on a live day
- * (momentum.md §A.6); every other kind counts as a day done and pays none (health-2026-10-27.md D10-D13), and its "Counts
- * as" ticks the habit at its own price. Fails soft before the life_exercise_style migration (the card says saving needs
+ * Body › Exercise: log a session, this week's lines and the recent sessions. Every kind pays BODY XP
+ * on a live day, on one curve (momentum.md §A.6); "Counts as" ticks the habit, and a session that is no walk then pays
+ * what it is worth above that tick. Fails soft before the life_exercise_style migration (the card says saving needs
  * the database update) and, before strength_sets, offers walking only.
  *
  * Lift (D12, D14-D19): the set logger reads loadLiftView in the same wave (it fails soft to ready: false, and the card

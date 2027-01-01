@@ -32,10 +32,10 @@ import type { CelebrationEvent } from "@/lib/celebration-types";
 
 /**
  * Train › Exercise, Lift mode: start a lift (or Repeat one), add and take out movements, log, fix and delete sets,
- * answer a big jump's Keep, Finish (or discard) the lift, and add or archive a movement of the user's own. A RECORD,
- * never a reward (health-2026-10-27.md D12, D14): none of these pays XP or MP, ticks a streak or keeps a quest; the
- * one effect is Finish's "Counts as", which ticks the linked habit as a manual tick would and returns that tick's
- * moments as `celebrations` (training-server finishLiftMomentsCore). A PR moment is a line on the Finish summary,
+ * answer a big jump's Keep, Finish (or discard) the lift, and add or archive a movement of the user's own. Only
+ * Finish pays: the lift's minutes as any session's (exercise-server paySession), after its "Counts as" ticked the linked
+ * habit, and it returns the moments of both as `celebrations` (training-server finishLiftMomentsCore). A load, a set or
+ * a best never pays (health-2026-10-27.md D14). A PR moment is a line on the Finish summary,
  * never a celebration.
  *
  * Nothing the browser sends is trusted: each input is copied field by field (anything else is dropped), and the core

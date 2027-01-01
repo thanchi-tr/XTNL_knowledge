@@ -1004,8 +1004,8 @@ async function rewards(): Promise<void> {
     const path = ["P_PRACTICE", "P_WAYMARK", "P_SCOUT"];
     // Finding 27: it did nothing, and the offer did not say so.
     check("what works only with a roadmap is not offered without one", codes(path, 9) === "D_STEADY,P_WINDS,V_WARM" && codes(path, 9, true) === "D_STEADY,P_SURVEY,V_WARM" && codes([...path, "P_WINDS"], 9) === "D_STEADY,V_WARM" && codes([...path, "P_WINDS"], 9, true) === "D_STEADY,P_SURVEY,V_WARM", codes([...path, "P_WINDS"], 9));
-    const walked = { walked: true };
-    check("what pays on a walk alone is offered once one was logged", codes(["V_WARM"], 2) === "D_STEADY,P_PRACTICE" && codes(["V_WARM"], 2, false, walked) === "D_STEADY,P_PRACTICE,V_STRIDE");
+    const trained = { trained: true };
+    check("what pays on a walk or a session is offered once one was logged, and Pacer, for walking bests, once a walk was", codes(["V_WARM"], 2) === "D_STEADY,P_PRACTICE" && codes(["V_WARM"], 2, false, trained) === "D_STEADY,P_PRACTICE,V_STRIDE" && !codes(["V_WARM", "V_STRIDE"], 20, false, trained).includes("V_PACER") && codes(["V_WARM", "V_STRIDE"], 20, false, { trained: true, walked: true }).includes("V_PACER"), codes(["V_WARM", "V_STRIDE"], 20, false, { trained: true, walked: true }));
     check("Scout comes first of its branch, with two shelves to pick from", codes([], 1, false, { shelves: 1 }) === "D_STEADY,P_PRACTICE,V_WARM" && codes([], 1, false, { shelves: 2 }) === "D_STEADY,P_SCOUT,V_WARM");
     // Every set a user can own on the way: nothing on offer waits for a thing that is not there.
     const empty = new Set<string>(["P_SURVEY", "P_RATIONS", "P_CAMP", "V_STRIDE", "V_PACER", "V_BREATH", "V_SPARK", "V_ENDURE", "V_PEAK", "P_SCOUT"]);

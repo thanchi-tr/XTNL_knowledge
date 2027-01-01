@@ -2,9 +2,8 @@
 
 /**
  * Train › Exercise, Lift mode: the set logger (docs/life-plan/health-2026-10-27.md D12, D14-D19; health-brief §3.2-§3.5).
- * A RECORD, never a reward (momentum is live): nothing here prices, marks, chimes or queues anything. A lift writes no
- * ledger row of its own; its one effect is Finish's "Counts as", the habit's own tick at its usual price, which the
- * server does (actions/training.ts finishLift). A new best is a line on the summary and in the movement's records.
+ * Nothing here prices, marks, chimes or queues anything: Finish pays the lift's minutes and ticks the habit it counts as
+ * on the server (actions/training.ts finishLift), and ExerciseCard marks what came back. A new best is a line on the summary and in the movement's records.
  *
  *   start    one tap: "Repeat Push day" (the newest finished lift of each name, its movements copied) or Start lift
  *   entries  each movement in the lift: its "last 60 × 8", the rows (SetRow: the number chip and its kind menu,
