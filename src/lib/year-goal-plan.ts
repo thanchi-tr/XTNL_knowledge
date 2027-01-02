@@ -588,6 +588,11 @@ const EARLIER = (() => {
   const m = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?)";
   return new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${m}|${m}\\s+\\d{1,2}|(?:in|on|by|this|every|early|mid|late)[\\s-]+${m})\\b`, "i");
 })();
+/** Whether a proof stands on a dated day inside its own month: "29 August" in the month of August. */
+const ownDay = (proof: string, p: PeriodRow): boolean =>
+  [...proof.matchAll(DATED)].some((x) => { const m = MONTHS.indexOf(x[0].match(MONTH_WORD)?.[0].slice(0, 3).toLowerCase() ?? "") + 1; return m > 0 && m >= Number(p.from.slice(5, 7)) && m <= Number(p.to.slice(5, 7)); });
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov"];
+const DATED = new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTHS.join("|")})[a-z]*|(?:${MONTHS.join("|")})[a-z]*\\s+\\d{1,2})\\b`, "gi");
 /** Empty phrases a why is refused for: they'd fit any step of any goal. */
 const HOLLOW = /\b(?:foundation|building block|sets? you up|is (?:key|crucial|essential|important|vital)|helps? you (?:to )?(?:build|grow|improve|develop|stay)|boosts? (?:your )?(?:confidence|motivation))\b/i;
 function readAim(v: unknown, what: string, bad: string[]): AimDraft {
@@ -629,8 +634,10 @@ export function readYear(raw: unknown, f: Frame, periods: readonly PeriodRow[], 
   const peaked = (of: AimDraft & { quarter: number }): boolean => past(furthest(q.filter((y) => y.quarter < of.quarter).map((y) => y.figure), f), f, of.figure);
   m.forEach((x, k) => {
     const of = q.find((y) => y.quarter === periods[k].quarter)!;
+    // The month of the person's own day may be the year's peak: its quarter ends after it and may ask for less.
+    const top = peaked(of) || ownDay(x.proof, periods[k]);
     if (periods[k].closes !== "MONTH") Object.assign(x, { proof: of.proof, figure: of.figure });
-    else if (past(x.figure, f, peaked(of) ? f.yearFigure : of.figure)) bad.push(`month ${x.no} asks for ${x.figure}, past its ${peaked(of) ? `year's ${f.yearFigure}` : `quarter's ${of.figure}`}`);
+    else if (past(x.figure, f, top ? f.yearFigure : of.figure)) bad.push(`month ${x.no} asks for ${x.figure}, past its ${top ? `year's ${f.yearFigure}: figure is the most in one go, never the sum of several days` : `quarter's ${of.figure}`}`);
     if (x.figure !== null && !f.unit) x.figure = null;
   });
   q.forEach((x) => { if (past(x.figure, f, f.yearFigure)) bad.push(`quarter ${x.quarter} asks for ${x.figure}, past the year's ${f.yearFigure}`); });

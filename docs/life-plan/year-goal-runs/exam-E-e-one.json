@@ -1,0 +1,1486 @@
+{
+ "id": "e-one",
+ "tag": "exam-E",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 9403,
+   "usd": 0.017466,
+   "tokensIn": 2304,
+   "tokensOut": 1868,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Health and body",
+    "name": "Rail Trail Ride",
+    "activity": "Cycle",
+    "hardPart": "Learning how fast your blood sugar drops after the first hour on the bike, and eating early enough to stop a hypo before it hits.",
+    "result": "By 29 August you ride all 161km, Yarraman to Ipswich, with your son without a hypo, and still ride 80km cleanly in December.",
+    "proof": "In one sitting, you ride 80km on a flat trail using your ride fuel and insulin plan. You finish under your own steam, with your blood sugar staying above 4.0 mmol/L the whole way and no call for a pickup.",
+    "startFigure": 20,
+    "yearFigure": 80,
+    "unit": "km",
+    "because": "Your son leaves home knowing you finished the big ride together, strong and safe, and you both keep that memory.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Brisbane Valley Rail Trail (Yarraman to Ipswich, 161km)",
+      "toChoose": false
+     },
+     {
+      "name": "Your bike setup for numb hands",
+      "toChoose": false
+     },
+     {
+      "name": "Your insulin and fuelling plan for long rides",
+      "toChoose": false
+     },
+     {
+      "name": "Your blood sugar monitor and fast-acting hypo kit",
+      "toChoose": false
+     },
+     {
+      "name": "Your son joining for the two-day ride",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "That your son remembers finishing the ride together before he leaves home"
+    ],
+    "limits": [
+     "Type 1 diabetes on insulin; agree ride-day insulin changes with your doctor or diabetes educator",
+     "Sat 28 and Sun 29 August: 161km over two days, Yarraman to Ipswich, with no hypo",
+     "Home by 4pm Tuesday and Thursday; dark by 5:30pm in winter",
+     "Sunday is the only day for a long ride",
+     "Hands go numb on the bike, so check grip, gloves, and hand position",
+     "6 hours a week across 3 days"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 66458,
+   "usd": 0.0685965,
+   "tokensIn": 2921,
+   "tokensOut": 8562,
+   "error": "month 8 asks for 161, past its year's 80",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can ride 30km, eat early before the first-hour drop, and finish with blood sugar above 4.0 mmol/L and comfortable hands.",
+      "proof": "On one Sunday flat trail ride, ride 30km carrying your monitor and fast-acting hypo kit, eating on your early schedule. Finish under your own steam, blood sugar above 4.0 mmol/L throughout, with no pickup call.",
+      "figure": 30,
+      "because": "Without early eating past the first hour, your blood sugar drops hard past 30km and forces another pickup on the trail.",
+      "title": "Ride 30km without a late sugar drop"
+     },
+     {
+      "result": "You can ride 65km on a winter Sunday using your doctor-agreed insulin plan, early eating, and hand setup that stops numbness.",
+      "proof": "On one winter Sunday, ride 65km on a flat trail finishing before 5:30pm dark, using your doctor-agreed insulin and fuel plan. Finish under your own steam, blood sugar above 4.0 mmol/L, no pickup, and no numb-hand stop.",
+      "figure": 65,
+      "because": "Without proving 65km in winter hours with numb hands fixed, July's back-to-back weekend rehearsal breaks down halfway through Sunday.",
+      "title": "Ride 65km on your agreed insulin plan"
+     },
+     {
+      "result": "After finishing the two-day Brisbane Valley Rail Trail with your son, you can still ride 60km solo with steady blood sugar.",
+      "proof": "On one spring Sunday, ride 60km solo on a flat trail using your updated post-event fuel and insulin plan. Finish under your own steam, blood sugar above 4.0 mmol/L throughout, and no call for a pickup.",
+      "figure": 60,
+      "because": "Without a clean solo ride after August, you lose the habit and start October's longer rides guessing your blood sugar again.",
+      "title": "Return to steady 60km solo rides"
+     },
+     {
+      "result": "By 31 December you can ride 80km cleanly in one sitting, keeping your blood sugar safe from start to finish.",
+      "proof": "In one sitting, you ride 80km on a flat trail using your ride fuel and insulin plan. You finish under your own steam, with your blood sugar staying above 4.0 mmol/L the whole way and no call for a pickup.",
+      "figure": 80,
+      "because": "At stake is finishing 80km safely yourself, keeping the fitness and steady diabetes control you built with your son.",
+      "title": "Ride 80km cleanly under your own steam"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can ride 30km, eat early before the first-hour drop, and finish with blood sugar above 4.0 mmol/L and comfortable hands.",
+      "proof": "On one Sunday flat trail ride, ride 30km carrying your monitor and fast-acting hypo kit, eating on your early schedule. Finish under your own steam, blood sugar above 4.0 mmol/L throughout, with no pickup call.",
+      "figure": 30,
+      "because": "Without early eating past the first hour, your blood sugar drops hard past 30km and forces another pickup on the trail.",
+      "title": "Ride 30km without a late sugar drop"
+     },
+     {
+      "result": "You have written ride-day insulin advice from your doctor or diabetes educator and can pass your old 38km mark safely.",
+      "proof": "On one Sunday flat trail ride, ride 42km using the insulin and fuel plan agreed with your doctor or diabetes educator, carrying your hypo kit. Finish under your own steam, blood sugar above 4.0 mmol/L, no pickup.",
+      "figure": 42,
+      "because": "Without written insulin advice and beating 38km cleanly, pushing to 52km risks repeating last October's side-of-the-track hypo.",
+      "title": "Pass 42km cleanly with agreed insulin changes"
+     },
+     {
+      "result": "You can ride 52km using adjusted grips, gloves, and hand positions while keeping your blood sugar steady from start to finish.",
+      "proof": "On one Sunday flat trail ride, ride 52km using your agreed insulin plan, early eating, and updated gloves and grip setup. Finish under your own steam, blood sugar above 4.0 mmol/L, no pickup, and no stop for numb hands.",
+      "figure": 52,
+      "because": "Without keeping your hands working past two hours, you lose grip and brake safely during June's longer winter trail ride.",
+      "title": "Hold steady for 52km with working hands"
+     },
+     {
+      "result": "You can ride 65km on a winter Sunday using your doctor-agreed insulin plan, early eating, and hand setup that stops numbness.",
+      "proof": "On one winter Sunday, ride 65km on a flat trail finishing before 5:30pm dark, using your doctor-agreed insulin and fuel plan. Finish under your own steam, blood sugar above 4.0 mmol/L, no pickup, and no numb-hand stop.",
+      "figure": 65,
+      "because": "Without proving 65km in winter hours with numb hands fixed, July's back-to-back weekend rehearsal breaks down halfway through Sunday.",
+      "title": "Ride 65km on your agreed insulin plan"
+     },
+     {
+      "result": "You can ride two days running with all your trail gear, hypo kit, and food, finishing a 75km Sunday cleanly.",
+      "proof": "On one winter weekend, carry your full trail kit, food, and hypo kit across a Saturday ride and a 75km Sunday flat trail ride. Finish both under your own steam, blood sugar above 4.0 mmol/L, no pickup call.",
+      "figure": 75,
+      "because": "Without rehearsing back-to-back days carrying all your kit, tired legs and overnight sugar drops wreck day two in August.",
+      "title": "Rehearse two riding days in a row"
+     },
+     {
+      "result": "On Sat 28 and Sun 29 August, you finish all 161km from Yarraman to Ipswich with your son without a hypo.",
+      "proof": "On Sat 28 and Sun 29 August, ride all 161km on the Brisbane Valley Rail Trail from Yarraman to Ipswich with your son. Finish under your own steam, blood sugar above 4.0 mmol/L throughout, with no pickup call.",
+      "figure": 161,
+      "because": "Without finishing both days safely with your son, the whole point of this year's ride is gone.",
+      "title": "Ride 161km Yarraman to Ipswich with son"
+     },
+     {
+      "result": "After finishing the two-day Brisbane Valley Rail Trail with your son, you can still ride 60km solo with steady blood sugar.",
+      "proof": "On one spring Sunday, ride 60km solo on a flat trail using your updated post-event fuel and insulin plan. Finish under your own steam, blood sugar above 4.0 mmol/L throughout, and no call for a pickup.",
+      "figure": 60,
+      "because": "Without a clean solo ride after August, you lose the habit and start October's longer rides guessing your blood sugar again.",
+      "title": "Return to steady 60km solo rides"
+     },
+     {
+      "result": "You can ride 68km solo in warmer weather, keeping your water, early eating, and blood sugar steady with no hypo.",
+      "proof": "On one warm spring Sunday, ride 68km solo on a flat trail carrying your water, monitor, and hypo kit, following your updated fuel and insulin plan. Finish under your own steam, blood sugar above 4.0 mmol/L, no pickup.",
+      "figure": 68,
+      "because": "Without handling warmer weather solo past 65km, heat throws off your eating and insulin timing during November's 75km ride.",
+      "title": "Ride 68km solo in warmer spring weather"
+     },
+     {
+      "result": "You can ride 75km solo in late spring using your updated fuel and insulin plan, finishing strong with comfortable hands.",
+      "proof": "On one late-spring Sunday, ride 75km solo on a flat trail using your updated fuel, water, and insulin plan, carrying your hypo kit. Finish under your own steam, blood sugar above 4.0 mmol/L throughout, no pickup call.",
+      "figure": 75,
+      "because": "Without proving 75km solo in late-spring warmth, the final 5km to 80km in December exposes late fuel gaps.",
+      "title": "Ride 75km solo on your updated plan"
+     },
+     {
+      "result": "By 31 December you can ride 80km cleanly in one sitting, keeping your blood sugar safe from start to finish.",
+      "proof": "In one sitting, you ride 80km on a flat trail using your ride fuel and insulin plan. You finish under your own steam, with your blood sugar staying above 4.0 mmol/L the whole way and no call for a pickup.",
+      "figure": 80,
+      "because": "At stake is finishing 80km safely yourself, keeping the fitness and steady diabetes control you built with your son.",
+      "title": "Ride 80km cleanly under your own steam"
+     }
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 60615,
+   "usd": 0.0264015,
+   "tokensIn": 2956,
+   "tokensOut": 2929,
+   "error": "month 8 asks for 80, past its quarter's 70",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can ride 25km comfortably on a Sunday while checking your blood sugar and eating before it drops.",
+      "proof": "On a flat trail, ride 25km in one sitting using your fast-acting kit and planned snacks. Finish under your own steam with blood sugar staying above 4.0 mmol/L the whole way.",
+      "figure": 25,
+      "because": "Without this early snacking habit, your blood sugar drops too fast once you push past an hour next quarter.",
+      "title": "Ride 25km without a blood sugar drop"
+     },
+     {
+      "result": "You can ride 55km past your old 38km limit with a doctor-agreed insulin plan and comfortable hands.",
+      "proof": "On a flat trail, ride 55km in one sitting using your agreed insulin changes, early snacks, and adjusted grips or gloves. Finish under your own steam with blood sugar staying above 4.0 mmol/L the whole way.",
+      "figure": 55,
+      "because": "Without proving 55km and hand comfort now, the two-day August ride will cause numb hands or a mid-ride hypo.",
+      "title": "Ride 55km comfortably with agreed insulin changes"
+     },
+     {
+      "result": "You have completed the 161km Yarraman to Ipswich ride with your son and stayed riding 70km cleanly afterwards.",
+      "proof": "On a flat trail, ride 70km in one sitting using your ride fuel and insulin plan. Finish under your own steam with blood sugar staying above 4.0 mmol/L the whole way.",
+      "figure": 70,
+      "because": "Without keeping this 70km base after August, you will lose the fitness needed for the 80km December proof.",
+      "title": "Ride 70km cleanly after the August trail"
+     },
+     {
+      "result": "By 29 August you ride all 161km, Yarraman to Ipswich, with your son without a hypo, and still ride 80km cleanly in December.",
+      "proof": "In one sitting, you ride 80km on a flat trail using your ride fuel and insulin plan. You finish under your own steam, with your blood sugar staying above 4.0 mmol/L the whole way and no call for a pickup.",
+      "figure": 80,
+      "because": "Finishing 80km cleanly proves you can ride long distances solo on your own insulin and fuelling plan with no hypo.",
+      "title": "Ride 80km cleanly on your own"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can ride 25km on a Sunday while eating early snacks before your blood sugar starts to fall.",
+      "proof": "On a flat trail, ride 25km in one sitting using your fast-acting kit and planned snacks. Finish under your own steam with blood sugar staying above 4.0 mmol/L the whole way.",
+      "figure": 25,
+      "because": "Without eating early on shorter rides, you will repeat last October's drop as soon as rides pass an hour.",
+      "title": "Ride 25km using early trail snacks"
+     },
+     {
+      "result": "You ride 35km using ride-day insulin changes agreed with your doctor or diabetes educator and new hand positions.",
+      "proof": "On a flat trail, ride 35km in one sitting using your agreed insulin plan, adjusted gloves or grip, and planned snacks. Finish with blood sugar staying above 4.0 mmol/L and no call for a pickup.",
+      "figure": 35,
+      "because": "Without agreed insulin changes and hand relief now, pushing past 38km next month will cause a hypo or numb hands.",
+      "title": "Ride 35km with agreed insulin changes"
+     },
+     {
+      "result": "You pass the 38km mark where things went wrong last October and finish 45km cleanly.",
+      "proof": "On a flat trail, ride 45km in one sitting using your agreed insulin plan and timed snacks. Finish under your own steam with blood sugar staying above 4.0 mmol/L and no call for a pickup.",
+      "figure": 45,
+      "because": "Without passing 38km cleanly here, the bigger 55km ride next month will leave you guessing about second-hour drops.",
+      "title": "Ride 45km past your old limit"
+     },
+     {
+      "result": "You can ride 55km on a Sunday with steady blood sugar and comfortable hands the whole way.",
+      "proof": "On a flat trail, ride 55km in one sitting using your agreed insulin changes, early snacks, and adjusted grips or gloves. Finish under your own steam with blood sugar staying above 4.0 mmol/L the whole way.",
+      "figure": 55,
+      "because": "Without holding steady for 55km, the 65km rehearsal next month will overwhelm your fuelling and hand setup.",
+      "title": "Ride 55km comfortably with steady sugar"
+     },
+     {
+      "result": "You rehearse back-to-back riding with a full 65km day using all the gear and snacks for August.",
+      "proof": "On a flat trail, ride 65km in one sitting carrying your full August kit, monitor, and fast-acting snacks. Finish under your own steam with blood sugar staying above 4.0 mmol/L the whole way.",
+      "figure": 65,
+      "because": "Without testing your full kit over 65km three weeks out, surprises on the Yarraman to Ipswich ride will stop you.",
+      "title": "Rehearse 65km with your full kit"
+     },
+     {
+      "result": "You ride all 161km from Yarraman to Ipswich over 28 and 29 August with your son without a hypo.",
+      "proof": "On Sat 28 and Sun 29 August, ride the Brisbane Valley Rail Trail from Yarraman to Ipswich with your son, hitting 80km in a day. Finish both days with blood sugar above 4.0 mmol/L and no pickup.",
+      "figure": 80,
+      "because": "Without managing insulin and snacks across both August days, you risk having to call for a pickup in front of your son.",
+      "title": "Ride Yarraman to Ipswich with son"
+     },
+     {
+      "result": "You recover from the two-day trail and keep your long-ride habit going with a clean 70km Sunday ride.",
+      "proof": "On a flat trail, ride 70km in one sitting using your ride fuel and insulin plan. Finish under your own steam with blood sugar staying above 4.0 mmol/L the whole way.",
+      "figure": 70,
+      "because": "Without getting straight back to a 70km ride, you will lose the base needed to finish 80km cleanly in December.",
+      "title": "Ride 70km cleanly after August"
+     },
+     {
+      "result": "You keep your mid-week 4pm rides consistent and step your Sunday long ride up to 72km.",
+      "proof": "On a flat trail, ride 72km in one sitting using your ride fuel and insulin plan. Finish under your own steam with blood sugar staying above 4.0 mmol/L the whole way.",
+      "figure": 72,
+      "because": "Without keeping regular weekly distance in October, stepping up to 75km next month will feel too hard on your legs.",
+      "title": "Ride 72km on a Sunday morning"
+     },
+     {
+      "result": "You ride 75km cleanly in warmer weather while adjusting your snacks and water to stay steady.",
+      "proof": "On a flat trail, ride 75km in one sitting using your ride fuel and insulin plan. Finish under your own steam with blood sugar staying above 4.0 mmol/L the whole way.",
+      "figure": 75,
+      "because": "Without testing your fuelling over 75km, the final 80km December ride will catch you short on snacks or sugar.",
+      "title": "Ride 75km with steady blood sugar"
+     },
+     {
+      "result": "By 29 August you ride all 161km, Yarraman to Ipswich, with your son without a hypo, and still ride 80km cleanly in December.",
+      "proof": "In one sitting, you ride 80km on a flat trail using your ride fuel and insulin plan. You finish under your own steam, with your blood sugar staying above 4.0 mmol/L the whole way and no call for a pickup.",
+      "figure": 80,
+      "because": "Finishing 80km cleanly proves you can ride long distances solo on your own insulin and fuelling plan with no hypo.",
+      "title": "Ride 80km cleanly on your own"
+     }
+    ]
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 8991,
+   "usd": 0.0170235,
+   "tokensIn": 2304,
+   "tokensOut": 1809,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Sport and games",
+    "name": "Rail Trail Ride",
+    "activity": "Cycle",
+    "hardPart": "Most riders in your spot get caught out by guessing their carbs and insulin on longer rides instead of testing them step by step, and by never riding on tired legs back-to-back before the big weekend.",
+    "result": "On 28–29 August you ride all 161km, Yarraman to Ipswich, with your son and no hypo; in December you still ride 80km safely.",
+    "proof": "Ride 80km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if you finish all 80km with your blood sugar staying above 4.0 mmol/L the whole way and no emergency stop.",
+    "startFigure": 20,
+    "yearFigure": 80,
+    "unit": "km",
+    "because": "Your son leaves home after school remembering you riding the whole trail beside him, strong and steady.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Brisbane Valley Rail Trail route (161km)",
+      "toChoose": false
+     },
+     {
+      "name": "Insulin and carb fuelling plan",
+      "toChoose": false
+     },
+     {
+      "name": "Bike fit and padded gloves for numb hands",
+      "toChoose": false
+     },
+     {
+      "name": "Two-day riding kit and trail food",
+      "toChoose": false
+     },
+     {
+      "name": "Diabetes team check-in before long rides",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Your son finishing school with this weekend as his lasting memory of riding together"
+    ],
+    "limits": [
+     "Main event is Sat 28 and Sun 29 August: 161km from Yarraman to Ipswich over 2 days",
+     "Type 1 diabetic on insulin: check levels often, carry fast-acting sugar on every ride, stop for any low",
+     "Home by 4pm Tuesday and Thursday; dark by 5:30pm in winter",
+     "Sunday is the only day for a long ride",
+     "Hands go numb on the bike",
+     "6 hours a week across 3 days"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 32810,
+   "usd": 0.082713,
+   "tokensIn": 2927,
+   "tokensOut": 10443,
+   "error": "month 7 asks for 110, past its year's 80: figure is the most in one go, never the sum of several days; month 8 asks for 161, past its year's 80: figure is the most in one go, never the sum of several days",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You ride 30km on flat gravel using a carb and insulin plan checked with your diabetes team, with steady blood sugar.",
+      "proof": "Ride 30km on flat gravel or rail-trail roads following your diabetes team's written carb and insulin plan, checking levels often. Pass if you finish all 30km with blood sugar above 4.0 mmol/L and no emergency stop.",
+      "figure": 30,
+      "because": "Without a checked fuelling plan tested past 20km, pushing past 38km risks another low and a roadside pickup.",
+      "title": "Ride 30km using your written fuelling plan"
+     },
+     {
+      "result": "You ride 65km in one sitting on flat gravel in winter conditions with no numb hands and no low blood sugar.",
+      "proof": "Ride 65km in one sitting on flat gravel or rail-trail roads with your winter kit, gloves, food, and insulin plan. Pass if you finish all 65km with blood sugar above 4.0 mmol/L, no emergency stop, and usable hands.",
+      "figure": 65,
+      "because": "If you cannot hold steady sugars and working hands for 65km in one go, back-to-back rehearsal days will fall apart.",
+      "title": "Ride 65km on gravel with steady sugars"
+     },
+     {
+      "result": "After finishing the 161km weekend in August, you ride 55km solo on gravel and keep your steady fuelling habit going.",
+      "proof": "Ride 55km solo on flat gravel or rail-trail roads using your usual fuelling and insulin plan with no pickup waiting. Pass if you finish all 55km with blood sugar above 4.0 mmol/L and no emergency stop.",
+      "figure": 55,
+      "because": "If you stop testing solo rides after August, December's 80km ride fails from lost distance and rusty fuelling checks.",
+      "title": "Ride 55km safely after the big weekend"
+     },
+     {
+      "result": "In December you still ride 80km on flat gravel safely, keeping your fuelling and insulin plan working well.",
+      "proof": "Ride 80km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if you finish all 80km with your blood sugar staying above 4.0 mmol/L the whole way and no emergency stop.",
+      "figure": 80,
+      "because": "You prove October's roadside hypo is behind you and end the year riding 80km safely whenever you choose.",
+      "title": "Ride 80km safely with steady sugars"
+     }
+    ],
+    "months": [
+     {
+      "result": "You ride 30km on flat gravel using a carb and insulin plan checked with your diabetes team, with steady blood sugar.",
+      "proof": "Ride 30km on flat gravel or rail-trail roads following your diabetes team's written carb and insulin plan, checking levels often. Pass if you finish all 30km with blood sugar above 4.0 mmol/L and no emergency stop.",
+      "figure": 30,
+      "because": "Without a checked fuelling plan tested past 20km, pushing past 38km risks another low and a roadside pickup.",
+      "title": "Ride 30km using your written fuelling plan"
+     },
+     {
+      "result": "You pass the 38km mark that went wrong last October, riding 40km on gravel with sorted bike fit and padded gloves.",
+      "proof": "Ride 40km in one sitting on flat gravel using your adjusted bike fit, padded gloves, and fuelling plan. Pass if you finish all 40km with blood sugar above 4.0 mmol/L, no emergency stop, and hands still braking safely.",
+      "figure": 40,
+      "because": "If hands still go numb or sugars drop at 40km, longer Sunday gravel rides will force you to stop early.",
+      "title": "Pass 40km without numb hands or lows"
+     },
+     {
+      "result": "You ride 50km in one Sunday sitting eating the trail food and fast-acting sugar you plan to carry in August.",
+      "proof": "Ride 50km on flat gravel or rail-trail roads carrying your trail food, fast-acting sugar, and checking levels at planned stops. Pass if you finish all 50km with blood sugar above 4.0 mmol/L and no emergency stop.",
+      "figure": 50,
+      "because": "Without testing your real trail food over 50km, your stomach or sugars will surprise you on a 65km winter ride.",
+      "title": "Ride 50km using your trail food"
+     },
+     {
+      "result": "You ride 65km in one sitting on flat gravel in winter conditions with no numb hands and no low blood sugar.",
+      "proof": "Ride 65km in one sitting on flat gravel or rail-trail roads with your winter kit, gloves, food, and insulin plan. Pass if you finish all 65km with blood sugar above 4.0 mmol/L, no emergency stop, and usable hands.",
+      "figure": 65,
+      "because": "If you cannot hold steady sugars and working hands for 65km in one go, back-to-back rehearsal days will fall apart.",
+      "title": "Ride 65km on gravel with steady sugars"
+     },
+     {
+      "result": "You complete a two-day rail-trail rehearsal carrying your full kit, trail food, and fast-acting sugar, riding day two on tired legs.",
+      "proof": "Ride 55km on Saturday and 55km on Sunday on flat gravel carrying your full two-day kit and trail food. Pass if you finish both days with blood sugar above 4.0 mmol/L, no emergency stop, and working hands.",
+      "figure": 110,
+      "because": "Skipping back-to-back loaded days leaves you guessing how insulin and legs behave on Sunday of the August weekend.",
+      "title": "Rehearse two loaded days in a row"
+     },
+     {
+      "result": "On 28 and 29 August you ride all 161km from Yarraman to Ipswich with your son and have no hypo.",
+      "proof": "On Sat 28 and Sun 29 August ride the 161km Brisbane Valley Rail Trail from Yarraman to Ipswich with your son. Pass if you finish all 161km with blood sugar above 4.0 mmol/L and no emergency stop.",
+      "figure": 161,
+      "because": "After August you still need solo rides so your fuelling skill holds up through December's 80km proof.",
+      "title": "Ride Yarraman to Ipswich with your son"
+     },
+     {
+      "result": "After finishing the 161km weekend in August, you ride 55km solo on gravel and keep your steady fuelling habit going.",
+      "proof": "Ride 55km solo on flat gravel or rail-trail roads using your usual fuelling and insulin plan with no pickup waiting. Pass if you finish all 55km with blood sugar above 4.0 mmol/L and no emergency stop.",
+      "figure": 55,
+      "because": "If you stop testing solo rides after August, December's 80km ride fails from lost distance and rusty fuelling checks.",
+      "title": "Ride 55km safely after the big weekend"
+     },
+     {
+      "result": "You ride 65km solo on flat gravel in warmer spring weather, adjusting water and snacks to keep blood sugar steady.",
+      "proof": "Ride 65km solo on flat gravel or rail-trail roads in warmer daytime weather with your water, trail food, and insulin plan. Pass if you finish all 65km with blood sugar above 4.0 mmol/L and no emergency stop.",
+      "figure": 65,
+      "because": "Without testing warmer spring rides, heat catches you out on water and carb timing during longer summer rides.",
+      "title": "Ride 65km solo in warmer weather"
+     },
+     {
+      "result": "You ride 75km in one sitting on flat gravel using the same food and insulin checks you need for 80km.",
+      "proof": "Ride 75km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if you finish all 75km with blood sugar above 4.0 mmol/L the whole way and no emergency stop.",
+      "figure": 75,
+      "because": "Jumping straight from 65km to 80km risks a late low blood sugar in the final 10km of December's ride.",
+      "title": "Ride 75km in one steady sitting"
+     },
+     {
+      "result": "In December you still ride 80km on flat gravel safely, keeping your fuelling and insulin plan working well.",
+      "proof": "Ride 80km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if you finish all 80km with your blood sugar staying above 4.0 mmol/L the whole way and no emergency stop.",
+      "figure": 80,
+      "because": "You prove October's roadside hypo is behind you and end the year riding 80km safely whenever you choose.",
+      "title": "Ride 80km safely with steady sugars"
+     }
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 14681,
+   "usd": 0.030324,
+   "tokensIn": 3011,
+   "tokensOut": 3441,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can ride 32km on flat gravel without numb hands stopping you and with steady blood sugar.",
+      "proof": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes. Pass if you finish above 4.0 mmol/L with no emergency stop.",
+      "figure": 32,
+      "because": "Without steady sugars at 32km, pushing past your old 38km limit in April risks another hypo on the trail.",
+      "title": "Ride 32km with steady sugars"
+     },
+     {
+      "result": "You can ride 60km in one sitting using your tested carbs, insulin plan, and padded gloves.",
+      "proof": "Ride 60km in one sitting on flat gravel or rail-trail roads with your full water and trail food. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 60,
+      "because": "Without a solid 60km ride and food plan, July's back-to-back rehearsal weekend would fail on the second day.",
+      "title": "Ride 60km using your plan"
+     },
+     {
+      "result": "You have finished the 161km trail ride with your son and are back riding 72km safely.",
+      "proof": "Ride 72km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 72,
+      "because": "If you stop riding after August, you will lose the fitness needed to pass December's 80km single-day proof.",
+      "title": "Return to riding 72km safely"
+     },
+     {
+      "result": "You still ride 80km safely in one sitting on your own fuelling and insulin plan.",
+      "proof": "Ride 80km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if you finish all 80km with your blood sugar staying above 4.0 mmol/L the whole way and no emergency stop.",
+      "figure": 80,
+      "because": "Finishing 80km safely proves last October's hypo is behind you and you can ride long distances with your son.",
+      "title": "Ride 80km in one sitting"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can ride 32km on flat gravel without numb hands stopping you and with steady blood sugar.",
+      "proof": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes. Pass if you finish above 4.0 mmol/L with no emergency stop.",
+      "figure": 32,
+      "because": "Without steady sugars at 32km, pushing past your old 38km limit in April risks another hypo on the trail.",
+      "title": "Ride 32km with steady sugars"
+     },
+     {
+      "result": "You can ride 40km on flat gravel, past the 38km mark where your last long ride went wrong.",
+      "proof": "Ride 40km in one sitting on flat gravel or rail-trail roads, carrying fast-acting sugar and checking levels regularly. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 40,
+      "because": "Without crossing 38km cleanly, May's 50km ride would repeat last October's low blood sugar mistake.",
+      "title": "Pass the 38km mark safely"
+     },
+     {
+      "result": "You have checked in with your diabetes team and can ride 50km with full trail food.",
+      "proof": "Ride 50km in one sitting on flat gravel or rail-trail roads carrying your full day's water and trail food. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 50,
+      "because": "If you do not test your insulin plan and trail food at 50km, June's 60km ride would run you dry.",
+      "title": "Ride 50km with trail food"
+     },
+     {
+      "result": "You can ride 60km in one sitting using your tested carbs, insulin plan, and padded gloves.",
+      "proof": "Ride 60km in one sitting on flat gravel or rail-trail roads with your full water and trail food. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 60,
+      "because": "Without a solid 60km ride and food plan, July's back-to-back rehearsal weekend would fail on the second day.",
+      "title": "Ride 60km using your plan"
+     },
+     {
+      "result": "You have rehearsed back-to-back days carrying all your two-day kit and trail food.",
+      "proof": "Ride 68km on flat gravel or rail-trail roads on the second day of a back-to-back riding weekend with full kit. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 68,
+      "because": "Without riding long on tired legs before August, Sunday's second half of the trail could force an emergency stop.",
+      "title": "Rehearse back-to-back riding with kit"
+     },
+     {
+      "result": "You rode the full 161km Brisbane Valley Rail Trail with your son over two days.",
+      "proof": "On Saturday 28 and Sunday 29 August, ride Yarraman to Ipswich, all 161km, with your son. Pass if you finish both days with blood sugar above 4.0 mmol/L and no emergency stop.",
+      "figure": null,
+      "because": "Without finishing the big August weekend safely, the whole point of the year's riding goes unfulfilled.",
+      "title": "Ride Yarraman to Ipswich together"
+     },
+     {
+      "result": "You have recovered from the August event and are back riding 72km in one sitting.",
+      "proof": "Ride 72km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 72,
+      "because": "If you stop riding after August, you will lose the fitness needed to pass December's 80km single-day proof.",
+      "title": "Return to riding 72km safely"
+     },
+     {
+      "result": "You can ride 75km in one sitting while keeping your three-day weekly riding habit.",
+      "proof": "Ride 75km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 75,
+      "because": "Skipping long Sunday rides in October would leave you short of endurance for November's 78km ride.",
+      "title": "Build back up to 75km"
+     },
+     {
+      "result": "You can ride 78km in one sitting with steady sugars and comfortable hands.",
+      "proof": "Ride 78km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 78,
+      "because": "Without a 78km dress rehearsal, December's 80km test could catch you out on late-ride carbs.",
+      "title": "Ride 78km with steady sugars"
+     },
+     {
+      "result": "You still ride 80km safely in one sitting on your own fuelling and insulin plan.",
+      "proof": "Ride 80km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if you finish all 80km with your blood sugar staying above 4.0 mmol/L the whole way and no emergency stop.",
+      "figure": 80,
+      "because": "Finishing 80km safely proves last October's hypo is behind you and you can ride long distances with your son.",
+      "title": "Ride 80km in one sitting"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 21657,
+   "usd": 0.054228,
+   "tokensIn": 4787,
+   "tokensOut": 6273,
+   "error": "",
+   "notes": [
+    "M4 pushes you to 40km, past the 38km mark where your last hypo happened, a full month before M5's diabetes team check-in.",
+    "M3 says numb hands will not stop you, yet padded gloves and bike fit are not dealt with until M6.",
+    "M7 does not state Saturday's distance, so you could pass Sunday's 68km rehearsal on fresh legs instead of tired ones.",
+    "Q1 written again",
+    "M3 written again",
+    "M4 written again",
+    "M5 written again",
+    "M7 written again"
+   ],
+   "raw": {
+    "walk": "March (22h available, about 18h riding) builds you from 20km to 32km on flat gravel, with Sunday rides stepping up steadily. Right now it skips checking in with your diabetes team and sorting padded gloves, which breaks April. April (22h, about 19h) sends you past your 38km danger mark to 40km before you have seen your team. May (22h, about 20h) finally adds that check-in and rides 50km with full trail food. June (22h, about 21h) locks in 60km on your tested plan. July (22h, about 22h) rehearses back-to-back days four weeks before the trail, but leaves Saturday's distance blank, so you could pass on fresh legs. August (24h, about 22h) is the 161km ride with your son. September to December (22h each, about 18 to 20h riding) bring you back from 72km to 80km safely with time to spare.",
+    "breaks": [
+     "M4 pushes you to 40km, past the 38km mark where your last hypo happened, a full month before M5's diabetes team check-in.",
+     "M3 says numb hands will not stop you, yet padded gloves and bike fit are not dealt with until M6.",
+     "M7 does not state Saturday's distance, so you could pass Sunday's 68km rehearsal on fresh legs instead of tired ones."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "You have seen your diabetes team, fitted padded gloves, and can ride 32km on flat gravel with steady blood sugar.",
+      "proof": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes with your gloves on. Pass if you finish above 4.0 mmol/L with no emergency stop and no numb hands.",
+      "figure": 32,
+      "because": "Without team advice, steady sugars, and glove setup at 32km, April's push past 38km risks another hypo and numb hands.",
+      "title": "Ride 32km after team check-in"
+     },
+     {
+      "what": "M3",
+      "result": "You have seen your diabetes team, fitted padded gloves, and can ride 32km on flat gravel with steady blood sugar.",
+      "proof": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes with your gloves on. Pass if you finish above 4.0 mmol/L with no emergency stop and no numb hands.",
+      "figure": 32,
+      "because": "Without team advice, steady sugars, and glove setup at 32km, April's push past 38km risks another hypo and numb hands.",
+      "title": "Ride 32km after team check-in"
+     },
+     {
+      "what": "M4",
+      "result": "You can ride 40km on flat gravel using your team's advice, past the 38km mark where your last long ride went wrong.",
+      "proof": "Ride 40km in one sitting on flat gravel or rail-trail roads, carrying fast-acting sugar and checking levels every 30 minutes. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 40,
+      "because": "Without crossing 38km cleanly using your team's advice, May's 50km ride would repeat last October's low blood sugar mistake.",
+      "title": "Pass the 38km mark safely"
+     },
+     {
+      "what": "M5",
+      "result": "You can ride 50km on flat gravel carrying your full day's water and trail food, with steady blood sugar.",
+      "proof": "Ride 50km in one sitting on flat gravel or rail-trail roads carrying your full day's water and trail food. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+      "figure": 50,
+      "because": "If you do not test your insulin plan and trail food at 50km, June's 60km ride would run you dry.",
+      "title": "Ride 50km with trail food"
+     },
+     {
+      "what": "M7",
+      "result": "You have rehearsed two days running, carrying all your two-day kit and trail food, finishing strong on tired legs.",
+      "proof": "Ride 60km Saturday and 68km Sunday on flat gravel or rail-trail roads carrying full two-day kit and trail food. Pass if both days finish above 4.0 mmol/L with no emergency stop.",
+      "figure": 68,
+      "because": "Without a full long day before Sunday's 68km, August's second 80km day on tired legs could force an emergency stop.",
+      "title": "Rehearse back-to-back riding with kit"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 17820,
+   "usd": 0.035181,
+   "tokensIn": 2749,
+   "tokensOut": 4141,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Past 20km, your blood sugar drops because you do not stop every 30 minutes to check it and follow your diabetes team's plan, and your hands go numb before you catch it.",
+    "method": "Follow your diabetes team's written insulin and food plan on every ride. Keep the pace easy on flat gravel and stop every 30 minutes to check blood sugar. Eat the fast sugar your plan calls for before numbers dip. Move your hands around the bars often in padded gloves, and stop right away if they go numb.",
+    "parts": [
+     "Stop every 30 minutes to check blood sugar",
+     "Eat fast sugar using your team's written plan",
+     "Move hands between bar grips in padded gloves",
+     "Ride easy flat gravel up toward 32km"
+    ],
+    "result": "You ride 32km on flat gravel with your diabetes team's written plan, padded gloves, steady blood sugar above your team's floor, and no numb hands.",
+    "proof": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes with your gloves on. Pass if you finish above 4.0 mmol/L with no emergency stop and no numb hands.",
+    "figure": 32,
+    "because": "Without timed sugar checks and glove practice now, you risk another low and numb hands on the 32km Sunday test.",
+    "title": "Ride 32km steadily with timed checks",
+    "measure": "Distance ridden before any low sugar or numb hands?",
+    "topics": [
+     {
+      "name": "30-Minute Ride Check",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Timer alarm",
+        "fact": "Set a phone or watch alarm for 30 minutes before rolling out."
+       },
+       {
+        "name": "Safe pull-off",
+        "fact": "Stop completely off the gravel track before checking your meter."
+       },
+       {
+        "name": "Read the floor",
+        "fact": "Compare every reading to the low limit written by your diabetes team."
+       },
+       {
+        "name": "Fast sugar first",
+        "fact": "Take your team's planned fast sugar before riding on after a low."
+       },
+       {
+        "name": "Recheck before moving",
+        "fact": "Wait and test again using your team's rule before getting back on."
+       }
+      ]
+     },
+     {
+      "name": "Hand Comfort Signs",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Padded palm strip",
+        "fact": "The glove padding should sit across the heel of your palm, not fingers."
+       },
+       {
+        "name": "Early tingle",
+        "fact": "Pins and needles mean change grip position right away or ease off."
+       },
+       {
+        "name": "Loose grip",
+        "fact": "Rest hands lightly on the bars without locking your elbows straight."
+       },
+       {
+        "name": "Stop sign",
+        "fact": "If numbness spreads or does not clear after resting, end the ride."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Practicing the stop routine close to home keeps the timed check natural before you ride further out.",
+     "do": "Ride an easy 30-minute loop near home wearing your padded gloves. Stop off the path when the timer rings, check your blood sugar, and follow your diabetes team's plan. Move your hands around the bars every five minutes. Stop straight away if your hands go numb.",
+     "rightWhen": "You stopped on time, checked with gloves on, stayed above your low limit, and felt no numbness.",
+     "tip": "Put your fast sugar in the easiest pocket to reach with gloves on.",
+     "title": "Practice 30-minute stops on a short loop"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 2554,
+   "usd": 0.004464,
+   "tokensIn": 781,
+   "tokensOut": 439,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 19249,
+   "usd": 0.0461805,
+   "tokensIn": 2997,
+   "tokensOut": 5558,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Past 20km you skip blood sugar checks, guess your sugar, and miss numb hands until it is too late. These six rides fix each link separately: stopping every 30 minutes, taking fast sugar when breathing hard, moving grips over 20km, staying easy on flat gravel, checking cold after hard efforts, and running your team's plan over long distance.",
+    "steps": [
+     {
+      "because": "Past 20km, skipping a 30-minute check lets your blood sugar drop silently until you stop on the track with shaking legs.",
+      "do": "Ride your bike on flat local roads: 2 km easy warm-up, 6.9 km easy talking pace, 1 km easy cool-down. Total 9.9 km. Set a 30-minute phone alarm before rolling. When it rings, pull off, stop both feet, check blood sugar, and follow your team's written plan. If a reading hits your team's low line, stop and eat fast sugar before moving.",
+      "rightWhen": "You stopped completely at the 30-minute alarm to check sugar, finishing 9.9 km above 4.0 mmol/L.",
+      "tip": "Check your reading with bare fingers if your hands feel cold, and keep your fast sugar in the same pocket every ride.",
+      "title": "Stop and check blood sugar mid-ride"
+     },
+     {
+      "because": "On a steep or windy stretch, breathing hard makes you skip your fast sugar and your reading plunges ten minutes later.",
+      "do": "Ride 3 km easy warm-up, then 4 times 1 km hard (few words at most) with 1 km easy between, then 3.2 km easy cool-down. Total 13.2 km. Bring your team's written plan and fast sugar. Stop after the second hard kilometre and eat the amount your plan names for your reading. If you feel dizzy or shaky, stop immediately.",
+      "rightWhen": "You completed all four hard kilometres, ate fast sugar per plan, and finished 13.2 km without a low.",
+      "tip": "",
+      "title": "Take fast sugar after hard efforts"
+     },
+     {
+      "because": "Holding one bar position past 20km turns your fingers numb, so you fumble your meter and miss a low reading.",
+      "do": "Put on your padded gloves. Ride 2 km easy warm-up, 16 km easy talking pace, 2 km easy cool-down. Total 20 km. Every 5 minutes, shift your hands to a different bar spot and open and close your fingers twice. Stop every 30 minutes to check blood sugar per your plan. If fingers go numb, stop and shake them out.",
+      "rightWhen": "You shifted grips every 5 minutes, checked sugar every 30 minutes, and finished 20 km with no numbness.",
+      "tip": "Loosen your elbows and rest your palms lightly on the bars; gripping tight squeezes the pads of your hands faster.",
+      "title": "Shift hand grips across padded gloves"
+     },
+     {
+      "because": "Pushing too hard on loose gravel burns through your sugar early, leaving your legs empty well before the 32km finish.",
+      "do": "Ride on flat gravel or rail-trail path near home: 2 km easy warm-up, 8.8 km easy talking pace, 1 km easy cool-down. Total 11.8 km. Say one full sentence out loud every 10 minutes; if you gasp, shift into an easier gear and slow down. Check blood sugar every 30 minutes, wear padded gloves, and carry fast sugar.",
+      "rightWhen": "You said full sentences throughout, stayed on flat gravel for 11.8 km, and finished above 4.0 mmol/L.",
+      "tip": "",
+      "title": "Hold talking pace on flat gravel"
+     },
+     {
+      "because": "After a hard push, sweat and heavy legs mask early lows until you suddenly lose balance pulling off the trail.",
+      "do": "Ride 3 km easy warm-up, then 3 times 2 km hard (few words at most) with 1.5 km easy between, then 3.8 km easy cool-down. Total 15.8 km. Keep your 30-minute phone alarm running and stop fully to check blood sugar each time it rings, even mid-effort. Follow your team's written plan and stop right away for any low.",
+      "rightWhen": "You stopped at every 30-minute alarm, finished three 2 km pushes, and ended 15.8 km above 4.0 mmol/L.",
+      "tip": "Set your bike in an easy gear before stopping so rolling off after your check does not spike your effort.",
+      "title": "Check blood sugar after hard gravel bursts"
+     },
+     {
+      "because": "Guessing food amounts on a long Sunday ride lets your blood sugar crash past 20km with no spare sugar left.",
+      "do": "Ride flat gravel with padded gloves and your written plan: 2 km easy warm-up, 15.8 km easy talking pace, 2 km easy cool-down. Total 19.8 km. Stop every 30 minutes to check blood sugar and eat the exact fast sugar your plan specifies before numbers dip. Shift hand grips every 5 minutes. Stop immediately if sugar drops or hands tingle.",
+      "rightWhen": "You followed your written plan at each 30-minute stop and finished 19.8 km above 4.0 mmol/L, no numbness.",
+      "tip": "",
+      "title": "Follow your written sugar plan long"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 8612,
+   "usd": 0.0214935,
+   "tokensIn": 2529,
+   "tokensOut": 2360,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "At 9.9 km you may finish in under 30 minutes, so the alarm never rings before you get home.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "checking blood sugar every 30 minutes",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to stop and eat after the second hard kilometre without clearly reminding you to check your reading first.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "finish above 4.0 mmol/L with no emergency stop",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You already ride 20 km twice a week, so this long ride does not push you closer to the 32 km proof distance.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "with your gloves on",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It assumes you have a flat gravel or rail-trail path near home for a weekday ride, which you never said you have.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "flat gravel or rail-trail roads",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Stopping fully mid-effort to check your blood sugar breaks the hard push and could be awkward on a busy stretch.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "checking blood sugar every 30 minutes",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Your long ride is still 19.8 km, shorter than step 3 and well short of the 32 km proof you need to be ready for.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "no numb hands",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "ride the brisbane valley rail trail with my son, all 161km, yarraman to ipswich over 2 days, sat 28 and sun 29 august. without having a hypo on the side of the track again",
+  "reason": "he finishes school this year and then hes off. last october he had to ring his mum to come and get me, dont want that to be what he remembers",
+  "level": "ride 2 times a week about 20km. longest was 38 and thats the one that went wrong. type 1 diabetic since i was 19",
+  "limits": "on insulin. home by 4 tues and thurs, dark by half 5 in winter. sunday is the only day for a long one. hands go numb",
+  "hoursPerWeek": 6,
+  "daysPerWeek": 3,
+  "answers": []
+ },
+ "frame": {
+  "kind": "BODY",
+  "theme": "Sport and games",
+  "name": "Rail Trail Ride",
+  "activity": "Cycle",
+  "result": "On 28–29 August you ride all 161km, Yarraman to Ipswich, with your son and no hypo; in December you still ride 80km safely.",
+  "because": "Your son leaves home after school remembering you riding the whole trail beside him, strong and steady.",
+  "proof": "Ride 80km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if you finish all 80km with your blood sugar staying above 4.0 mmol/L the whole way and no emergency stop.",
+  "unit": "km",
+  "startFigure": 20,
+  "yearFigure": 80,
+  "hardPart": "Most riders in your spot get caught out by guessing their carbs and insulin on longer rides instead of testing them step by step, and by never riding on tired legs back-to-back before the big weekend.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Brisbane Valley Rail Trail route (161km)",
+    "known": true
+   },
+   {
+    "name": "Insulin and carb fuelling plan",
+    "known": true
+   },
+   {
+    "name": "Bike fit and padded gloves for numb hands",
+    "known": true
+   },
+   {
+    "name": "Two-day riding kit and trail food",
+    "known": true
+   },
+   {
+    "name": "Diabetes team check-in before long rides",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Your son finishing school with this weekend as his lasting memory of riding together"
+  ],
+  "limits": [
+   "Main event is Sat 28 and Sun 29 August: 161km from Yarraman to Ipswich over 2 days",
+   "Type 1 diabetic on insulin: check levels often, carry fast-acting sugar on every ride, stop for any low",
+   "Home by 4pm Tuesday and Thursday; dark by 5:30pm in winter",
+   "Sunday is the only day for a long ride",
+   "Hands go numb on the bike",
+   "6 hours a week across 3 days"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Ride 32km after team check-in",
+    "result": "You have seen your diabetes team, fitted padded gloves, and can ride 32km on flat gravel with steady blood sugar.",
+    "proof": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes with your gloves on. Pass if you finish above 4.0 mmol/L with no emergency stop and no numb hands.",
+    "because": "Without team advice, steady sugars, and glove setup at 32km, April's push past 38km risks another hypo and numb hands.",
+    "figure": 32
+   },
+   {
+    "quarter": 2,
+    "title": "Ride 60km using your plan",
+    "result": "You can ride 60km in one sitting using your tested carbs, insulin plan, and padded gloves.",
+    "proof": "Ride 60km in one sitting on flat gravel or rail-trail roads with your full water and trail food. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+    "because": "Without a solid 60km ride and food plan, July's back-to-back rehearsal weekend would fail on the second day.",
+    "figure": 60
+   },
+   {
+    "quarter": 3,
+    "title": "Return to riding 72km safely",
+    "result": "You have finished the 161km trail ride with your son and are back riding 72km safely.",
+    "proof": "Ride 72km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+    "because": "If you stop riding after August, you will lose the fitness needed to pass December's 80km single-day proof.",
+    "figure": 72
+   },
+   {
+    "quarter": 4,
+    "title": "Ride 80km in one sitting",
+    "result": "You still ride 80km safely in one sitting on your own fuelling and insulin plan.",
+    "proof": "Ride 80km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if you finish all 80km with your blood sugar staying above 4.0 mmol/L the whole way and no emergency stop.",
+    "because": "Finishing 80km safely proves last October's hypo is behind you and you can ride long distances with your son.",
+    "figure": 80
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Ride 32km after team check-in",
+    "result": "You have seen your diabetes team, fitted padded gloves, and can ride 32km on flat gravel with steady blood sugar.",
+    "proof": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes with your gloves on. Pass if you finish above 4.0 mmol/L with no emergency stop and no numb hands.",
+    "because": "Without team advice, steady sugars, and glove setup at 32km, April's push past 38km risks another hypo and numb hands.",
+    "figure": 32
+   },
+   {
+    "no": 4,
+    "title": "Pass the 38km mark safely",
+    "result": "You can ride 40km on flat gravel using your team's advice, past the 38km mark where your last long ride went wrong.",
+    "proof": "Ride 40km in one sitting on flat gravel or rail-trail roads, carrying fast-acting sugar and checking levels every 30 minutes. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+    "because": "Without crossing 38km cleanly using your team's advice, May's 50km ride would repeat last October's low blood sugar mistake.",
+    "figure": 40
+   },
+   {
+    "no": 5,
+    "title": "Ride 50km with trail food",
+    "result": "You can ride 50km on flat gravel carrying your full day's water and trail food, with steady blood sugar.",
+    "proof": "Ride 50km in one sitting on flat gravel or rail-trail roads carrying your full day's water and trail food. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+    "because": "If you do not test your insulin plan and trail food at 50km, June's 60km ride would run you dry.",
+    "figure": 50
+   },
+   {
+    "no": 6,
+    "title": "Ride 60km using your plan",
+    "result": "You can ride 60km in one sitting using your tested carbs, insulin plan, and padded gloves.",
+    "proof": "Ride 60km in one sitting on flat gravel or rail-trail roads with your full water and trail food. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+    "because": "Without a solid 60km ride and food plan, July's back-to-back rehearsal weekend would fail on the second day.",
+    "figure": 60
+   },
+   {
+    "no": 7,
+    "title": "Rehearse back-to-back riding with kit",
+    "result": "You have rehearsed two days running, carrying all your two-day kit and trail food, finishing strong on tired legs.",
+    "proof": "Ride 60km Saturday and 68km Sunday on flat gravel or rail-trail roads carrying full two-day kit and trail food. Pass if both days finish above 4.0 mmol/L with no emergency stop.",
+    "because": "Without a full long day before Sunday's 68km, August's second 80km day on tired legs could force an emergency stop.",
+    "figure": 68
+   },
+   {
+    "no": 8,
+    "title": "Ride Yarraman to Ipswich together",
+    "result": "You rode the full 161km Brisbane Valley Rail Trail with your son over two days.",
+    "proof": "On Saturday 28 and Sunday 29 August, ride Yarraman to Ipswich, all 161km, with your son. Pass if you finish both days with blood sugar above 4.0 mmol/L and no emergency stop.",
+    "because": "Without finishing the big August weekend safely, the whole point of the year's riding goes unfulfilled.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Return to riding 72km safely",
+    "result": "You have recovered from the August event and are back riding 72km in one sitting.",
+    "proof": "Ride 72km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+    "because": "If you stop riding after August, you will lose the fitness needed to pass December's 80km single-day proof.",
+    "figure": 72
+   },
+   {
+    "no": 10,
+    "title": "Build back up to 75km",
+    "result": "You can ride 75km in one sitting while keeping your three-day weekly riding habit.",
+    "proof": "Ride 75km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+    "because": "Skipping long Sunday rides in October would leave you short of endurance for November's 78km ride.",
+    "figure": 75
+   },
+   {
+    "no": 11,
+    "title": "Ride 78km with steady sugars",
+    "result": "You can ride 78km in one sitting with steady sugars and comfortable hands.",
+    "proof": "Ride 78km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if blood sugar stays above 4.0 mmol/L with no emergency stop.",
+    "because": "Without a 78km dress rehearsal, December's 80km test could catch you out on late-ride carbs.",
+    "figure": 78
+   },
+   {
+    "no": 12,
+    "title": "Ride 80km in one sitting",
+    "result": "You still ride 80km safely in one sitting on your own fuelling and insulin plan.",
+    "proof": "Ride 80km in one sitting on flat gravel or rail-trail roads using your usual fuelling and insulin plan. Pass if you finish all 80km with your blood sugar staying above 4.0 mmol/L the whole way and no emergency stop.",
+    "because": "Finishing 80km safely proves last October's hypo is behind you and you can ride long distances with your son.",
+    "figure": 80
+   }
+  ]
+ },
+ "month": {
+  "title": "Ride 32km steadily with timed checks",
+  "result": "You ride 32km on flat gravel with your diabetes team's written plan, padded gloves, steady blood sugar above your team's floor, and no numb hands.",
+  "proof": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes with your gloves on. Pass if you finish above 4.0 mmol/L with no emergency stop and no numb hands.",
+  "because": "Without timed sugar checks and glove practice now, you risk another low and numb hands on the 32km Sunday test.",
+  "figure": 32,
+  "bottleneck": "Past 20km, your blood sugar drops because you do not stop every 30 minutes to check it and follow your diabetes team's plan, and your hands go numb before you catch it.",
+  "method": "Follow your diabetes team's written insulin and food plan on every ride. Keep the pace easy on flat gravel and stop every 30 minutes to check blood sugar. Eat the fast sugar your plan calls for before numbers dip. Move your hands around the bars often in padded gloves, and stop right away if they go numb.",
+  "parts": [
+   "Stop every 30 minutes to check blood sugar",
+   "Eat fast sugar using your team's written plan",
+   "Move hands between bar grips in padded gloves",
+   "Ride easy flat gravel up toward 32km"
+  ],
+  "measure": "Distance ridden before any low sugar or numb hands?",
+  "topics": [
+   {
+    "name": "30-Minute Ride Check",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Timer alarm",
+      "fact": "Set a phone or watch alarm for 30 minutes before rolling out."
+     },
+     {
+      "name": "Safe pull-off",
+      "fact": "Stop completely off the gravel track before checking your meter."
+     },
+     {
+      "name": "Read the floor",
+      "fact": "Compare every reading to the low limit written by your diabetes team."
+     },
+     {
+      "name": "Fast sugar first",
+      "fact": "Take your team's planned fast sugar before riding on after a low."
+     },
+     {
+      "name": "Recheck before moving",
+      "fact": "Wait and test again using your team's rule before getting back on."
+     }
+    ]
+   },
+   {
+    "name": "Hand Comfort Signs",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Padded palm strip",
+      "fact": "The glove padding should sit across the heel of your palm, not fingers."
+     },
+     {
+      "name": "Early tingle",
+      "fact": "Pins and needles mean change grip position right away or ease off."
+     },
+     {
+      "name": "Loose grip",
+      "fact": "Rest hands lightly on the bars without locking your elbows straight."
+     },
+     {
+      "name": "Stop sign",
+      "fact": "If numbness spreads or does not clear after resting, end the ride."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Practice 30-minute stops on a short loop",
+   "do": "Ride an easy 30-minute loop near home wearing your padded gloves. Stop off the path when the timer rings, check your blood sugar, and follow your diabetes team's plan. Move your hands around the bars every five minutes. Stop straight away if your hands go numb.",
+   "rightWhen": "You stopped on time, checked with gloves on, stayed above your low limit, and felt no numbness.",
+   "because": "Practicing the stop routine close to home keeps the timed check natural before you ride further out.",
+   "tip": "Put your fast sugar in the easiest pocket to reach with gloves on."
+  }
+ },
+ "slots": [
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 120,
+   "part": "Stop every 30 minutes to check blood sugar",
+   "load": {
+    "amount": 9.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Thu 4 Mar",
+   "minutes": 120,
+   "part": "Eat fast sugar using your team's written plan",
+   "load": {
+    "amount": 13.2,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 120,
+   "part": "Move hands between bar grips in padded gloves",
+   "load": {
+    "amount": 20,
+    "unit": "km",
+    "effort": "LONG"
+   }
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 120,
+   "part": "Ride easy flat gravel up toward 32km",
+   "load": {
+    "amount": 11.8,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Thu 11 Mar",
+   "minutes": 120,
+   "part": "Stop every 30 minutes to check blood sugar",
+   "load": {
+    "amount": 15.8,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "day": "Sun 14 Mar",
+   "minutes": 120,
+   "part": "Eat fast sugar using your team's written plan",
+   "load": {
+    "amount": 19.8,
+    "unit": "km",
+    "effort": "LONG"
+   }
+  }
+ ],
+ "firstSteps": [],
+ "ask": {
+  "month": {
+   "title": "Ride 32km steadily with timed checks",
+   "result": "You ride 32km on flat gravel with your diabetes team's written plan, padded gloves, steady blood sugar above your team's floor, and no numb hands.",
+   "proof": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes with your gloves on. Pass if you finish above 4.0 mmol/L with no emergency stop and no numb hands.",
+   "because": "Without timed sugar checks and glove practice now, you risk another low and numb hands on the 32km Sunday test.",
+   "figure": 32,
+   "bottleneck": "Past 20km, your blood sugar drops because you do not stop every 30 minutes to check it and follow your diabetes team's plan, and your hands go numb before you catch it.",
+   "method": "Follow your diabetes team's written insulin and food plan on every ride. Keep the pace easy on flat gravel and stop every 30 minutes to check blood sugar. Eat the fast sugar your plan calls for before numbers dip. Move your hands around the bars often in padded gloves, and stop right away if they go numb.",
+   "parts": [
+    "Stop every 30 minutes to check blood sugar",
+    "Eat fast sugar using your team's written plan",
+    "Move hands between bar grips in padded gloves",
+    "Ride easy flat gravel up toward 32km"
+   ],
+   "measure": "Distance ridden before any low sugar or numb hands?",
+   "topics": [
+    {
+     "name": "30-Minute Ride Check",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Timer alarm",
+       "fact": "Set a phone or watch alarm for 30 minutes before rolling out."
+      },
+      {
+       "name": "Safe pull-off",
+       "fact": "Stop completely off the gravel track before checking your meter."
+      },
+      {
+       "name": "Read the floor",
+       "fact": "Compare every reading to the low limit written by your diabetes team."
+      },
+      {
+       "name": "Fast sugar first",
+       "fact": "Take your team's planned fast sugar before riding on after a low."
+      },
+      {
+       "name": "Recheck before moving",
+       "fact": "Wait and test again using your team's rule before getting back on."
+      }
+     ]
+    },
+    {
+     "name": "Hand Comfort Signs",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Padded palm strip",
+       "fact": "The glove padding should sit across the heel of your palm, not fingers."
+      },
+      {
+       "name": "Early tingle",
+       "fact": "Pins and needles mean change grip position right away or ease off."
+      },
+      {
+       "name": "Loose grip",
+       "fact": "Rest hands lightly on the bars without locking your elbows straight."
+      },
+      {
+       "name": "Stop sign",
+       "fact": "If numbness spreads or does not clear after resting, end the ride."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Practice 30-minute stops on a short loop",
+    "do": "Ride an easy 30-minute loop near home wearing your padded gloves. Stop off the path when the timer rings, check your blood sugar, and follow your diabetes team's plan. Move your hands around the bars every five minutes. Stop straight away if your hands go numb.",
+    "rightWhen": "You stopped on time, checked with gloves on, stayed above your low limit, and felt no numbness.",
+    "because": "Practicing the stop routine close to home keeps the timed check natural before you ride further out.",
+    "tip": "Put your fast sugar in the easiest pocket to reach with gloves on."
+   }
+  },
+  "aim": "Ride 32km on flat gravel or rail-trail roads on Sunday, checking blood sugar every 30 minutes with your gloves on. Pass if you finish above 4.0 mmol/L with no emergency stop and no numb hands.",
+  "daysToProof": 11,
+  "slots": [
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 120,
+    "part": "Stop every 30 minutes to check blood sugar",
+    "load": {
+     "amount": 9.9,
+     "unit": "km",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Thu 4 Mar",
+    "minutes": 120,
+    "part": "Eat fast sugar using your team's written plan",
+    "load": {
+     "amount": 13.2,
+     "unit": "km",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 120,
+    "part": "Move hands between bar grips in padded gloves",
+    "load": {
+     "amount": 20,
+     "unit": "km",
+     "effort": "LONG"
+    }
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 120,
+    "part": "Ride easy flat gravel up toward 32km",
+    "load": {
+     "amount": 11.8,
+     "unit": "km",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Thu 11 Mar",
+    "minutes": 120,
+    "part": "Stop every 30 minutes to check blood sugar",
+    "load": {
+     "amount": 15.8,
+     "unit": "km",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Sun 14 Mar",
+    "minutes": 120,
+    "part": "Eat fast sugar using your team's written plan",
+    "load": {
+     "amount": 19.8,
+     "unit": "km",
+     "effort": "LONG"
+    }
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Easy cycle, 9.9 km",
+   "do": "Ride your bike on flat local roads: 2 km easy warm-up, 6.9 km easy talking pace, 1 km easy cool-down. Total 9.9 km. Set a 30-minute phone alarm before rolling. When it rings, pull off, stop both feet, check blood sugar, and follow your team's written plan. If a reading hits your team's low line, stop and eat fast sugar before moving.",
+   "rightWhen": "You stopped completely at the 30-minute alarm to check sugar, finishing 9.9 km above 4.0 mmol/L.",
+   "because": "Past 20km, skipping a 30-minute check lets your blood sugar drop silently until you stop on the track with shaking legs.",
+   "tip": "Check your reading with bare fingers if your hands feel cold, and keep your fast sugar in the same pocket every ride.",
+   "part": "Stop every 30 minutes to check blood sugar",
+   "load": {
+    "amount": 9.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard cycle, 13.2 km",
+   "do": "Ride 3 km easy warm-up, then 4 times 1 km hard (few words at most) with 1 km easy between, then 3.2 km easy cool-down. Total 13.2 km. Bring your team's written plan and fast sugar. Stop after the second hard kilometre and eat the amount your plan names for your reading. If you feel dizzy or shaky, stop immediately.",
+   "rightWhen": "You completed all four hard kilometres, ate fast sugar per plan, and finished 13.2 km without a low.",
+   "because": "On a steep or windy stretch, breathing hard makes you skip your fast sugar and your reading plunges ten minutes later.",
+   "tip": "",
+   "part": "Eat fast sugar using your team's written plan",
+   "load": {
+    "amount": 13.2,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long cycle, 20 km",
+   "do": "Put on your padded gloves. Ride 2 km easy warm-up, 16 km easy talking pace, 2 km easy cool-down. Total 20 km. Every 5 minutes, shift your hands to a different bar spot and open and close your fingers twice. Stop every 30 minutes to check blood sugar per your plan. If fingers go numb, stop and shake them out.",
+   "rightWhen": "You shifted grips every 5 minutes, checked sugar every 30 minutes, and finished 20 km with no numbness.",
+   "because": "Holding one bar position past 20km turns your fingers numb, so you fumble your meter and miss a low reading.",
+   "tip": "Loosen your elbows and rest your palms lightly on the bars; gripping tight squeezes the pads of your hands faster.",
+   "part": "Move hands between bar grips in padded gloves",
+   "load": {
+    "amount": 20,
+    "unit": "km",
+    "effort": "LONG"
+   }
+  },
+  {
+   "title": "Easy cycle, 11.8 km",
+   "do": "Ride on flat gravel or rail-trail path near home: 2 km easy warm-up, 8.8 km easy talking pace, 1 km easy cool-down. Total 11.8 km. Say one full sentence out loud every 10 minutes; if you gasp, shift into an easier gear and slow down. Check blood sugar every 30 minutes, wear padded gloves, and carry fast sugar.",
+   "rightWhen": "You said full sentences throughout, stayed on flat gravel for 11.8 km, and finished above 4.0 mmol/L.",
+   "because": "Pushing too hard on loose gravel burns through your sugar early, leaving your legs empty well before the 32km finish.",
+   "tip": "",
+   "part": "Ride easy flat gravel up toward 32km",
+   "load": {
+    "amount": 11.8,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard cycle, 15.8 km",
+   "do": "Ride 3 km easy warm-up, then 3 times 2 km hard (few words at most) with 1.5 km easy between, then 3.8 km easy cool-down. Total 15.8 km. Keep your 30-minute phone alarm running and stop fully to check blood sugar each time it rings, even mid-effort. Follow your team's written plan and stop right away for any low.",
+   "rightWhen": "You stopped at every 30-minute alarm, finished three 2 km pushes, and ended 15.8 km above 4.0 mmol/L.",
+   "because": "After a hard push, sweat and heavy legs mask early lows until you suddenly lose balance pulling off the trail.",
+   "tip": "Set your bike in an easy gear before stopping so rolling off after your check does not spike your effort.",
+   "part": "Stop every 30 minutes to check blood sugar",
+   "load": {
+    "amount": 15.8,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long cycle, 19.8 km",
+   "do": "Ride flat gravel with padded gloves and your written plan: 2 km easy warm-up, 15.8 km easy talking pace, 2 km easy cool-down. Total 19.8 km. Stop every 30 minutes to check blood sugar and eat the exact fast sugar your plan specifies before numbers dip. Shift hand grips every 5 minutes. Stop immediately if sugar drops or hands tingle.",
+   "rightWhen": "You followed your written plan at each 30-minute stop and finished 19.8 km above 4.0 mmol/L, no numbness.",
+   "because": "Guessing food amounts on a long Sunday ride lets your blood sugar crash past 20km with no spare sugar left.",
+   "tip": "",
+   "part": "Eat fast sugar using your team's written plan",
+   "load": {
+    "amount": 19.8,
+    "unit": "km",
+    "effort": "LONG"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1136 @@
+{
+ "id": "e-three",
+ "tag": "exam-E",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 3077,
+   "usd": 0.007098,
+   "tokensIn": 2187,
+   "tokensOut": 509,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LANGUAGE",
+    "theme": "Languages",
+    "name": "Auslan for grandson",
+    "activity": "",
+    "hardPart": "Knowing single signs is easy, but putting them in Auslan order and reading someone signing at normal speed trips people up.",
+    "result": "By 31 December, you can hold a ten-minute everyday chat in Auslan about family, plans and stories without relying on speech.",
+    "proof": "In one sitting in the last days of December, you hold a 10-minute chat in Auslan with your grandson or another signer using no voice, covering your week, a short story and plans. You follow their replies without stopping them more than twice.",
+    "startFigure": null,
+    "yearFigure": 10,
+    "unit": "minutes",
+    "because": "You will be able to chat, joke and share stories directly with your grandson in his own language.",
+    "changed": "I turned 'get better at auslan' into a ten-minute voice-off chat so you have one clear finish line you can test.",
+    "material": [
+     {
+      "name": "Everyday chats with your grandson",
+      "toChoose": false
+     },
+     {
+      "name": "Signs for family, food, games and plans",
+      "toChoose": false
+     },
+     {
+      "name": "Auslan sentence order and face expressions",
+      "toChoose": false
+     },
+     {
+      "name": "Reading back normal-speed signing",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Your grandson feeling closer and more understood",
+     "Other family members feeling encouraged to learn Auslan"
+    ],
+    "limits": [
+     "Arthritis in your right thumb: keep practice short and rest your hand, adapt tight thumb shapes when it aches",
+     "Not great with computers: stick to simple phone video, printed sheets or in-person practice",
+     "Do not drive at night: keep any in-person practice or classes to daytime hours"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 30853,
+   "usd": 0.057987,
+   "tokensIn": 2693,
+   "tokensOut": 7193,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You put familiar family and food signs into Auslan order for two voice-free minutes.",
+      "proof": "In one sitting, you record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences and rest your right thumb when it aches.",
+      "figure": 2,
+      "because": "Without putting single signs into Auslan order, your next chat turns into slow, broken words your grandson cannot follow.",
+      "title": "Sign a two-minute family update"
+     },
+     {
+      "result": "You hold a four-minute voice-free chat about your week, food and games using clear questions.",
+      "proof": "In one sitting, you hold a 4-minute voice-free Auslan chat with your grandson or another signer about your week, food and games. You ask two clear questions and stop them no more than four times.",
+      "figure": 4,
+      "because": "Without four minutes of back-and-forth signing, normal-speed replies in the next quarter will freeze you up and bring back speech.",
+      "title": "Hold a four-minute everyday chat"
+     },
+     {
+      "result": "You hold a six-minute voice-free Auslan chat about your week, games and upcoming plans.",
+      "proof": "In one sitting, you hold a 6-minute voice-free Auslan chat with your grandson or another signer about your week, games and upcoming plans. You follow their replies without stopping them more than three times.",
+      "figure": 6,
+      "because": "You cannot weave a full story into a ten-minute chat if plans and replies still break your flow.",
+      "title": "Hold a six-minute chat about plans"
+     },
+     {
+      "result": "You hold a ten-minute everyday chat in Auslan about family, plans and stories without relying on speech.",
+      "proof": "In one sitting in the last days of December, you hold a 10-minute chat in Auslan with your grandson or another signer using no voice, covering your week, a short story and plans. You follow their replies without stopping them more than twice.",
+      "figure": 10,
+      "because": "If you pass ten minutes with speech or frequent stops, your grandson misses a natural chat without falling back to talking.",
+      "title": "Hold a ten-minute Auslan chat"
+     }
+    ],
+    "months": [
+     {
+      "result": "You put familiar family and food signs into Auslan order for two voice-free minutes.",
+      "proof": "In one sitting, you record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences and rest your right thumb when it aches.",
+      "figure": 2,
+      "because": "Without putting single signs into Auslan order, your next chat turns into slow, broken words your grandson cannot follow.",
+      "title": "Sign a two-minute family update"
+     },
+     {
+      "result": "You shape Auslan sentences with matching eyebrow and face expressions for everyday questions and statements.",
+      "proof": "In one sitting, you record eight new voice-free sentences on phone video using topic-first order and clear eyebrow expressions for questions. You watch it back and mark at least six sentences where your face matches the question.",
+      "figure": null,
+      "because": "Without clear eyebrow and face cues, your grandson cannot tell your questions from statements in a live chat.",
+      "title": "Use face expressions in questions"
+     },
+     {
+      "result": "You hold a three-minute voice-free chat about family, food and games at a steady, easy pace.",
+      "proof": "In one sitting during daytime hours, you hold a 3-minute voice-free Auslan chat with your grandson or another signer about family, food and a favourite game. You use no spoken words and stop them no more than four times.",
+      "figure": 3,
+      "because": "Without trying live back-and-forth for three minutes, your hands freeze up when questions arrive unexpectedly in a four-minute chat.",
+      "title": "Chat three minutes about games"
+     },
+     {
+      "result": "You hold a four-minute voice-free chat about your week, food and games using clear questions.",
+      "proof": "In one sitting, you hold a 4-minute voice-free Auslan chat with your grandson or another signer about your week, food and games. You ask two clear questions and stop them no more than four times.",
+      "figure": 4,
+      "because": "Without four minutes of back-and-forth signing, normal-speed replies in the next quarter will freeze you up and bring back speech.",
+      "title": "Hold a four-minute everyday chat"
+     },
+     {
+      "result": "You follow a fresh normal-speed Auslan clip about someone's week without captions or slow-down.",
+      "proof": "In one sitting, you watch a fresh 3-minute normal-speed Auslan phone video with no captions. Without pausing more than twice, you write down five plain facts from it and sign two questions back on camera.",
+      "figure": null,
+      "because": "If normal-speed signing still passes you by, you miss replies in real chats and ask people to repeat constantly.",
+      "title": "Read back normal-speed signing clips"
+     },
+     {
+      "result": "You talk about past days and upcoming plans in a five-minute voice-free Auslan chat.",
+      "proof": "In one sitting, you hold a 5-minute voice-free Auslan chat with your grandson or another signer using at least five time signs and asking three questions back. You stop them no more than three times.",
+      "figure": 5,
+      "because": "Without clear time signs, your six-minute chat blurs past events and future plans so your listener loses track.",
+      "title": "Sign plans in five minutes"
+     },
+     {
+      "result": "You hold a six-minute voice-free Auslan chat about your week, games and upcoming plans.",
+      "proof": "In one sitting, you hold a 6-minute voice-free Auslan chat with your grandson or another signer about your week, games and upcoming plans. You follow their replies without stopping them more than three times.",
+      "figure": 6,
+      "because": "You cannot weave a full story into a ten-minute chat if plans and replies still break your flow.",
+      "title": "Hold a six-minute chat about plans"
+     },
+     {
+      "result": "You tell a short everyday story in Auslan with clear face expressions inside a seven-minute chat.",
+      "proof": "In one sitting, you hold a 7-minute voice-free Auslan chat with your grandson or another signer that includes a 2-minute story with clear facial expressions. You answer three follow-up questions without stopping them more than three times.",
+      "figure": 7,
+      "because": "Without a connected story, the final ten-minute chat turns into scattered single sentences that run out of steam early.",
+      "title": "Tell a short story clearly"
+     },
+     {
+      "result": "You connect your week, a short story and upcoming plans in an eight-minute voice-free chat.",
+      "proof": "In one sitting, you hold an 8-minute voice-free Auslan chat with your grandson or another signer covering your week, a short story and plans. You stop them no more than three times and keep your signing steady.",
+      "figure": 8,
+      "because": "Jumping straight to ten minutes fails if connecting all three topics at eight minutes still pushes you back to speech.",
+      "title": "Link week, story and plans"
+     },
+     {
+      "result": "You hold a ten-minute everyday chat in Auslan about family, plans and stories without relying on speech.",
+      "proof": "In one sitting in the last days of December, you hold a 10-minute chat in Auslan with your grandson or another signer using no voice, covering your week, a short story and plans. You follow their replies without stopping them more than twice.",
+      "figure": 10,
+      "because": "If you pass ten minutes with speech or frequent stops, your grandson misses a natural chat without falling back to talking.",
+      "title": "Hold a ten-minute Auslan chat"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 64979,
+   "usd": 0.0675975,
+   "tokensIn": 4485,
+   "tokensOut": 8116,
+   "error": "",
+   "notes": [
+    "M4 lets you pass by checking only questions with a vague matching rule, skipping the statements named in the result.",
+    "M6 and Q2 ask you to talk about your week before M8 teaches time signs, and drop the daytime rule needed to avoid night driving.",
+    "M7 lets you pass by writing down five facts from a normal-speed clip without ever checking whether those facts are right.",
+    "M8, M9, Q3, M10 and M11 ask for live chats without keeping them to daytime hours, risking your no-night-driving limit.",
+    "M4 written again",
+    "Q2 written again",
+    "M6 written again",
+    "M7 written again",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "walk": "M3 (8 hrs): You sign a 2-minute family and food video in Auslan order; fits well. M4 (8 hrs): You practice face cues, but the proof drops statements and is vague to mark. M5 (8.5 hrs): You hold a 3-minute daytime chat about family, food and games; fits well. M6 (8 hrs): You push to a 4-minute chat about your week before M8 teaches time signs, with no daytime rule. M7 (8.5 hrs): You watch a 3-minute normal-speed clip and write five facts, with no check that they are right. M8 (8.5 hrs): 5-minute chat with time signs, no daytime rule. M9 (8 hrs): 6-minute chat, no daytime rule. M10 (8.5 hrs): 7-minute chat with a story, no daytime rule. M11 (8 hrs): 8-minute chat, no daytime rule. M12 (8 hrs): 10-minute chat in December, tight jump from 8 minutes.",
+    "breaks": [
+     "M4 lets you pass by checking only questions with a vague matching rule, skipping the statements named in the result.",
+     "M6 and Q2 ask you to talk about your week before M8 teaches time signs, and drop the daytime rule needed to avoid night driving.",
+     "M7 lets you pass by writing down five facts from a normal-speed clip without ever checking whether those facts are right.",
+     "M8, M9, Q3, M10 and M11 ask for live chats without keeping them to daytime hours, risking your no-night-driving limit."
+    ],
+    "changes": [
+     {
+      "what": "M4",
+      "result": "You shape everyday Auslan questions and statements with clear eyebrow and face cues.",
+      "proof": "In one sitting, you record eight new voice-free sentences on phone video: four questions and four statements. You watch back and mark at least six where eyebrows clearly match: raised for yes-no, furrowed for who-what-where, relaxed for statements.",
+      "figure": null,
+      "because": "Without clear eyebrow cues for both questions and statements, your grandson cannot tell what you mean in a live chat.",
+      "title": "Use face cues in questions and statements"
+     },
+     {
+      "what": "Q2",
+      "result": "You hold a four-minute voice-free chat about family, food, games and basic day-to-day updates using clear questions.",
+      "proof": "In one sitting during daytime hours, you hold a 4-minute voice-free Auslan chat with your grandson or another signer about food, games and simple week updates. You ask two clear questions and stop them no more than four times.",
+      "figure": 4,
+      "because": "Without four minutes of back-and-forth signing, normal-speed replies in the next quarter will freeze you up and bring back speech.",
+      "title": "Hold a four-minute everyday chat"
+     },
+     {
+      "what": "M6",
+      "result": "You hold a four-minute voice-free chat about family, food, games and basic day-to-day updates using clear questions.",
+      "proof": "In one sitting during daytime hours, you hold a 4-minute voice-free Auslan chat with your grandson or another signer about food, games and simple week updates. You ask two clear questions and stop them no more than four times.",
+      "figure": 4,
+      "because": "Without four minutes of back-and-forth signing, normal-speed replies in the next quarter will freeze you up and bring back speech.",
+      "title": "Hold a four-minute everyday chat"
+     },
+     {
+      "what": "M7",
+      "result": "You follow a fresh normal-speed Auslan clip about someone's week without captions or slow-down.",
+      "proof": "In one sitting, you watch a fresh 3-minute normal-speed Auslan video with no captions, pausing at most twice. You write down five plain facts, then check them with the signer or captions, getting at least four right.",
+      "figure": null,
+      "because": "If normal-speed signing still passes you by, you miss replies in real chats and ask people to repeat constantly.",
+      "title": "Read back normal-speed signing clips"
+     },
+     {
+      "what": "M8",
+      "result": "You talk about past days and upcoming plans in a five-minute voice-free Auslan chat.",
+      "proof": "In one sitting during daytime hours, you hold a 5-minute voice-free Auslan chat with your grandson or another signer using at least five time signs and asking three questions back. You stop them no more than three times.",
+      "figure": 5,
+      "because": "Without clear time signs, your six-minute chat blurs past events and future plans so your listener loses track.",
+      "title": "Sign plans in five minutes"
+     },
+     {
+      "what": "Q3",
+      "result": "You hold a six-minute voice-free Auslan chat about your week, games and upcoming plans.",
+      "proof": "In one sitting during daytime hours, you hold a 6-minute voice-free Auslan chat with your grandson or another signer about your week, games and upcoming plans. You follow their replies without stopping them more than three times.",
+      "figure": 6,
+      "because": "You cannot weave a full story into a ten-minute chat if plans and replies still break your flow.",
+      "title": "Hold a six-minute chat about plans"
+     },
+     {
+      "what": "M9",
+      "result": "You hold a six-minute voice-free Auslan chat about your week, games and upcoming plans.",
+      "proof": "In one sitting during daytime hours, you hold a 6-minute voice-free Auslan chat with your grandson or another signer about your week, games and upcoming plans. You follow their replies without stopping them more than three times.",
+      "figure": 6,
+      "because": "You cannot weave a full story into a ten-minute chat if plans and replies still break your flow.",
+      "title": "Hold a six-minute chat about plans"
+     },
+     {
+      "what": "M10",
+      "result": "You tell a short everyday story in Auslan with clear face expressions inside a seven-minute chat.",
+      "proof": "In one sitting during daytime hours, you hold a 7-minute voice-free Auslan chat with your grandson or another signer including a 2-minute story with clear face expressions. You answer three follow-up questions, stopping them no more than three times.",
+      "figure": 7,
+      "because": "Without a connected story, the final ten-minute chat turns into scattered single sentences that run out of steam early.",
+      "title": "Tell a short story clearly"
+     },
+     {
+      "what": "M11",
+      "result": "You connect your week, a short story and upcoming plans in an eight-minute voice-free chat.",
+      "proof": "In one sitting during daytime hours, you hold an 8-minute voice-free Auslan chat with your grandson or another signer covering your week, a short story and plans. You stop them no more than three times and keep signing steady.",
+      "figure": 8,
+      "because": "Jumping straight to ten minutes fails if connecting all three topics at eight minutes still pushes you back to speech.",
+      "title": "Link week, story and plans"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 49204,
+   "usd": 0.028287,
+   "tokensIn": 2478,
+   "tokensOut": 3276,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You know single signs, so when you sign about family or food you fall back into English word order instead of Auslan topic-comment order, leaving you short of six true Auslan sentences.",
+    "method": "Put the topic first and what you say about it after, dropping English filler words like is and the. Pair familiar family and food signs into short sentences with matching eyebrows and head nods. Record short voice-free phone clips, watch them back to spot English order, and pause to rest your right thumb whenever it aches.",
+    "parts": [
+     "Sign topic first and drop English filler words",
+     "Join family and food signs with matching faces",
+     "Link short sentences together without using your voice",
+     "Record and watch back a two-minute phone video"
+    ],
+    "result": "You sign for two voice-free minutes on phone video about your family and a favourite meal, using clear Auslan topic-comment order in at least six sentences.",
+    "proof": "In one sitting, you record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences and rest your right thumb when it aches.",
+    "figure": 2,
+    "because": "Without putting single signs into Auslan order now, your two-minute video will fall short of six clear Auslan sentences.",
+    "title": "Put family signs into Auslan order",
+    "measure": "How many clear sentences in Auslan order did you sign without voice?",
+    "topics": [
+     {
+      "name": "Auslan sentence order",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Topic first",
+        "fact": "Place the main person, food or time before what happens to it."
+       },
+       {
+        "name": "Drop filler words",
+        "fact": "Leave out English words like is, am, are, a, the and to."
+       },
+       {
+        "name": "Time at the start",
+        "fact": "Sign when something happens first, like yesterday, today or tonight."
+       },
+       {
+        "name": "Question word last",
+        "fact": "Put who, what, where or when at the very end of a sentence."
+       }
+      ]
+     },
+     {
+      "name": "Face and pause cues",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Raised eyebrows",
+        "fact": "Signals a yes-no question or introduces the topic at the start."
+       },
+       {
+        "name": "Furrowed eyebrows",
+        "fact": "Goes with who, what, where, why or when questions."
+       },
+       {
+        "name": "Head nod or shake",
+        "fact": "Shows yes, no or not, matching the sign you make."
+       },
+       {
+        "name": "Short pause",
+        "fact": "A brief stillness after a topic separates it from your comment."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Practising three short sentences keeps Auslan word order fresh so you do not slide back to English.",
+     "do": "Pick three simple facts about your family or dinner. Say each silently with the topic first and no English filler words. Sign each one once in front of your phone camera with no voice, stopping to rest your right thumb straight away if it aches.",
+     "rightWhen": "All three clips show the topic first with no filler words and no voice used.",
+     "tip": "Mouth nothing in English while signing so your hands follow Auslan order.",
+     "title": "Turn three thoughts into Auslan order"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 18123,
+   "usd": 0.007488,
+   "tokensIn": 747,
+   "tokensOut": 849,
+   "error": "",
+   "notes": [
+    "Question word last: \"Put who, what, where or when at the very end of a sentence.\" became \"Put who, what, where or when usually at the end, or both ends.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 4,
+      "right": "Put who, what, where or when usually at the end, or both ends."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 63319,
+   "usd": 0.0501255,
+   "tokensIn": 2442,
+   "tokensOut": 6195,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You know single signs, so when you talk about your family or a meal, your hands fall back into English word order and slip in fillers. That leaves you short of six clear Auslan sentences. These six sittings record your baseline first, strip out English order three ways, then add eyebrows and nods on family and food.",
+    "steps": [
+     {
+      "because": "Without a cold try, you guess which sentences slip into English order and run out of time fixing the wrong ones.",
+      "do": "Prop your phone up. Record yourself silently for two minutes about your family and [your favourite meal]. Rest your right thumb whenever it aches; stop if it hurts. Watch the clip back with sound off. Count sentences that put the topic first without English fillers, and write that number down. If you blank out, pause and sign the next family sign you know.",
+      "rightWhen": "You have one two-minute silent video and a written count of true Auslan sentences.",
+      "tip": "Do not rehearse first. A cold take shows the exact habits that pop up when you run out of words.",
+      "title": "Record a first voice-free two-minute clip"
+     },
+     {
+      "because": "English fillers like is, are and the sneak into your middle sentences and push the whole clip back into English order.",
+      "do": "Take two English-order sentences from Tuesday's clip, or pick two fresh ones about [a family member]. Write four short Auslan lines on paper: topic first, no is, the or a. For example: FAMILY MINE, [number]; GRANDSON, I LOVE. Keep your mouth quiet and sign each line three times slowly. Rest your right thumb between rounds; stop if it aches.",
+      "rightWhen": "You signed four family lines with no voice, topic first, and zero English filler words.",
+      "tip": "Think of pointing at the thing before you talk about it: set the topic down, then add your comment.",
+      "title": "Sign four topic-first family sentences"
+     },
+     {
+      "because": "When you switch from family to food in your two-minute clip, your hands stall and fall back on English sentence order.",
+      "do": "Put six topic-first lines about [your favourite meal] on paper, dropping filler words: FOOD FAVOURITE, [meal]; DINNER YESTERDAY, GOOD. Turn the paper face down. Record one silent phone clip signing all six from memory. Rest your right thumb after; stop if it aches. Watch back and count true topic-first lines. If one slips into English, re-record just that line.",
+      "rightWhen": "Your clip holds at least five of the six meal lines with topic first and no fillers.",
+      "tip": "",
+      "title": "Record six silent topic-first meal lines"
+     },
+     {
+      "because": "Without paper prompts, switching from family to food mid-clip triggers English order and wastes the seconds you need for six sentences.",
+      "do": "Put your paper away with no warm-up. Record one silent phone clip with eight topic-first lines, switching each line between family and [your favourite meal]. Use patterns like GRANDSON, LIKE [food] and DINNER, I COOK. Pause your right thumb halfway; stop if it aches. Watch back and count clean Auslan lines. If one slips into English, stop and re-sign that pair once.",
+      "rightWhen": "Six or more of your eight recorded lines stay topic-first with no voice or fillers.",
+      "tip": "",
+      "title": "Switch between family and food cold"
+     },
+     {
+      "because": "Signing topic-first with a flat face blurs where one sentence ends and the next begins, leaving viewers unsure what you meant.",
+      "do": "Pick six clean lines from Sunday's clip, three family and three [your favourite meal]; if Sunday fell short, reuse your paper lines. Record yourself silently. On every line, lift your eyebrows on the topic, pause briefly, then nod or show feeling on the comment: eyebrows up on FOOD FAVOURITE, nod and smile on [meal]. Rest your right thumb halfway; stop if it aches.",
+      "rightWhen": "On playback, you clearly see eyebrows up on each topic and a matching face on each comment.",
+      "tip": "In Auslan your face carries the grammar. A tiny eyebrow lift on the topic tells the watcher what you are naming.",
+      "title": "Add eyebrows and nods to six lines"
+     },
+     {
+      "because": "If you only pair faces in short drills, your expression goes flat again the moment you try a full two-minute clip.",
+      "do": "Put all papers away. Record one two-minute silent clip about your family and [your favourite meal]. Keep topic-first order, drop English fillers, lift your eyebrows on each topic, and match your face to each comment. Rest your right thumb whenever it aches; stop if it hurts. Watch back silently and count clear Auslan sentences, comparing against your 2 March figure.",
+      "rightWhen": "You have one two-minute silent video and a count of clear sentences with matching faces to compare.",
+      "tip": "",
+      "title": "Run a two-minute silent clip with faces"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 14654,
+   "usd": 0.0186225,
+   "tokensIn": 2255,
+   "tokensOut": 2032,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "It asks you to count true Auslan sentences on your own before you have a clear guide or anyone to check them.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "record a 2-minute phone video with no voice about your family and a favourite meal",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It refers to Tuesday's clip even though Step 1 never set a day.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "You use Auslan word order in at least six sentences",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Turning the paper face down tests your memory of the six lines as much as your Auslan word order.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "a favourite meal. You use Auslan word order in at least six sentences",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to pause your right thumb halfway rather than whenever it starts to ache.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "about your family and a favourite meal. You use Auslan word order in at least six sentences",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It mentions Sunday's clip without Step 4 setting a day, and it adds eyebrow lifts that the proof does not ask for.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "You use Auslan word order in at least six sentences",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to compare against your 2 March figure, a date that was never given for Step 1.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "In one sitting, you record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences and rest your right thumb when it aches.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 36085,
+   "usd": 0.038199,
+   "tokensIn": 2901,
+   "tokensOut": 4513,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You know single signs, so when you connect family and food you slip into English word order instead of Auslan topic-comment order, especially without notes. This sitting joins family, food, likes, dislikes and a question in the same silent clip so you hold Auslan order cold while matching your face to each sentence.",
+    "steps": [
+     {
+      "because": "Without this, halfway through your clip you slip into English order once you add who likes or dislikes food.",
+      "do": "No notes, no warm-up. Record one silent phone clip of eight joined lines about family and [your favourite meal]: nod on likes, head shake on dislikes, eyebrows up on questions. Use [meal], [family member] LOVE; [food], [family member] NOT LIKE; [family member], [food] LIKE? Rest your right thumb halfway; stop if it hurts. Watch muted; re-sign any English-order slip once.",
+      "rightWhen": "Six of eight silent lines stay topic-first, drop English fillers, and show a matching face.",
+      "tip": "Lower your hands briefly between lines. That tiny pause resets your face and stops two Auslan sentences from blurring into English word order.",
+      "title": "Join family and food with matching faces"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 9477,
+   "usd": 0.012849,
+   "tokensIn": 1976,
+   "tokensOut": 1318,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You already did this in step 4 and step 5, where you recorded eight cold family-and-food lines and a full two-minute silent clip with matching faces and no notes.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "use Auslan word order in at least six sentences",
+      "canStill": true,
+      "already": 5
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 36675,
+   "usd": 0.03459,
+   "tokensIn": 3015,
+   "tokensOut": 4009,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You know single signs, so in a real two-minute clip without notes, your hands slip back into English word order the moment you join family and food. This single cold sitting pressures that exact break point: holding topic-first order, raised-eyebrow topics, and matching faces across two uninterrupted silent minutes.",
+    "steps": [
+     {
+      "because": "Midway through the two-minute clip, joining family and food triggers English word order, dropping you under six true Auslan sentences.",
+      "do": "No notes, no warm-up. Film two silent minutes on your phone joining family and [your favourite meal]. Raise eyebrows on each topic, match your face to each comment: [meal], [family member] LIKE; [food], [family member] NOT LIKE. If you slip into English, pause and re-sign topic-first. Rest your right thumb halfway; stop if it aches. Watch muted and count clean lines.",
+      "rightWhen": "Your two-minute muted clip shows six or more joined topic-first lines with matching faces and no voice.",
+      "tip": "Keep your mouth closed while signing. Mouthing English sentences pulls your hands straight back into English word order.",
+      "title": "Film two minutes joining family and food"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 16561,
+   "usd": 0.0114435,
+   "tokensIn": 1974,
+   "tokensOut": 1131,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Your last step already had you record a two-minute silent clip with no notes about your family and favourite meal using raised eyebrows and matching faces, so this step repeats it.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences",
+      "canStill": true,
+      "already": 5
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "get better at auslan",
+  "reason": "for my grandson",
+  "level": "did a short course. know a fair few signs",
+  "limits": "arthritis in my right thumb. not great with computers. dont want to drive at night",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 4,
+  "answers": []
+ },
+ "frame": {
+  "kind": "LANGUAGE",
+  "theme": "Languages",
+  "name": "Auslan for grandson",
+  "activity": "",
+  "result": "By 31 December, you can hold a ten-minute everyday chat in Auslan about family, plans and stories without relying on speech.",
+  "because": "You will be able to chat, joke and share stories directly with your grandson in his own language.",
+  "proof": "In one sitting in the last days of December, you hold a 10-minute chat in Auslan with your grandson or another signer using no voice, covering your week, a short story and plans. You follow their replies without stopping them more than twice.",
+  "unit": "minutes",
+  "startFigure": null,
+  "yearFigure": 10,
+  "hardPart": "Knowing single signs is easy, but putting them in Auslan order and reading someone signing at normal speed trips people up.",
+  "changed": "I turned 'get better at auslan' into a ten-minute voice-off chat so you have one clear finish line you can test.",
+  "material": [
+   {
+    "name": "Everyday chats with your grandson",
+    "known": true
+   },
+   {
+    "name": "Signs for family, food, games and plans",
+    "known": true
+   },
+   {
+    "name": "Auslan sentence order and face expressions",
+    "known": true
+   },
+   {
+    "name": "Reading back normal-speed signing",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Your grandson feeling closer and more understood",
+   "Other family members feeling encouraged to learn Auslan"
+  ],
+  "limits": [
+   "Arthritis in your right thumb: keep practice short and rest your hand, adapt tight thumb shapes when it aches",
+   "Not great with computers: stick to simple phone video, printed sheets or in-person practice",
+   "Do not drive at night: keep any in-person practice or classes to daytime hours"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Sign a two-minute family update",
+    "result": "You put familiar family and food signs into Auslan order for two voice-free minutes.",
+    "proof": "In one sitting, you record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences and rest your right thumb when it aches.",
+    "because": "Without putting single signs into Auslan order, your next chat turns into slow, broken words your grandson cannot follow.",
+    "figure": 2
+   },
+   {
+    "quarter": 2,
+    "title": "Hold a four-minute everyday chat",
+    "result": "You hold a four-minute voice-free chat about family, food, games and basic day-to-day updates using clear questions.",
+    "proof": "In one sitting during daytime hours, you hold a 4-minute voice-free Auslan chat with your grandson or another signer about food, games and simple week updates. You ask two clear questions and stop them no more than four times.",
+    "because": "Without four minutes of back-and-forth signing, normal-speed replies in the next quarter will freeze you up and bring back speech.",
+    "figure": 4
+   },
+   {
+    "quarter": 3,
+    "title": "Hold a six-minute chat about plans",
+    "result": "You hold a six-minute voice-free Auslan chat about your week, games and upcoming plans.",
+    "proof": "In one sitting during daytime hours, you hold a 6-minute voice-free Auslan chat with your grandson or another signer about your week, games and upcoming plans. You follow their replies without stopping them more than three times.",
+    "because": "You cannot weave a full story into a ten-minute chat if plans and replies still break your flow.",
+    "figure": 6
+   },
+   {
+    "quarter": 4,
+    "title": "Hold a ten-minute Auslan chat",
+    "result": "You hold a ten-minute everyday chat in Auslan about family, plans and stories without relying on speech.",
+    "proof": "In one sitting in the last days of December, you hold a 10-minute chat in Auslan with your grandson or another signer using no voice, covering your week, a short story and plans. You follow their replies without stopping them more than twice.",
+    "because": "If you pass ten minutes with speech or frequent stops, your grandson misses a natural chat without falling back to talking.",
+    "figure": 10
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Sign a two-minute family update",
+    "result": "You put familiar family and food signs into Auslan order for two voice-free minutes.",
+    "proof": "In one sitting, you record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences and rest your right thumb when it aches.",
+    "because": "Without putting single signs into Auslan order, your next chat turns into slow, broken words your grandson cannot follow.",
+    "figure": 2
+   },
+   {
+    "no": 4,
+    "title": "Use face cues in questions and statements",
+    "result": "You shape everyday Auslan questions and statements with clear eyebrow and face cues.",
+    "proof": "In one sitting, you record eight new voice-free sentences on phone video: four questions and four statements. You watch back and mark at least six where eyebrows clearly match: raised for yes-no, furrowed for who-what-where, relaxed for statements.",
+    "because": "Without clear eyebrow cues for both questions and statements, your grandson cannot tell what you mean in a live chat.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Chat three minutes about games",
+    "result": "You hold a three-minute voice-free chat about family, food and games at a steady, easy pace.",
+    "proof": "In one sitting during daytime hours, you hold a 3-minute voice-free Auslan chat with your grandson or another signer about family, food and a favourite game. You use no spoken words and stop them no more than four times.",
+    "because": "Without trying live back-and-forth for three minutes, your hands freeze up when questions arrive unexpectedly in a four-minute chat.",
+    "figure": 3
+   },
+   {
+    "no": 6,
+    "title": "Hold a four-minute everyday chat",
+    "result": "You hold a four-minute voice-free chat about family, food, games and basic day-to-day updates using clear questions.",
+    "proof": "In one sitting during daytime hours, you hold a 4-minute voice-free Auslan chat with your grandson or another signer about food, games and simple week updates. You ask two clear questions and stop them no more than four times.",
+    "because": "Without four minutes of back-and-forth signing, normal-speed replies in the next quarter will freeze you up and bring back speech.",
+    "figure": 4
+   },
+   {
+    "no": 7,
+    "title": "Read back normal-speed signing clips",
+    "result": "You follow a fresh normal-speed Auslan clip about someone's week without captions or slow-down.",
+    "proof": "In one sitting, you watch a fresh 3-minute normal-speed Auslan video with no captions, pausing at most twice. You write down five plain facts, then check them with the signer or captions, getting at least four right.",
+    "because": "If normal-speed signing still passes you by, you miss replies in real chats and ask people to repeat constantly.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Sign plans in five minutes",
+    "result": "You talk about past days and upcoming plans in a five-minute voice-free Auslan chat.",
+    "proof": "In one sitting during daytime hours, you hold a 5-minute voice-free Auslan chat with your grandson or another signer using at least five time signs and asking three questions back. You stop them no more than three times.",
+    "because": "Without clear time signs, your six-minute chat blurs past events and future plans so your listener loses track.",
+    "figure": 5
+   },
+   {
+    "no": 9,
+    "title": "Hold a six-minute chat about plans",
+    "result": "You hold a six-minute voice-free Auslan chat about your week, games and upcoming plans.",
+    "proof": "In one sitting during daytime hours, you hold a 6-minute voice-free Auslan chat with your grandson or another signer about your week, games and upcoming plans. You follow their replies without stopping them more than three times.",
+    "because": "You cannot weave a full story into a ten-minute chat if plans and replies still break your flow.",
+    "figure": 6
+   },
+   {
+    "no": 10,
+    "title": "Tell a short story clearly",
+    "result": "You tell a short everyday story in Auslan with clear face expressions inside a seven-minute chat.",
+    "proof": "In one sitting during daytime hours, you hold a 7-minute voice-free Auslan chat with your grandson or another signer including a 2-minute story with clear face expressions. You answer three follow-up questions, stopping them no more than three times.",
+    "because": "Without a connected story, the final ten-minute chat turns into scattered single sentences that run out of steam early.",
+    "figure": 7
+   },
+   {
+    "no": 11,
+    "title": "Link week, story and plans",
+    "result": "You connect your week, a short story and upcoming plans in an eight-minute voice-free chat.",
+    "proof": "In one sitting during daytime hours, you hold an 8-minute voice-free Auslan chat with your grandson or another signer covering your week, a short story and plans. You stop them no more than three times and keep signing steady.",
+    "because": "Jumping straight to ten minutes fails if connecting all three topics at eight minutes still pushes you back to speech.",
+    "figure": 8
+   },
+   {
+    "no": 12,
+    "title": "Hold a ten-minute Auslan chat",
+    "result": "You hold a ten-minute everyday chat in Auslan about family, plans and stories without relying on speech.",
+    "proof": "In one sitting in the last days of December, you hold a 10-minute chat in Auslan with your grandson or another signer using no voice, covering your week, a short story and plans. You follow their replies without stopping them more than twice.",
+    "because": "If you pass ten minutes with speech or frequent stops, your grandson misses a natural chat without falling back to talking.",
+    "figure": 10
+   }
+  ]
+ },
+ "month": {
+  "title": "Put family signs into Auslan order",
+  "result": "You sign for two voice-free minutes on phone video about your family and a favourite meal, using clear Auslan topic-comment order in at least six sentences.",
+  "proof": "In one sitting, you record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences and rest your right thumb when it aches.",
+  "because": "Without putting single signs into Auslan order now, your two-minute video will fall short of six clear Auslan sentences.",
+  "figure": 2,
+  "bottleneck": "You know single signs, so when you sign about family or food you fall back into English word order instead of Auslan topic-comment order, leaving you short of six true Auslan sentences.",
+  "method": "Put the topic first and what you say about it after, dropping English filler words like is and the. Pair familiar family and food signs into short sentences with matching eyebrows and head nods. Record short voice-free phone clips, watch them back to spot English order, and pause to rest your right thumb whenever it aches.",
+  "parts": [
+   "Sign topic first and drop English filler words",
+   "Join family and food signs with matching faces",
+   "Link short sentences together without using your voice",
+   "Record and watch back a two-minute phone video"
+  ],
+  "measure": "How many clear sentences in Auslan order did you sign without voice?",
+  "topics": [
+   {
+    "name": "Auslan sentence order",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Topic first",
+      "fact": "Place the main person, food or time before what happens to it."
+     },
+     {
+      "name": "Drop filler words",
+      "fact": "Leave out English words like is, am, are, a, the and to."
+     },
+     {
+      "name": "Time at the start",
+      "fact": "Sign when something happens first, like yesterday, today or tonight."
+     },
+     {
+      "name": "Question word last",
+      "fact": "Put who, what, where or when usually at the end, or both ends."
+     }
+    ]
+   },
+   {
+    "name": "Face and pause cues",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Raised eyebrows",
+      "fact": "Signals a yes-no question or introduces the topic at the start."
+     },
+     {
+      "name": "Furrowed eyebrows",
+      "fact": "Goes with who, what, where, why or when questions."
+     },
+     {
+      "name": "Head nod or shake",
+      "fact": "Shows yes, no or not, matching the sign you make."
+     },
+     {
+      "name": "Short pause",
+      "fact": "A brief stillness after a topic separates it from your comment."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Turn three thoughts into Auslan order",
+   "do": "Pick three simple facts about your family or dinner. Say each silently with the topic first and no English filler words. Sign each one once in front of your phone camera with no voice, stopping to rest your right thumb straight away if it aches.",
+   "rightWhen": "All three clips show the topic first with no filler words and no voice used.",
+   "because": "Practising three short sentences keeps Auslan word order fresh so you do not slide back to English.",
+   "tip": "Mouth nothing in English while signing so your hands follow Auslan order."
+  }
+ },
+ "slots": [
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 30,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Thu 4 Mar",
+   "minutes": 30,
+   "part": "Sign topic first and drop English filler words"
+  },
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 30,
+   "part": "Sign topic first and drop English filler words"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 30,
+   "part": "Sign topic first and drop English filler words"
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 30,
+   "part": "Join family and food signs with matching faces"
+  },
+  {
+   "day": "Thu 11 Mar",
+   "minutes": 30,
+   "part": "Join family and food signs with matching faces"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Add eyebrows and nods to six lines",
+   "do": "Pick six clean lines from Sunday's clip, three family and three [your favourite meal]; if Sunday fell short, reuse your paper lines. Record yourself silently. On every line, lift your eyebrows on the topic, pause briefly, then nod or show feeling on the comment: eyebrows up on FOOD FAVOURITE, nod and smile on [meal]. Rest your right thumb halfway; stop if it aches.",
+   "rightWhen": "On playback, you clearly see eyebrows up on each topic and a matching face on each comment.",
+   "because": "Signing topic-first with a flat face blurs where one sentence ends and the next begins, leaving viewers unsure what you meant.",
+   "tip": "In Auslan your face carries the grammar. A tiny eyebrow lift on the topic tells the watcher what you are naming.",
+   "part": "Join family and food signs with matching faces",
+   "load": null
+  },
+  {
+   "title": "Join family and food with matching faces",
+   "do": "No notes, no warm-up. Record one silent phone clip of eight joined lines about family and [your favourite meal]: nod on likes, head shake on dislikes, eyebrows up on questions. Use [meal], [family member] LOVE; [food], [family member] NOT LIKE; [family member], [food] LIKE? Rest your right thumb halfway; stop if it hurts. Watch muted; re-sign any English-order slip once.",
+   "rightWhen": "Six of eight silent lines stay topic-first, drop English fillers, and show a matching face.",
+   "because": "Without this, halfway through your clip you slip into English order once you add who likes or dislikes food.",
+   "tip": "Lower your hands briefly between lines. That tiny pause resets your face and stops two Auslan sentences from blurring into English word order.",
+   "part": "Join family and food signs with matching faces",
+   "load": null
+  },
+  {
+   "title": "Film two minutes joining family and food",
+   "do": "No notes, no warm-up. Film two silent minutes on your phone joining family and [your favourite meal]. Raise eyebrows on each topic, match your face to each comment: [meal], [family member] LIKE; [food], [family member] NOT LIKE. If you slip into English, pause and re-sign topic-first. Rest your right thumb halfway; stop if it aches. Watch muted and count clean lines.",
+   "rightWhen": "Your two-minute muted clip shows six or more joined topic-first lines with matching faces and no voice.",
+   "because": "Midway through the two-minute clip, joining family and food triggers English word order, dropping you under six true Auslan sentences.",
+   "tip": "Keep your mouth closed while signing. Mouthing English sentences pulls your hands straight back into English word order.",
+   "part": "Join family and food signs with matching faces",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Put family signs into Auslan order",
+   "result": "You sign for two voice-free minutes on phone video about your family and a favourite meal, using clear Auslan topic-comment order in at least six sentences.",
+   "proof": "In one sitting, you record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences and rest your right thumb when it aches.",
+   "because": "Without putting single signs into Auslan order now, your two-minute video will fall short of six clear Auslan sentences.",
+   "figure": 2,
+   "bottleneck": "You know single signs, so when you sign about family or food you fall back into English word order instead of Auslan topic-comment order, leaving you short of six true Auslan sentences.",
+   "method": "Put the topic first and what you say about it after, dropping English filler words like is and the. Pair familiar family and food signs into short sentences with matching eyebrows and head nods. Record short voice-free phone clips, watch them back to spot English order, and pause to rest your right thumb whenever it aches.",
+   "parts": [
+    "Sign topic first and drop English filler words",
+    "Join family and food signs with matching faces",
+    "Link short sentences together without using your voice",
+    "Record and watch back a two-minute phone video"
+   ],
+   "measure": "How many clear sentences in Auslan order did you sign without voice?",
+   "topics": [
+    {
+     "name": "Auslan sentence order",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Topic first",
+       "fact": "Place the main person, food or time before what happens to it."
+      },
+      {
+       "name": "Drop filler words",
+       "fact": "Leave out English words like is, am, are, a, the and to."
+      },
+      {
+       "name": "Time at the start",
+       "fact": "Sign when something happens first, like yesterday, today or tonight."
+      },
+      {
+       "name": "Question word last",
+       "fact": "Put who, what, where or when usually at the end, or both ends."
+      }
+     ]
+    },
+    {
+     "name": "Face and pause cues",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Raised eyebrows",
+       "fact": "Signals a yes-no question or introduces the topic at the start."
+      },
+      {
+       "name": "Furrowed eyebrows",
+       "fact": "Goes with who, what, where, why or when questions."
+      },
+      {
+       "name": "Head nod or shake",
+       "fact": "Shows yes, no or not, matching the sign you make."
+      },
+      {
+       "name": "Short pause",
+       "fact": "A brief stillness after a topic separates it from your comment."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Turn three thoughts into Auslan order",
+    "do": "Pick three simple facts about your family or dinner. Say each silently with the topic first and no English filler words. Sign each one once in front of your phone camera with no voice, stopping to rest your right thumb straight away if it aches.",
+    "rightWhen": "All three clips show the topic first with no filler words and no voice used.",
+    "because": "Practising three short sentences keeps Auslan word order fresh so you do not slide back to English.",
+    "tip": "Mouth nothing in English while signing so your hands follow Auslan order."
+   }
+  },
+  "aim": "In one sitting, you record a 2-minute phone video with no voice about your family and a favourite meal. You use Auslan word order in at least six sentences and rest your right thumb when it aches.",
+  "daysToProof": 16,
+  "slots": [
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 30,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Thu 4 Mar",
+    "minutes": 30,
+    "part": "Sign topic first and drop English filler words"
+   },
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 30,
+    "part": "Sign topic first and drop English filler words"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 30,
+    "part": "Sign topic first and drop English filler words"
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 30,
+    "part": "Join family and food signs with matching faces"
+   },
+   {
+    "day": "Thu 11 Mar",
+    "minutes": 30,
+    "part": "Join family and food signs with matching faces"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Your last step already had you record a two-minute silent clip with no notes about your family and favourite meal using raised eyebrows and matching faces, so this step repeats it.",
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Record a first voice-free two-minute clip",
+   "do": "Prop your phone up. Record yourself silently for two minutes about your family and [your favourite meal]. Rest your right thumb whenever it aches; stop if it hurts. Watch the clip back with sound off. Count sentences that put the topic first without English fillers, and write that number down. If you blank out, pause and sign the next family sign you know.",
+   "rightWhen": "You have one two-minute silent video and a written count of true Auslan sentences.",
+   "because": "Without a cold try, you guess which sentences slip into English order and run out of time fixing the wrong ones.",
+   "tip": "Do not rehearse first. A cold take shows the exact habits that pop up when you run out of words.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Sign four topic-first family sentences",
+   "do": "Take two English-order sentences from Tuesday's clip, or pick two fresh ones about [a family member]. Write four short Auslan lines on paper: topic first, no is, the or a. For example: FAMILY MINE, [number]; GRANDSON, I LOVE. Keep your mouth quiet and sign each line three times slowly. Rest your right thumb between rounds; stop if it aches.",
+   "rightWhen": "You signed four family lines with no voice, topic first, and zero English filler words.",
+   "because": "English fillers like is, are and the sneak into your middle sentences and push the whole clip back into English order.",
+   "tip": "Think of pointing at the thing before you talk about it: set the topic down, then add your comment.",
+   "part": "Sign topic first and drop English filler words",
+   "load": null
+  },
+  {
+   "title": "Record six silent topic-first meal lines",
+   "do": "Put six topic-first lines about [your favourite meal] on paper, dropping filler words: FOOD FAVOURITE, [meal]; DINNER YESTERDAY, GOOD. Turn the paper face down. Record one silent phone clip signing all six from memory. Rest your right thumb after; stop if it aches. Watch back and count true topic-first lines. If one slips into English, re-record just that line.",
+   "rightWhen": "Your clip holds at least five of the six meal lines with topic first and no fillers.",
+   "because": "When you switch from family to food in your two-minute clip, your hands stall and fall back on English sentence order.",
+   "tip": "",
+   "part": "Sign topic first and drop English filler words",
+   "load": null
+  },
+  {
+   "title": "Switch between family and food cold",
+   "do": "Put your paper away with no warm-up. Record one silent phone clip with eight topic-first lines, switching each line between family and [your favourite meal]. Use patterns like GRANDSON, LIKE [food] and DINNER, I COOK. Pause your right thumb halfway; stop if it aches. Watch back and count clean Auslan lines. If one slips into English, stop and re-sign that pair once.",
+   "rightWhen": "Six or more of your eight recorded lines stay topic-first with no voice or fillers.",
+   "because": "Without paper prompts, switching from family to food mid-clip triggers English order and wastes the seconds you need for six sentences.",
+   "tip": "",
+   "part": "Sign topic first and drop English filler words",
+   "load": null
+  },
+  {
+   "title": "Run a two-minute silent clip with faces",
+   "do": "Put all papers away. Record one two-minute silent clip about your family and [your favourite meal]. Keep topic-first order, drop English fillers, lift your eyebrows on each topic, and match your face to each comment. Rest your right thumb whenever it aches; stop if it hurts. Watch back silently and count clear Auslan sentences, comparing against your 2 March figure.",
+   "rightWhen": "You have one two-minute silent video and a count of clear sentences with matching faces to compare.",
+   "because": "If you only pair faces in short drills, your expression goes flat again the moment you try a full two-minute clip.",
+   "tip": "",
+   "part": "Join family and food signs with matching faces",
+   "load": null
+  }
+ ]
+}
