@@ -270,7 +270,7 @@ breaks: what you would not sign, each in one sentence with its month; none when 
 - a month that proves what an earlier one did, could be over in one sitting, or asks for less than I can do already${c.months.length ? ";\n- a month not passed, with this plan going on as if it had been, or at another matter" : ""};
 - a proof I could pass without being able to do the thing, or that proves less than the result says;
 - something unsafe to do, sell or hand on.
-changes: every quarter and month you have to write again so that nothing breaks, whole, and only those; move work between months where one holds too much. what is Q or M and its number, as above. The last month's and the last quarter's proof is the year's and stays; where a month closes its quarter, change the quarter, and the month follows. Keep what is good, word for word.
+changes: every quarter and month you have to write again so that nothing breaks, whole, and only those; where one month holds too much, share the pieces out from the first month on (so many movements, chapters or people to each), and count again that none is left with the pile. what is Q or M and its number, as above. The last month's and the last quarter's proof is the year's and stays; where a month closes its quarter, change the quarter, and the month follows. Keep what is good, word for word.
 ${KIND_RULE[c.frame.kind]}
 ${AIM_RULES}
 ${ACCURATE}`;

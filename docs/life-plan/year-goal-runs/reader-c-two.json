@@ -1,0 +1,420 @@
+{
+ "id": "c-two",
+ "tag": "reader",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "PLAN",
+   "ms": 35025,
+   "usd": 0.0783105,
+   "tokensIn": 4547,
+   "tokensOut": 9532,
+   "error": "",
+   "notes": [
+    "M3 and M5: Naming \"without deleting\" as the pass rule expects zero bad drafts instead of fixing a deleted draft with a plain message the same day.",
+    "M4: Returning the drill and proposing a day is a five-minute errand rather than eight hours of work, and it asks for less than M3 already did.",
+    "M4: Asking Sanjay to \"share a drink\" ignores your limit on non-pub and low-alcohol settings.",
+    "M5: Sending one text to Marty takes two minutes rather than eight hours, and does not build on M3 or M4.",
+    "Q2 and M6: The result claims you picked a local walking or cricket group to join, but the proof never checks that you picked or booked one.",
+    "Q3 and M9: M9 only asks you to invite a mate to a group session, which proves less than M8 where you already went to a session with Luke.",
+    "M11: Sending three text invitations is a five-minute errand rather than eleven steps (over seven hours) of work.",
+    "M11: It invites Marty to your barbecue even though no earlier month proved you ever met him again after M5's single text.",
+    "Q1 written again",
+    "M3 written again",
+    "M4 written again",
+    "M5 written again",
+    "Q2 written again",
+    "M6 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "walk": "You have about 8 hours a month (7.3 in M11, 8.7 in M10 and M12) alongside shift work. M3 gets you meeting Luke solo (~3 hours). M4 asks you to return Sanjay's drill and propose a drink—a five-minute errand that ignores your low-alcohol limit. M5 is one text to Marty (two minutes). M6 asks for two solo meets plus picking a group (~6 hours), though the proof forgets the group. M7 gets you to a group session (~3 hours). M8 brings Luke along (~3 hours). M9 slips backwards to only inviting a mate (~4 hours). M10 hosts Luke for a barbecue (~4 hours). M11 is three texts (five minutes) and invites Marty without ever seeing him again. M12 hosts two mates (~5 hours). The hours fit easily; the breaks are tiny errand months, forgotten proof parts, and a backwards Q3.",
+    "breaks": [
+     "M3 and M5: Naming \"without deleting\" as the pass rule expects zero bad drafts instead of fixing a deleted draft with a plain message the same day.",
+     "M4: Returning the drill and proposing a day is a five-minute errand rather than eight hours of work, and it asks for less than M3 already did.",
+     "M4: Asking Sanjay to \"share a drink\" ignores your limit on non-pub and low-alcohol settings.",
+     "M5: Sending one text to Marty takes two minutes rather than eight hours, and does not build on M3 or M4.",
+     "Q2 and M6: The result claims you picked a local walking or cricket group to join, but the proof never checks that you picked or booked one.",
+     "Q3 and M9: M9 only asks you to invite a mate to a group session, which proves less than M8 where you already went to a session with Luke.",
+     "M11: Sending three text invitations is a five-minute errand rather than eleven steps (over seven hours) of work.",
+     "M11: It invites Marty to your barbecue even though no earlier month proved you ever met him again after M5's single text."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "You send clear invites off your roster without giving up on drafts, and meet Luke once on your own.",
+      "proof": "Send Luke an invite naming an exact day, hour, and free or low-cost plan—replacing any deleted draft the same day—and meet him solo without Steph.",
+      "figure": 1,
+      "because": "Without locking in a real date with Luke, you keep deleting drafts and never start seeing mates solo.",
+      "title": "Meet one mate on your own"
+     },
+     {
+      "what": "M3",
+      "result": "You send clear invites off your roster without giving up on drafts, and meet Luke once on your own.",
+      "proof": "Send Luke an invite naming an exact day, hour, and free or low-cost plan—replacing any deleted draft the same day—and meet him solo without Steph.",
+      "figure": 1,
+      "because": "Without locking in a real date with Luke, you keep deleting drafts and never start seeing mates solo.",
+      "title": "Meet one mate on your own"
+     },
+     {
+      "what": "M4",
+      "result": "You return Sanjay's drill and complete a short, low-alcohol or coffee catch-up with him on a day off.",
+      "proof": "Return Sanjay's drill and complete a coffee, tea, or walk you proposed with a specific day and hour, without Steph, keeping spending under forty dollars.",
+      "figure": 1,
+      "because": "Without turning a doorstep chat with Sanjay into a real catch-up, you will only have Luke to invite later.",
+      "title": "Catch up with Sanjay solo"
+     },
+     {
+      "what": "M5",
+      "result": "You break the silence with Marty and meet him for a coffee or cricket hit on an off-shift day.",
+      "proof": "Send Marty an exact day and hour—sending a plain version the same day if you delete a draft—and meet him solo for coffee or cricket under forty dollars.",
+      "figure": 1,
+      "because": "Without meeting Marty again in person, you lose your cricket link and cannot count him for a barbecue.",
+      "title": "Meet Marty one-on-one again"
+     },
+     {
+      "what": "Q2",
+      "result": "You see two separate mates solo this month and pick one local walking or cricket group for July.",
+      "proof": "Complete two one-on-one catch-ups you initiated this month with two of Luke, Sanjay, or Marty without Steph, and message one local group organiser to book your first July session.",
+      "figure": 2,
+      "because": "Without keeping two mates active and booking one real group now, July starts from zero with no date locked.",
+      "title": "Keep two mates in rotation"
+     },
+     {
+      "what": "M6",
+      "result": "You see two separate mates solo this month and pick one local walking or cricket group for July.",
+      "proof": "Complete two one-on-one catch-ups you initiated this month with two of Luke, Sanjay, or Marty without Steph, and message one local group organiser to book your first July session.",
+      "figure": 2,
+      "because": "Without keeping two mates active and booking one real group now, July starts from zero with no date locked.",
+      "title": "Keep two mates in rotation"
+     },
+     {
+      "what": "Q3",
+      "result": "You make the local group a monthly habit on your roster and bring a second mate along.",
+      "proof": "Attend one regular walking or cricket session with Sanjay or Marty on a rostered day off, and put next month's session date on your calendar before leaving.",
+      "figure": 2,
+      "because": "Without a locked monthly date and a second mate involved, the group stays a one-off instead of a habit.",
+      "title": "Lock in your monthly hangout"
+     },
+     {
+      "what": "M9",
+      "result": "You make the local group a monthly habit on your roster and bring a second mate along.",
+      "proof": "Attend one regular walking or cricket session with Sanjay or Marty on a rostered day off, and put next month's session date on your calendar before leaving.",
+      "figure": 2,
+      "because": "Without a locked monthly date and a second mate involved, the group stays a one-off instead of a habit.",
+      "title": "Lock in your monthly hangout"
+     },
+     {
+      "what": "M11",
+      "result": "You test hosting a mate other than Luke at home and book your December barbecue four weeks ahead.",
+      "proof": "Cook a casual lunch or coffee at home for Sanjay or Marty without Steph under forty dollars, and send four-week-ahead barbecue invites with exact date and hour to Luke, Sanjay, and Marty.",
+      "figure": 2,
+      "because": "Without hosting a second mate and booking four weeks ahead, December clashes with shifts and stays Luke alone.",
+      "title": "Host a second mate home"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "have some actual friends down here",
+  "reason": "been 2 years and everyone i know is really my girlfriends friend",
+  "level": "know a few people to say hi to",
+  "limits": "shift work, roster comes out 4 weeks ahead. not a big drinker. dont want to spend heaps",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "What regular activity or group outside of pubs do you want to use to meet people?",
+    "a": "I'm 33, a radiographer at the hospital in Hobart. I moved from Brisbane in February 2025 with my girlfriend Steph, who grew up here. No kids, one cat. In the last three months I've done something with a friend without Steph exactly twice, both times with Luke from work, both times because he asked. There are three people I'd like to know better. Luke, who fishes. Sanjay in the flat upstairs, who has a toddler and lent me his drill. And Marty from indoor cricket, but the Wednesday team folded in September and I haven't seen him since. I've got all their numbers. What happens is I say we should catch up, they say yeah for sure, and neither of us names a day. Then on a Sunday afternoon I write a message, decide it sounds needy and delete it. I did that with Marty three times. In a group I'm fine once it's going, it's the asking I'm bad at. My two old mates, Damo and Pete, are in Brisbane, we send each other memes, and I haven't rung either one since Pete's wedding in May. I work two weekends in four and some evenings until nine. I can spend about $40 a week. I like cooking, cricket and walking, I have a car and a barbecue. A good result would be two people I could ring if my car broke down, and something that happens every month without me having to be brave each time."
+   },
+   {
+    "q": "How many separate mates of your own do you want to be seeing regularly by the end of the year?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "LIFE",
+  "theme": "Other",
+  "name": "Own mates in Hobart",
+  "activity": "",
+  "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+  "because": "You will have your own independent social life and people to call on in Hobart, without depending on Steph's circle.",
+  "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+  "unit": "mates",
+  "startFigure": 0,
+  "yearFigure": 2,
+  "hardPart": "Sending a message with a specific day and plan instead of vague talk, without backing out and deleting it.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Luke from work",
+    "known": true
+   },
+   {
+    "name": "Sanjay from upstairs",
+    "known": true
+   },
+   {
+    "name": "Marty from cricket",
+    "known": true
+   },
+   {
+    "name": "A local cricket, walking, or cooking group",
+    "known": false
+   }
+  ],
+  "watch": [
+   "Whether someone agrees to hang out every time you ask",
+   "Whether someone is immediately free to pick you up when your car breaks down"
+  ],
+  "limits": [
+   "Shift roster arrives four weeks ahead",
+   "Works two weekends out of four and some evenings until 9 pm",
+   "$40 a week budget",
+   "Non-pub and low-alcohol settings"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Meet one mate on your own",
+    "result": "You send clear invites off your roster without giving up on drafts, and meet Luke once on your own.",
+    "proof": "Send Luke an invite naming an exact day, hour, and free or low-cost plan—replacing any deleted draft the same day—and meet him solo without Steph.",
+    "because": "Without locking in a real date with Luke, you keep deleting drafts and never start seeing mates solo.",
+    "figure": 1
+   },
+   {
+    "quarter": 2,
+    "title": "Keep two mates in rotation",
+    "result": "You see two separate mates solo this month and pick one local walking or cricket group for July.",
+    "proof": "Complete two one-on-one catch-ups you initiated this month with two of Luke, Sanjay, or Marty without Steph, and message one local group organiser to book your first July session.",
+    "because": "Without keeping two mates active and booking one real group now, July starts from zero with no date locked.",
+    "figure": 2
+   },
+   {
+    "quarter": 3,
+    "title": "Lock in your monthly hangout",
+    "result": "You make the local group a monthly habit on your roster and bring a second mate along.",
+    "proof": "Attend one regular walking or cricket session with Sanjay or Marty on a rostered day off, and put next month's session date on your calendar before leaving.",
+    "because": "Without a locked monthly date and a second mate involved, the group stays a one-off instead of a habit.",
+    "figure": 2
+   },
+   {
+    "quarter": 4,
+    "title": "Host your mates together",
+    "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+    "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+    "because": "Without your own mates sitting together in your space, you stay tied to Steph's circle and feel alone down here.",
+    "figure": 2
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Meet one mate on your own",
+    "result": "You send clear invites off your roster without giving up on drafts, and meet Luke once on your own.",
+    "proof": "Send Luke an invite naming an exact day, hour, and free or low-cost plan—replacing any deleted draft the same day—and meet him solo without Steph.",
+    "because": "Without locking in a real date with Luke, you keep deleting drafts and never start seeing mates solo.",
+    "figure": 1
+   },
+   {
+    "no": 4,
+    "title": "Catch up with Sanjay solo",
+    "result": "You return Sanjay's drill and complete a short, low-alcohol or coffee catch-up with him on a day off.",
+    "proof": "Return Sanjay's drill and complete a coffee, tea, or walk you proposed with a specific day and hour, without Steph, keeping spending under forty dollars.",
+    "because": "Without turning a doorstep chat with Sanjay into a real catch-up, you will only have Luke to invite later.",
+    "figure": 1
+   },
+   {
+    "no": 5,
+    "title": "Meet Marty one-on-one again",
+    "result": "You break the silence with Marty and meet him for a coffee or cricket hit on an off-shift day.",
+    "proof": "Send Marty an exact day and hour—sending a plain version the same day if you delete a draft—and meet him solo for coffee or cricket under forty dollars.",
+    "because": "Without meeting Marty again in person, you lose your cricket link and cannot count him for a barbecue.",
+    "figure": 1
+   },
+   {
+    "no": 6,
+    "title": "Keep two mates in rotation",
+    "result": "You see two separate mates solo this month and pick one local walking or cricket group for July.",
+    "proof": "Complete two one-on-one catch-ups you initiated this month with two of Luke, Sanjay, or Marty without Steph, and message one local group organiser to book your first July session.",
+    "because": "Without keeping two mates active and booking one real group now, July starts from zero with no date locked.",
+    "figure": 2
+   },
+   {
+    "no": 7,
+    "title": "Turn up to a group",
+    "result": "You show up to your first public community group session for walking or social cricket on an off-shift morning.",
+    "proof": "Attend one full session of a local walking or cricket group, introduce yourself to two people, and mark attendance.",
+    "because": "Without showing up to an established group alone, you remain stuck waiting on work rosters to meet new people.",
+    "figure": 2
+   },
+   {
+    "no": 8,
+    "title": "Bring a mate along",
+    "result": "You invite Luke along to an outside walk or cricket nets session that fits within your forty-dollar weekly limit.",
+    "proof": "Go to a group meet or walk with Luke on a rostered day off, keeping spending under forty dollars.",
+    "because": "Without taking a mate into a shared hobby, your catch-ups stay limited to quick chats at the hospital.",
+    "figure": 2
+   },
+   {
+    "no": 9,
+    "title": "Lock in your monthly hangout",
+    "result": "You make the local group a monthly habit on your roster and bring a second mate along.",
+    "proof": "Attend one regular walking or cricket session with Sanjay or Marty on a rostered day off, and put next month's session date on your calendar before leaving.",
+    "because": "Without a locked monthly date and a second mate involved, the group stays a one-off instead of a habit.",
+    "figure": 2
+   },
+   {
+    "no": 10,
+    "title": "Host one mate at home",
+    "result": "You test your barbecue setup by cooking a weekend meal for Luke without Steph at home.",
+    "proof": "Cook a weekend barbecue lunch at home for Luke on a rostered off-weekend, keeping food costs under forty dollars.",
+    "because": "Without hosting one mate at your place first, hosting a small group later will feel too stressful to attempt.",
+    "figure": 2
+   },
+   {
+    "no": 11,
+    "title": "Host a second mate home",
+    "result": "You test hosting a mate other than Luke at home and book your December barbecue four weeks ahead.",
+    "proof": "Cook a casual lunch or coffee at home for Sanjay or Marty without Steph under forty dollars, and send four-week-ahead barbecue invites with exact date and hour to Luke, Sanjay, and Marty.",
+    "because": "Without hosting a second mate and booking four weeks ahead, December clashes with shifts and stays Luke alone.",
+    "figure": 2
+   },
+   {
+    "no": 12,
+    "title": "Host your own mates together",
+    "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+    "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+    "because": "Without your own mates sitting together in your space, you stay tied to Steph's circle and feel alone down here.",
+    "figure": 2
+   }
+  ]
+ },
+ "month": {
+  "title": "Send the invite and lock in the day",
+  "result": "You send Luke a specific invitation from your roster, lock in a date, and meet him solo for fishing or a walk.",
+  "proof": "Send an invite to Luke naming an exact day, time, and low-cost plan, and meet him one-on-one without Steph.",
+  "because": "If you keep deleting your drafts, you will never get a solo catch-up on the calendar this month.",
+  "figure": 1,
+  "bottleneck": "You write an invitation on your phone, reread it until you think you sound needy, and hit delete instead of pressing send.",
+  "method": "Pick a day off from your roster first. Write a one-sentence text with a specific activity, day, and time. Press send within sixty seconds before editing. If he cannot make it, offer one alternate day.",
+  "parts": [
+   "Send the short draft within sixty seconds",
+   "Pick two free days from your roster",
+   "Pitch one free outdoor spot to Luke",
+   "Turn down an unworkable day with an alternative",
+   "Show up on your own for the meet"
+  ],
+  "measure": "How many seconds passed between finishing the draft text and hitting send?",
+  "topics": [
+   {
+    "name": "Invitation rules",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Activity first",
+      "fact": "Name the exact thing you are doing, like throwing a line or grabbing coffee."
+     },
+     {
+      "name": "Single date",
+      "fact": "Offer one specific day and time rather than asking when someone is free."
+     },
+     {
+      "name": "No second draft",
+      "fact": "Send the text after reading it once for clear details without rewording it."
+     },
+     {
+      "name": "Roster backup",
+      "fact": "Have one alternate day ready if the first date does not work for him."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Send a one-sentence text to Luke",
+   "do": "Look at next week's roster, pick an open morning, type 'Hey Luke, keen to fish at the wharf this Saturday at eight?', and hit send immediately.",
+   "rightWhen": "When you have a free morning on your new roster.",
+   "because": "Deleting drafts keeps you waiting on someone else to suggest hanging out.",
+   "tip": "Put the phone face down right after hitting send so you do not stare at the screen."
+  }
+ }
+}

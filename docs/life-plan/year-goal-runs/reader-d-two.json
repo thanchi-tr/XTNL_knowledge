@@ -1,0 +1,468 @@
+{
+ "id": "d-two",
+ "tag": "reader",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "PLAN",
+   "ms": 43683,
+   "usd": 0.07959,
+   "tokensIn": 5030,
+   "tokensOut": 9606,
+   "error": "",
+   "notes": [
+    "M3 (and Q1) says the warm unbranded battery is 'gone safely' without barring you from selling a fire hazard on.",
+    "M4 is only measuring, propping the bike, and collecting quotes, leaving no working part fitted and taking far less than 16.7 hours.",
+    "M5 and M6 stretch brake fitting and one downhill test across 38.3 hours while waiting for boxes to arrive.",
+    "M7's proof spins a powered motor and tests brake cut-offs before M8 wires the battery.",
+    "Splitting motor mounting (M7) and battery wiring (M8) across two months breaks your limit of at most one to two weeks in bits during term time.",
+    "M8's proof ends when you drop the bike at the Fyshwick shop instead of proving the inspected bike works.",
+    "M9 skips a 40 kg loaded test on the full 4.6 km route before M10 puts Otis and June on for five straight school days.",
+    "Q1, Q2, and Q3 mix unrelated figures (0, 1, 700) that do not match the year's unit.",
+    "Q1 written again",
+    "M3 written again",
+    "M4 written again",
+    "M5 written again",
+    "M6 written again",
+    "Q2 written again",
+    "M7 written again",
+    "M8 written again",
+    "M9 written again",
+    "Q3 written again",
+    "M10 written again"
+   ],
+   "raw": {
+    "walk": "M3 (about 6h of 18h): you hand the warm unbranded battery to recycling, clear the 1000W kit, note ACT rules, and inspect the Mundo. M4 (4h of 17h): only measuring and quotes, no working part on the bike. M5 (6h of 20h): new brakes fit quickly, leaving hours empty. M6 (3h of 18h): one loaded downhill test and waiting on boxes. M7 (8h of 18h) breaks: its proof spins a powered motor before M8 wires the battery, and splitting M7 and M8 keeps the bike in bits well over your two-week term limit. M8 (8h of 18h) ends at a shop drop-off, not a working check. M9 (4h of 18h): solo hill ride only, no 40 kg load test before M10 puts both kids on for five straight school days. M10-M12 (10-15h each): school runs repeat with bigger day counts, ramping toward the car-free month.",
+    "breaks": [
+     "M3 (and Q1) says the warm unbranded battery is 'gone safely' without barring you from selling a fire hazard on.",
+     "M4 is only measuring, propping the bike, and collecting quotes, leaving no working part fitted and taking far less than 16.7 hours.",
+     "M5 and M6 stretch brake fitting and one downhill test across 38.3 hours while waiting for boxes to arrive.",
+     "M7's proof spins a powered motor and tests brake cut-offs before M8 wires the battery.",
+     "Splitting motor mounting (M7) and battery wiring (M8) across two months breaks your limit of at most one to two weeks in bits during term time.",
+     "M8's proof ends when you drop the bike at the Fyshwick shop instead of proving the inspected bike works.",
+     "M9 skips a 40 kg loaded test on the full 4.6 km route before M10 puts Otis and June on for five straight school days.",
+     "Q1, Q2, and Q3 mix unrelated figures (0, 1, 700) that do not match the year's unit."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "The overheating unbranded battery is recycled, the 1000W kit is cleared, ACT rules are written down, and bike measurements are recorded.",
+      "proof": "Hold a recycling drop-off receipt for the warm unbranded battery, show the shed shelf cleared of the 1000W kit, your written sheet of official ACT e-bike rules, and recorded frame, wheel, and brake mount measurements.",
+      "figure": null,
+      "because": "Keeping the warm battery risks a shed fire, and skipping official rules or measurements leads to illegal or ill-fitting parts.",
+      "title": "Clear unsafe kit safely"
+     },
+     {
+      "what": "M3",
+      "result": "The overheating unbranded battery is recycled, the 1000W kit is cleared, ACT rules are written down, and bike measurements are recorded.",
+      "proof": "Hold a recycling drop-off receipt for the warm unbranded battery, show the shed shelf cleared of the 1000W kit, your written sheet of official ACT e-bike rules, and recorded frame, wheel, and brake mount measurements.",
+      "figure": null,
+      "because": "Keeping the warm battery risks a shed fire, and skipping official rules or measurements leads to illegal or ill-fitting parts.",
+      "title": "Clear unsafe kit safely"
+     },
+     {
+      "what": "M4",
+      "result": "Your stable wrenching setup holds the bike, written quotes fit inside $1400, and upgraded heavy-load brakes and pads are fitted.",
+      "proof": "Hold written quotes totalling at or under $1400 including tools and the shop check, and show both new disc brakes fitted and torqued to the maker's readings on your stable ground setup.",
+      "figure": null,
+      "because": "Without locked quotes and fitted brakes, you risk running out of money or adding power to weak original pads.",
+      "title": "Lock budget and fit brakes"
+     },
+     {
+      "what": "M5",
+      "result": "Strong, quiet brakes stop the 40 kg load downhill, and the legal 250W kit and certified battery are ordered within budget.",
+      "proof": "Complete ten bedded-in hard stops on the flat, then ride the unassisted bike down the 700 m hill with 40 kg strapped on, stopping smoothly with zero squeal, holding paid receipts for the legal kit and certified battery.",
+      "figure": null,
+      "because": "Without proving the brakes under a 40 kg load first, adding a motor turns the downhill run into a crash risk.",
+      "title": "Test loaded brakes and order kit"
+     },
+     {
+      "what": "M6",
+      "result": "The legal 250W kit and certified battery are on hand, the shed charging spot passes a cool charge, and crimping is practised.",
+      "proof": "Dry-check the 250W kit against your bike mounts, tug-test five crimped scrap wires, and charge the certified battery once in the shed following maker instructions while confirming the battery and charger stay cool.",
+      "figure": null,
+      "because": "Without dry-checking parts, practising crimps, and verifying cool shed charging, installation stalls mid-build or creates a fire risk.",
+      "title": "Prove charging spot and crimp skills"
+     },
+     {
+      "what": "Q2",
+      "result": "Strong, quiet brakes stop 40 kg downhill, the legal 250W kit is on hand, and the certified battery charges cool in the shed.",
+      "proof": "Dry-check the 250W kit against your bike mounts, tug-test five crimped scrap wires, and charge the certified battery once in the shed following maker instructions while confirming the battery and charger stay cool.",
+      "figure": null,
+      "because": "Without tested brakes, dry-checked legal parts, and a safe shed charge, motor installation stalls or creates crash and fire risks.",
+      "title": "Prove brakes and charging setup"
+     },
+     {
+      "what": "M7",
+      "result": "In one short shutdown window under two weeks, the legal 250W motor, sensors, cut-offs, and certified battery are fitted and bench-tested.",
+      "proof": "With the rear wheel lifted on your stable setup, turn the pedals forward to engage the motor gently, then confirm it cuts out instantly when you stop pedalling or pull either brake, with every bolt torqued to maker specs.",
+      "figure": null,
+      "because": "Stretching the build past two weeks breaks your term-time limit, and an untested cut-off risks a runaway wheel.",
+      "title": "Install and bench-test the motor"
+     },
+     {
+      "what": "M8",
+      "result": "Clean crimped wiring passes the Fyshwick shop check, flagged items are fixed, and the electric bike climbs the 700 m hill solo.",
+      "proof": "Hold the Fyshwick shop's written inspection sign-off with any flagged items fixed, then ride solo up the 700 m hill without pushing and stop cleanly coming down, logging a cool battery charge in the shed afterward.",
+      "figure": null,
+      "because": "Dropping the bike at the shop proves nothing; a signed-off solo climb catches faults before any heavy load goes on.",
+      "title": "Pass inspection and climb solo"
+     },
+     {
+      "what": "M9",
+      "result": "The inspected electric bike completes a 40 kg round-trip school run and gains Mei's green light before either child rides.",
+      "proof": "Ride the full 4.6 km route both ways carrying 40 kg strapped on the back, climbing the 700 m hill without pushing and stopping cleanly downhill, then show Mei the loaded ride and record her green light.",
+      "figure": null,
+      "because": "Putting both kids on straight after a solo ride skips testing steering, braking, range, and Mei's approval under real weight.",
+      "title": "Test full load for Mei"
+     },
+     {
+      "what": "Q3",
+      "result": "The legal electric Yuba Mundo passes Fyshwick inspection, carries 40 kg across the full school route, and wins Mei's green light.",
+      "proof": "Ride the full 4.6 km route both ways carrying 40 kg strapped on the back, climbing the 700 m hill without pushing and stopping cleanly downhill, then show Mei the loaded ride and record her green light.",
+      "figure": null,
+      "because": "Without a shop-checked, 40 kg tested build and Mei's approval, Otis and June cannot safely get on the back.",
+      "title": "Pass inspection and test full load"
+     },
+     {
+      "what": "M10",
+      "result": "You complete five straight school days on the electric Yuba Mundo with Otis and June aboard, logging charge level daily.",
+      "proof": "Log five straight school days riding 4.6 km each way with Otis and June aboard, climbing the 700 m hill without pushing, stopping cleanly downhill, and recording battery charge level after each return trip.",
+      "figure": null,
+      "because": "Without logging a full first school week with both kids, battery drain and morning timing stay untested guesswork.",
+      "title": "Complete first week with kids"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "turn our cargo bike electric so i can do the school run with both kids on the back and we can sell the second car. has to be legal and safe, not a dodgy shed job",
+  "reason": "second car costs us about 4 grand a year and sits there all day. and the kids love the bike, its just the hill that kills me",
+  "level": "can do brakes, chains, tyres, gears. never done a motor or anything with a big battery. already got a motor kit and battery off marketplace, not fitted",
+  "limits": "$1400 left to spend. shed has one power point and its attached to the house. bike cant be in bits for more than a week or two in term time. my wife has to be happy with it before kids get on",
+  "hoursPerWeek": 5,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "What kind of motor kit did you buy, and what is its rated power and voltage?",
+    "a": "I'm 37, I work in a library in Canberra, married to Mei, with two kids, Otis, 7, who weighs 24 kg, and June, 4, who weighs 16. The bike is a secondhand Yuba Mundo longtail from about 2017, with the long rack, foot boards, a rail for the kids to hold, and cable disc brakes. I weigh 88 kg. School is 4.6 km away with one hill of about 700 metres, and with both kids on I get off and push. Coming down it, the brakes squeal and I have to pull hard with both hands. The pads are original. In November I paid $450 on Marketplace for a rear hub motor kit marked 48 volt 1000 watt, with a thumb throttle, and a 13 amp hour battery with no brand on it. The seller said it was two years old. I've charged it once, in the shed, and it got warm, so I stopped and it's sat there since. A mate says nobody checks the watts. I don't know what the ACT rules are and I suspect that motor isn't allowed. I'm willing to sell it and lose money. I own normal bike tools, a multimeter I can use for volts only, a work stand that isn't strong enough for this bike, and no torque wrench. I've never crimped a connector. There's a bike shop in Fyshwick that said they'd look over a finished job for about $120. Done means a month of school runs with no car."
+   },
+   {
+    "q": "What style of cargo bike is it, and what brakes does it have?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "How long is the school run each way, and how steep is the hill?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "BUILD",
+  "theme": "Practical skills",
+  "name": "Electric cargo bike",
+  "activity": "",
+  "result": "A legal, safe electric Yuba Mundo cargo bike doing the 4.6 km school run with both kids so you can stop using the second car.",
+  "because": "You save about four thousand dollars a year on a parked car and get to enjoy the ride with your kids.",
+  "proof": "Log a full month of 4.6 km school runs with both kids on your legal, inspected electric Yuba Mundo with zero car trips, riding up the 700 m hill without pushing and stopping cleanly on the way down.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "Letting go of the cheap kit you already bought, upgrading the weak brakes for the heavy load, and doing clean, safe wiring before the kids get on.",
+  "changed": "Replaced your 1000W throttle kit and unbranded battery with a legal 250W pedal-assist kit and certified battery, because the old kit is not legal or safe in the ACT.",
+  "material": [
+   {
+    "name": "Yuba Mundo cargo bike and disc brakes",
+    "known": true
+   },
+   {
+    "name": "Legal 250W pedal-assist motor kit",
+    "known": false
+   },
+   {
+    "name": "Certified new battery and charger",
+    "known": false
+   },
+   {
+    "name": "Marketplace 1000W kit and unbranded battery to move on safely",
+    "known": true
+   },
+   {
+    "name": "Fyshwick bike shop safety inspection",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Selling the second car once the bike proves reliable.",
+   "Mei feeling happy and safe about the kids riding on it."
+  ],
+  "limits": [
+   "$1400 left to spend on parts, tools, and the bike shop check.",
+   "Shed is attached to the house with one power point, so battery charging must be safe.",
+   "Bike cannot be in bits for more than a week or two during school term.",
+   "ACT road rules require a legal 250W pedal-assist setup with no unsafe throttle override.",
+   "No torque wrench yet, weak work stand, and no experience crimping electrical connectors."
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Clear unsafe kit safely",
+    "result": "The overheating unbranded battery is recycled, the 1000W kit is cleared, ACT rules are written down, and bike measurements are recorded.",
+    "proof": "Hold a recycling drop-off receipt for the warm unbranded battery, show the shed shelf cleared of the 1000W kit, your written sheet of official ACT e-bike rules, and recorded frame, wheel, and brake mount measurements.",
+    "because": "Keeping the warm battery risks a shed fire, and skipping official rules or measurements leads to illegal or ill-fitting parts.",
+    "figure": null
+   },
+   {
+    "quarter": 2,
+    "title": "Prove brakes and charging setup",
+    "result": "Strong, quiet brakes stop 40 kg downhill, the legal 250W kit is on hand, and the certified battery charges cool in the shed.",
+    "proof": "Dry-check the 250W kit against your bike mounts, tug-test five crimped scrap wires, and charge the certified battery once in the shed following maker instructions while confirming the battery and charger stay cool.",
+    "because": "Without tested brakes, dry-checked legal parts, and a safe shed charge, motor installation stalls or creates crash and fire risks.",
+    "figure": null
+   },
+   {
+    "quarter": 3,
+    "title": "Pass inspection and test full load",
+    "result": "The legal electric Yuba Mundo passes Fyshwick inspection, carries 40 kg across the full school route, and wins Mei's green light.",
+    "proof": "Ride the full 4.6 km route both ways carrying 40 kg strapped on the back, climbing the 700 m hill without pushing and stopping cleanly downhill, then show Mei the loaded ride and record her green light.",
+    "because": "Without a shop-checked, 40 kg tested build and Mei's approval, Otis and June cannot safely get on the back.",
+    "figure": null
+   },
+   {
+    "quarter": 4,
+    "title": "Replace the car on school runs",
+    "result": "A legal, safe electric Yuba Mundo doing every school run with both kids so you stop using the second car.",
+    "proof": "Log a full month of 4.6 km school runs with both kids on your legal, inspected electric Yuba Mundo with zero car trips, riding up the 700 m hill without pushing and stopping cleanly on the way down.",
+    "because": "A full month with zero car trips proves the bike works every day so you can sell the second car.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Clear unsafe kit safely",
+    "result": "The overheating unbranded battery is recycled, the 1000W kit is cleared, ACT rules are written down, and bike measurements are recorded.",
+    "proof": "Hold a recycling drop-off receipt for the warm unbranded battery, show the shed shelf cleared of the 1000W kit, your written sheet of official ACT e-bike rules, and recorded frame, wheel, and brake mount measurements.",
+    "because": "Keeping the warm battery risks a shed fire, and skipping official rules or measurements leads to illegal or ill-fitting parts.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Lock budget and fit brakes",
+    "result": "Your stable wrenching setup holds the bike, written quotes fit inside $1400, and upgraded heavy-load brakes and pads are fitted.",
+    "proof": "Hold written quotes totalling at or under $1400 including tools and the shop check, and show both new disc brakes fitted and torqued to the maker's readings on your stable ground setup.",
+    "because": "Without locked quotes and fitted brakes, you risk running out of money or adding power to weak original pads.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Test loaded brakes and order kit",
+    "result": "Strong, quiet brakes stop the 40 kg load downhill, and the legal 250W kit and certified battery are ordered within budget.",
+    "proof": "Complete ten bedded-in hard stops on the flat, then ride the unassisted bike down the 700 m hill with 40 kg strapped on, stopping smoothly with zero squeal, holding paid receipts for the legal kit and certified battery.",
+    "because": "Without proving the brakes under a 40 kg load first, adding a motor turns the downhill run into a crash risk.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Prove charging spot and crimp skills",
+    "result": "The legal 250W kit and certified battery are on hand, the shed charging spot passes a cool charge, and crimping is practised.",
+    "proof": "Dry-check the 250W kit against your bike mounts, tug-test five crimped scrap wires, and charge the certified battery once in the shed following maker instructions while confirming the battery and charger stay cool.",
+    "because": "Without dry-checking parts, practising crimps, and verifying cool shed charging, installation stalls mid-build or creates a fire risk.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Install and bench-test the motor",
+    "result": "In one short shutdown window under two weeks, the legal 250W motor, sensors, cut-offs, and certified battery are fitted and bench-tested.",
+    "proof": "With the rear wheel lifted on your stable setup, turn the pedals forward to engage the motor gently, then confirm it cuts out instantly when you stop pedalling or pull either brake, with every bolt torqued to maker specs.",
+    "because": "Stretching the build past two weeks breaks your term-time limit, and an untested cut-off risks a runaway wheel.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Pass inspection and climb solo",
+    "result": "Clean crimped wiring passes the Fyshwick shop check, flagged items are fixed, and the electric bike climbs the 700 m hill solo.",
+    "proof": "Hold the Fyshwick shop's written inspection sign-off with any flagged items fixed, then ride solo up the 700 m hill without pushing and stop cleanly coming down, logging a cool battery charge in the shed afterward.",
+    "because": "Dropping the bike at the shop proves nothing; a signed-off solo climb catches faults before any heavy load goes on.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Test full load for Mei",
+    "result": "The inspected electric bike completes a 40 kg round-trip school run and gains Mei's green light before either child rides.",
+    "proof": "Ride the full 4.6 km route both ways carrying 40 kg strapped on the back, climbing the 700 m hill without pushing and stopping cleanly downhill, then show Mei the loaded ride and record her green light.",
+    "because": "Putting both kids on straight after a solo ride skips testing steering, braking, range, and Mei's approval under real weight.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Complete first week with kids",
+    "result": "You complete five straight school days on the electric Yuba Mundo with Otis and June aboard, logging charge level daily.",
+    "proof": "Log five straight school days riding 4.6 km each way with Otis and June aboard, climbing the 700 m hill without pushing, stopping cleanly downhill, and recording battery charge level after each return trip.",
+    "because": "Without logging a full first school week with both kids, battery drain and morning timing stay untested guesswork.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Run two weeks car-free",
+    "result": "Two solid weeks of car-free school runs prove your charging routine, locks, and wet-weather gear hold up.",
+    "proof": "Log ten straight school days of 4.6 km runs with both kids on the Yuba Mundo with zero car trips, keeping the battery charged after each day without rushing.",
+    "because": "Without two full weeks in a row, small hassles like forgotten charging or stiff brakes will send you back to the car.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Replace the car on school runs",
+    "result": "A legal, safe electric Yuba Mundo doing every school run with both kids so you stop using the second car.",
+    "proof": "Log a full month of 4.6 km school runs with both kids on your legal, inspected electric Yuba Mundo with zero car trips, riding up the 700 m hill without pushing and stopping cleanly on the way down.",
+    "because": "A full month with zero car trips proves the bike works every day so you can sell the second car.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Clear the shed and check bike",
+  "result": "The unbranded battery and 1000W kit are gone safely, and the Yuba Mundo is checked and ready for legal upgrades.",
+  "proof": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+  "because": "Without clearing the old kit, knowing the ACT rules, and checking the bike, you cannot safely choose or fit legal parts.",
+  "figure": null,
+  "bottleneck": "Keeping the unbranded battery and 1000W kit in the shed because of the money already spent, or failing to check official ACT rules before buying parts.",
+  "method": "Read the official ACT road transport e-bike rules and write down the exact power, speed, and throttle limits. Decide how to dispose of or sell the unbranded battery and 1000W kit safely, following local council battery-safety advice. Inspect the Yuba Mundo's frame, wheels, and brake mounts on the ground or braced safely.",
+  "parts": [
+   "Read and write down official ACT e-bike rules",
+   "Dispose of or sell the unbranded battery safely",
+   "Move on the 1000W hub motor kit",
+   "Check the Yuba Mundo frame, wheels, and brake mounts"
+  ],
+  "measure": "How many of the three items are done: rules sheet, empty shelf, bike check?",
+  "topics": [
+   {
+    "name": "ACT e-bike rules",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Power limit",
+      "fact": "Read the official ACT road rules page for the maximum motor power."
+     },
+     {
+      "name": "Throttle rule",
+      "fact": "Check whether a thumb throttle is allowed without pedalling."
+     },
+     {
+      "name": "Speed cut-off",
+      "fact": "Note the exact speed where motor assistance must stop."
+     },
+     {
+      "name": "Pedal assist",
+      "fact": "Confirm what makes a bike a legal pedelec in the ACT."
+     }
+    ]
+   },
+   {
+    "name": "Battery and frame check",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Warm battery rule",
+      "fact": "Let a warm battery cool before charging; dispose of hot, swollen, or damaged ones."
+     },
+     {
+      "name": "Frame cracks",
+      "fact": "Wipe down the frame and look closely around every weld for cracks."
+     },
+     {
+      "name": "Wheel true and spokes",
+      "fact": "Spin each wheel and squeeze paired spokes to find loose ones."
+     },
+     {
+      "name": "Brake mount check",
+      "fact": "Check the disc brake mounts and rotor bolts are tight and undamaged."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Write down the official ACT e-bike rules",
+   "do": "Open the official ACT government road rules page on your phone or computer. Find the section on power-assisted pedal cycles and e-bikes. Write down the exact limits for motor watts, throttle use, and assistance cut-off speed on a single sheet of paper.",
+   "rightWhen": "You have one written sheet listing the official ACT limits for watts, throttle, and cut-off speed.",
+   "because": "Starting with the official ACT rules stops you from keeping or buying illegal parts.",
+   "tip": "Copy the exact wording and the date you checked the page."
+  }
+ }
+}
