@@ -155,7 +155,7 @@ const pastRows = (c: YearContext): [string, string][] => [
   ["Known from other goals", (c.knows ?? []).slice(0, 12).join("; ")],
 ];
 
-const PROOF_RULE = `A proof is one thing I do on one day, alone or with the people it is about, and can mark myself: what I do, on what, under which conditions, and the figure or the plain sign that means passed. Never what luck or someone else decides (being hired, winning, being praised, a scale's number on one morning), never "feel confident", never "complete the plan". It records nobody but me. It fits in one free sitting of at most 2 hours, or as long as the real thing itself lasts; a longer piece of work is proven by one part of it, done in full. It has no "or" that lets me pass with less. I can count only what I notice: what I missed or got wrong without knowing it (words I didn't catch, notes off pitch) is told me by a recording, an answer sheet or someone I named, and the proof says by which. One proof is over in one sitting. Two things are proven by my own count instead: how I behave at a moment that comes by itself, over the last times it came (at least 9 of the last 12 times he shouted I ...); and a job I do in my own sessions, over the last of those, never over more days a week than I gave.`;
+const PROOF_RULE = `A proof is one thing I do on one day, alone or with the people it is about, and can mark myself: what I do, on what, under which conditions, and the figure or the plain sign that means passed. Never what luck or someone else decides (being hired, winning, being praised, a scale's number on one morning), never "feel confident", never "complete the plan". It records nobody but me. It fits in one free sitting of at most 2 hours, less where I said less, or as long as the real thing itself lasts; a longer piece of work is proven by one part of it, done in full. It has no "or" that lets me pass with less. I can count only what I notice: what I missed or got wrong without knowing it (words I didn't catch, notes off pitch) is told me by a recording, an answer sheet or someone I named, and the proof says by which. One proof is over in one sitting. Two things are proven by my own count instead: how I behave at a moment that comes by itself, over the last times it came (at least 9 of the last 12 times he shouted I ...); and a job I do in my own sessions, over the last of those, never over more days a week than I gave.`;
 /** The user's goal keeps its width: a proof is a sample of it, not a smaller goal. */
 const WIDTH_RULE = "result keeps every part of what I asked for, in my words where they are clear: each thing I named, its standard (safe, legal, in front of people), its date and its place. Where I asked for a whole (from start to finish, several days, every month, with two people), the proof is that whole done for real once, or my own record of each time, never one part of it at a desk; else it may test the hardest part.";
 const KIND_RULE: Record<YearKind, string> = {
@@ -189,6 +189,7 @@ theme: the nearest.
 name: the goal in 1 to 3 words, as on a folder.
 activity: for BODY the movement its sessions are (Run, Swim, Lift); else empty.
 hardPart: what really stops people at my level from reaching this, named the way a coach would: the thing they avoid, misjudge or never practise. Not "time" and not "motivation".
+weigh: for you alone, at most 70 words, before you write the next two. Take the proof you have in mind as the strictest expert would: could I do it today, or in an evening? Does it ask for two leaps at once (faster and more and better)? Is it longer than I said I can sit, or on days I don't have? With a day of my own before December: what is still worth two months of my hours after it, in one leap, that I would want by myself (never the archive, the tidying up, the same again)? Then write the one that stands.
 result: what will be true of me on 31 December, at most 25 words; with a day of my own before that, what I did on it, by its date, and where it has led me by the year's end. ${WIDTH_RULE}
 proof: how I show it, at most 45 words. ${PROOF_RULE} It is done in the last days of December and names no date. When my own day comes earlier in the year (an exam, a wedding, a trip), that day and what it asks go into limits, for the months to be built towards; the proof is then what that day opens up: the same with less help or in harder conditions, or the next thing I would want after it (an exam passed in June is used for what I took it for; a trip made in company is a harder one that I lead). It takes a month or two of my hours to reach and fits one sitting I really have; a figure, if any, lies beyond that day's. Never that I still can, never to keep what I have: nothing would be left to train for. What you added goes into changed.
 startFigure, yearFigure, unit: the proof's one figure, now and then, when it has one; else null, null and "". startFigure only from what I said; for a body the most I can do now with nothing hurting then or the day after, not a best that ended in pain. yearFigure is what a person at my level reaches in these hours, not the best case.
@@ -346,7 +347,7 @@ const STEP_RULES: Record<YearKind, string> = {
   KNOW: "Give me the actual question, case or passage to work on in the step, with its figures, or say exactly how I make one; then how I check it. Recall before looking. Explaining it to nobody, out loud, counts; reading again does not.",
   LANGUAGE: "Say the situation, the words or forms to use, how many turns or sentences, and out loud. Give me two or three of the real phrases in the language, correct, with their accents.",
   SKILL: "Work on the exact place that fails, not on the whole from the start: which bars, which move, which sentence. Say the speed or size to begin at, when to go up, when to go back, and how many clean ones in a row.",
-  BODY: "Each day's effort and amount are fixed, but they only carry the training: what the session is about is the thing that would make me fail, done on the move, and it decides where the stops, the hard part and the cue go. An easy ride with a talk test, or repeats with rests, that anyone could be given is not enough, however well my trouble is named at its end. Fill the session in, from warming up to cooling down, its parts adding up to its amount and never a larger figure. What changes from day to day is what the session trains and how it is cut up: where the effort goes, the rests, the form cue, the strength work after. Strength or mobility work beside it is given in sets and repetitions. With weights: lighter sets lead up to the working ones; the working weight is one I could lift two or three times more than you ask, lighter still where something aches; say which leg or arm stands and does the work, and check that it is the weak one; and where a weight could come down on me, catches stand just under its lowest point or a helper I said is there that day.",
+  BODY: "Each day's effort and amount are fixed, but they only carry the training: what the session is about is the thing that would make me fail, done on the move, and it decides where the stops, the hard part and the cue go. An easy ride with a talk test, or repeats with rests, that anyone could be given is not enough, however well my trouble is named at its end. A gentle day is small in amount, never about something else: it works the place that broke, slowly or in part, and asks for no less of what my last steps show I do already. Fill the session in, from warming up to cooling down, its parts adding up to its amount and never a larger figure. What changes from day to day is what the session trains and how it is cut up: where the effort goes, the rests, the form cue, the strength work after. Strength or mobility work beside it is given in sets and repetitions. With weights: lighter sets lead up to the working ones; the working weight is one I could lift two or three times more than you ask, lighter still where something aches; say which leg or arm stands and does the work, and check that it is the weak one; and where a weight could come down on me, catches stand just under its lowest point or a helper I said is there that day.",
   BUILD: "Each step leaves something that was not there: a page, a part, a working screen, a cut piece. Say how big, and the test it must pass before I go on.",
   LIFE: "An act in my real life with a real person, account or moment, small enough for today: the exact words to say, the exact line to write, the exact place to put it. When it is how I behave, work on all sides of the hard moment in turn: what I change before it comes, what I say in it word for word, what I do in its first ten seconds, how I mend it after; most of them are not gestures or breathing. With the real person, not to a wall, a counter or a closed door, and no draft left unsent: the act itself, smaller.",
 };
@@ -400,6 +401,7 @@ const FLAWS = [
   "a calculation with a part left out or counted twice",
   "the wrong leg, hand, side, direction or order",
   "a job, a habit, a person or a thing of mine I never spoke of, above all in words I am to say to someone",
+  "less of the very thing my last steps show I do already, with the place that broke left alone",
   "something done already in an earlier step, or that needs what isn't there yet, a look back at it included",
   "a message, a visit or a try spoken of that none of the steps before it makes",
   "a sentence in another language with a word, an order or a form its speakers would not use",
@@ -430,6 +432,7 @@ For each, in order:
 - falseIn: TIP when it lies in the tip alone, STEP when anywhere else, NONE when it isn't serious.
 - proofWords: the words of the proof this step makes likelier to come true, copied from it; "" when none.
 - mine: what in the work itself (not in names, figures or reminders at its end) is there because of what would make me fail, at most 12 words; "" when a coach could give do to anyone who starts at this goal.
+- needs: the number of the step here without which this one can't be done as written, because it uses what that one makes, marks, sends or finds out ("your card from the last step"); 0 when it stands alone or says what to do without it.
 - canStill: true when I would pass the proof just as well if this step, and every one like it, were left out. Reading about it, listing, planning and setting up are true; so is good work on something the proof doesn't ask for, and a step that repeats another one here with only the clock, the count or the tool changed.
 - already: ${c.frame.kind === "BODY" || c.frame.kind === "LIFE" ? "always 0 here: repeating is the training." : "the number of one of my last steps that shows I can already do this, else 0. Doing it faster, longer, with less help or joined to more is not already."}`;
 }
@@ -475,6 +478,7 @@ export const FRAME_SCHEMA = obj({
   name: S,
   activity: S,
   hardPart: S,
+  weigh: S,
   result: S,
   proof: S,
   startFigure: NUM,
@@ -501,7 +505,7 @@ export const MONTH_SCHEMA = obj({
 });
 export const FACTS_SCHEMA = obj({ wrong: list(obj({ number: INT, right: S })) });
 export const stepsSchema = (n: number): Schema => obj({ attack: S, steps: list(obj(STEP), n, n) });
-export const checkSchema = (n: number): Schema => obj({ steps: list(obj({ objection: S, serious: BOOL, falseIn: oneOf(["NONE", "TIP", "STEP"]), proofWords: S, mine: S, canStill: BOOL, already: INT }), n, n) });
+export const checkSchema = (n: number): Schema => obj({ steps: list(obj({ objection: S, serious: BOOL, falseIn: oneOf(["NONE", "TIP", "STEP"]), proofWords: S, mine: S, needs: INT, canStill: BOOL, already: INT }), n, n) });
 
 /** One call as it is sent, by the app and by its paid tests alike. */
 export interface YearRequest {
@@ -513,7 +517,7 @@ export interface YearRequest {
 export const YEAR_CALLS = ["FRAME", "YEAR", "QUARTER", "PLAN", "MONTH", "FACTS", "STEPS", "CHECK", "CARDS"] as const;
 export type YearCall = (typeof YEAR_CALLS)[number];
 /** About twice the longest answer seen, thinking included. */
-export const CALL_TOKENS: Record<YearCall, number> = { FRAME: 3000, YEAR: 12000, QUARTER: 12000, PLAN: 16000, MONTH: 8000, FACTS: 7000, STEPS: 11000, CHECK: 12000, CARDS: 14000 };
+export const CALL_TOKENS: Record<YearCall, number> = { FRAME: 7000, YEAR: 12000, QUARTER: 12000, PLAN: 16000, MONTH: 8000, FACTS: 7000, STEPS: 11000, CHECK: 12000, CARDS: 14000 };
 const quartersIn = (ps: readonly PeriodRow[]): number => new Set(ps.map((p) => p.quarter)).size;
 export const REQUEST = {
   frame: (i: YearInput): YearRequest => ({ call: "FRAME", prompt: framePrompt(i), schema: FRAME_SCHEMA, maxTokens: CALL_TOKENS.FRAME }),
@@ -880,7 +884,7 @@ export function readCheck(raw: unknown, c: YearContext, steps: readonly StepDraf
   return {
     ok: true,
     notes: [],
-    value: atMost(rows.map((r, i) => {
+    value: orphans(rows.map((r) => Number(r.needs)), atMost(rows.map((r, i) => {
       const claim = r.serious === true ? txt(r.objection, 300) : "";
       // A false tip can go by itself; a false word anywhere else is the step's.
       const inTip = claim !== "" && steps[i].tip !== "" && r.falseIn === "TIP";
@@ -896,11 +900,20 @@ export function readCheck(raw: unknown, c: YearContext, steps: readonly StepDraf
         : !repeats && ns.has(Number(r.already)) ? `step ${Number(r.already)} already showed I can do it`
         : null;
       return { redo, dropTip: inTip, harm: claim !== "" && !inTip };
-    })),
+    }))),
   };
 }
 /** What is untrue or unsafe always goes. Of the rest four at the most: with two, steps it had rightly called useless were sent (the exam, 2027-01-02). */
 const USELESS_MOST = 4;
+/** A step that uses what another one makes goes when that one goes: "your card from the last step" was asked for with no card ever made (the exam, set F). */
+function orphans(needs: readonly number[], v: StepVerdict[]): StepVerdict[] {
+  const out = [...v];
+  out.forEach((x, i) => {
+    const on = needs[i];
+    if (!x.redo && Number.isInteger(on) && on >= 1 && on <= i && out[on - 1].redo) out[i] = { ...x, redo: `it uses what "step ${on}" was to make, and that one was sent back: write it so that it stands by itself` };
+  });
+  return out;
+}
 function atMost(v: (StepVerdict & { harm: boolean })[]): StepVerdict[] {
   let left = USELESS_MOST;
   return v.map(({ redo, dropTip, harm }) => ({ redo: redo === null || harm || left-- > 0 ? redo : null, dropTip }));

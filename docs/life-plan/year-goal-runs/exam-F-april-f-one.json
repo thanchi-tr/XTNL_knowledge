@@ -1,0 +1,1328 @@
+{
+ "id": "f-one",
+ "tag": "exam-F-april",
+ "start": "2027-04-01",
+ "calls": [
+  {
+   "call": "QUARTER",
+   "ms": 23051,
+   "usd": 0.049341,
+   "tokensIn": 5014,
+   "tokensOut": 5576,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You draw five people you know from life in one sitting, ten minutes each, moving normally, and four are named cold.",
+      "proof": "In one sitting, draw 5 people you know from life, 10 minutes each, while they move normally and without erasing. Mix the pages for your partner; they correctly name at least 4 from the drawings alone.",
+      "figure": 4,
+      "because": "Without hitting ten minutes on moving people, you will run out of time before finishing features at the party.",
+      "title": "Draw five moving people in ten minutes"
+     },
+     {
+      "result": "From across a room in your party sketchbook, you draw nine unposed people, ten minutes each, and seven are named cold.",
+      "proof": "From across a room in your party sketchbook, draw 9 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without naming who sat; your partner correctly names at least 7.",
+      "figure": 7,
+      "because": "If you cannot catch small, chatting heads from afar, a two-hour corner run of twelve guests falls apart.",
+      "title": "Draw nine unposed guests from across rooms"
+     },
+     {
+      "result": "You draw twelve people from life in one sitting, eight minutes each, without erasing, and ten are named from the pages alone.",
+      "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+      "figure": 10,
+      "because": "If two minutes off each head blurs their likenesses, your nan cannot hand out drawings that actually look like her guests.",
+      "title": "Draw twelve live portraits in eight minutes"
+     }
+    ],
+    "months": [
+     {
+      "result": "You draw three live heads from turned or tilted angles in fifteen minutes each, no erasing, and two are named cold.",
+      "proof": "Draw 3 people you know from life from turned or tilted angles, 15 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 2 from the drawings alone.",
+      "figure": 2,
+      "because": "Without reading turned angles and finishing both eyes on time, talking people will come out looking like nobody again.",
+      "title": "Draw three turned heads in fifteen minutes"
+     },
+     {
+      "result": "You draw four people you know while they talk and move, twelve minutes each, no erasing, and three are named cold.",
+      "proof": "Draw 4 people you know from life while they talk and move, 12 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 3 from the drawings alone.",
+      "figure": 3,
+      "because": "If moving mouths and nodding heads throw off your marks, five ten-minute live portraits in one sitting will stall.",
+      "title": "Draw four talking people in twelve minutes"
+     },
+     {
+      "result": "You draw five people you know from life in one sitting, ten minutes each, moving normally, and four are named cold.",
+      "proof": "In one sitting, draw 5 people you know from life, 10 minutes each, while they move normally and without erasing. Mix the pages for your partner; they correctly name at least 4 from the drawings alone.",
+      "figure": 4,
+      "because": "Without hitting ten minutes on moving people, distance and crowd chatter next month will push your sketches unfinished.",
+      "title": "Draw five moving people in ten minutes"
+     },
+     {
+      "result": "From across a room, you draw six chatting, unposed people you know, ten minutes each, no erasing, and five are named.",
+      "proof": "From across a room, draw 6 chatting, unposed people you know in one sitting, 10 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 5 from the drawings alone.",
+      "figure": 5,
+      "because": "If small faces from afar flatten your proportions, a party sketchbook session from a corner seat will lose likenesses.",
+      "title": "Draw six unposed people from across room"
+     },
+     {
+      "result": "From a corner seat in your party sketchbook, you draw eight unposed people, ten minutes each, and six are named cold.",
+      "proof": "From a corner seat using your party sketchbook and pencil, draw 8 unposed people you know, 10 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 6.",
+      "figure": 6,
+      "because": "Without working comfortably inside the real sketchbook from a corner, a ninth head will slip off the page or blur.",
+      "title": "Draw eight people from a corner seat"
+     },
+     {
+      "result": "From across a room in your party sketchbook, you draw nine unposed people, ten minutes each, and seven are named cold.",
+      "proof": "From across a room in your party sketchbook, draw 9 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without naming who sat; your partner correctly names at least 7.",
+      "figure": 7,
+      "because": "If nine in a row wear your eyes down, a full two-hour rehearsal of twelve portraits will drop off at the end.",
+      "title": "Draw nine unposed guests from across rooms"
+     },
+     {
+      "result": "You finish a two-hour corner rehearsal of twelve unposed ten-minute portraits in your party sketchbook, and eight are named cold.",
+      "proof": "From a corner seat in one 2-hour sitting, using your party sketchbook and pencil, draw 12 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without saying who sat; your partner names at least 8.",
+      "figure": 8,
+      "because": "Without rehearsing two straight hours, your hand and focus will fade halfway through your nan's birthday guests.",
+      "title": "Rehearse twelve ten-minute party portraits"
+     },
+     {
+      "result": "On 27 November at your nan's 80th, you draw twelve guests, ten minutes each, no erasing, and she names nine.",
+      "proof": "On 27 November at your nan's 80th, sit in the corner and draw 12 guests, 10 minutes each, without erasing. Hand the pages mixed up to your nan before giving them over; she names at least 9.",
+      "figure": 9,
+      "because": "If you freeze at the party itself, cutting two minutes per head in December will feel impossible.",
+      "title": "Draw twelve guests at nan's party"
+     },
+     {
+      "result": "You draw twelve people from life in one sitting, eight minutes each, without erasing, and ten are named from the pages alone.",
+      "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+      "figure": 10,
+      "because": "If two minutes off each head blurs their likenesses, your nan cannot hand out drawings that actually look like her guests.",
+      "title": "Draw twelve live portraits in eight minutes"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 121426,
+   "usd": 0.073605,
+   "tokensIn": 6135,
+   "tokensOut": 8587,
+   "error": "",
+   "notes": [
+    "M8: Drops one sitting and chatting; you could pass on eight quiet people over separate nights.",
+    "M9: Omits one sitting and drops M8's corner seat; only adds one head without testing nine in a row.",
+    "Your schedule lists 60-minute steps, but you said evenings give only 20 to 40 minutes and 60 minutes in one go isn't happening.",
+    "M8 and M9 both drop one sitting, so you could pass drawing one quiet person a night and never test back-to-back stamina before M10's two-hour rehearsal.",
+    "M9 steps back from M8's corner seat to across a room and only adds one more head at the same ten-minute pace.",
+    "M5 through M10 need four to twelve people you know chatting at once, with no plan for how to gather them when you won't draw strangers and have a baby after 7:30 pm.",
+    "M12 asks for two jumps at once right after the party, two minutes faster per head and one more named, with no earlier practice at 8 minutes.",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 4,
+      "hours": "15 hours easily covers three 15-minute heads; split 60-minute steps into 20 to 40 minute nights.",
+      "unshown": "",
+      "before": "M3 proved one straight-on head at 20 minutes; turned angles at 15 minutes and 2 named are new.",
+      "breaks": ""
+     },
+     {
+      "no": 5,
+      "hours": "16 hours fits 48 minutes of drawing well; split evening steps into 20 to 40 minute bursts.",
+      "unshown": "",
+      "before": "M4 proved turned, still heads at 15 minutes; talking, moving faces at 12 minutes are new.",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "15 hours covers a 50-minute sitting; keeping five people around at once is the real hurdle.",
+      "unshown": "",
+      "before": "M5 proved four talking heads at 12 minutes; five in one sitting at 10 minutes is new.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "16 hours fits a 60-minute sitting easily; getting six people chatting across a room is harder.",
+      "unshown": "",
+      "before": "M6 proved five moving people at 10 minutes; drawing small, unposed faces across a room is new.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "16 hours covers 80 minutes of drawing; finding eight people you know at once is the hurdle.",
+      "unshown": "",
+      "before": "M7 proved six chatting people across a room in one go; corner seat and party sketchbook are new.",
+      "breaks": "Drops one sitting and chatting; you could pass on eight quiet people over separate nights."
+     },
+     {
+      "no": 9,
+      "hours": "15 hours covers 90 minutes of drawing; getting nine chatting people in one room is tight.",
+      "unshown": "",
+      "before": "M7 proved across a room and M8 proved party sketchbook; this only bumps count eight to nine.",
+      "breaks": "Omits one sitting and drops M8's corner seat; only adds one head without testing nine in a row."
+     },
+     {
+      "no": 10,
+      "hours": "15 hours covers rehearsing a two-hour sitting well inside your four hours a week.",
+      "unshown": "",
+      "before": "M9 stayed loose; a real two-hour corner run of twelve chatting people at once is new.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "16 hours prepares you for 27 November; the two-hour party sits on your Saturday.",
+      "unshown": "",
+      "before": "M10 rehearsed twelve in two hours; real guests and handing pages to your nan are new.",
+      "breaks": ""
+     },
+     {
+      "no": 12,
+      "hours": "15 hours fits 96 minutes of drawing; speeding up and adding one likeness in a month is tight.",
+      "unshown": "",
+      "before": "M11 proved twelve guests at 10 minutes, nine named; 8 minutes each and ten named are new.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "Your schedule lists 60-minute steps, but you said evenings give only 20 to 40 minutes and 60 minutes in one go isn't happening.",
+     "M8 and M9 both drop one sitting, so you could pass drawing one quiet person a night and never test back-to-back stamina before M10's two-hour rehearsal.",
+     "M9 steps back from M8's corner seat to across a room and only adds one more head at the same ten-minute pace.",
+     "M5 through M10 need four to twelve people you know chatting at once, with no plan for how to gather them when you won't draw strangers and have a baby after 7:30 pm.",
+     "M12 asks for two jumps at once right after the party, two minutes faster per head and one more named, with no earlier practice at 8 minutes."
+    ],
+    "changes": [
+     {
+      "what": "M8",
+      "result": "From a corner seat in your party sketchbook, you draw eight chatting people in one sitting, ten minutes each; six are named.",
+      "proof": "From a corner seat using your party sketchbook and pencil, draw 8 chatting, unposed people you know in one sitting, 10 minutes each, without erasing. Mix the pages; your partner names at least 6.",
+      "figure": 6,
+      "because": "Without drawing eight chatting people back to back in the real sketchbook, nine in one sitting next month will stall.",
+      "title": "Draw eight chatting people from corner"
+     },
+     {
+      "what": "Q3",
+      "result": "In one corner sitting in evening light, you draw nine chatting people in your party sketchbook, ten minutes each; seven are named.",
+      "proof": "From a corner seat in indoor evening light, draw 9 chatting, unposed people you know in one sitting, 10 minutes each, in your party sketchbook without erasing. Mix the pages; your partner names at least 7.",
+      "figure": 7,
+      "because": "Without holding nine back-to-back sketches in uneven evening light, M10's two-hour corner rehearsal will fade near the end.",
+      "title": "Draw nine people in one sitting"
+     },
+     {
+      "what": "M9",
+      "result": "In one corner sitting in evening light, you draw nine chatting people in your party sketchbook, ten minutes each; seven are named.",
+      "proof": "From a corner seat in indoor evening light, draw 9 chatting, unposed people you know in one sitting, 10 minutes each, in your party sketchbook without erasing. Mix the pages; your partner names at least 7.",
+      "figure": 7,
+      "because": "Without holding nine back-to-back sketches in uneven evening light, M10's two-hour corner rehearsal will fade near the end.",
+      "title": "Draw nine people in one sitting"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 121097,
+   "usd": 0.077178,
+   "tokensIn": 6147,
+   "tokensOut": 9061,
+   "error": "",
+   "notes": [
+    "M9: Evening light adds nothing new after 7:30 pm, so M9 adds just 1 person before jumping 3 to M10.",
+    "M9 calls indoor evening light a new test even though you already draw after 7:30 pm, so it only adds one person over M8 before jumping three people to M10.",
+    "Every proof from M6 to M12 runs 50 minutes to 2 hours in one sitting, past your 40-minute home block, so you must plan Saturdays or partner cover for them.",
+    "M12 asks for two jumps at once in December: cutting each head from 10 minutes to 8 and lifting named likenesses from 9 to 10 right after the party.",
+    "Q3 written again",
+    "M9 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 4,
+      "hours": "15 hours is plenty to cover skipped step 6 and build up to three 15-minute turned heads.",
+      "unshown": "",
+      "before": "M3 proved 1 of 2 named straight on at 20 minutes; new: turned heads, 15 minutes, 2 named.",
+      "breaks": ""
+     },
+     {
+      "no": 5,
+      "hours": "16 hours is plenty for four 12-minute talking portraits split across your 20 to 40 minute nights.",
+      "unshown": "",
+      "before": "M4 proved turned heads at 15 minutes; new: talking, moving heads, 12 minutes, 3 of 4 named.",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "15 hours covers the practice; the 50-minute sitting is just past your 40-minute home block.",
+      "unshown": "",
+      "before": "M5 proved talking heads at 12 minutes; new: 10 minutes, one sitting, 4 of 5 named.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "16 hours covers the practice; the 60-minute sitting needs a Saturday or partner cover.",
+      "unshown": "",
+      "before": "M6 proved 5 moving people in 10 minutes; new: across a room, unposed chatting, 5 of 6.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "16 hours covers the practice; the 80-minute sitting needs a Saturday or partner cover.",
+      "unshown": "",
+      "before": "M7 proved 6 across a room; new: corner seat, party sketchbook, 8 people, 6 named.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "15 hours covers the practice; the 90-minute sitting needs a Saturday or partner cover.",
+      "unshown": "",
+      "before": "M8 proved 8 chatting from a corner in your sketchbook. Evening light is already your normal time.",
+      "breaks": "Evening light adds nothing new after 7:30 pm, so M9 adds just 1 person before jumping 3 to M10."
+     },
+     {
+      "no": 10,
+      "hours": "15 hours covers the month; the 2-hour rehearsal needs a planned Saturday or partner cover.",
+      "unshown": "",
+      "before": "M9 proved 9 in a corner; new: full 2 hours, 12 people, 8 of 12 named.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "16 hours is plenty for final tuning before your nan's 80th on Saturday 27 November.",
+      "unshown": "",
+      "before": "M10 proved 12 in 2 hours at home; new: the real party, nan naming 9 of 12.",
+      "breaks": ""
+     },
+     {
+      "no": 12,
+      "hours": "15 hours covers December practice; the 96-minute sitting needs a Saturday or partner cover.",
+      "unshown": "",
+      "before": "M11 proved 12 at 10 minutes, 9 named; new: 8 minutes each, 10 of 12 named.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "M9 calls indoor evening light a new test even though you already draw after 7:30 pm, so it only adds one person over M8 before jumping three people to M10.",
+     "Every proof from M6 to M12 runs 50 minutes to 2 hours in one sitting, past your 40-minute home block, so you must plan Saturdays or partner cover for them.",
+     "M12 asks for two jumps at once in December: cutting each head from 10 minutes to 8 and lifting named likenesses from 9 to 10 right after the party."
+    ],
+    "changes": [
+     {
+      "what": "Q3",
+      "result": "From a corner seat with chatter, you draw ten people in your party sketchbook, switching pages every ten minutes, and seven are named.",
+      "proof": "From a corner seat with normal chatter, draw 10 people you know in one sitting in your party sketchbook, switching pages every 10 minutes with no erasing. Mix the pages; your partner names at least 7.",
+      "figure": 7,
+      "because": "Without holding ten hard ten-minute switches through chatter, M10's twelve-portrait rehearsal will stall or run over time.",
+      "title": "Draw ten chatting people from corner"
+     },
+     {
+      "what": "M9",
+      "result": "From a corner seat with chatter, you draw ten people in your party sketchbook, switching pages every ten minutes, and seven are named.",
+      "proof": "From a corner seat with normal chatter, draw 10 people you know in one sitting in your party sketchbook, switching pages every 10 minutes with no erasing. Mix the pages; your partner names at least 7.",
+      "figure": 7,
+      "because": "Without holding ten hard ten-minute switches through chatter, M10's twelve-portrait rehearsal will stall or run over time.",
+      "title": "Draw ten chatting people from corner"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 45617,
+   "usd": 0.0346305,
+   "tokensIn": 3597,
+   "tokensOut": 3898,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Turned and tilted heads come out looking flat and straight on. You skipped sighting slanted eye and jaw slopes, so turned faces slide off the egg and lose their likeness.",
+    "method": "Wrap the centre and eye lines around the head like bands so turns and tilts read straight away. Hold your pencil upright and flat to your eyes to lift slanted eye and jaw slopes straight onto the page. Split each fifteen minutes so big shapes come first and features finish together, and draw without a rubber so you adjust lines instead of restarting.",
+    "parts": [
+     "Sight and draw slanted eye and jaw slopes",
+     "Wrap centre and eye lines around turned eggs",
+     "Pace a full fifteen-minute head without stalling",
+     "Run three live turned heads back to back"
+    ],
+    "result": "You draw three live heads from turned or tilted angles in fifteen minutes each, no erasing, and two are named cold.",
+    "proof": "Draw 3 people you know from life from turned or tilted angles, 15 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 2 from the drawings alone.",
+    "figure": 2,
+    "because": "In the quarter test people move normally; if you only draw straight-on heads, every turned view will miss the likeness.",
+    "title": "Draw turned heads in fifteen minutes",
+    "measure": "How many turned heads kept a clear tilt and finished face?",
+    "topics": [
+     {
+      "name": "Turned Head Sighting",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Clock-face tilt",
+        "fact": "Match the eye line slope to hands on an imaginary clock face."
+       },
+       {
+        "name": "Flat-plane sight",
+        "fact": "Keep your pencil flat to your own eyes, never poking toward the person."
+       },
+       {
+        "name": "Centre-line wrap",
+        "fact": "Curve the centre line toward the side the head turns to."
+       },
+       {
+        "name": "Ear height shift",
+        "fact": "When the chin tilts up, ears drop lower than the eyes."
+       },
+       {
+        "name": "Hidden cheek edge",
+        "fact": "On a turned head, the far cheek narrows behind the nose."
+       }
+      ]
+     },
+     {
+      "name": "Fifteen-Minute Head Pacing",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Minutes zero to three",
+        "fact": "Block head egg, wrapped centre line, eye slope, and jaw tilt."
+       },
+       {
+        "name": "Minutes three to six",
+        "fact": "Mark eye height, nose bottom, mouth line, and far cheek edge."
+       },
+       {
+        "name": "Minutes six to eleven",
+        "fact": "Draw big shadow shapes under brow, nose, lip, and chin."
+       },
+       {
+        "name": "Minutes eleven to fifteen",
+        "fact": "Darken the main features together so the mouth is not rushed."
+       },
+       {
+        "name": "No-rubber fix",
+        "fact": "Draw the right line darker over the wrong one instead of rubbing out."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "If you only practise straight on, every turned head at the table loses its angle and stops looking like them.",
+     "do": "Sit at the mirror, no rubber, pad upright. Turn your head left, right, and tilted up. Spend three minutes each drawing only the egg, curved centre line, eye slope, and jaw angle. Check each slant with your pencil held flat across your eyes. Skip all features.",
+     "rightWhen": "All three heads clearly face different ways and the eye and jaw lines run parallel.",
+     "tip": "Keep your wrist locked when carrying the pencil angle from the mirror to your page.",
+     "title": "Sight three tilted slopes in ten minutes",
+     "on": "Turned Head Sighting"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 8966,
+   "usd": 0.0059775,
+   "tokensIn": 815,
+   "tokensOut": 634,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 80790,
+   "usd": 0.048924,
+   "tokensIn": 3576,
+   "tokensOut": 5808,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "When a head turns or tilts, you guess flat lines instead of sighting the real slant, so faces slide off the egg. First you strip out features to lift eye and jaw slopes straight onto the page, in the mirror then on a moving person. Then you wrap centre and eye lines around the turn.",
+    "steps": [
+     {
+      "because": "If you guess horizontal lines instead of sighting the slope, turned faces in your proof come out flat and unrecognisable.",
+      "do": "Sit at your mirror, no rubber, pad propped upright facing you. Tilt your head slightly left, then right, then up. Hold your pencil straight across your eyes, lift it flat to the page without twisting your wrist, and draw that line. Repeat for your jaw slope. Do three tilts, 4 minutes each. If you twist your wrist, draw the line again beside it.",
+      "rightWhen": "Three pairs of slanted eye and jaw lines matching the tilts you held in the mirror.",
+      "tip": "Keep your arm straight and parallel to the wall behind you when lifting the pencil; bending your elbow changes the angle.",
+      "title": "Copy three eye and jaw slants",
+      "on": ""
+     },
+     {
+      "because": "Without locking the slopes inside an egg, tilted eyes float in the wrong spot and the whole likeness breaks.",
+      "do": "At your mirror, no rubber, pad upright. Draw three tilted heads, 7 minutes each: one looking slightly up, one slightly down, one tilted sideways. Take 2 minutes for the egg. Sight and drop your eye and jaw slopes straight onto it. Finish with tip-to-thumb checks for eye height and nose bottom. No features. If the egg cramps your lines, start fresh beside it.",
+      "rightWhen": "Three tilted eggs with straight-sighted eye and jaw lines, plus three proportion ticks inside each.",
+      "tip": "",
+      "title": "Place slopes inside three tilted eggs",
+      "on": ""
+     },
+     {
+      "because": "Mirror practice only trains your own face; on a real person you freeze and guess the slant under movement.",
+      "do": "Sit across from your partner while they watch TV or read, no rubber, pad propped upright. Set three 5-minute timers. Take 1 minute for the egg, then lift the eye line and jaw slope straight onto the page without twisting your wrist. No features. If they turn away completely, stop that egg and start a new one beside it.",
+      "rightWhen": "Three drawn eggs with sighted eye and jaw slopes from real angles, even if one stopped early.",
+      "tip": "",
+      "title": "Sight slopes on three live tilts",
+      "on": ""
+     },
+     {
+      "because": "Under a fifteen-minute proof clock, spending ages sighting slopes leaves no time to draw the actual face.",
+      "do": "No rubber, pad propped upright. Use your partner if free, or your mirror. Set four 3-minute timers back to back. For each one, draw the big head egg, lift the eye line slope straight from your pencil, and drop the jaw angle. Stop when the timer rings even if incomplete. Tilt to a new angle for each head. No features.",
+      "rightWhen": "Four eggs completed in twelve minutes, each showing a clear, slanted eye line and jaw angle.",
+      "tip": "Compare the jaw angle to a straight vertical wall or door frame behind the head; vertical lines expose false tilts fast.",
+      "title": "Catch four slopes in twelve minutes",
+      "on": ""
+     },
+     {
+      "because": "Straight lines drawn across a turned head flatten the face, making a three-quarter view look stuck on straight.",
+      "do": "Sit at your mirror, no rubber. Draw four head eggs, 5 minutes each: turned left, turned right, looking up, looking down. Curve the eye line and centre line like rubber bands wrapped tight around a ball, continuing to both edges of the egg. No features. If a band looks straight and flat, start a fresh egg beside it.",
+      "rightWhen": "Four eggs where the eye and centre lines curve clearly, showing which way the head turns.",
+      "tip": "Picture your ears as the anchors: looking up, the eye band arches up like a rainbow; looking down, like a smile.",
+      "title": "Wrap curved bands on four eggs",
+      "on": ""
+     },
+     {
+      "because": "In the proof, slopes and wrapped bands have to work together so features sit right on the turned head.",
+      "do": "No rubber, pad upright. Draw three turned or tilted heads of your partner, or yourself in the mirror, 10 minutes each. First 2 minutes: draw the egg and wrap the centre and eye bands around the curve. Next 3 minutes: check the eye and jaw slopes with your pencil. Last 5 minutes: place brows, nose bottom, and mouth line along the bands. No shading.",
+      "rightWhen": "Three turned heads with curved bands, sighted slopes, and placed brow, nose, and mouth lines.",
+      "tip": "",
+      "title": "Join slopes and bands on three",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 77853,
+   "usd": 0.0468015,
+   "tokensIn": 3381,
+   "tokensOut": 5564,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Tilting your head straight up without leaning sideways leaves your eye line level, so the third tilt does not give you a slanted slope to copy.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "from turned or tilted angles",
+      "mine": "Sight slanted eye and jaw slopes on tilted heads.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You are only told to make tip-to-thumb checks for eye height and nose bottom, yet the check at the end asks for three proportion ticks inside each egg.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "from turned or tilted angles",
+      "mine": "Drop sighted eye and jaw slopes into tilted eggs.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "If your partner reads or looks down at a screen like last time, you will mostly get the tops of heads instead of varied tilts to sight.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Draw 3 people you know from life from turned or tilted angles",
+      "mine": "Sight eye and jaw slopes on your moving partner.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "This repeats the last step on the same slopes inside bare eggs with only the clock and the count changed.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "15 minutes each",
+      "mine": "Sight eye and jaw slopes under a short clock.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "On a straight left or right turn the eye line stays level, and looking straight up or down keeps the centre line straight, so restarting whenever a band looks flat throws away correct lines.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "from turned or tilted angles",
+      "mine": "Wrap curved bands so turned heads do not look flat.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Checking the eye and jaw slopes after you have already drawn the eye band makes you fight your own first lines instead of sighting the tilt before you place them.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "from turned or tilted angles",
+      "mine": "Join sighted eye and jaw slopes with curved bands.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 77114,
+   "usd": 0.0521355,
+   "tokensIn": 4227,
+   "tokensOut": 6106,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Looking up and down comes out flat like straight on, and turned heads lose their likeness because you skipped sighting slanted angles. These four sittings take that apart: first lifting pure sideways slants, then fitting them inside measured eggs, then curving bands correctly on turns and pitches, and finally combining both into live tilted heads with face marks.",
+    "steps": [
+     {
+      "because": "Without lifting slanted angles straight across, your wrist straightens tilted heads and every portrait turns stiff and unrecognisable.",
+      "do": "At your mirror, no rubber, pad upright. Tip your ear toward your shoulder: left, right, then left turned slightly. Spend 4 minutes each. Lock your elbow, line your pencil across both eye corners, carry it flat without twisting your wrist, and draw that slant. Do the same for the jaw edge. No egg or features. If you twist your wrist, redraw beside it.",
+      "rightWhen": "Three pairs of slanted lines sit on the page; each pair tilts clearly left or right.",
+      "tip": "Keep the pencil upright against an imaginary pane of glass in front of your face; never lean its tip forward or back.",
+      "title": "Lift three sideways eye and jaw slopes",
+      "on": ""
+     },
+     {
+      "because": "Slanted lines placed without proportion checks push eyes too high or narrow the jaw, losing the person's likeness.",
+      "do": "No rubber, pad upright, mirror or partner if free. Draw 3 heads with ear tipped toward shoulder (left, right, and tilted looking up), 8 minutes each. Take 2 minutes for the egg, 3 for slanted eye and jaw slopes, and 3 for tip-to-thumb ticks for eye height, nose bottom, and jaw width. No features. Redraw cramped lines lightly.",
+      "rightWhen": "Three tilted eggs each show slanted eye and jaw lines plus three matching proportion ticks.",
+      "tip": "Always compare your three ticks against the egg's centre line along the tilt, not straight up the paper edge.",
+      "title": "Fit slopes and ticks into tilted eggs",
+      "on": ""
+     },
+     {
+      "because": "Flattening turned or pitched lines makes looking up, down, or sideways read straight on, breaking likeness in the proof.",
+      "do": "At your mirror, no rubber. Draw 4 eggs, 5 minutes each: turned left, turned right, looking up, looking down. On level turns, curve the centre line sideways and keep the eye line level. Looking straight up or down, keep the centre line straight and curve the eye line. Run bands edge to edge; no features. Redraw any bent straight line lightly.",
+      "rightWhen": "Four eggs each hold two edge-to-edge bands: straight where the head stays level, curved where it turns.",
+      "tip": "Picture a rubber band stretched tight round an egg; the curve flattens in the middle and bends sharply near both edges.",
+      "title": "Wrap centre and eye bands accurately",
+      "on": ""
+     },
+     {
+      "because": "Without locking marks to wrapped bands, eyes and mouths slide off turned heads during fifteen-minute sittings.",
+      "do": "No rubber, pad upright. Draw 2 combined angles (left turn looking down, right turn looking up), 10 minutes each, partner if free or mirror. First 2 minutes: egg. Next 4: wrap centre and eye bands edge to edge, check eye and jaw slopes. Last 4: mark brow, nose bottom, and mouth along the bands. No shading. If moved, restart beside it.",
+      "rightWhen": "Both heads show curved bands reaching the edges, checked slopes, and all three face marks seated on them.",
+      "tip": "Check where the nose bottom sits along the curved centre line before drawing the mouth line below it.",
+      "title": "Combine bands, slopes, and face marks",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 67876,
+   "usd": 0.046323,
+   "tokensIn": 3297,
+   "tokensOut": 5517,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You already have a standing step that lifts eye and jaw slopes onto a live egg, so spending twelve minutes in the mirror drawing bare floating lines goes backwards instead of building on it.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "from turned or tilted angles",
+      "mine": "Lifting slanted eye and jaw slopes addresses the skipped sighting step.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Measuring your own tilted head with a locked elbow and one eye closed is awkward in a mirror, and straight-on proportion ticks stop matching once a head tilts up and foreshortens.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "from turned or tilted angles",
+      "mine": "Combines slanted slopes with the proportion ticks that fixed high eyes.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You cannot see your own face properly in a mirror when looking straight up or down, and a level turn only keeps the eye line straight when your eyes sit level with the sitter's.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "from turned or tilted angles",
+      "mine": "Fixes up and down heads looking straight on like last time.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "This repeats your standing step that already joins curved bands, eye and jaw slopes, and face marks in ten minutes each, only dropping the count from three heads to two.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "from turned or tilted angles, 15 minutes each",
+      "mine": "Places marks on wrapped bands so turned faces stay on track.",
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 60443,
+   "usd": 0.036276,
+   "tokensIn": 4569,
+   "tokensOut": 3923,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Your turned and tilted heads flatten into straight-on faces because you draw them from memory instead of wrapping curved bands edge to edge around the egg. Mirror drills alone stay stiff. Sitting one tackles combined turns and tilts where both bands curve; sitting two moves those bands onto your moving partner and checks if the tilt reads cold.",
+    "steps": [
+     {
+      "because": "On a turned, tilted head in the proof, flat straight bands pull features off the egg so the person looks straight on.",
+      "do": "At your mirror, no rubber, pad upright. Draw 4 eggs, 5 minutes each: left turn looking down, right turn looking down, left turn looking up, right turn looking up. Curve both centre and eye bands edge to edge so they cross where your nose bridge sits. Add ticks for nose bottom and chin along the curved centre line. If a band flattens, redraw lightly.",
+      "rightWhen": "4 eggs, each with both curved bands edge to edge and 2 ticks sitting on the centre line.",
+      "tip": "Wrap the eye band right around to where it meets the egg edge; stop halfway and the head flattens out.",
+      "title": "Wrap bands on four combined head turns",
+      "on": ""
+     },
+     {
+      "because": "Without reading the bands on a moving person, live turns in the proof revert to flat straight-on shapes you guess.",
+      "do": "If your last step had flat bands, redraw that angle in the mirror for 3 minutes first. No rubber, pad upright. Draw your partner watching TV or reading: 4 eggs, 4 minutes each, bands edge to edge. If they shift away, start beside it. No features. Ask your partner which way each egg faces without naming them.",
+      "rightWhen": "4 wrapped eggs done, and your partner correctly points out the turn direction on at least 3.",
+      "tip": "Draw the curved bands lightly across the whole egg in one sweep before picking any face angle, so nothing stays stiff.",
+      "title": "Wrap live head bands and check tilt",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 52992,
+   "usd": 0.027528,
+   "tokensIn": 3192,
+   "tokensOut": 3032,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Looking down and up while turned at a mirror forces you to roll your eyes toward the glass, which makes it easy to drift your head back toward straight on between glances.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "from turned or tilted angles",
+      "mine": "Wraps both bands on combined turns so heads do not flatten.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The tip tells you to draw the curved bands before picking the face angle, which makes you invent a turn instead of reading the angle your partner's head is actually in.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "from life from turned or tilted angles",
+      "mine": "Reads curved bands on a moving person to stop flat turns.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "draw people from life so you can tell who it is. want to sit in the corner at my nans 80th on 27 nov and draw 12 of the guests, 10 min each, and give them to her",
+  "reason": "she taught me to draw when i was little and i stopped at 15. shes the only one who still asks about it",
+  "level": "can copy a photo ok if i take ages. real people come out looking like nobody",
+  "limits": "7 month old at home so its 20-40 min at a time, mostly after 7.30 at night. cant do classes in the evening. feel like a creep drawing strangers",
+  "hoursPerWeek": 4,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   2,
+   4,
+   6
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "Portraits from life",
+  "activity": "",
+  "result": "By 27 November, you drew 12 guests at your nan's 80th, 10 minutes each. By 31 December, you draw recognisable live portraits faster.",
+  "because": "You are drawing again for the first time since 15 and giving your nan a keepsake from her 80th.",
+  "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+  "unit": "recognisable portraits",
+  "startFigure": 0,
+  "yearFigure": 10,
+  "hardPart": "Copying photos slowly hides the real problem: you copy edges instead of seeing big head shapes and angles on a moving person, and you never practise under a clock.",
+  "changed": "Since your nan's 80th is on 27 November, I added a harder December proof at 8 minutes each so you keep pushing past it.",
+  "material": [
+   {
+    "name": "Head proportions and big angles",
+    "known": true
+   },
+   {
+    "name": "Drawing moving people in short bursts",
+    "known": true
+   },
+   {
+    "name": "10-minute timed portrait sittings",
+    "known": true
+   },
+   {
+    "name": "A simple sketchbook and pencil for quick heads",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Guests love their drawings and keep them",
+   "Your nan is moved by the gift"
+  ],
+  "limits": [
+   "27 November: nan's 80th, 12 guests, 10 minutes each from life",
+   "7-month-old at home: 20 to 40 minute sessions, mostly after 7:30 pm",
+   "No evening classes",
+   "Does not want to draw strangers",
+   "4 hours a week on Monday, Tuesday, Thursday, Saturday"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 2,
+    "title": "Draw five moving people in ten minutes",
+    "result": "You draw five people you know from life in one sitting, ten minutes each, moving normally, and four are named cold.",
+    "proof": "In one sitting, draw 5 people you know from life, 10 minutes each, while they move normally and without erasing. Mix the pages for your partner; they correctly name at least 4 from the drawings alone.",
+    "because": "Without hitting ten minutes on moving people, you will run out of time before finishing features at the party.",
+    "figure": 4
+   },
+   {
+    "quarter": 3,
+    "title": "Draw ten chatting people from corner",
+    "result": "From a corner seat with chatter, you draw ten people in your party sketchbook, switching pages every ten minutes, and seven are named.",
+    "proof": "From a corner seat with normal chatter, draw 10 people you know in one sitting in your party sketchbook, switching pages every 10 minutes with no erasing. Mix the pages; your partner names at least 7.",
+    "because": "Without holding ten hard ten-minute switches through chatter, M10's twelve-portrait rehearsal will stall or run over time.",
+    "figure": 7
+   },
+   {
+    "quarter": 4,
+    "title": "Draw twelve live portraits in eight minutes",
+    "result": "You draw twelve people from life in one sitting, eight minutes each, without erasing, and ten are named from the pages alone.",
+    "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+    "because": "If two minutes off each head blurs their likenesses, your nan cannot hand out drawings that actually look like her guests.",
+    "figure": 10
+   }
+  ],
+  "months": [
+   {
+    "no": 4,
+    "title": "Draw three turned heads in fifteen minutes",
+    "result": "You draw three live heads from turned or tilted angles in fifteen minutes each, no erasing, and two are named cold.",
+    "proof": "Draw 3 people you know from life from turned or tilted angles, 15 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 2 from the drawings alone.",
+    "because": "Without reading turned angles and finishing both eyes on time, talking people will come out looking like nobody again.",
+    "figure": 2
+   },
+   {
+    "no": 5,
+    "title": "Draw four talking people in twelve minutes",
+    "result": "You draw four people you know while they talk and move, twelve minutes each, no erasing, and three are named cold.",
+    "proof": "Draw 4 people you know from life while they talk and move, 12 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 3 from the drawings alone.",
+    "because": "If moving mouths and nodding heads throw off your marks, five ten-minute live portraits in one sitting will stall.",
+    "figure": 3
+   },
+   {
+    "no": 6,
+    "title": "Draw five moving people in ten minutes",
+    "result": "You draw five people you know from life in one sitting, ten minutes each, moving normally, and four are named cold.",
+    "proof": "In one sitting, draw 5 people you know from life, 10 minutes each, while they move normally and without erasing. Mix the pages for your partner; they correctly name at least 4 from the drawings alone.",
+    "because": "Without hitting ten minutes on moving people, distance and crowd chatter next month will push your sketches unfinished.",
+    "figure": 4
+   },
+   {
+    "no": 7,
+    "title": "Draw six unposed people from across room",
+    "result": "From across a room, you draw six chatting, unposed people you know, ten minutes each, no erasing, and five are named.",
+    "proof": "From across a room, draw 6 chatting, unposed people you know in one sitting, 10 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 5 from the drawings alone.",
+    "because": "If small faces from afar flatten your proportions, a party sketchbook session from a corner seat will lose likenesses.",
+    "figure": 5
+   },
+   {
+    "no": 8,
+    "title": "Draw eight chatting people from corner",
+    "result": "From a corner seat in your party sketchbook, you draw eight chatting people in one sitting, ten minutes each; six are named.",
+    "proof": "From a corner seat using your party sketchbook and pencil, draw 8 chatting, unposed people you know in one sitting, 10 minutes each, without erasing. Mix the pages; your partner names at least 6.",
+    "because": "Without drawing eight chatting people back to back in the real sketchbook, nine in one sitting next month will stall.",
+    "figure": 6
+   },
+   {
+    "no": 9,
+    "title": "Draw ten chatting people from corner",
+    "result": "From a corner seat with chatter, you draw ten people in your party sketchbook, switching pages every ten minutes, and seven are named.",
+    "proof": "From a corner seat with normal chatter, draw 10 people you know in one sitting in your party sketchbook, switching pages every 10 minutes with no erasing. Mix the pages; your partner names at least 7.",
+    "because": "Without holding ten hard ten-minute switches through chatter, M10's twelve-portrait rehearsal will stall or run over time.",
+    "figure": 7
+   },
+   {
+    "no": 10,
+    "title": "Rehearse twelve ten-minute party portraits",
+    "result": "You finish a two-hour corner rehearsal of twelve unposed ten-minute portraits in your party sketchbook, and eight are named cold.",
+    "proof": "From a corner seat in one 2-hour sitting, using your party sketchbook and pencil, draw 12 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without saying who sat; your partner names at least 8.",
+    "because": "Without rehearsing two straight hours, your hand and focus will fade halfway through your nan's birthday guests.",
+    "figure": 8
+   },
+   {
+    "no": 11,
+    "title": "Draw twelve guests at nan's party",
+    "result": "On 27 November at your nan's 80th, you draw twelve guests, ten minutes each, no erasing, and she names nine.",
+    "proof": "On 27 November at your nan's 80th, sit in the corner and draw 12 guests, 10 minutes each, without erasing. Hand the pages mixed up to your nan before giving them over; she names at least 9.",
+    "because": "If you freeze at the party itself, cutting two minutes per head in December will feel impossible.",
+    "figure": 9
+   },
+   {
+    "no": 12,
+    "title": "Draw twelve live portraits in eight minutes",
+    "result": "You draw twelve people from life in one sitting, eight minutes each, without erasing, and ten are named from the pages alone.",
+    "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+    "because": "If two minutes off each head blurs their likenesses, your nan cannot hand out drawings that actually look like her guests.",
+    "figure": 10
+   }
+  ]
+ },
+ "month": {
+  "title": "Draw turned heads in fifteen minutes",
+  "result": "You draw three live heads from turned or tilted angles in fifteen minutes each, no erasing, and two are named cold.",
+  "proof": "Draw 3 people you know from life from turned or tilted angles, 15 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 2 from the drawings alone.",
+  "because": "In the quarter test people move normally; if you only draw straight-on heads, every turned view will miss the likeness.",
+  "figure": 2,
+  "bottleneck": "Turned and tilted heads come out looking flat and straight on. You skipped sighting slanted eye and jaw slopes, so turned faces slide off the egg and lose their likeness.",
+  "method": "Wrap the centre and eye lines around the head like bands so turns and tilts read straight away. Hold your pencil upright and flat to your eyes to lift slanted eye and jaw slopes straight onto the page. Split each fifteen minutes so big shapes come first and features finish together, and draw without a rubber so you adjust lines instead of restarting.",
+  "parts": [
+   "Sight and draw slanted eye and jaw slopes",
+   "Wrap centre and eye lines around turned eggs",
+   "Pace a full fifteen-minute head without stalling",
+   "Run three live turned heads back to back"
+  ],
+  "measure": "How many turned heads kept a clear tilt and finished face?",
+  "topics": [
+   {
+    "name": "Turned Head Sighting",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Clock-face tilt",
+      "fact": "Match the eye line slope to hands on an imaginary clock face."
+     },
+     {
+      "name": "Flat-plane sight",
+      "fact": "Keep your pencil flat to your own eyes, never poking toward the person."
+     },
+     {
+      "name": "Centre-line wrap",
+      "fact": "Curve the centre line toward the side the head turns to."
+     },
+     {
+      "name": "Ear height shift",
+      "fact": "When the chin tilts up, ears drop lower than the eyes."
+     },
+     {
+      "name": "Hidden cheek edge",
+      "fact": "On a turned head, the far cheek narrows behind the nose."
+     }
+    ]
+   },
+   {
+    "name": "Fifteen-Minute Head Pacing",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Minutes zero to three",
+      "fact": "Block head egg, wrapped centre line, eye slope, and jaw tilt."
+     },
+     {
+      "name": "Minutes three to six",
+      "fact": "Mark eye height, nose bottom, mouth line, and far cheek edge."
+     },
+     {
+      "name": "Minutes six to eleven",
+      "fact": "Draw big shadow shapes under brow, nose, lip, and chin."
+     },
+     {
+      "name": "Minutes eleven to fifteen",
+      "fact": "Darken the main features together so the mouth is not rushed."
+     },
+     {
+      "name": "No-rubber fix",
+      "fact": "Draw the right line darker over the wrong one instead of rubbing out."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Sight three tilted slopes in ten minutes",
+   "do": "Sit at the mirror, no rubber, pad upright. Turn your head left, right, and tilted up. Spend three minutes each drawing only the egg, curved centre line, eye slope, and jaw angle. Check each slant with your pencil held flat across your eyes. Skip all features.",
+   "rightWhen": "All three heads clearly face different ways and the eye and jaw lines run parallel.",
+   "because": "If you only practise straight on, every turned head at the table loses its angle and stops looking like them.",
+   "tip": "Keep your wrist locked when carrying the pencil angle from the mirror to your page."
+  }
+ },
+ "slots": [
+  {
+   "day": "Thu 1 Apr",
+   "minutes": 60,
+   "part": "Sight and draw slanted eye and jaw slopes"
+  },
+  {
+   "day": "Sat 3 Apr",
+   "minutes": 60,
+   "part": "Wrap centre and eye lines around turned eggs"
+  },
+  {
+   "day": "Mon 5 Apr",
+   "minutes": 60,
+   "part": "Sight and draw slanted eye and jaw slopes"
+  },
+  {
+   "day": "Tue 6 Apr",
+   "minutes": 60,
+   "part": "Wrap centre and eye lines around turned eggs"
+  },
+  {
+   "day": "Thu 8 Apr",
+   "minutes": 60,
+   "part": "Wrap centre and eye lines around turned eggs"
+  },
+  {
+   "day": "Sat 10 Apr",
+   "minutes": 60,
+   "part": "Wrap centre and eye lines around turned eggs"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Copy three eye and jaw slants",
+   "do": "Sit at your mirror, no rubber, pad propped upright facing you. Tilt your head slightly left, then right, then up. Hold your pencil straight across your eyes, lift it flat to the page without twisting your wrist, and draw that line. Repeat for your jaw slope. Do three tilts, 4 minutes each. If you twist your wrist, draw the line again beside it.",
+   "rightWhen": "Three pairs of slanted eye and jaw lines matching the tilts you held in the mirror.",
+   "because": "If you guess horizontal lines instead of sighting the slope, turned faces in your proof come out flat and unrecognisable.",
+   "tip": "Keep your arm straight and parallel to the wall behind you when lifting the pencil; bending your elbow changes the angle.",
+   "part": "Sight and draw slanted eye and jaw slopes",
+   "load": null
+  },
+  {
+   "title": "Place slopes inside three tilted eggs",
+   "do": "At your mirror, no rubber, pad upright. Draw three tilted heads, 7 minutes each: one looking slightly up, one slightly down, one tilted sideways. Take 2 minutes for the egg. Sight and drop your eye and jaw slopes straight onto it. Finish with tip-to-thumb checks for eye height and nose bottom. No features. If the egg cramps your lines, start fresh beside it.",
+   "rightWhen": "Three tilted eggs with straight-sighted eye and jaw lines, plus three proportion ticks inside each.",
+   "because": "Without locking the slopes inside an egg, tilted eyes float in the wrong spot and the whole likeness breaks.",
+   "tip": "",
+   "part": "Sight and draw slanted eye and jaw slopes",
+   "load": null
+  },
+  {
+   "title": "Catch four slopes in twelve minutes",
+   "do": "No rubber, pad propped upright. Use your partner if free, or your mirror. Set four 3-minute timers back to back. For each one, draw the big head egg, lift the eye line slope straight from your pencil, and drop the jaw angle. Stop when the timer rings even if incomplete. Tilt to a new angle for each head. No features.",
+   "rightWhen": "Four eggs completed in twelve minutes, each showing a clear, slanted eye line and jaw angle.",
+   "because": "Under a fifteen-minute proof clock, spending ages sighting slopes leaves no time to draw the actual face.",
+   "tip": "Compare the jaw angle to a straight vertical wall or door frame behind the head; vertical lines expose false tilts fast.",
+   "part": "Sight and draw slanted eye and jaw slopes",
+   "load": null
+  },
+  {
+   "title": "Wrap curved bands on four eggs",
+   "do": "Sit at your mirror, no rubber. Draw four head eggs, 5 minutes each: turned left, turned right, looking up, looking down. Curve the eye line and centre line like rubber bands wrapped tight around a ball, continuing to both edges of the egg. No features. If a band looks straight and flat, start a fresh egg beside it.",
+   "rightWhen": "Four eggs where the eye and centre lines curve clearly, showing which way the head turns.",
+   "because": "Straight lines drawn across a turned head flatten the face, making a three-quarter view look stuck on straight.",
+   "tip": "Picture your ears as the anchors: looking up, the eye band arches up like a rainbow; looking down, like a smile.",
+   "part": "Wrap centre and eye lines around turned eggs",
+   "load": null
+  },
+  {
+   "title": "Lift three sideways eye and jaw slopes",
+   "do": "At your mirror, no rubber, pad upright. Tip your ear toward your shoulder: left, right, then left turned slightly. Spend 4 minutes each. Lock your elbow, line your pencil across both eye corners, carry it flat without twisting your wrist, and draw that slant. Do the same for the jaw edge. No egg or features. If you twist your wrist, redraw beside it.",
+   "rightWhen": "Three pairs of slanted lines sit on the page; each pair tilts clearly left or right.",
+   "because": "Without lifting slanted angles straight across, your wrist straightens tilted heads and every portrait turns stiff and unrecognisable.",
+   "tip": "",
+   "part": "Sight and draw slanted eye and jaw slopes",
+   "load": null
+  },
+  {
+   "title": "Combine bands, slopes, and face marks",
+   "do": "No rubber, pad upright. Draw 2 combined angles (left turn looking down, right turn looking up), 10 minutes each, partner if free or mirror. First 2 minutes: egg. Next 4: wrap centre and eye bands edge to edge, check eye and jaw slopes. Last 4: mark brow, nose bottom, and mouth along the bands. No shading. If moved, restart beside it.",
+   "rightWhen": "Both heads show curved bands reaching the edges, checked slopes, and all three face marks seated on them.",
+   "because": "Without locking marks to wrapped bands, eyes and mouths slide off turned heads during fifteen-minute sittings.",
+   "tip": "Check where the nose bottom sits along the curved centre line before drawing the mouth line below it.",
+   "part": "Wrap centre and eye lines around turned eggs",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Draw turned heads in fifteen minutes",
+   "result": "You draw three live heads from turned or tilted angles in fifteen minutes each, no erasing, and two are named cold.",
+   "proof": "Draw 3 people you know from life from turned or tilted angles, 15 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 2 from the drawings alone.",
+   "because": "In the quarter test people move normally; if you only draw straight-on heads, every turned view will miss the likeness.",
+   "figure": 2,
+   "bottleneck": "Turned and tilted heads come out looking flat and straight on. You skipped sighting slanted eye and jaw slopes, so turned faces slide off the egg and lose their likeness.",
+   "method": "Wrap the centre and eye lines around the head like bands so turns and tilts read straight away. Hold your pencil upright and flat to your eyes to lift slanted eye and jaw slopes straight onto the page. Split each fifteen minutes so big shapes come first and features finish together, and draw without a rubber so you adjust lines instead of restarting.",
+   "parts": [
+    "Sight and draw slanted eye and jaw slopes",
+    "Wrap centre and eye lines around turned eggs",
+    "Pace a full fifteen-minute head without stalling",
+    "Run three live turned heads back to back"
+   ],
+   "measure": "How many turned heads kept a clear tilt and finished face?",
+   "topics": [
+    {
+     "name": "Turned Head Sighting",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Clock-face tilt",
+       "fact": "Match the eye line slope to hands on an imaginary clock face."
+      },
+      {
+       "name": "Flat-plane sight",
+       "fact": "Keep your pencil flat to your own eyes, never poking toward the person."
+      },
+      {
+       "name": "Centre-line wrap",
+       "fact": "Curve the centre line toward the side the head turns to."
+      },
+      {
+       "name": "Ear height shift",
+       "fact": "When the chin tilts up, ears drop lower than the eyes."
+      },
+      {
+       "name": "Hidden cheek edge",
+       "fact": "On a turned head, the far cheek narrows behind the nose."
+      }
+     ]
+    },
+    {
+     "name": "Fifteen-Minute Head Pacing",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Minutes zero to three",
+       "fact": "Block head egg, wrapped centre line, eye slope, and jaw tilt."
+      },
+      {
+       "name": "Minutes three to six",
+       "fact": "Mark eye height, nose bottom, mouth line, and far cheek edge."
+      },
+      {
+       "name": "Minutes six to eleven",
+       "fact": "Draw big shadow shapes under brow, nose, lip, and chin."
+      },
+      {
+       "name": "Minutes eleven to fifteen",
+       "fact": "Darken the main features together so the mouth is not rushed."
+      },
+      {
+       "name": "No-rubber fix",
+       "fact": "Draw the right line darker over the wrong one instead of rubbing out."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Sight three tilted slopes in ten minutes",
+    "do": "Sit at the mirror, no rubber, pad upright. Turn your head left, right, and tilted up. Spend three minutes each drawing only the egg, curved centre line, eye slope, and jaw angle. Check each slant with your pencil held flat across your eyes. Skip all features.",
+    "rightWhen": "All three heads clearly face different ways and the eye and jaw lines run parallel.",
+    "because": "If you only practise straight on, every turned head at the table loses its angle and stops looking like them.",
+    "tip": "Keep your wrist locked when carrying the pencil angle from the mirror to your page."
+   }
+  },
+  "aim": "Draw 3 people you know from life from turned or tilted angles, 15 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 2 from the drawings alone.",
+  "daysToProof": 15,
+  "slots": [
+   {
+    "day": "Thu 1 Apr",
+    "minutes": 60,
+    "part": "Sight and draw slanted eye and jaw slopes"
+   },
+   {
+    "day": "Sat 3 Apr",
+    "minutes": 60,
+    "part": "Sight and draw slanted eye and jaw slopes"
+   },
+   {
+    "day": "Mon 5 Apr",
+    "minutes": 60,
+    "part": "Sight and draw slanted eye and jaw slopes"
+   },
+   {
+    "day": "Tue 6 Apr",
+    "minutes": 60,
+    "part": "Sight and draw slanted eye and jaw slopes"
+   },
+   {
+    "day": "Thu 8 Apr",
+    "minutes": 60,
+    "part": "Wrap centre and eye lines around turned eggs"
+   },
+   {
+    "day": "Sat 10 Apr",
+    "minutes": 60,
+    "part": "Wrap centre and eye lines around turned eggs"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": "not true or not safe: Tilting your head straight up without leaning sideways leaves your eye line level, so the third tilt does not give you a slanted slope to copy.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You are only told to make tip-to-thumb checks for eye height and nose bottom, yet the check at the end asks for three proportion ticks inside each egg.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: On a straight left or right turn the eye line stays level, and looking straight up or down keeps the centre line straight, so restarting whenever a band looks flat throws away correct lines.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  }
+ ],
+ "steps": [
+  {
+   "title": "Sight slopes on three live tilts",
+   "do": "Sit across from your partner while they watch TV or read, no rubber, pad propped upright. Set three 5-minute timers. Take 1 minute for the egg, then lift the eye line and jaw slope straight onto the page without twisting your wrist. No features. If they turn away completely, stop that egg and start a new one beside it.",
+   "rightWhen": "Three drawn eggs with sighted eye and jaw slopes from real angles, even if one stopped early.",
+   "because": "Mirror practice only trains your own face; on a real person you freeze and guess the slant under movement.",
+   "tip": "",
+   "part": "Sight and draw slanted eye and jaw slopes",
+   "load": null
+  },
+  {
+   "title": "Join slopes and bands on three",
+   "do": "No rubber, pad upright. Draw three turned or tilted heads of your partner, or yourself in the mirror, 10 minutes each. First 2 minutes: draw the egg and wrap the centre and eye bands around the curve. Next 3 minutes: check the eye and jaw slopes with your pencil. Last 5 minutes: place brows, nose bottom, and mouth line along the bands. No shading.",
+   "rightWhen": "Three turned heads with curved bands, sighted slopes, and placed brow, nose, and mouth lines.",
+   "because": "In the proof, slopes and wrapped bands have to work together so features sit right on the turned head.",
+   "tip": "",
+   "part": "Wrap centre and eye lines around turned eggs",
+   "load": null
+  },
+  {
+   "title": "Fit slopes and ticks into tilted eggs",
+   "do": "No rubber, pad upright, mirror or partner if free. Draw 3 heads with ear tipped toward shoulder (left, right, and tilted looking up), 8 minutes each. Take 2 minutes for the egg, 3 for slanted eye and jaw slopes, and 3 for tip-to-thumb ticks for eye height, nose bottom, and jaw width. No features. Redraw cramped lines lightly.",
+   "rightWhen": "Three tilted eggs each show slanted eye and jaw lines plus three matching proportion ticks.",
+   "because": "Slanted lines placed without proportion checks push eyes too high or narrow the jaw, losing the person's likeness.",
+   "tip": "",
+   "part": "Sight and draw slanted eye and jaw slopes",
+   "load": null
+  },
+  {
+   "title": "Wrap centre and eye bands accurately",
+   "do": "At your mirror, no rubber. Draw 4 eggs, 5 minutes each: turned left, turned right, looking up, looking down. On level turns, curve the centre line sideways and keep the eye line level. Looking straight up or down, keep the centre line straight and curve the eye line. Run bands edge to edge; no features. Redraw any bent straight line lightly.",
+   "rightWhen": "Four eggs each hold two edge-to-edge bands: straight where the head stays level, curved where it turns.",
+   "because": "Flattening turned or pitched lines makes looking up, down, or sideways read straight on, breaking likeness in the proof.",
+   "tip": "Picture a rubber band stretched tight round an egg; the curve flattens in the middle and bends sharply near both edges.",
+   "part": "Wrap centre and eye lines around turned eggs",
+   "load": null
+  },
+  {
+   "title": "Wrap bands on four combined head turns",
+   "do": "At your mirror, no rubber, pad upright. Draw 4 eggs, 5 minutes each: left turn looking down, right turn looking down, left turn looking up, right turn looking up. Curve both centre and eye bands edge to edge so they cross where your nose bridge sits. Add ticks for nose bottom and chin along the curved centre line. If a band flattens, redraw lightly.",
+   "rightWhen": "4 eggs, each with both curved bands edge to edge and 2 ticks sitting on the centre line.",
+   "because": "On a turned, tilted head in the proof, flat straight bands pull features off the egg so the person looks straight on.",
+   "tip": "Wrap the eye band right around to where it meets the egg edge; stop halfway and the head flattens out.",
+   "part": "Wrap centre and eye lines around turned eggs",
+   "load": null
+  },
+  {
+   "title": "Wrap live head bands and check tilt",
+   "do": "If your last step had flat bands, redraw that angle in the mirror for 3 minutes first. No rubber, pad upright. Draw your partner watching TV or reading: 4 eggs, 4 minutes each, bands edge to edge. If they shift away, start beside it. No features. Ask your partner which way each egg faces without naming them.",
+   "rightWhen": "4 wrapped eggs done, and your partner correctly points out the turn direction on at least 3.",
+   "because": "Without reading the bands on a moving person, live turns in the proof revert to flat straight-on shapes you guess.",
+   "tip": "",
+   "part": "Wrap centre and eye lines around turned eggs",
+   "load": null
+  }
+ ]
+}

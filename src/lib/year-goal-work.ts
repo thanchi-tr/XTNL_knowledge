@@ -157,8 +157,8 @@ export function nextWork(f: YearFacts, now: Date): Work | "WAIT" | null {
   // Nothing is built on a plan before its second reader is through, or has failed twice. Google not answering holds the month up as well.
   const unread = (period: string, month?: number): Work | "WAIT" | null => {
     const s = at("PLAN", period);
-    // Read once more after its changes: what was mended can break something else.
-    if (s.status === "DONE" && !period.endsWith(AGAIN)) return unread(period + AGAIN, month);
+    // Read again after its changes, three times in all: what was mended can break something else.
+    if (s.status === "DONE" && !period.endsWith(AGAIN + AGAIN)) return unread(period + AGAIN, month);
     return s.status === "DONE" || s.tries >= GIVE_WAY - 1 ? null : (take({ call: "PLAN", period, ...(month ? { month } : {}) }) ?? "WAIT");
   };
   if (at("YEAR", "Y").status === "DONE" && !f.months.some((m) => fullOf(m))) {
@@ -327,8 +327,8 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
       const d: P.YearDraft = { quarters: all.quarters.filter((q) => left.some((x) => x.quarter === q.quarter)), months: all.months.filter((m) => left.some((x) => x.no === m.no)) };
       if (d.months.length !== left.length) return null;
       return job<P.YearDraft>({ req: P.REQUEST.plan(c, d, left, minutes), read: (raw, last) => P.readPlan(raw, d, frame, left, input, last), save: (v) => async (tx, now) => {
-        // Nothing changed: the second reading would be the same question over again.
-        if (P.samePlan(v, d) && !w.period.endsWith(AGAIN)) await tx.yearWork.createMany({ data: [{ goalId: g.id, call: w.call, period: w.period + AGAIN, rev: g.rev, doneAt: now }], skipDuplicates: true });
+        // Nothing changed: another reading would be the same question over again.
+        if (P.samePlan(v, d)) await tx.yearWork.createMany({ data: [AGAIN, AGAIN + AGAIN].map((a) => ({ goalId: g.id, call: w.call, period: w.period + a, rev: g.rev, doneAt: now })), skipDuplicates: true });
         await save(v)(tx, now);
       } });
     }

@@ -302,7 +302,7 @@ async function main() {
       const months = await prisma.yearMonth.findMany({ where: { goalId: three }, orderBy: { no: "asc" } });
       eq("what it writes again is the plan, and nothing else changes", months.map((m) => (m.draft as { title: string }).title === "Do the early thing first").map((x, i) => (x ? months[i].no : 0)).filter(Boolean), [5]);
 
-      eq("…and the mended plan is read once more, never a third time", mend.fake.calls.filter((c) => c.call === "PLAN").length, 2);
+      eq("…and the mended plan is read once more, and no more once nothing changes", mend.fake.calls.filter((c) => c.call === "PLAN").length, 2);
 
       const gone = world();
       const four = await gone.begin(0);

@@ -107,9 +107,14 @@ export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): 
 /** PLAN, after YEAR and after QUARTER. */
 export async function secondReader(run: LabRun, c: P.YearContext, d: P.YearDraft, periods: P.PeriodRow[], minutes: number): Promise<P.YearDraft> {
   const read = (d: P.YearDraft) => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last));
-  // Twice, as in the app: what was mended can break something else.
-  const once = await read(d);
-  return P.samePlan(once, d) ? once : read(once);
+  // Up to three times, as in the app: what was mended can break something else.
+  let at = d;
+  for (let i = 0; i < 3; i++) {
+    const next = await read(at);
+    if (P.samePlan(next, at)) return next;
+    at = next;
+  }
+  return at;
 }
 
 /** What the months before left: what was said of their steps, the sessions a body did, the topics it has cards for. */

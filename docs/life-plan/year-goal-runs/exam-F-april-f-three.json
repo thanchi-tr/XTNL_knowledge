@@ -1,0 +1,1452 @@
+{
+ "id": "f-three",
+ "tag": "exam-F-april",
+ "start": "2027-04-01",
+ "calls": [
+  {
+   "call": "QUARTER",
+   "ms": 18669,
+   "usd": 0.0505275,
+   "tokensIn": 4970,
+   "tokensOut": 5743,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You have a full 20-minute rough cut on your laptop with all chosen interviews, photos, and records in story order.",
+      "proof": "On your laptop, play the 20-minute rough cut straight through with headphones, ticking every chosen interview, photo, and record off your written story order with zero blank gaps.",
+      "figure": 20,
+      "because": "Without a locked 20-minute story before calving starts, you end up polishing loose clips and never finish the rough cut.",
+      "title": "Build the twenty-minute rough cut"
+     },
+     {
+      "result": "Your finished 20-minute film plays cleanly on the hall's actual screen and speakers from both your main and spare USB sticks.",
+      "proof": "At the hall, play the finished 20-minute film straight through off your main USB stick, then start your spare USB stick and test two minutes, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": 20,
+      "because": "Without a real test on the hall gear, a bad file, muffled voice, or unreadable title stops the 16 October screening.",
+      "title": "Test the film at the hall"
+     },
+     {
+      "result": "You hold a verified final 20-minute film file and a full backup copy saved on an external drive.",
+      "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+      "figure": 20,
+      "because": "Without a verified final copy and external backup, one dead laptop wipes out the hall film and its stories forever.",
+      "title": "Archive and back up the film"
+     }
+    ],
+    "months": [
+     {
+      "result": "You have filmed the remaining chosen interviews with clean sound, backed them up on an external drive, and built a 10-minute cut.",
+      "proof": "Play your 10-minute sound cut of old and new interviews on headphones, confirming no heavy hum or muffled voices, then match every raw camera file name and count on your external drive.",
+      "figure": 10,
+      "because": "Without fresh, clear voices and a safe backup now, interview five carries the whole film and your laptop risks crashing.",
+      "title": "Film new voices and cut ten"
+     },
+     {
+      "result": "Your chosen photos, clips, hall records, and offline music sit sorted on your laptop, with a 15-minute film draft built.",
+      "proof": "Open your sorted folders to confirm every photo, clip, record, and offline music file is named, then play the 15-minute draft on headphones checking every image holds long enough to read.",
+      "figure": 15,
+      "because": "Without named folders and offline files in place, you stall hunting missing photos and run short of picture for the rough cut.",
+      "title": "Sort old media into fifteen minutes"
+     },
+     {
+      "result": "You have a full 20-minute rough cut on your laptop with all chosen interviews, photos, and records in story order.",
+      "proof": "On your laptop, play the 20-minute rough cut straight through with headphones, ticking every chosen interview, photo, and record off your written story order with zero blank gaps.",
+      "figure": 20,
+      "because": "Without a full 20-minute story cut before July, calving steals your time and sound work starts on a broken film.",
+      "title": "Build the twenty-minute rough cut"
+     },
+     {
+      "result": "Every voice on your 20-minute cut plays at an even level, with the fridge hum and quiet spots cleaned up.",
+      "proof": "Listen straight through the 20-minute cut on headphones with a pen, marking zero spots where fridge hum distracts or voice volume jumps.",
+      "figure": 20,
+      "because": "Without even, clean voices first, adding music turns quiet answers into mumbling you cannot hear in a big hall.",
+      "title": "Clean hum and even out voices"
+     },
+     {
+      "result": "Your 20-minute film carries balanced music, an opening title, name captions, and end credits, exported as one playable file on your laptop.",
+      "proof": "Play the exported 20-minute file straight through on headphones, confirming music never drowns voices, titles and credits appear, and every name and date matches your hall records.",
+      "figure": 20,
+      "because": "Without a single exported file carrying checked titles and credits, you have nothing ready to load onto your hall USB sticks.",
+      "title": "Add music, titles, and export file"
+     },
+     {
+      "result": "Your finished 20-minute film plays cleanly on the hall's actual screen and speakers from both your main and spare USB sticks.",
+      "proof": "At the hall, play the finished 20-minute film straight through off your main USB stick, then start your spare USB stick and test two minutes, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": 20,
+      "because": "Without testing both USB sticks on the hall gear, a playback glitch or unreadable caption ruins the 16 October screening.",
+      "title": "Test the film at the hall"
+     },
+     {
+      "result": "Your finished 20-minute hall film is shown on the big screen at the hall's 140th on Saturday 16 October.",
+      "proof": "On Saturday 16 October, play your finished 20-minute film straight through from start to finish on the hall's big screen and speakers, confirming it runs without stops or dropped sound.",
+      "figure": 20,
+      "because": "Without playing the film in front of the hall crowd, you miss real room glitches that need fixing before archiving.",
+      "title": "Screen the film at the hall"
+     },
+     {
+      "result": "Any screening glitch is fixed, and your corrected film, raw interviews, photos, clips, records, and project files sit organised on your laptop.",
+      "proof": "Play the corrected 20-minute file straight through on headphones checking zero flaws, then open your laptop archive folders and confirm every raw interview, photo, clip, record, and project file sits inside.",
+      "figure": 20,
+      "because": "Without fixing flaws and sorting every raw file first, your December backup copies a messy, half-lost version of the film.",
+      "title": "Fix glitches and sort archive folders"
+     },
+     {
+      "result": "You hold a verified final 20-minute film file and a full backup copy saved on an external drive.",
+      "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+      "figure": 20,
+      "because": "Without a verified final copy and external backup, one dead laptop wipes out the hall film and its stories forever.",
+      "title": "Archive and back up the film"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 51555,
+   "usd": 0.0906705,
+   "tokensIn": 6027,
+   "tokensOut": 10884,
+   "error": "",
+   "notes": [
+    "M4: Too much filming and cutting for 16.5 hours; assumes an external drive you never said you own.",
+    "M5: Slow laptop froze loading five files; no check yet of offline music rights or smooth picture playback.",
+    "M6: No outside person watches the rough cut before calving steals three months and sound work locks it.",
+    "M7: Repeats Month 4 clean-sound check and dumps delicate audio repair into your first calving month.",
+    "M8: Heaviest month sits in peak calving, with no speaker test and a risky slow-laptop export.",
+    "M9: Spare USB stick is not played straight through; leaves little time to fix faults before 16 October.",
+    "M11: Moving raw files without reopening the project risks broken links; most of 16.5 hours sits empty.",
+    "M12: Never plays the backup copy off the external drive; 16.5 hours is far too much for one job.",
+    "The three calving months (July to September) carry the heaviest post-production and the year's highest step count instead of light, safe tasks.",
+    "Nobody outside you watches the film before the 16 October premiere, skipping the fresh-eyes screening that catches boring patches and missing context.",
+    "The slow laptop froze loading five files in Month 3, yet no month checks smooth picture playback or export times before August.",
+    "Month 4 packs booking, travelling, filming, backing up, logging and cutting ten minutes into 16.5 hours of 90-minute evening slots.",
+    "Month 9 only tests two minutes of the spare USB stick, leaving a corrupted file risk on screening night.",
+    "Months 11 and 12 each reserve 16.5 hours for one evening's work, while never verifying that moved project links or the backup actually open.",
+    "Q2 written again",
+    "Q3 written again",
+    "Q4 written again",
+    "M4 written again",
+    "M5 written again",
+    "M6 written again",
+    "M7 written again",
+    "M8 written again",
+    "M9 written again",
+    "M11 written again",
+    "M12 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 4,
+      "hours": "Booking, travelling, filming, backing up, logging and cutting ten minutes takes 25 to 30 hours, not 16.5.",
+      "unshown": "Clean sound on unused raw footage is unchecked; interview two hum is still unfixed in the ten-minute cut.",
+      "before": "Month 3 proved a 5-minute sound cut of old voices. New voices, filming, backup and 10-minute length are new.",
+      "breaks": "Too much filming and cutting for 16.5 hours; assumes an external drive you never said you own."
+     },
+     {
+      "no": 5,
+      "hours": "Gathering, naming and sorting old photos, records and offline music plus a 15-minute cut crowds 16.5 hours.",
+      "unshown": "Does not prove offline music is cleared for public hall use, or that the 15-minute cut flows smoothly.",
+      "before": "Months 3 and 4 proved sound cuts. Adding photos, clips, hall records and offline music is new.",
+      "breaks": "Slow laptop froze loading five files; no check yet of offline music rights or smooth picture playback."
+     },
+     {
+      "no": 6,
+      "hours": "Adding five minutes and locking story order fits 16.5 hours if Month 5 media is ready.",
+      "unshown": "Does not prove pacing holds a room or that anyone outside you understands and enjoys the story.",
+      "before": "Month 5 proved a 15-minute draft. Full 20-minute order with zero blank gaps is new.",
+      "breaks": "No outside person watches the rough cut before calving steals three months and sound work locks it."
+     },
+     {
+      "no": 7,
+      "hours": "Cleaning hum and evening voices takes 10 to 15 hours, too heavy for ratty calving nights.",
+      "unshown": "Listening alone on headphones misses hum and volume jumps your ears have grown used to.",
+      "before": "Month 4 already checked for heavy hum and muffled voices on half the film; full 20 minutes is new.",
+      "breaks": "Repeats Month 4 clean-sound check and dumps delicate audio repair into your first calving month."
+     },
+     {
+      "no": 8,
+      "hours": "Music mix, titles, captions, credits, fact-checking and slow-laptop export take over 20 hours during peak calving.",
+      "unshown": "Headphones alone do not prove music stays under voices in a hall or catch typos on screen.",
+      "before": "Sound and rough cut existed. Music, titles, credits and single exported file are new.",
+      "breaks": "Heaviest month sits in peak calving, with no speaker test and a risky slow-laptop export."
+     },
+     {
+      "no": 9,
+      "hours": "Testing at the hall takes 2 to 3 hours, far less than 16.5 hours if nothing breaks.",
+      "unshown": "Checking only two minutes of the spare USB stick does not prove the full 20 minutes plays.",
+      "before": "Exported file was proved on laptop. Playing on the hall screen and speakers is new.",
+      "breaks": "Spare USB stick is not played straight through; leaves little time to fix faults before 16 October."
+     },
+     {
+      "no": 10,
+      "hours": "Screening and setup take about 2 hours; the other 14.5 hours have no clear job.",
+      "unshown": "",
+      "before": "Month 9 played the film on the hall gear; the crowd on Saturday 16 October is new.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "Fixing minor glitches and moving files into folders takes a few hours, far less than 16.5 hours.",
+      "unshown": "Opening archive folders does not prove your moved project still links to every clip without broken paths.",
+      "before": "Export and screening happened already. Fixing room glitches and building tidy archive folders are new.",
+      "breaks": "Moving raw files without reopening the project risks broken links; most of 16.5 hours sits empty."
+     },
+     {
+      "no": 12,
+      "hours": "Watching the file and copying to a drive takes 1 to 2 hours, not 16.5 hours.",
+      "unshown": "Does not prove the external backup copy itself opens and plays cleanly from start to finish.",
+      "before": "Months 10 and 11 already played the film through; the checked external backup copy is new.",
+      "breaks": "Never plays the backup copy off the external drive; 16.5 hours is far too much for one job."
+     }
+    ],
+    "whole": [
+     "The three calving months (July to September) carry the heaviest post-production and the year's highest step count instead of light, safe tasks.",
+     "Nobody outside you watches the film before the 16 October premiere, skipping the fresh-eyes screening that catches boring patches and missing context.",
+     "The slow laptop froze loading five files in Month 3, yet no month checks smooth picture playback or export times before August.",
+     "Month 4 packs booking, travelling, filming, backing up, logging and cutting ten minutes into 16.5 hours of 90-minute evening slots.",
+     "Month 9 only tests two minutes of the spare USB stick, leaving a corrupted file risk on screening night.",
+     "Months 11 and 12 each reserve 16.5 hours for one evening's work, while never verifying that moved project links or the backup actually open."
+    ],
+    "changes": [
+     {
+      "what": "Q2",
+      "result": "You have a full 20-minute rough cut watched straight through by someone outside the edit, with slow or confusing spots noted.",
+      "proof": "Play your 20-minute rough cut straight through on laptop with one outside viewer and headphones, ticking each story point and writing down every slow or confusing minute.",
+      "figure": 20,
+      "because": "Without an outside-tested 20-minute cut locked before calving, you spend July to September polishing a boring or confusing film.",
+      "title": "Lock the twenty-minute rough cut"
+     },
+     {
+      "what": "Q3",
+      "result": "You have played the finished 20-minute film cleanly on the hall's screen and speakers from both your main and spare USB sticks.",
+      "proof": "At the hall, play the full 20-minute film straight through on both your main and spare USB sticks, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": 20,
+      "because": "Without testing both full USB sticks on the hall gear, a bad spare file ruins the 16 October screening.",
+      "title": "Test both USB sticks at hall"
+     },
+     {
+      "what": "Q4",
+      "result": "You hold a verified final 20-minute film file and a full backup copy saved on an external drive.",
+      "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+      "figure": 20,
+      "because": "Without a verified final copy and external backup, one dead laptop wipes out the hall film and its stories forever.",
+      "title": "Archive and back up the film"
+     },
+     {
+      "what": "M4",
+      "result": "You have filmed your remaining chosen voices with clean mic sound, backed up the raw files, and cut a 10-minute sound story.",
+      "proof": "Play your 10-minute sound cut of old and new voices on headphones, confirm every raw file sits backed up, and mark any hum or muffled clip.",
+      "figure": 10,
+      "because": "Without clear new voices backed up now, interview five carries the film and one laptop crash wipes your footage.",
+      "title": "Film new voices and cut ten"
+     },
+     {
+      "what": "M5",
+      "result": "You have named folders of chosen photos, clips, records, and cleared offline music, plus a 15-minute film draft playing without freezing.",
+      "proof": "Open your folders confirming every file is named and cleared for hall use, then play the 15-minute draft on headphones noting zero freezes and readable images.",
+      "figure": 15,
+      "because": "Without named offline files and smooth playback tested now, the slow laptop stalls and you lack picture for June.",
+      "title": "Build a fifteen-minute picture draft"
+     },
+     {
+      "what": "M6",
+      "result": "You have a full 20-minute rough cut watched straight through by someone outside the edit, with slow or confusing spots noted.",
+      "proof": "Play your 20-minute rough cut straight through on laptop with one outside viewer and headphones, ticking each story point and writing down every slow or confusing minute.",
+      "figure": 20,
+      "because": "Without an outside-tested 20-minute cut locked before calving, you spend July to September polishing a boring or confusing film.",
+      "title": "Lock the twenty-minute rough cut"
+     },
+     {
+      "what": "M7",
+      "result": "You have trimmed the weak spots from June's notes and evened out hum and voice levels across the 20-minute cut.",
+      "proof": "Play the 20-minute audio cut on headphones with a level meter visible, confirming zero jarring volume jumps, distracting hum, or unfixed June notes.",
+      "figure": 20,
+      "because": "Without trimmed pacing and even voices checked by a meter first, adding music buries quiet lines in the hall.",
+      "title": "Tighten cuts and level every voice"
+     },
+     {
+      "what": "M8",
+      "result": "You have balanced music, an opening title, name captions, and end credits in one 20-minute exported film file checked on speakers.",
+      "proof": "Play the exported 20-minute file through speakers with one listener, confirming voices sit clearly above music and every printed name and date matches your hall records.",
+      "figure": 20,
+      "because": "Without a speaker-checked exported file carrying accurate titles, you risk unreadable captions or drowned voices at the hall test.",
+      "title": "Add titles, music, and export file"
+     },
+     {
+      "what": "M9",
+      "result": "You have played the finished 20-minute film cleanly on the hall's screen and speakers from both your main and spare USB sticks.",
+      "proof": "At the hall, play the full 20-minute film straight through on both your main and spare USB sticks, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": 20,
+      "because": "Without testing both full USB sticks on the hall gear, a bad spare file ruins the 16 October screening.",
+      "title": "Test both USB sticks at hall"
+     },
+     {
+      "what": "M11",
+      "result": "You have fixed any screening glitch, organised every raw and project file in archive folders, and confirmed the project opens with zero broken links.",
+      "proof": "Play the corrected 20-minute file on headphones with zero flaws, then open the project from your archive folders confirming every clip, photo, and audio file loads.",
+      "figure": 20,
+      "because": "Without verifying the moved project links cleanly, your December backup saves a broken archive you cannot reopen or re-edit.",
+      "title": "Fix glitches and check archive links"
+     },
+     {
+      "what": "M12",
+      "result": "You hold a verified final 20-minute film file and a full backup copy saved on an external drive.",
+      "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+      "figure": 20,
+      "because": "Without a verified final copy and external backup, one dead laptop wipes out the hall film and its stories forever.",
+      "title": "Archive and back up the film"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 118876,
+   "usd": 0.100749,
+   "tokensIn": 5971,
+   "tokensOut": 12239,
+   "error": "",
+   "notes": [
+    "M4: Proof allows noisy mic sound, hides backup location, and packs filming plus editing too tightly.",
+    "M5: Folder names do not prove hall permission; workload exceeds 16.5 hours on your slow laptop.",
+    "M7: Checks audio without picture, and assumes normal full-month energy during July calving.",
+    "M9: One-sitting test, no room named to fix and re-test faults before 16 October.",
+    "M11: Headphones miss picture flaws, raw archive stays unchecked, and fixes assume the screening failed.",
+    "M12: One evening of work stretched across December, and first required external backup arrives too late.",
+    "Calving runs July to September, yet months 7, 8, and 9 schedule the same 11 to 12 full sessions as quiet months with no slack.",
+    "Month 4 and month 5 pack filming, logging, editing, record hunting, music clearing, and slow-laptop picture work into 16.5 hours each.",
+    "The plan waits until December to require a verified external backup, leaving your only copy of the film at risk for eight months.",
+    "Month 9 and month 12 each ask for one evening of real work across 11 sessions while leaving no named time to fix faults found at the hall test.",
+    "Month 10's reason claims the 140th screening is for catching glitches before archiving, which is what the September hall test must finish.",
+    "Month 4 does not name who fixes the shortage of strong voices after interview five carried five of eleven cards.",
+    "M4 written again",
+    "M5 written again",
+    "M7 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M11 written again",
+    "Q4 written again",
+    "M12 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 4,
+      "hours": "16.5 hours is tight for arranging, filming new voices, backing up, logging, and cutting ten minutes.",
+      "unshown": "Marking hum does not prove clean mic sound; backup does not name an external drive.",
+      "before": "Month 3 proved a 5-minute old-voice cut; new voices, backup, and 10 minutes are new.",
+      "breaks": "Proof allows noisy mic sound, hides backup location, and packs filming plus editing too tightly."
+     },
+     {
+      "no": 5,
+      "hours": "16.5 hours is too little for photos, records, music clearing, and 15-minute slow-laptop editing.",
+      "unshown": "Opening folders does not prove photos, records, or music are cleared for hall use.",
+      "before": "All new: earlier months used only interview audio with no photos, records, or music.",
+      "breaks": "Folder names do not prove hall permission; workload exceeds 16.5 hours on your slow laptop."
+     },
+     {
+      "no": 6,
+      "hours": "16.5 hours fits expanding 15 to 20 minutes and one viewer watch-through.",
+      "unshown": "",
+      "before": "Month 5 proved 15 minutes; adding five minutes and an outside viewer are new.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "16.5 calendar hours, but July is ratty calving with far less steady focus.",
+      "unshown": "Proof checks audio only, not whether trimming weak spots broke picture sync.",
+      "before": "Month 6 noted weak spots; trimming them and levelling every voice are new.",
+      "breaks": "Checks audio without picture, and assumes normal full-month energy during July calving."
+     },
+     {
+      "no": 8,
+      "hours": "18 calendar hours in peak August calving, while slow-laptop exports risk freezing or retries.",
+      "unshown": "",
+      "before": "Month 7 levelled voices; titles, captions, credits, music mix, and export are new.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "Two 20-minute USB tests take one evening, leaving most of 16.5 hours unused during calving.",
+      "unshown": "",
+      "before": "Month 8 checked speakers at home; hall screen, speakers, and both USBs are new.",
+      "breaks": "One-sitting test, no room named to fix and re-test faults before 16 October."
+     },
+     {
+      "no": 10,
+      "hours": "Screening takes 20 minutes on Saturday 16 October; 15 hours remain for final checks.",
+      "unshown": "",
+      "before": "Month 9 tested empty hall; showing the finished film to the 140th crowd is new.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "16.5 hours easily covers moving files, checking archive links, and fixing small notes.",
+      "unshown": "Headphones miss picture flaws; opening the project ignores unlinked raw interviews and records.",
+      "before": "Hall screening passed; organising full archive folders and testing project links are new.",
+      "breaks": "Headphones miss picture flaws, raw archive stays unchecked, and fixes assume the screening failed."
+     },
+     {
+      "no": 12,
+      "hours": "One 20-minute playback and external drive copy take one evening, not 16.5 hours.",
+      "unshown": "",
+      "before": "Month 11 checked project links; screen-with-speakers playback and external backup are new.",
+      "breaks": "One evening of work stretched across December, and first required external backup arrives too late."
+     }
+    ],
+    "whole": [
+     "Calving runs July to September, yet months 7, 8, and 9 schedule the same 11 to 12 full sessions as quiet months with no slack.",
+     "Month 4 and month 5 pack filming, logging, editing, record hunting, music clearing, and slow-laptop picture work into 16.5 hours each.",
+     "The plan waits until December to require a verified external backup, leaving your only copy of the film at risk for eight months.",
+     "Month 9 and month 12 each ask for one evening of real work across 11 sessions while leaving no named time to fix faults found at the hall test.",
+     "Month 10's reason claims the 140th screening is for catching glitches before archiving, which is what the September hall test must finish.",
+     "Month 4 does not name who fixes the shortage of strong voices after interview five carried five of eleven cards."
+    ],
+    "changes": [
+     {
+      "what": "M4",
+      "result": "You have filmed new voices cleanly, copied all raw files to an external drive, and cut a 10-minute sound story.",
+      "proof": "Play your 10-minute audio cut on headphones with zero hum or muffled lines, confirm every raw clip opens from your external drive, and tick off at least two new voices.",
+      "figure": 10,
+      "because": "Without clean new voices backed up off-laptop now, interview five carries the film and one drive failure loses everything.",
+      "title": "Film new voices and cut ten"
+     },
+     {
+      "what": "M5",
+      "result": "You have named offline folders of cleared photos, records, and music, plus a 15-minute picture draft that plays without freezing.",
+      "proof": "Check written permission notes match every photo, record, and music file, then play the 15-minute draft on headphones noting zero freezes and readable images.",
+      "figure": 15,
+      "because": "Without written clearance and smooth offline playback now, June misses pictures and your slow laptop stalls before calving.",
+      "title": "Gather cleared files and cut fifteen"
+     },
+     {
+      "what": "M7",
+      "result": "You have trimmed June's weak spots and levelled voices and hum across the 20-minute picture cut during calving.",
+      "proof": "Play the 20-minute picture cut on headphones with a level meter visible, ticking off every June note and confirming steady volume with no sync slips or hum.",
+      "figure": 20,
+      "because": "Without synced trims and even voices checked by a meter first, August's music mix buries quiet lines in the hall.",
+      "title": "Trim notes and level every voice"
+     },
+     {
+      "what": "Q3",
+      "result": "You have fixed every hall-test fault and played the finished 20-minute film cleanly on the hall gear from both USB sticks.",
+      "proof": "After fixing any earlier fault, play the full 20-minute film straight through on the hall screen and speakers from both USB sticks with zero glitches, muffled voices, or unreadable titles.",
+      "figure": 20,
+      "because": "Without fixing faults and re-testing both USB sticks at the hall in September, the 16 October screening risks failing live.",
+      "title": "Deliver two hall-tested USB sticks"
+     },
+     {
+      "what": "M9",
+      "result": "You have fixed every hall-test fault and played the finished 20-minute film cleanly on the hall gear from both USB sticks.",
+      "proof": "After fixing any earlier fault, play the full 20-minute film straight through on the hall screen and speakers from both USB sticks with zero glitches, muffled voices, or unreadable titles.",
+      "figure": 20,
+      "because": "Without fixing faults and re-testing both USB sticks at the hall in September, the 16 October screening risks failing live.",
+      "title": "Deliver two hall-tested USB sticks"
+     },
+     {
+      "what": "M11",
+      "result": "You have sorted every raw, permission, and project file into named archive folders, with the project opening cleanly and zero broken links.",
+      "proof": "Play the final 20-minute film checking both picture and sound, check raw interviews and written permissions sit in archive folders, then reopen the project confirming every file loads.",
+      "figure": null,
+      "because": "Without checking picture, unlinked raw files, and moved project links now, December backs up an incomplete archive you cannot reopen.",
+      "title": "Archive all files and test links"
+     },
+     {
+      "what": "Q4",
+      "result": "You hold a verified final 20-minute film file and a full backup copy saved on an external drive.",
+      "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+      "figure": null,
+      "because": "Without a verified final copy and external backup, one dead laptop wipes out the hall film and its stories forever.",
+      "title": "Archive and back up the film"
+     },
+     {
+      "what": "M12",
+      "result": "You hold a verified final 20-minute film file and a full backup copy saved on an external drive.",
+      "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+      "figure": null,
+      "because": "Without a verified final copy and external backup, one dead laptop wipes out the hall film and its stories forever.",
+      "title": "Archive and back up the film"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 89562,
+   "usd": 0.034209,
+   "tokensIn": 3581,
+   "tokensOut": 3845,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Filming new voices without fixing room noise and mic distance first: you bring back more hum like interview 2 and muffled talk like interview 4, leaving your 10-minute cut stuck leaning on interview 5.",
+    "method": "Listen through headphones before recording, turn off noisy fridges, and put the mic close to the speaker. Copy every raw clip onto an external drive and test-open each file from it. Log the new beats on paper, drop noisy takes, and assemble your 10-minute sound cut using multiple voices around your story sentence.",
+    "parts": [
+     "Check room sound and mic distance with headphones",
+     "Film two new voices without hum or muffle",
+     "Copy and test-open every raw clip on drive",
+     "Cut and play a clean 10-minute sound story"
+    ],
+    "result": "You have filmed new voices cleanly, copied all raw files to an external drive, and cut a 10-minute sound story.",
+    "proof": "Play your 10-minute audio cut on headphones with zero hum or muffled lines, confirm every raw clip opens from your external drive, and tick off at least two new voices.",
+    "figure": 10,
+    "because": "Without clean new voices and backed-up files, your 20-minute rough cut will stall on one voice, bad sound, or lost footage.",
+    "title": "Film clean voices and cut ten minutes",
+    "measure": "How many clean, hum-free minutes are logged or cut?",
+    "topics": [
+     {
+      "name": "Clean interview sound",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Room hum test",
+        "fact": "Listen 10 seconds with headphones before rolling; unplug fridges, fans, or clocks."
+       },
+       {
+        "name": "Mic distance rule",
+        "fact": "Place the mic within one to two hand-spans of the speaker's mouth."
+       },
+       {
+        "name": "Soft room choice",
+        "fact": "Pick rooms with curtains, carpet, or couches to stop hard echo."
+       },
+       {
+        "name": "Room tone clip",
+        "fact": "Record 30 seconds of quiet room noise to smooth edits between sentences."
+       }
+      ]
+     },
+     {
+      "name": "Raw footage backup",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Two-place rule",
+        "fact": "Never wipe camera cards until files sit safely in two separate drives."
+       },
+       {
+        "name": "Date-name folder",
+        "fact": "Label each folder with shoot date and interviewee name before copying clips."
+       },
+       {
+        "name": "Open-file check",
+        "fact": "Open and play five seconds of every copied clip from the external drive."
+       },
+       {
+        "name": "Separate raw folders",
+        "fact": "Keep raw clips in locked folders separate from your rough edit files."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "A quick room test stops you bringing home another hum-heavy interview like number 2.",
+     "do": "In any room at home with headphones plugged into your camera, hit record and sit silent for 20 seconds. Walk around to spot any fridge hum, clock tick, or fan buzz. Unplug or close out the noise, then speak from one hand-span away and listen back.",
+     "rightWhen": "You hear zero steady hum or echo behind your voice when playing back on headphones.",
+     "tip": "If you unplug a fridge to film, put your car keys inside so you remember to plug it back in.",
+     "title": "Practice a five-minute room sound check",
+     "on": "Clean interview sound"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 35178,
+   "usd": 0.0037995,
+   "tokensIn": 748,
+   "tokensOut": 357,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 31198,
+   "usd": 0.0476415,
+   "tokensIn": 3621,
+   "tokensOut": 5628,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You film in noisy rooms and sit people too far from the mic, so hum and mumble spoil good stories and force your cut onto interview 5. These six sittings find where noise enters, lock close mic distance, run a cold sound check, then film two new voices clean.",
+    "steps": [
+     {
+      "because": "Without hunting down background hum first, your next recordings carry fridge buzz straight into the 10-minute cut.",
+      "do": "Put on headphones plugged into your camera. Press record in the room where you film. Stay silent for 30 seconds each with the fridge on, fridge unplugged, and the window shut. Note each clip time on lined paper. If hum stays with the fridge off, switch off heaters or clocks and record one more 30-second test.",
+      "rightWhen": "Four 30-second silent clips saved, and at least one plays back with zero steady hum on headphones.",
+      "tip": "Leave a sticky note on the power point so you remember to plug the fridge back in after filming.",
+      "title": "Record silent room noise in three spots",
+      "on": ""
+     },
+     {
+      "because": "Sitting someone too far back turns good answers into muffled lines you cannot use in the 10-minute cut.",
+      "do": "If the last step still had hum, unplug the extra noisy appliance first. Set your camera where you sit to film. Record yourself telling one 20-second hall story at normal volume from two metres, one metre, and one arm's length. Listen on headphones straight after. Mark the clearest spot on the floor with tape or string.",
+      "rightWhen": "Three 20-second clips played on headphones and the clearest distance marked on the floor.",
+      "tip": "",
+      "title": "Test mic distance at three arm lengths",
+      "on": ""
+     },
+     {
+      "because": "Skipping a live headphone check before pressing record lets hum or a bumped mic ruin an entire interview.",
+      "do": "Keep your camera packed away first. Set a five-minute timer. Unpack, place the mic at your floor mark from the last step, turn off noisy appliances, put on headphones, and record 30 seconds of speaking. Play it back straight away on headphones. If hum or muffle returns, adjust distance and re-record once. Write your checks in five lines on one card.",
+      "rightWhen": "Camera ready within five minutes, 30-second clip clear on headphones, and one five-line check card written.",
+      "tip": "Clap once while watching the sound meter; loud peaks near the middle keep laughs from crackling.",
+      "title": "Run a cold five-minute camera sound check",
+      "on": ""
+     },
+     {
+      "because": "Waiting to film new people leaves your 10-minute cut stuck leaning on interview 5 and short of two voices.",
+      "do": "Pick one unfilmed person who knows who kept the hall doors open. Run your five-line check card from the last step first. Record 15 to 20 minutes wearing headphones throughout. If hum starts or they lean back, pause between answers, fix it, and re-ask. If nobody is free, record a 10-minute test with the check card and lock a time.",
+      "rightWhen": "One new 15-to-20-minute raw clip saved, with a 30-second headphone check free of hum or muffle.",
+      "tip": "",
+      "title": "Film your first new hall voice",
+      "on": ""
+     },
+     {
+      "because": "Stopping at one new voice fails the proof count and keeps your story stuck on the same few people.",
+      "do": "If the last step only got a test recording, film your first hall voice now. Otherwise, film a second new person. Run your five-line check card, switch off noisy appliances, and keep the mic at your floor mark. Record 15 to 20 minutes about [who kept the doors open]. Listen on headphones for 60 seconds before packing up.",
+      "rightWhen": "Two new raw clips saved, each checked for 60 seconds on headphones with zero hum or muffle.",
+      "tip": "Wait two quiet seconds after each question ends so your voice never overlaps their opening words.",
+      "title": "Film your second new hall voice",
+      "on": ""
+     },
+     {
+      "because": "One noisy or muffled stretch inside your new clips forces you to drop them and fall short of the proof.",
+      "do": "If you still lack two new hall voices, film the missing one now with your check card. Otherwise, listen on headphones to two minutes each from the start, middle, and end of both new raw clips. Mark any hum, bump, or muffle on lined paper. If a strong answer is spoiled, run your check card again and re-record that short piece cleanly.",
+      "rightWhen": "Both new raw clips checked across six minutes each, with zero unfixed hum or muffled lines.",
+      "tip": "",
+      "title": "Audit both new clips and fix gaps",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 81477,
+   "usd": 0.055779,
+   "tokensIn": 3421,
+   "tokensOut": 6753,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You only record a fourth clip if hum stays with the fridge off, yet Right when demands four saved clips either way.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "zero hum or muffled lines",
+      "mine": "Tests room noise to stop fridge hum before filming new voices.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The title asks for three arm lengths, yet the distances inside are two metres, one metre, and one arm's length.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "zero hum or muffled lines",
+      "mine": "Tests mic distance to prevent muffled talk like interview four.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You tell yourself to place the mic at the floor mark, even though the last step marked where the speaker sits, not the mic.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "zero hum or muffled lines",
+      "mine": "Practices a live headphone check for hum and distance before filming.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "If nobody is free you only record a 10-minute test, which cannot satisfy saving one new 15-to-20-minute raw clip.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "tick off at least two new voices",
+      "mine": "Checks headphones for hum and lean-back muffle while filming a new voice.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "If the last step only got a test clip, this step films just one person and cannot reach two saved new clips.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "tick off at least two new voices",
+      "mine": "Checks appliances and floor mark before filming the second new voice.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "If a strong answer is spoiled, you cannot just re-record that short piece on your own without arranging another visit with that person.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "zero hum or muffled lines",
+      "mine": "Checks new clips for hum or muffle and fixes spoiled answers.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 76885,
+   "usd": 0.045375,
+   "tokensIn": 4210,
+   "tokensOut": 5208,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You lose clean voices by filming before you catch room hum and muffled distance, just like interviews 2 and 4. That leaves your 10-minute cut leaning on interview 5 again. These three sittings audit both new clips first, track down room noise with silent tests, then join a cold setup check with filming.",
+    "steps": [
+     {
+      "because": "In your 10-minute cut, spoiled lines force you to drop a new voice and fall back on interview 5.",
+      "do": "Open both new raw clips in your basic media player with headphones. Play two minutes each from the start, middle, and end. On lined paper, note the clip name, timecode, and any hum, bump, or muffle. If a voice is missing or spoiled, write which lines are lost and contact that person to book a short re-shoot. Do not touch the editor.",
+      "rightWhen": "Twelve minutes checked on paper, every bad timecode listed, and each clip marked clean or needing re-shoot.",
+      "tip": "Close your eyes while listening so you judge the sound alone, not how good the person looks.",
+      "title": "Audit both new clips on headphones",
+      "on": ""
+     },
+     {
+      "because": "Without testing silent room noise, an unplugged-fridge guess leaves steady hum under your next interview all over again.",
+      "do": "If the last step had zero hum, test the next room you will use. Plug headphones into your camera. Record three 30-second silent clips: fridge on, fridge unplugged, and windows shut. Log each clip number and what you hear on lined paper. If hum stays with the fridge off, turn off heaters or clocks and write down what changes.",
+      "rightWhen": "Three 30-second silent clips saved, each labelled on paper as quiet or naming the noise you heard.",
+      "tip": "Unplug the fridge for just that session, and stick a note on your car keys to plug it back in.",
+      "title": "Record three silent room noise tests",
+      "on": ""
+     },
+     {
+      "because": "Under pressure on filming day, forgetting one sound check brings back muffled talk or hum and ruins the cut.",
+      "do": "Keep your camera packed. Start a five-minute timer: unpack, unplug what hummed, set the speaker chair on your floor mark, place the camera at test distance, and plug in headphones. Record 30 seconds speaking normally; play it back. Write those checks on one card. If your missing or re-shoot voice is free, film 15 to 20 minutes with headphones; else confirm a date.",
+      "rightWhen": "One 30-second test clip plays clean, five-line card written, and the missing voice filmed or booked.",
+      "tip": "Leave headphones on the whole recording so you hear a lean-back or fridge kick in straight away.",
+      "title": "Run cold check and film missing voice",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 70281,
+   "usd": 0.0346545,
+   "tokensIn": 3313,
+   "tokensOut": 3958,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You only listen to six minutes of each 15 to 20 minute clip, so you cannot list every bad timecode or mark a clip clean while skipping most of it.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "zero hum or muffled lines",
+      "mine": "Checking new clips for hum and muffled lines before cutting.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Your third test clip only says windows shut without stating whether the fridge is on or off or giving a windows-open clip to compare against, so you cannot tell what caused the noise.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "zero hum or muffled lines",
+      "mine": "Testing room hum with fridge on and off before filming.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "This step has you write the five-line check card after your earlier filming steps already told you to run it, so the card is built in the wrong order.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "tick off at least two new voices",
+      "mine": "Cold-checking hum and mic distance before filming the missing voice.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 70308,
+   "usd": 0.062349,
+   "tokensIn": 4611,
+   "tokensOut": 7391,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break when you film fast and only discover hum or muffle inside the editor, leaving your 10-minute cut leaning back on interview 5. These three sittings catch bad sound from three angles: listening end to end to one raw clip, playing your voices back-to-back without volume tricks, and running a cold room-and-distance check before filming cleanly.",
+    "steps": [
+     {
+      "because": "If you skip full-length checking, a hidden fridge hum or muffled line ruins your 10-minute audio cut right during playback.",
+      "do": "Open your newest raw hall clip in your basic media player with headphones. Play the whole file straight through without skipping. On lined paper, write the start-to-end timecode of every hum, bump, or muffle, plus every clean 15-to-45-second story moment. Add up the clean minutes. If you have no new clip yet, record a 10-minute solo speaking test on headphones first and check it.",
+      "rightWhen": "One lined sheet covers the entire clip, with every bad timecode listed and clean minutes totalled.",
+      "tip": "Shut your eyes while listening. You catch faint fridge hum and distant mumble much faster without watching the picture.",
+      "title": "Check one new clip end to end",
+      "on": ""
+     },
+     {
+      "because": "Without hearing voices side by side, a new voice drops quiet or muddy next to interview 5 in the final cut.",
+      "do": "Open your laptop editor. Drop audio only from one clean 60-second line of interview 5, then 60 seconds of each new hall clip you have, back to back. Do not touch volume. Play it straight through twice on headphones. On lined paper, note which voices sound thinner, muffled, or hum louder than interview 5, and mark any spoiled voice needing a re-shoot.",
+      "rightWhen": "One saved sound-only test plays straight through, and your note marks each voice clean or spoiled.",
+      "tip": "",
+      "title": "Play new voices against interview five",
+      "on": ""
+     },
+     {
+      "because": "Skipping a cold room check before filming brings hum and muffle straight back, leaving fewer than two clean voices for playback.",
+      "do": "Keep your camera packed. Set a five-minute timer: unpack, unplug what hummed, put the speaker chair on your floor mark, set the camera at your tested spot, and run your check card with headphones. Record 30 seconds speaking normally and listen back. Then film one missing or booked voice for 15 to 20 minutes on headphones, or record a 10-minute room test.",
+      "rightWhen": "Five-minute setup finishes on time, 30-second test plays back clearly, and one new clip is saved.",
+      "tip": "Before hitting record, ask your speaker to say what they had for breakfast so you can check volume on normal speech.",
+      "title": "Run cold check and film voice",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 57687,
+   "usd": 0.040599,
+   "tokensIn": 3316,
+   "tokensOut": 4750,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Closing your eyes while playing straight through clashes with reading screen timecodes and writing every bad and clean range on paper, so you will have to pause and look.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "zero hum or muffled lines",
+      "mine": "writes timecode of every hum, bump, or muffle in clip",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Calling a quieter voice spoiled without first matching levels risks re-shooting a clip that only needed a simple volume lift instead of fixing hum or muffle.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "zero hum or muffled lines",
+      "mine": "checks new voices against interview five for hum or muffle",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The step does not say to finish the five-minute timed setup before your guest arrives, and racing to unpack and unplug appliances in front of an older speaker will put them on edge.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "tick off at least two new voices",
+      "mine": "unplugs what hummed, sets chair on floor mark, checks headphones",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "finish the film about our hall. 20 min, shown on the big screen at the halls 140th on sat 16 october. not a slideshow with sad piano, a proper one people want to sit through",
+  "reason": "two of the people i was going to film have already died. i told the committee it was nearly done last year and it wasnt",
+  "level": "filmed 5 interviews. can use the camera. ive cut little clips for the footy club, 2-3 min. nothing this long",
+  "limits": "calving july to sept so those months are ratty. slow laptop. internet is hopeless out here. about $300 to spend",
+  "hoursPerWeek": 4.5,
+  "daysPerWeek": 3,
+  "weekdays": [
+   2,
+   4,
+   7
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "BUILD",
+  "theme": "Arts and music",
+  "name": "Hall Film",
+  "activity": "",
+  "result": "You screen your finished 20-minute hall film on Saturday 16 October, and by December you hold a final archived copy with backup.",
+  "because": "You keep the voices and stories of your community alive on screen and deliver the film you promised the committee.",
+  "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "Getting buried in hours of interview footage without locking a clear story spine early, and leaving the rough cut too late before calving eats three months.",
+  "changed": "Your 16 October screening is moved into limits, and the year-end proof checks a final archived copy with a clean playback and backup.",
+  "material": [
+   {
+    "name": "The 5 filmed interviews",
+    "known": true
+   },
+   {
+    "name": "Any remaining interviews to film",
+    "known": false
+   },
+   {
+    "name": "Old photos, clips, and hall records",
+    "known": true
+   },
+   {
+    "name": "Story outline and 20-minute rough cut",
+    "known": true
+   },
+   {
+    "name": "Sound, music, and final edit",
+    "known": true
+   }
+  ],
+  "watch": [
+   "People enjoy sitting through the 20-minute screening at the 140th",
+   "The committee is glad you delivered on your word"
+  ],
+  "limits": [
+   "Hall's 140th screening is on Saturday 16 October (20-minute film on the big screen)",
+   "Calving runs July to September, so those months are ratty",
+   "Slow laptop and hopeless internet",
+   "Budget is about $300",
+   "4.5 hours a week on Tuesday, Thursday, and Sunday only"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 2,
+    "title": "Lock the twenty-minute rough cut",
+    "result": "You have a full 20-minute rough cut watched straight through by someone outside the edit, with slow or confusing spots noted.",
+    "proof": "Play your 20-minute rough cut straight through on laptop with one outside viewer and headphones, ticking each story point and writing down every slow or confusing minute.",
+    "because": "Without an outside-tested 20-minute cut locked before calving, you spend July to September polishing a boring or confusing film.",
+    "figure": 20
+   },
+   {
+    "quarter": 3,
+    "title": "Deliver two hall-tested USB sticks",
+    "result": "You have fixed every hall-test fault and played the finished 20-minute film cleanly on the hall gear from both USB sticks.",
+    "proof": "After fixing any earlier fault, play the full 20-minute film straight through on the hall screen and speakers from both USB sticks with zero glitches, muffled voices, or unreadable titles.",
+    "because": "Without fixing faults and re-testing both USB sticks at the hall in September, the 16 October screening risks failing live.",
+    "figure": 20
+   },
+   {
+    "quarter": 4,
+    "title": "Archive and back up the film",
+    "result": "You hold a verified final 20-minute film file and a full backup copy saved on an external drive.",
+    "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+    "because": "Without a verified final copy and external backup, one dead laptop wipes out the hall film and its stories forever.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 4,
+    "title": "Film new voices and cut ten",
+    "result": "You have filmed new voices cleanly, copied all raw files to an external drive, and cut a 10-minute sound story.",
+    "proof": "Play your 10-minute audio cut on headphones with zero hum or muffled lines, confirm every raw clip opens from your external drive, and tick off at least two new voices.",
+    "because": "Without clean new voices backed up off-laptop now, interview five carries the film and one drive failure loses everything.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Gather cleared files and cut fifteen",
+    "result": "You have named offline folders of cleared photos, records, and music, plus a 15-minute picture draft that plays without freezing.",
+    "proof": "Check written permission notes match every photo, record, and music file, then play the 15-minute draft on headphones noting zero freezes and readable images.",
+    "because": "Without written clearance and smooth offline playback now, June misses pictures and your slow laptop stalls before calving.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Lock the twenty-minute rough cut",
+    "result": "You have a full 20-minute rough cut watched straight through by someone outside the edit, with slow or confusing spots noted.",
+    "proof": "Play your 20-minute rough cut straight through on laptop with one outside viewer and headphones, ticking each story point and writing down every slow or confusing minute.",
+    "because": "Without an outside-tested 20-minute cut locked before calving, you spend July to September polishing a boring or confusing film.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Trim notes and level every voice",
+    "result": "You have trimmed June's weak spots and levelled voices and hum across the 20-minute picture cut during calving.",
+    "proof": "Play the 20-minute picture cut on headphones with a level meter visible, ticking off every June note and confirming steady volume with no sync slips or hum.",
+    "because": "Without synced trims and even voices checked by a meter first, August's music mix buries quiet lines in the hall.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Add titles, music, and export file",
+    "result": "You have balanced music, an opening title, name captions, and end credits in one 20-minute exported film file checked on speakers.",
+    "proof": "Play the exported 20-minute file through speakers with one listener, confirming voices sit clearly above music and every printed name and date matches your hall records.",
+    "because": "Without a speaker-checked exported file carrying accurate titles, you risk unreadable captions or drowned voices at the hall test.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Deliver two hall-tested USB sticks",
+    "result": "You have fixed every hall-test fault and played the finished 20-minute film cleanly on the hall gear from both USB sticks.",
+    "proof": "After fixing any earlier fault, play the full 20-minute film straight through on the hall screen and speakers from both USB sticks with zero glitches, muffled voices, or unreadable titles.",
+    "because": "Without fixing faults and re-testing both USB sticks at the hall in September, the 16 October screening risks failing live.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Screen the film at the hall",
+    "result": "Your finished 20-minute hall film is shown on the big screen at the hall's 140th on Saturday 16 October.",
+    "proof": "On Saturday 16 October, play your finished 20-minute film straight through from start to finish on the hall's big screen and speakers, confirming it runs without stops or dropped sound.",
+    "because": "Without playing the film in front of the hall crowd, you miss real room glitches that need fixing before archiving.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Archive all files and test links",
+    "result": "You have sorted every raw, permission, and project file into named archive folders, with the project opening cleanly and zero broken links.",
+    "proof": "Play the final 20-minute film checking both picture and sound, check raw interviews and written permissions sit in archive folders, then reopen the project confirming every file loads.",
+    "because": "Without checking picture, unlinked raw files, and moved project links now, December backs up an incomplete archive you cannot reopen.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Archive and back up the film",
+    "result": "You hold a verified final 20-minute film file and a full backup copy saved on an external drive.",
+    "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+    "because": "Without a verified final copy and external backup, one dead laptop wipes out the hall film and its stories forever.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Film clean voices and cut ten minutes",
+  "result": "You have filmed new voices cleanly, copied all raw files to an external drive, and cut a 10-minute sound story.",
+  "proof": "Play your 10-minute audio cut on headphones with zero hum or muffled lines, confirm every raw clip opens from your external drive, and tick off at least two new voices.",
+  "because": "Without clean new voices and backed-up files, your 20-minute rough cut will stall on one voice, bad sound, or lost footage.",
+  "figure": null,
+  "bottleneck": "Filming new voices without fixing room noise and mic distance first: you bring back more hum like interview 2 and muffled talk like interview 4, leaving your 10-minute cut stuck leaning on interview 5.",
+  "method": "Listen through headphones before recording, turn off noisy fridges, and put the mic close to the speaker. Copy every raw clip onto an external drive and test-open each file from it. Log the new beats on paper, drop noisy takes, and assemble your 10-minute sound cut using multiple voices around your story sentence.",
+  "parts": [
+   "Check room sound and mic distance with headphones",
+   "Film two new voices without hum or muffle",
+   "Copy and test-open every raw clip on drive",
+   "Cut and play a clean 10-minute sound story"
+  ],
+  "measure": "How many clean, hum-free minutes are logged or cut?",
+  "topics": [
+   {
+    "name": "Clean interview sound",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Room hum test",
+      "fact": "Listen 10 seconds with headphones before rolling; unplug fridges, fans, or clocks."
+     },
+     {
+      "name": "Mic distance rule",
+      "fact": "Place the mic within one to two hand-spans of the speaker's mouth."
+     },
+     {
+      "name": "Soft room choice",
+      "fact": "Pick rooms with curtains, carpet, or couches to stop hard echo."
+     },
+     {
+      "name": "Room tone clip",
+      "fact": "Record 30 seconds of quiet room noise to smooth edits between sentences."
+     }
+    ]
+   },
+   {
+    "name": "Raw footage backup",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Two-place rule",
+      "fact": "Never wipe camera cards until files sit safely in two separate drives."
+     },
+     {
+      "name": "Date-name folder",
+      "fact": "Label each folder with shoot date and interviewee name before copying clips."
+     },
+     {
+      "name": "Open-file check",
+      "fact": "Open and play five seconds of every copied clip from the external drive."
+     },
+     {
+      "name": "Separate raw folders",
+      "fact": "Keep raw clips in locked folders separate from your rough edit files."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Practice a five-minute room sound check",
+   "do": "In any room at home with headphones plugged into your camera, hit record and sit silent for 20 seconds. Walk around to spot any fridge hum, clock tick, or fan buzz. Unplug or close out the noise, then speak from one hand-span away and listen back.",
+   "rightWhen": "You hear zero steady hum or echo behind your voice when playing back on headphones.",
+   "because": "A quick room test stops you bringing home another hum-heavy interview like number 2.",
+   "tip": "If you unplug a fridge to film, put your car keys inside so you remember to plug it back in."
+  }
+ },
+ "slots": [
+  {
+   "day": "Thu 1 Apr",
+   "minutes": 90,
+   "part": "Check room sound and mic distance with headphones"
+  },
+  {
+   "day": "Sun 4 Apr",
+   "minutes": 90,
+   "part": "Film two new voices without hum or muffle"
+  },
+  {
+   "day": "Tue 6 Apr",
+   "minutes": 90,
+   "part": "Film two new voices without hum or muffle"
+  },
+  {
+   "day": "Thu 8 Apr",
+   "minutes": 90,
+   "part": "Film two new voices without hum or muffle"
+  },
+  {
+   "day": "Sun 11 Apr",
+   "minutes": 90,
+   "part": "Film two new voices without hum or muffle"
+  },
+  {
+   "day": "Tue 13 Apr",
+   "minutes": 90,
+   "part": "joined: Check room sound and mic distance with headphones + Film two new voices without hum or muffle"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Record silent room noise in three spots",
+   "do": "Put on headphones plugged into your camera. Press record in the room where you film. Stay silent for 30 seconds each with the fridge on, fridge unplugged, and the window shut. Note each clip time on lined paper. If hum stays with the fridge off, switch off heaters or clocks and record one more 30-second test.",
+   "rightWhen": "Four 30-second silent clips saved, and at least one plays back with zero steady hum on headphones.",
+   "because": "Without hunting down background hum first, your next recordings carry fridge buzz straight into the 10-minute cut.",
+   "tip": "Leave a sticky note on the power point so you remember to plug the fridge back in after filming.",
+   "part": "Check room sound and mic distance with headphones",
+   "load": null
+  },
+  {
+   "title": "Run a cold five-minute camera sound check",
+   "do": "Keep your camera packed away first. Set a five-minute timer. Unpack, place the mic at your floor mark from the last step, turn off noisy appliances, put on headphones, and record 30 seconds of speaking. Play it back straight away on headphones. If hum or muffle returns, adjust distance and re-record once. Write your checks in five lines on one card.",
+   "rightWhen": "Camera ready within five minutes, 30-second clip clear on headphones, and one five-line check card written.",
+   "because": "Skipping a live headphone check before pressing record lets hum or a bumped mic ruin an entire interview.",
+   "tip": "Clap once while watching the sound meter; loud peaks near the middle keep laughs from crackling.",
+   "part": "Check room sound and mic distance with headphones",
+   "load": null
+  },
+  {
+   "title": "Audit both new clips and fix gaps",
+   "do": "If you still lack two new hall voices, film the missing one now with your check card. Otherwise, listen on headphones to two minutes each from the start, middle, and end of both new raw clips. Mark any hum, bump, or muffle on lined paper. If a strong answer is spoiled, run your check card again and re-record that short piece cleanly.",
+   "rightWhen": "Both new raw clips checked across six minutes each, with zero unfixed hum or muffled lines.",
+   "because": "One noisy or muffled stretch inside your new clips forces you to drop them and fall short of the proof.",
+   "tip": "",
+   "part": "joined: Check room sound and mic distance with headphones + Film two new voices without hum or muffle",
+   "load": null
+  },
+  {
+   "title": "Audit both new clips on headphones",
+   "do": "Open both new raw clips in your basic media player with headphones. Play two minutes each from the start, middle, and end. On lined paper, note the clip name, timecode, and any hum, bump, or muffle. If a voice is missing or spoiled, write which lines are lost and contact that person to book a short re-shoot. Do not touch the editor.",
+   "rightWhen": "Twelve minutes checked on paper, every bad timecode listed, and each clip marked clean or needing re-shoot.",
+   "because": "In your 10-minute cut, spoiled lines force you to drop a new voice and fall back on interview 5.",
+   "tip": "Close your eyes while listening so you judge the sound alone, not how good the person looks.",
+   "part": "Film two new voices without hum or muffle",
+   "load": null
+  },
+  {
+   "title": "Record three silent room noise tests",
+   "do": "If the last step had zero hum, test the next room you will use. Plug headphones into your camera. Record three 30-second silent clips: fridge on, fridge unplugged, and windows shut. Log each clip number and what you hear on lined paper. If hum stays with the fridge off, turn off heaters or clocks and write down what changes.",
+   "rightWhen": "Three 30-second silent clips saved, each labelled on paper as quiet or naming the noise you heard.",
+   "because": "Without testing silent room noise, an unplugged-fridge guess leaves steady hum under your next interview all over again.",
+   "tip": "Unplug the fridge for just that session, and stick a note on your car keys to plug it back in.",
+   "part": "Film two new voices without hum or muffle",
+   "load": null
+  },
+  {
+   "title": "Run cold check and film missing voice",
+   "do": "Keep your camera packed. Start a five-minute timer: unpack, unplug what hummed, set the speaker chair on your floor mark, place the camera at test distance, and plug in headphones. Record 30 seconds speaking normally; play it back. Write those checks on one card. If your missing or re-shoot voice is free, film 15 to 20 minutes with headphones; else confirm a date.",
+   "rightWhen": "One 30-second test clip plays clean, five-line card written, and the missing voice filmed or booked.",
+   "because": "Under pressure on filming day, forgetting one sound check brings back muffled talk or hum and ruins the cut.",
+   "tip": "Leave headphones on the whole recording so you hear a lean-back or fridge kick in straight away.",
+   "part": "joined: Check room sound and mic distance with headphones + Film two new voices without hum or muffle",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Film clean voices and cut ten minutes",
+   "result": "You have filmed new voices cleanly, copied all raw files to an external drive, and cut a 10-minute sound story.",
+   "proof": "Play your 10-minute audio cut on headphones with zero hum or muffled lines, confirm every raw clip opens from your external drive, and tick off at least two new voices.",
+   "because": "Without clean new voices and backed-up files, your 20-minute rough cut will stall on one voice, bad sound, or lost footage.",
+   "figure": null,
+   "bottleneck": "Filming new voices without fixing room noise and mic distance first: you bring back more hum like interview 2 and muffled talk like interview 4, leaving your 10-minute cut stuck leaning on interview 5.",
+   "method": "Listen through headphones before recording, turn off noisy fridges, and put the mic close to the speaker. Copy every raw clip onto an external drive and test-open each file from it. Log the new beats on paper, drop noisy takes, and assemble your 10-minute sound cut using multiple voices around your story sentence.",
+   "parts": [
+    "Check room sound and mic distance with headphones",
+    "Film two new voices without hum or muffle",
+    "Copy and test-open every raw clip on drive",
+    "Cut and play a clean 10-minute sound story"
+   ],
+   "measure": "How many clean, hum-free minutes are logged or cut?",
+   "topics": [
+    {
+     "name": "Clean interview sound",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Room hum test",
+       "fact": "Listen 10 seconds with headphones before rolling; unplug fridges, fans, or clocks."
+      },
+      {
+       "name": "Mic distance rule",
+       "fact": "Place the mic within one to two hand-spans of the speaker's mouth."
+      },
+      {
+       "name": "Soft room choice",
+       "fact": "Pick rooms with curtains, carpet, or couches to stop hard echo."
+      },
+      {
+       "name": "Room tone clip",
+       "fact": "Record 30 seconds of quiet room noise to smooth edits between sentences."
+      }
+     ]
+    },
+    {
+     "name": "Raw footage backup",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Two-place rule",
+       "fact": "Never wipe camera cards until files sit safely in two separate drives."
+      },
+      {
+       "name": "Date-name folder",
+       "fact": "Label each folder with shoot date and interviewee name before copying clips."
+      },
+      {
+       "name": "Open-file check",
+       "fact": "Open and play five seconds of every copied clip from the external drive."
+      },
+      {
+       "name": "Separate raw folders",
+       "fact": "Keep raw clips in locked folders separate from your rough edit files."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Practice a five-minute room sound check",
+    "do": "In any room at home with headphones plugged into your camera, hit record and sit silent for 20 seconds. Walk around to spot any fridge hum, clock tick, or fan buzz. Unplug or close out the noise, then speak from one hand-span away and listen back.",
+    "rightWhen": "You hear zero steady hum or echo behind your voice when playing back on headphones.",
+    "because": "A quick room test stops you bringing home another hum-heavy interview like number 2.",
+    "tip": "If you unplug a fridge to film, put your car keys inside so you remember to plug it back in."
+   }
+  },
+  "aim": "Play your 10-minute audio cut on headphones with zero hum or muffled lines, confirm every raw clip opens from your external drive, and tick off at least two new voices.",
+  "daysToProof": 11,
+  "slots": [
+   {
+    "day": "Thu 1 Apr",
+    "minutes": 90,
+    "part": "Check room sound and mic distance with headphones"
+   },
+   {
+    "day": "Sun 4 Apr",
+    "minutes": 90,
+    "part": "Check room sound and mic distance with headphones"
+   },
+   {
+    "day": "Tue 6 Apr",
+    "minutes": 90,
+    "part": "Check room sound and mic distance with headphones"
+   },
+   {
+    "day": "Thu 8 Apr",
+    "minutes": 90,
+    "part": "Film two new voices without hum or muffle"
+   },
+   {
+    "day": "Sun 11 Apr",
+    "minutes": 90,
+    "part": "Film two new voices without hum or muffle"
+   },
+   {
+    "day": "Tue 13 Apr",
+    "minutes": 90,
+    "part": "joined: Check room sound and mic distance with headphones + Film two new voices without hum or muffle"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": "not true or not safe: You only record a fourth clip if hum stays with the fridge off, yet Right when demands four saved clips either way.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You tell yourself to place the mic at the floor mark, even though the last step marked where the speaker sits, not the mic.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: If a strong answer is spoiled, you cannot just re-record that short piece on your own without arranging another visit with that person.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You only listen to six minutes of each 15 to 20 minute clip, so you cannot list every bad timecode or mark a clip clean while skipping most of it.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Your third test clip only says windows shut without stating whether the fridge is on or off or giving a windows-open clip to compare against, so you cannot tell what caused the noise.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: This step has you write the five-line check card after your earlier filming steps already told you to run it, so the card is built in the wrong order.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Test mic distance at three arm lengths",
+   "do": "If the last step still had hum, unplug the extra noisy appliance first. Set your camera where you sit to film. Record yourself telling one 20-second hall story at normal volume from two metres, one metre, and one arm's length. Listen on headphones straight after. Mark the clearest spot on the floor with tape or string.",
+   "rightWhen": "Three 20-second clips played on headphones and the clearest distance marked on the floor.",
+   "because": "Sitting someone too far back turns good answers into muffled lines you cannot use in the 10-minute cut.",
+   "tip": "",
+   "part": "Check room sound and mic distance with headphones",
+   "load": null
+  },
+  {
+   "title": "Film your first new hall voice",
+   "do": "Pick one unfilmed person who knows who kept the hall doors open. Run your five-line check card from the last step first. Record 15 to 20 minutes wearing headphones throughout. If hum starts or they lean back, pause between answers, fix it, and re-ask. If nobody is free, record a 10-minute test with the check card and lock a time.",
+   "rightWhen": "One new 15-to-20-minute raw clip saved, with a 30-second headphone check free of hum or muffle.",
+   "because": "Waiting to film new people leaves your 10-minute cut stuck leaning on interview 5 and short of two voices.",
+   "tip": "",
+   "part": "Film two new voices without hum or muffle",
+   "load": null
+  },
+  {
+   "title": "Film your second new hall voice",
+   "do": "If the last step only got a test recording, film your first hall voice now. Otherwise, film a second new person. Run your five-line check card, switch off noisy appliances, and keep the mic at your floor mark. Record 15 to 20 minutes about [who kept the doors open]. Listen on headphones for 60 seconds before packing up.",
+   "rightWhen": "Two new raw clips saved, each checked for 60 seconds on headphones with zero hum or muffle.",
+   "because": "Stopping at one new voice fails the proof count and keeps your story stuck on the same few people.",
+   "tip": "",
+   "part": "Film two new voices without hum or muffle",
+   "load": null
+  },
+  {
+   "title": "Check one new clip end to end",
+   "do": "Open your newest raw hall clip in your basic media player with headphones. Play the whole file straight through without skipping. On lined paper, write the start-to-end timecode of every hum, bump, or muffle, plus every clean 15-to-45-second story moment. Add up the clean minutes. If you have no new clip yet, record a 10-minute solo speaking test on headphones first and check it.",
+   "rightWhen": "One lined sheet covers the entire clip, with every bad timecode listed and clean minutes totalled.",
+   "because": "If you skip full-length checking, a hidden fridge hum or muffled line ruins your 10-minute audio cut right during playback.",
+   "tip": "Shut your eyes while listening. You catch faint fridge hum and distant mumble much faster without watching the picture.",
+   "part": "Film two new voices without hum or muffle",
+   "load": null
+  },
+  {
+   "title": "Play new voices against interview five",
+   "do": "Open your laptop editor. Drop audio only from one clean 60-second line of interview 5, then 60 seconds of each new hall clip you have, back to back. Do not touch volume. Play it straight through twice on headphones. On lined paper, note which voices sound thinner, muffled, or hum louder than interview 5, and mark any spoiled voice needing a re-shoot.",
+   "rightWhen": "One saved sound-only test plays straight through, and your note marks each voice clean or spoiled.",
+   "because": "Without hearing voices side by side, a new voice drops quiet or muddy next to interview 5 in the final cut.",
+   "tip": "",
+   "part": "Film two new voices without hum or muffle",
+   "load": null
+  },
+  {
+   "title": "Run cold check and film voice",
+   "do": "Keep your camera packed. Set a five-minute timer: unpack, unplug what hummed, put the speaker chair on your floor mark, set the camera at your tested spot, and run your check card with headphones. Record 30 seconds speaking normally and listen back. Then film one missing or booked voice for 15 to 20 minutes on headphones, or record a 10-minute room test.",
+   "rightWhen": "Five-minute setup finishes on time, 30-second test plays back clearly, and one new clip is saved.",
+   "because": "Skipping a cold room check before filming brings hum and muffle straight back, leaving fewer than two clean voices for playback.",
+   "tip": "Before hitting record, ask your speaker to say what they had for breakfast so you can check volume on normal speech.",
+   "part": "joined: Check room sound and mic distance with headphones + Film two new voices without hum or muffle",
+   "load": null
+  }
+ ]
+}

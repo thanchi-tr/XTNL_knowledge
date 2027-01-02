@@ -1,0 +1,1476 @@
+{
+ "id": "f-two",
+ "tag": "exam-F-april",
+ "start": "2027-04-01",
+ "calls": [
+  {
+   "call": "QUARTER",
+   "ms": 20799,
+   "usd": 0.055113,
+   "tokensIn": 5327,
+   "tokensOut": 6283,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You rise from your back using only right fingertips on the chair and carry 5 kg up 14 steps rail-free, pausing once halfway.",
+      "proof": "On video checking your straight back and tucked left hand, rise from your back using right fingertips on the chair only. Carry two 2.5 kg bags up all 14 steps without the rail, pausing once halfway.",
+      "figure": 5,
+      "because": "Without trusting your legs over a chair push, you drop your left hand when no furniture is there.",
+      "title": "Rise with fingertips and carry five kilograms"
+     },
+     {
+      "result": "After walking 1.2 km home, you rise unaided from your mat and carry 6.5 kg up 14 steps without stopping or the rail.",
+      "proof": "After walking 1.2 km home, film yourself rising unaided from your back with straight back and left hand clear. Carry 6.5 kg in two bags up all 14 steps without stopping or the rail.",
+      "figure": 6.5,
+      "because": "Without rising on tired legs, you wobble or round your back when doing the floor rise and shopping trip together.",
+      "title": "Rise unaided and carry 6.5 kg"
+     },
+     {
+      "result": "You get up off the floor with no furniture and carry 8 kg up all 14 front steps in one trip.",
+      "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+      "figure": 8,
+      "because": "If you still need the rail or your left wrist to rise, you remain stuck on the floor after a fall.",
+      "title": "Rise unaided and carry all your shopping"
+     }
+    ],
+    "months": [
+     {
+      "result": "You rise from your back to knees and standing using the chair and right hand only, and carry 4 kg up 14 steps.",
+      "proof": "Following your written clinic limits, tuck a folded tea towel under your left arm and film rising from your back using chair and right hand only. Carry one 4 kg bag up 14 steps, right fingertips on the rail.",
+      "figure": 4,
+      "because": "Without keeping the left hand off the mat to knees, you put weight on your plated wrist when it gives.",
+      "title": "Kneel and rise sparing your left hand"
+     },
+     {
+      "result": "You reach half-kneeling with no chair, stand using one right-hand chair touch, and carry 4.5 kg up 14 steps rail-free, pausing once.",
+      "proof": "On video checking straight back and left hand clear, rise from your back to half-kneeling with no chair, then stand using one right-hand touch. Carry 4.5 kg up 14 steps without the rail, pausing once halfway.",
+      "figure": 4.5,
+      "because": "If you still pull on the chair to kneel, you cannot drop to right fingertips alone to finish standing.",
+      "title": "Reach half-kneeling unaided and carry 4.5 kg"
+     },
+     {
+      "result": "You rise from your back using only right fingertips on the chair and carry 5 kg up 14 steps rail-free, pausing once halfway.",
+      "proof": "On video checking your straight back and tucked left hand, rise from your back using right fingertips on the chair only. Carry two 2.5 kg bags up all 14 steps without the rail, pausing once halfway.",
+      "figure": 5,
+      "because": "Without rising from fingertip balance, you reach for furniture again when the chair is removed next month.",
+      "title": "Rise with fingertips and carry five kilograms"
+     },
+     {
+      "result": "You rise from your back on your mat with no furniture and carry 5.5 kg up 14 steps rail-free, pausing once halfway.",
+      "proof": "On video checking your straight back and tucked left hand, rise from your back on your mat with no furniture. Carry 5.5 kg in two bags up all 14 steps without the rail, pausing once halfway.",
+      "figure": 5.5,
+      "because": "If you need a side roll you only practiced once, rising unaided on your weaker side throws off your balance.",
+      "title": "Stand unaided and carry 5.5 kg up"
+     },
+     {
+      "result": "You rise unaided rolling either way and carry two 3 kg bags up 14 steps without stopping or the rail.",
+      "proof": "On video checking straight back and left hand clear, rise unaided once rolling right and once rolling left. Carry two 3 kg bags up all 14 steps without stopping or touching the rail.",
+      "figure": 6,
+      "because": "Without climbing nonstop with two bags, tired legs from your walk home stall halfway up the steps.",
+      "title": "Rise either side and carry 6 kg"
+     },
+     {
+      "result": "After walking 1.2 km home, you rise unaided from your mat and carry 6.5 kg up 14 steps without stopping or the rail.",
+      "proof": "After walking 1.2 km home, film yourself rising unaided from your back with straight back and left hand clear. Carry 6.5 kg in two bags up all 14 steps without stopping or the rail.",
+      "figure": 6.5,
+      "because": "Without linking the rise directly to the climb, your legs hesitate on the first steps with real weight.",
+      "title": "Rise unaided and carry 6.5 kg"
+     },
+     {
+      "result": "After walking 1.2 km, you rise unaided and go straight into carrying 7 kg up 14 steps without stopping or the rail.",
+      "proof": "After walking 1.2 km home, film yourself rising unaided with straight back and left hand clear. With no rest, carry 7 kg in two bags up all 14 steps without stopping or touching the rail.",
+      "figure": 7,
+      "because": "If you need a breather after standing up, carrying heavier shopping straight away makes your back round on the top steps.",
+      "title": "Link rise and climb with 7 kg"
+     },
+     {
+      "result": "After walking 1.2 km, you rise unaided and carry 7.5 kg of shopping up 14 steps without stopping or using the rail.",
+      "proof": "After walking 1.2 km home, film yourself rising unaided with straight back and left hand clear. With no rest, carry 7.5 kg of shopping in two bags up 14 steps without stopping or the rail.",
+      "figure": 7.5,
+      "because": "If uneven shopping pulls your back off line at 7.5 kg, two full 4 kg bags will topple you on the final climb.",
+      "title": "Climb straight with 7.5 kg of shopping"
+     },
+     {
+      "result": "You get up off the floor with no furniture and carry 8 kg up all 14 front steps in one trip.",
+      "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+      "figure": 8,
+      "because": "If you still need the rail or your left wrist to rise, you remain stuck on the floor after a fall.",
+      "title": "Rise unaided and carry all your shopping"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 93586,
+   "usd": 0.0785805,
+   "tokensIn": 6462,
+   "tokensOut": 9185,
+   "error": "",
+   "notes": [
+    "M4: The video proof never checks your straight back, and carrying 4 kg just repeats Month 3.",
+    "M5: Does not specify two equal bags; one 4.5 kg bag loads your osteoporotic spine unevenly without the rail.",
+    "M11: Just adds 0.5 kg to Month 10; change the condition to uneven shopping bags as your reason claims.",
+    "Month 4 omits checking your straight back on video even though your osteoporosis makes that the main safety check.",
+    "Month 5 drops the rail without specifying two equal bags, risking an uneven load on your spine.",
+    "Month 11 repeats Month 10 with only 0.5 kg more instead of actually rehearsing uneven shopping bags.",
+    "M4 written again",
+    "M5 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 4,
+      "hours": "11 steps of 40 min is 7h 20m; enough for a chair-assisted floor rise without dropping your left hand.",
+      "unshown": "",
+      "before": "Carrying 4 kg up 14 steps with fingertips passed in Month 3; only the floor rise is new.",
+      "breaks": "The video proof never checks your straight back, and carrying 4 kg just repeats Month 3."
+     },
+     {
+      "no": 5,
+      "hours": "13 steps of 40 min is 8h 40m; plenty for half-kneeling practice and light rail-free stair carries.",
+      "unshown": "",
+      "before": "New: half-kneeling with no chair and carrying 4.5 kg without the rail, pausing once halfway.",
+      "breaks": "Does not specify two equal bags; one 4.5 kg bag loads your osteoporotic spine unevenly without the rail."
+     },
+     {
+      "no": 6,
+      "hours": "12 steps of 40 min is 8h; enough to move to right fingertips on the chair and 5 kg.",
+      "unshown": "",
+      "before": "New: rising from right fingertips on the chair and carrying two 2.5 kg bags rail-free.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "12 steps of 40 min is 8h; fair time to drop the chair and carry 5.5 kg.",
+      "unshown": "",
+      "before": "New: rising unaided with no furniture and carrying 5.5 kg in two bags.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "12 steps of 40 min is 8h; enough for rolling both sides and climbing nonstop with 6 kg.",
+      "unshown": "",
+      "before": "New: rolling both left and right unaided, and climbing nonstop with two 3 kg bags.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "12 steps of 40 min is 8h; plenty to link the 1.2 km walk to 6.5 kg.",
+      "unshown": "",
+      "before": "New: doing the rise and 6.5 kg climb after your 1.2 km walk home.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "12 steps of 40 min is 8h; enough to drop the breather between rise and 7 kg climb.",
+      "unshown": "",
+      "before": "New: going straight from the floor rise into the 7 kg climb with no rest.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "12 steps of 40 min is 8h; easily covers 7.5 kg if you add a real new demand.",
+      "unshown": "",
+      "before": "Only adds 0.5 kg to Month 10; the walk, rise, no rest and rail-free climb are identical.",
+      "breaks": "Just adds 0.5 kg to Month 10; change the condition to uneven shopping bags as your reason claims."
+     },
+     {
+      "no": 12,
+      "hours": "12 steps of 40 min is 8h; enough to step up to 8 kg and lock in the proof.",
+      "unshown": "",
+      "before": "New: carrying the full 8 kg in two 4 kg bags straight after the unaided rise.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "Month 4 omits checking your straight back on video even though your osteoporosis makes that the main safety check.",
+     "Month 5 drops the rail without specifying two equal bags, risking an uneven load on your spine.",
+     "Month 11 repeats Month 10 with only 0.5 kg more instead of actually rehearsing uneven shopping bags."
+    ],
+    "changes": [
+     {
+      "what": "M4",
+      "result": "You rise from your back to standing using the chair and right hand only, back straight, and carry 4 kg up 14 steps.",
+      "proof": "Using your written clinic limits, tuck a tea towel under your left arm. Film rising with chair and right hand only, checking your back stays straight. Carry 4 kg up 14 steps, right fingertips on the rail.",
+      "figure": 4,
+      "because": "Without checking your straight back and tucked left hand together, you round your spine or drop the plated wrist.",
+      "title": "Rise using chair and right hand"
+     },
+     {
+      "what": "M5",
+      "result": "You reach half-kneeling with no chair, stand using one right-hand touch, and carry two equal bags totalling 4.5 kg up 14 steps rail-free.",
+      "proof": "Film yourself checking straight back and left hand clear, rising from your back to half-kneeling with no chair, then standing with one right-hand chair touch. Carry two equal 2.25 kg bags up 14 steps rail-free, pausing once halfway.",
+      "figure": 4.5,
+      "because": "Without two balanced bags without the rail, an uneven load pulls your spine sideways while your legs learn balance.",
+      "title": "Reach half-kneeling and carry 4.5 kg"
+     },
+     {
+      "what": "M11",
+      "result": "After walking 1.2 km, you rise unaided and carry 7.5 kg in uneven shopping bags up 14 steps without stopping or the rail.",
+      "proof": "After walking 1.2 km home, film yourself rising unaided with straight back and left hand clear. With no rest, carry 3.5 kg and 4 kg bags up 14 steps without stopping or touching the rail.",
+      "figure": 7.5,
+      "because": "If uneven shopping pulls your back off line at 7.5 kg, two full 4 kg bags will topple you on the final climb.",
+      "title": "Carry 7.5 kg of uneven shopping"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 120143,
+   "usd": 0.1070535,
+   "tokensIn": 6464,
+   "tokensOut": 12981,
+   "error": "",
+   "notes": [
+    "M5: Result omits the halfway pause allowed in proof, and the rail drops suddenly with no earlier rail-free climb.",
+    "M11: Uneven bags pull your back sideways with no rest or rail, risking your -2.8 spine osteoporosis limit.",
+    "Four remaining exercise physiologist visits from your GP referral are never scheduled or used to check your form as the floor rise loses the chair and weights climb.",
+    "The year's proof in month 12 names no camera or watcher to confirm your back stays straight while standing up off the mat.",
+    "Month 5 drops the stair rail completely in one jump without first practicing rail-free climbing at a lighter load.",
+    "Month 11 loads you unevenly with 3.5 kg and 4 kg bags right after rising with no rest, risking a sideways pull on a spine with -2.8 osteoporosis.",
+    "Your bathroom fall happened on a hard floor without a mat, yet every month only tests rising from a mat.",
+    "M5 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 4,
+      "hours": "11 steps of 40 minutes give 7 hours 20 minutes, enough for the floor rise and 4 kg carry.",
+      "unshown": "",
+      "before": "Month 3 already proved 4 kg up 14 steps with rail fingertips; the towel floor rise is new.",
+      "breaks": ""
+     },
+     {
+      "no": 5,
+      "hours": "13 steps of 40 minutes give 8 hours 40 minutes, enough for half-kneeling and 4.5 kg.",
+      "unshown": "Result leaves out the halfway pause, so it claims climbing nonstop rail-free while the proof lets you pause.",
+      "before": "Month 4 used the chair; half-kneeling without it and carrying two bags rail-free are new.",
+      "breaks": "Result omits the halfway pause allowed in proof, and the rail drops suddenly with no earlier rail-free climb."
+     },
+     {
+      "no": 6,
+      "hours": "12 steps of 40 minutes give 8 hours, enough for fingertip rise and 5 kg.",
+      "unshown": "",
+      "before": "Month 5 proved half-kneeling; rising on fingertips only and carrying 5 kg are new.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "12 steps of 40 minutes give 8 hours, enough for unaided rise and 5.5 kg.",
+      "unshown": "",
+      "before": "Month 6 used fingertips; rising with no furniture and carrying 5.5 kg are new.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "12 steps of 40 minutes give 8 hours, enough for both sides and 6 kg.",
+      "unshown": "",
+      "before": "Month 7 proved one side; rolling both ways and carrying 6 kg nonstop are new.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "12 steps of 40 minutes give 8 hours, enough for post-walk rise and 6.5 kg.",
+      "unshown": "",
+      "before": "Month 8 proved both sides; rising after walking 1.2 km home and 6.5 kg are new.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "12 steps of 40 minutes give 8 hours, enough for no-rest link and 7 kg.",
+      "unshown": "",
+      "before": "Month 9 allowed rest after rising; going straight into the climb with 7 kg is new.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "12 steps of 40 minutes give 8 hours, enough for uneven bags and 7.5 kg.",
+      "unshown": "",
+      "before": "Month 10 used even bags; uneven 3.5 kg and 4 kg bags at 7.5 kg are new.",
+      "breaks": "Uneven bags pull your back sideways with no rest or rail, risking your -2.8 spine osteoporosis limit."
+     },
+     {
+      "no": 12,
+      "hours": "12 steps of 40 minutes give 8 hours, enough to add 0.5 kg to 8 kg.",
+      "unshown": "",
+      "before": "Month 11 proved 7.5 kg nonstop; carrying two full 4 kg bags in one trip is new.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "Four remaining exercise physiologist visits from your GP referral are never scheduled or used to check your form as the floor rise loses the chair and weights climb.",
+     "The year's proof in month 12 names no camera or watcher to confirm your back stays straight while standing up off the mat.",
+     "Month 5 drops the stair rail completely in one jump without first practicing rail-free climbing at a lighter load.",
+     "Month 11 loads you unevenly with 3.5 kg and 4 kg bags right after rising with no rest, risking a sideways pull on a spine with -2.8 osteoporosis.",
+     "Your bathroom fall happened on a hard floor without a mat, yet every month only tests rising from a mat."
+    ],
+    "changes": [
+     {
+      "what": "M5",
+      "result": "You reach half-kneeling with no chair, stand using one right-hand touch, and carry two equal 2.25 kg bags up 14 steps rail-free, pausing once halfway.",
+      "proof": "Film yourself rising from your back to half-kneeling with no chair, then standing with one right-hand chair touch, straight back and left hand clear. Carry two equal 2.25 kg bags up 14 steps rail-free, pausing once halfway.",
+      "figure": 4.5,
+      "because": "Without trying two light bags rail-free with a halfway pause, climbing straight up with 5 kg next month wobbles your balance.",
+      "title": "Reach half-kneeling and carry 4.5 kg"
+     },
+     {
+      "what": "M11",
+      "result": "After walking 1.2 km, you rise unaided and go straight into carrying two equal 3.75 kg bags up 14 steps without stopping or the rail.",
+      "proof": "After walking 1.2 km home, film yourself rising unaided with straight back and left hand clear. With no rest, carry two equal 3.75 kg bags up 14 steps without stopping or touching the rail.",
+      "figure": 7.5,
+      "because": "Without balanced 7.5 kg straight from the mat, carrying two 4 kg bags next month rounds your back on the top steps.",
+      "title": "Carry 7.5 kg straight from rising"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 61017,
+   "usd": 0.0356295,
+   "tokensIn": 3873,
+   "tokensOut": 3976,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "When rolling from your back onto your knees, your stiff left hand drops to the mat by habit to catch you, instead of staying tucked against your side.",
+    "method": "Pin a folded tea towel under your left arm so you feel it drop the moment that arm reaches out. Break the rise into the knee stop first, resting there before standing. Pair slow chair stands with short left-leg holds beside the chair, keeping your back flat. Carry your 4 kg bag up the 14 steps as steady upkeep.",
+    "parts": [
+     "Roll to knees keeping the towel tucked",
+     "Build single-leg holds and chair stands",
+     "Stand from knees using right hand only",
+     "Carry 4 kg up all 14 steps"
+    ],
+    "result": "You rise from your back to standing using the chair and right hand only, keeping your left arm tucked and back straight, and carry 4 kg up 14 steps.",
+    "proof": "Using your written clinic limits, tuck a tea towel under your left arm. Film rising with the chair and right hand only, checking your back stays straight and the towel never drops. Carry 4 kg up 14 steps, right fingertips on the rail.",
+    "figure": 4,
+    "because": "Without a clean knee rise using your right hand only, you cannot progress to the quarter's fingertip-only floor rise.",
+    "title": "Rise Past Your Knees Without Left Hand",
+    "measure": "How many rises kept the towel tucked and back straight?",
+    "topics": [
+     {
+      "name": "Knee-Rise Control Cues",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Tea-towel tuck",
+        "fact": "Folded towel held under left arm drops instantly if left elbow drifts out."
+       },
+       {
+        "name": "Right-hand brace",
+        "fact": "Place your right palm flat on the chair seat before shifting weight to knees."
+       },
+       {
+        "name": "Straight-back line",
+        "fact": "Keep chest lifted and eyes forward so your back stays flat, never rounded."
+       },
+       {
+        "name": "Soreness pause",
+        "fact": "If thighs stay sore into the next session, do lighter chair work or stop."
+       },
+       {
+        "name": "Clinic limits",
+        "fact": "Check your written exercise physiologist limits before lowering onto the mat."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Short practice breaks the reflex of catching yourself with your left hand before full rises begin.",
+     "do": "Warm up 2 minutes marching gently indoors. Following your written clinic limits, tuck a folded tea towel under your left arm on your mat. Do 5 slow rolls from your back to both knees, right hand on the chair only, resting 60 seconds between. Stop if anything aches.",
+     "rightWhen": "You reach both knees 5 times with a straight back and the tea towel never drops.",
+     "tip": "Let your right elbow lead the roll so your left side stays quiet and light.",
+     "title": "Five Towel-Tucked Rolls to Knees",
+     "on": "Roll to knees keeping the towel tucked"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 20725,
+   "usd": 0.004014,
+   "tokensIn": 686,
+   "tokensOut": 398,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 63099,
+   "usd": 0.066414,
+   "tokensIn": 4276,
+   "tokensOut": 8000,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Your left hand drops to the mat by habit when you roll off your back, risking your stiff wrist. These six sittings pin that left arm with a tea towel, build the knee-to-stand rise separately, load your weak left leg, and repeat your 4 kg step climb.",
+    "steps": [
+     {
+      "because": "At the roll from back to knees, your left hand drops to catch you, risking your stiff wrist.",
+      "do": "March 2 minutes indoors. For 5 minutes on your mat beside the armless chair, follow written clinic limits. Pin a tea towel under your left arm. Roll to both knees 3 times, straight back, right hand on chair, pausing 10 seconds. Rest 60 seconds. If it drops or aches, stop. Walk 2 minutes to cool down.",
+      "rightWhen": "All 3 rolls reach both knees with the tea towel still pinned and your back straight.",
+      "tip": "Exhale slowly as you roll sideways; holding your breath stiffens your back and makes your left arm reach out.",
+      "title": "Roll to knees with towel tucked",
+      "on": ""
+     },
+     {
+      "because": "Weak legs stall the rise from knees, tempting your left hand down to help push you up.",
+      "do": "March 2 minutes indoors. For 5 minutes at your armless kitchen chair, keep your back straight and left hand tucked. Do 3 sets of 4 hands-free stands, 45-second rests. Between sets, stand on your weak left leg for 4 seconds, right fingertips on the chair back. Stop if your hand drops or anything aches. Walk 2 minutes cooling down.",
+      "rightWhen": "You finish 12 hands-free stands and 3 four-second left-leg holds without reaching for the chair seat.",
+      "tip": "",
+      "title": "Build left-leg holds and chair stands",
+      "on": ""
+     },
+     {
+      "because": "Pushing up from the knees with a tired right leg sends your left hand straight to the mat.",
+      "do": "March 2 minutes indoors. For 8 minutes beside your armless chair, follow written clinic limits. Pin a tea towel under your left arm. From kneeling, step right foot flat, push through heel and right hand on seat to stand, then lower down. Do 4 sets of 2 rises, 75-second rests. Stop if it drops or aches. Walk 2 minutes cooling down.",
+      "rightWhen": "At least 6 of 8 rises stand up cleanly with the tea towel still tucked tight.",
+      "tip": "Keep your eyes on a spot straight ahead at eye level; looking down at the seat makes your back round.",
+      "title": "Stand from knees with right hand",
+      "on": ""
+     },
+     {
+      "because": "Uneven carrying weakens your leg steadiness on the steps and makes you twist or lean sideways.",
+      "do": "March 2 minutes at your 14 front steps. For 11 minutes, carry one 4 kg bag in your left hand, back flat, right fingertips skimming the rail up all 14 steps. Walk down empty holding the rail firmly. Do 3 trips, 2-minute rests. Stop if you wobble, twist, or ache. Walk 2 minutes flat to cool down.",
+      "rightWhen": "All 3 trips reach the top step smoothly, back upright, using right fingertips only.",
+      "tip": "",
+      "title": "Carry 4 kg up 14 steps",
+      "on": ""
+     },
+     {
+      "because": "Without a chair beside you, habit makes your stiff left hand drop onto the mat to roll.",
+      "do": "March 2 minutes indoors. For 5 minutes on your mat, follow written clinic limits. Pin the tea towel under your left arm. Roll onto both knees 4 times using only your right elbow and right hand on the mat, no chair. Pause 5 seconds at knees. Rest 45 seconds. If it drops or aches, stop. Walk 2 minutes cooling down.",
+      "rightWhen": "You finish 4 chair-free rolls to your knees with the tea towel still pinned tightly.",
+      "tip": "",
+      "title": "Roll to knees without the chair",
+      "on": ""
+     },
+     {
+      "because": "Without added leg weight, standing up from the floor takes longer and tires your thighs too early.",
+      "do": "March 2 minutes indoors. For 8 minutes at your armless chair, do 4 hands-free stands first. Hold both 3 kg dumbbells straight down (drop left if wrist aches), back flat: 3 sets of 5 slow stands, 60-second rests. Between sets, hold weak left leg 5 seconds. Stop if anything aches. Walk 2 minutes cooling down.",
+      "rightWhen": "All 15 weighted stands keep your back flat and all 3 left-leg holds reach 5 seconds.",
+      "tip": "",
+      "title": "Load chair stands with 3 kg dumbbells",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 74768,
+   "usd": 0.0524115,
+   "tokensIn": 3641,
+   "tokensOut": 6260,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You do not have your written clinic limits yet, so this puts you on the mat with no stay-off-the-floor fallback.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "tuck a tea towel under your left arm. Film rising with the chair and right hand only, checking your back stays straight and the towel never drops.",
+      "mine": "Pin a tea towel under your left arm while rolling.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Between 3 sets there are only 2 breaks, yet the step expects 3 left-leg holds, so it is unclear when the third hold happens.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "rising with the chair and right hand only",
+      "mine": "Keep your left hand tucked during hands-free chair stands.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You still have no written clinic limits, and this puts you on the mat for 8 kneel-to-stand rises with no stay-off-the-floor fallback.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "tuck a tea towel under your left arm. Film rising with the chair and right hand only, checking your back stays straight and the towel never drops.",
+      "mine": "Pin a tea towel under your left arm while rising.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Walking up with one 4 kg bag and walking down empty leaves no bag at the bottom for trips 2 and 3, and loads your plated left wrist before clinic clearance.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Carry 4 kg up 14 steps, right fingertips on the rail.",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You still do not have written clinic limits, so this sends you onto the mat without a chair and with no stay-off-the-floor fallback.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "tuck a tea towel under your left arm.",
+      "mine": "Pin the tea towel under your left arm during chair-free rolls.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to drop the 3 kg dumbbell and carry on if your left wrist aches instead of stopping, and loads your spine and wrist with 6 kg before clinic clearance.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Carry 4 kg up 14 steps",
+      "mine": "",
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 73850,
+   "usd": 0.059406,
+   "tokensIn": 5019,
+   "tokensOut": 6917,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Rolling from your back to your knees makes your stiff left hand drop to the mat out of habit, risking the wrist and keeping you afraid of the floor. Until your clinic writes down safe limits, every floor or loaded drill needs a standing fallback. These five sessions drill balance, towel-tucked knee work, stair carries, and strength.",
+    "steps": [
+     {
+      "because": "Without steady single-leg balance and chair-stand strength, you grab the seat or drop your left hand mid-rise.",
+      "do": "March 2 minutes indoors. For 5 minutes at your armless kitchen chair, pin a folded tea towel under your left arm, back straight. Do 3 sets of 4 hands-free stands with 45-second rests. Between sets, hold your weak left leg for 5 seconds, right fingertips on the chair back. Stop if anything aches. Walk 2 minutes cooling down.",
+      "rightWhen": "Did all 12 hands-free stands and three 5-second left-leg holds keep the tea towel pinned?",
+      "tip": "Press your whole right heel into the floor before standing so your back stays flat instead of pitching forward.",
+      "title": "Hold towel for chair stands and balance",
+      "on": ""
+     },
+     {
+      "because": "If you never practice pushing up with only your right hand, your stiff left hand drops down mid-rise.",
+      "do": "March 2 min indoors. For 8 min by your armless chair, pin a towel under your left arm. With written clinic limits: kneel on the mat, step right foot flat, push with right hand to stand; 3 sets of 2, 75-sec rests. Without limits, stay up: 4 sets of 4 slow chair stands, 60-sec rests. Stop if anything aches. Walk 2 min cooling down.",
+      "rightWhen": "Did all 6 mat rises, or 16 chair stands, finish with the towel tucked and no ache?",
+      "tip": "",
+      "title": "Stand from knees with right hand only",
+      "on": ""
+     },
+     {
+      "because": "Without steady 14-step carries, you lean onto the rail and twist your back on the top steps.",
+      "do": "March 2 min at your 14 steps. For 11 min, do 3 trips, 2-min rests. With written clinic limits: carry one 4 kg bag in your left hand up (right fingertips on rail), then back down holding the rail firmly with your right hand. Without limits, leave the bag inside and climb hands-free, fingertips on rail. Stop if anything aches. Walk 2 min flat.",
+      "rightWhen": "Did all 3 trips stay upright with straight back and right fingertips skimming the rail?",
+      "tip": "Keep your eyes on the step ahead, never your feet, so your upper back stays flat climbing up.",
+      "title": "Climb all 14 front steps three times",
+      "on": ""
+     },
+     {
+      "because": "If you rush past the knee stop, your left hand drops onto the mat to catch you.",
+      "do": "March 2 min indoors. For 5 min by your armless chair, pin a towel under your left arm. With written clinic limits: lie on the mat, roll to both knees using your right hand only, pause 5 sec; 3 times, 60-sec rests. Without limits, stay up: 3 sets of 4 chair stands, 45-sec rests. Stop if anything aches. Walk 2 min cooling down.",
+      "rightWhen": "Did the tea towel stay pinned under your left arm on every roll or stand?",
+      "tip": "",
+      "title": "Roll to knees with the towel pinned",
+      "on": ""
+     },
+     {
+      "because": "Without stronger legs and left-leg balance, you tire halfway through rising and reach for furniture.",
+      "do": "March 2 min indoors. For 8 min at your armless chair: with written clinic limits, hold both 3 kg dumbbells straight down for 3 sets of 5 slow stands, 60-sec rests. Without limits, no weights: 4 sets of 5 hands-free stands, 60-sec rests. Between sets, hold weak left leg 5 sec, right fingertips on chair. Stop if anything aches. Walk 2 min.",
+      "rightWhen": "Did all sets finish with a flat back, 5-second left-leg holds, and zero aches?",
+      "tip": "",
+      "title": "Build chair stands and left-leg holds",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 71666,
+   "usd": 0.052128,
+   "tokensIn": 3642,
+   "tokensOut": 6222,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Pressing only your right heel loads one leg unevenly, and pushing a heel down does not stop you leaning forward when standing from a chair.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "tuck a tea towel under your left arm",
+      "mine": "Pins a folded tea towel under your left arm.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to kneel and push up with your right hand without saying to push off the chair seat or how to lower down safely without dropping your left hand.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "rising with the chair and right hand only",
+      "mine": "Pins a towel under your left arm while kneeling and rising.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Going up the rail is on your right, so coming back down it is on your left, and you cannot hold it firmly with your right hand while carrying the bag in your left.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Carry 4 kg up 14 steps, right fingertips on the rail.",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to lie down and roll to your knees without explaining how to keep your back straight as one unit or how to lie back down without catching yourself on your left hand.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "tuck a tea towel under your left arm",
+      "mine": "Rolls to knees with a towel pinned and a 5-second pause.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It does not remind you to put the dumbbells down before touching the chair with your right fingertips for the left-leg hold.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "rising with the chair and right hand only",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 65137,
+   "usd": 0.053061,
+   "tokensIn": 5224,
+   "tokensOut": 6030,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You drop your stiff left hand to catch yourself when rolling to your knees or standing up. These four sittings train the towel-tucked habit from four sides: hard chair-assisted rises, steady 14-step carries, easy straight-back rolls, and hard single-leg chair stands. Each keeps safe off-floor or no-bag backups until your clinic clears you.",
+    "steps": [
+     {
+      "because": "Without pushing off the chair seat on your right hand, you drop your left hand when your legs tire.",
+      "do": "March 2 min. For 8 min, pin a towel under your left arm beside your armless chair. With clinic clearance: kneel, step right foot flat, push off the chair seat with your right hand, lower with that hand; 3 sets of 3, 75-sec rests. Without it: 4 sets of 5 slow hands-free stands, 60-sec rests. Stop if it aches. Walk 2 min.",
+      "rightWhen": "Count 9 cleared rises, or 20 slow stands, where the towel never drops and nothing aches.",
+      "tip": "Press your right heel straight down as you push the chair seat; wait to move until the foot feels flat.",
+      "title": "Push up from knees using right hand",
+      "on": ""
+     },
+     {
+      "because": "If you rush or reach across for the rail, your grip fails on the 14 steps and your back twists.",
+      "do": "March 2 min. For 11 min, climb your 14 steps 3 times, 2-min rests. With clearance: carry 4 kg in your left hand up, right fingertips on the rail; switch to your right hand down, holding that rail with your left. Without clearance, leave the bag inside. Keep your back straight; stop if anything aches. Walk 2 min flat.",
+      "rightWhen": "Count 3 trips up with back straight, right fingertips only, and steady downward steps.",
+      "tip": "",
+      "title": "Carry 4 kg up 14 steps",
+      "on": ""
+     },
+     {
+      "because": "Rolling onto your knees without turning as one block makes your left hand drop straight onto the mat by habit.",
+      "do": "March 2 min. For 5 min, pin a towel under your left arm by your chair. With clearance: on your mat, bend knees, turn hips and shoulders together onto knees using only your right hand on the seat; lower the same way. Do 3 rolls, 45-sec rests. Without it: 3 sets of 4 tucked stands. Stop if it aches. Walk 2 min.",
+      "rightWhen": "Count 3 rolls (or 12 stands) with straight back and towel still tucked under your arm.",
+      "tip": "Look toward the chair seat before you roll so your shoulders and hips turn together without twisting your back.",
+      "title": "Roll onto knees with towel tucked",
+      "on": ""
+     },
+     {
+      "because": "If your weak left leg shakes at the stand, your left hand shoots out for the chair seat by reflex.",
+      "do": "March 2 min. For 8 min at your armless chair, pin a towel under your left arm. Do 4 sets of 5 slow stands (3 sec down, 3 up), 60-sec rests. Between sets, stand on your weak left leg 6 sec, right fingertips on the chair back. Stop the rep if the towel drops; stop if anything aches. Walk 2 min.",
+      "rightWhen": "Count 20 slow stands and four 6-sec left-leg holds with the towel still pinned.",
+      "tip": "",
+      "title": "Hold left leg and stand towel tucked",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 60305,
+   "usd": 0.0507375,
+   "tokensIn": 3595,
+   "tokensOut": 6046,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Without clinic clearance, the 4 sets of 5 slow hands-free stands is 4 more than the 16 slow stands that already left your thighs too sore to train.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "tuck a tea towel under your left arm. Film rising with the chair and right hand only",
+      "mine": "pins a towel under your left arm to stop it dropping",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You have to rely on your previously broken left wrist to hold the rail going down while carrying 4 kg in your right hand, even though you said you dislike coming down.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Carry 4 kg up 14 steps, right fingertips on the rail.",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Pinning the towel under your upper arm keeps your elbow tucked, not your stiff left forearm from dropping down toward the mat as you roll.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "tuck a tea towel under your left arm. Film rising with the chair and right hand only, checking your back stays straight and the towel never drops.",
+      "mine": "pins a towel while rolling onto knees as one block",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Asking for 20 slow stands exceeds the 16 slow stands that already left your thighs too sore to train, and there are only 3 gaps between 4 sets for 4 leg holds.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "tuck a tea towel under your left arm.",
+      "mine": "pins a towel under your left arm while standing",
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "be able to get up off the floor by myself, no furniture, and carry my shopping up my front steps in one go",
+  "reason": "slipped in the bathroom in october and was on the floor 40 mins before i worked out how to get up. i live alone. frightened me more than i let on",
+  "level": "walk a fair bit. not strong. bones are thin",
+  "limits": "osteoporosis, broke my left wrist 2 yrs ago. not going to a gym. work mornings and afternoons on school days",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 3,
+  "weekdays": [
+   1,
+   3,
+   6
+  ],
+  "answers": [
+   {
+    "q": "How heavy is your usual shopping load, and how many front steps do you have?",
+    "a": "I'm 63, a school crossing supervisor in Launceston, divorced, living alone. I stand at the crossing from 8 to 9 and 2.30 to 3.30, Monday to Friday in term, and I walk there, 1.2 km each way. I had a bone density scan in September, minus 2.8 in the spine and minus 2.6 at the hip, and I've taken a tablet every Monday morning since. No broken bones in my back, they x-rayed it. I broke the left wrist in November 2024. It was plated, and it only bends back about half as far as the other. When I was on the bathroom floor I rolled over, put both hands flat to push, the wrist gave, and I went down again. In the end I hauled myself up on the bath. I can get out of a kitchen chair nine times in thirty seconds, and I use my hands for the last two. I can stand on my right leg for six seconds and my left for three. There are 14 steps up from the street with a rail on the right. I take the shopping up in two trips, one 4 kg bag each time. I own a mat, two 3 kg dumbbells and a solid chair with no arms. The GP gave me a referral for five visits to an exercise physiologist. It's on the fridge. I did sit-ups from a magazine for a fortnight, read they might be bad for my spine, and stopped everything."
+   },
+   {
+    "q": "Have you tried getting up from the floor recently, and what happened?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "Does your doctor say it is safe to lift weights and put weight on your left wrist?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "BODY",
+  "theme": "Health and body",
+  "name": "Floor and steps",
+  "activity": "Strength",
+  "result": "By 31 December, you get up off the floor with no furniture and carry your 8 kg of shopping up your 14 front steps in one go.",
+  "because": "You live alone without the fear of getting stuck on the floor again, and bring your shopping inside in one trip.",
+  "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+  "unit": "kg up the steps in one",
+  "startFigure": 4,
+  "yearFigure": 8,
+  "hardPart": "Learning a floor get-up that protects your stiff left wrist and straight spine, instead of avoiding the floor out of fear of getting hurt again.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Floor get-up protecting the left wrist",
+    "known": true
+   },
+   {
+    "name": "Two 3 kg dumbbells",
+    "known": true
+   },
+   {
+    "name": "Solid armless kitchen chair",
+    "known": true
+   },
+   {
+    "name": "14 front steps with right-hand rail",
+    "known": true
+   },
+   {
+    "name": "GP referral for five exercise physiologist visits",
+    "known": true
+   }
+  ],
+  "watch": [],
+  "limits": [
+   "Osteoporosis (-2.8 spine, -2.6 hip): no sit-ups, rounding the back or twisting under load",
+   "Plated left wrist with half extension: do not push off a flat left hand",
+   "Use the exercise physiologist referral to check safe loading for your spine and wrist",
+   "Home only, no gym",
+   "2 hours a week on Monday, Wednesday and Saturday only",
+   "School crossing shifts 8 to 9 and 2:30 to 3:30 on school days"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 2,
+    "title": "Rise with fingertips and carry five kilograms",
+    "result": "You rise from your back using only right fingertips on the chair and carry 5 kg up 14 steps rail-free, pausing once halfway.",
+    "proof": "On video checking your straight back and tucked left hand, rise from your back using right fingertips on the chair only. Carry two 2.5 kg bags up all 14 steps without the rail, pausing once halfway.",
+    "because": "Without trusting your legs over a chair push, you drop your left hand when no furniture is there.",
+    "figure": 5
+   },
+   {
+    "quarter": 3,
+    "title": "Rise unaided and carry 6.5 kg",
+    "result": "After walking 1.2 km home, you rise unaided from your mat and carry 6.5 kg up 14 steps without stopping or the rail.",
+    "proof": "After walking 1.2 km home, film yourself rising unaided from your back with straight back and left hand clear. Carry 6.5 kg in two bags up all 14 steps without stopping or the rail.",
+    "because": "Without rising on tired legs, you wobble or round your back when doing the floor rise and shopping trip together.",
+    "figure": 6.5
+   },
+   {
+    "quarter": 4,
+    "title": "Rise unaided and carry all your shopping",
+    "result": "You get up off the floor with no furniture and carry 8 kg up all 14 front steps in one trip.",
+    "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+    "because": "If you still need the rail or your left wrist to rise, you remain stuck on the floor after a fall.",
+    "figure": 8
+   }
+  ],
+  "months": [
+   {
+    "no": 4,
+    "title": "Rise using chair and right hand",
+    "result": "You rise from your back to standing using the chair and right hand only, back straight, and carry 4 kg up 14 steps.",
+    "proof": "Using your written clinic limits, tuck a tea towel under your left arm. Film rising with chair and right hand only, checking your back stays straight. Carry 4 kg up 14 steps, right fingertips on the rail.",
+    "because": "Without checking your straight back and tucked left hand together, you round your spine or drop the plated wrist.",
+    "figure": 4
+   },
+   {
+    "no": 5,
+    "title": "Reach half-kneeling and carry 4.5 kg",
+    "result": "You reach half-kneeling with no chair, stand using one right-hand touch, and carry two equal 2.25 kg bags up 14 steps rail-free, pausing once halfway.",
+    "proof": "Film yourself rising from your back to half-kneeling with no chair, then standing with one right-hand chair touch, straight back and left hand clear. Carry two equal 2.25 kg bags up 14 steps rail-free, pausing once halfway.",
+    "because": "Without trying two light bags rail-free with a halfway pause, climbing straight up with 5 kg next month wobbles your balance.",
+    "figure": 4.5
+   },
+   {
+    "no": 6,
+    "title": "Rise with fingertips and carry five kilograms",
+    "result": "You rise from your back using only right fingertips on the chair and carry 5 kg up 14 steps rail-free, pausing once halfway.",
+    "proof": "On video checking your straight back and tucked left hand, rise from your back using right fingertips on the chair only. Carry two 2.5 kg bags up all 14 steps without the rail, pausing once halfway.",
+    "because": "Without rising from fingertip balance, you reach for furniture again when the chair is removed next month.",
+    "figure": 5
+   },
+   {
+    "no": 7,
+    "title": "Stand unaided and carry 5.5 kg up",
+    "result": "You rise from your back on your mat with no furniture and carry 5.5 kg up 14 steps rail-free, pausing once halfway.",
+    "proof": "On video checking your straight back and tucked left hand, rise from your back on your mat with no furniture. Carry 5.5 kg in two bags up all 14 steps without the rail, pausing once halfway.",
+    "because": "If you need a side roll you only practiced once, rising unaided on your weaker side throws off your balance.",
+    "figure": 5.5
+   },
+   {
+    "no": 8,
+    "title": "Rise either side and carry 6 kg",
+    "result": "You rise unaided rolling either way and carry two 3 kg bags up 14 steps without stopping or the rail.",
+    "proof": "On video checking straight back and left hand clear, rise unaided once rolling right and once rolling left. Carry two 3 kg bags up all 14 steps without stopping or touching the rail.",
+    "because": "Without climbing nonstop with two bags, tired legs from your walk home stall halfway up the steps.",
+    "figure": 6
+   },
+   {
+    "no": 9,
+    "title": "Rise unaided and carry 6.5 kg",
+    "result": "After walking 1.2 km home, you rise unaided from your mat and carry 6.5 kg up 14 steps without stopping or the rail.",
+    "proof": "After walking 1.2 km home, film yourself rising unaided from your back with straight back and left hand clear. Carry 6.5 kg in two bags up all 14 steps without stopping or the rail.",
+    "because": "Without linking the rise directly to the climb, your legs hesitate on the first steps with real weight.",
+    "figure": 6.5
+   },
+   {
+    "no": 10,
+    "title": "Link rise and climb with 7 kg",
+    "result": "After walking 1.2 km, you rise unaided and go straight into carrying 7 kg up 14 steps without stopping or the rail.",
+    "proof": "After walking 1.2 km home, film yourself rising unaided with straight back and left hand clear. With no rest, carry 7 kg in two bags up all 14 steps without stopping or touching the rail.",
+    "because": "If you need a breather after standing up, carrying heavier shopping straight away makes your back round on the top steps.",
+    "figure": 7
+   },
+   {
+    "no": 11,
+    "title": "Carry 7.5 kg straight from rising",
+    "result": "After walking 1.2 km, you rise unaided and go straight into carrying two equal 3.75 kg bags up 14 steps without stopping or the rail.",
+    "proof": "After walking 1.2 km home, film yourself rising unaided with straight back and left hand clear. With no rest, carry two equal 3.75 kg bags up 14 steps without stopping or touching the rail.",
+    "because": "Without balanced 7.5 kg straight from the mat, carrying two 4 kg bags next month rounds your back on the top steps.",
+    "figure": 7.5
+   },
+   {
+    "no": 12,
+    "title": "Rise unaided and carry all your shopping",
+    "result": "You get up off the floor with no furniture and carry 8 kg up all 14 front steps in one trip.",
+    "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+    "because": "If you still need the rail or your left wrist to rise, you remain stuck on the floor after a fall.",
+    "figure": 8
+   }
+  ]
+ },
+ "month": {
+  "title": "Rise Past Your Knees Without Left Hand",
+  "result": "You rise from your back to standing using the chair and right hand only, keeping your left arm tucked and back straight, and carry 4 kg up 14 steps.",
+  "proof": "Using your written clinic limits, tuck a tea towel under your left arm. Film rising with the chair and right hand only, checking your back stays straight and the towel never drops. Carry 4 kg up 14 steps, right fingertips on the rail.",
+  "because": "Without a clean knee rise using your right hand only, you cannot progress to the quarter's fingertip-only floor rise.",
+  "figure": 4,
+  "bottleneck": "When rolling from your back onto your knees, your stiff left hand drops to the mat by habit to catch you, instead of staying tucked against your side.",
+  "method": "Pin a folded tea towel under your left arm so you feel it drop the moment that arm reaches out. Break the rise into the knee stop first, resting there before standing. Pair slow chair stands with short left-leg holds beside the chair, keeping your back flat. Carry your 4 kg bag up the 14 steps as steady upkeep.",
+  "parts": [
+   "Roll to knees keeping the towel tucked",
+   "Build single-leg holds and chair stands",
+   "Stand from knees using right hand only",
+   "Carry 4 kg up all 14 steps"
+  ],
+  "measure": "How many rises kept the towel tucked and back straight?",
+  "topics": [
+   {
+    "name": "Knee-Rise Control Cues",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Tea-towel tuck",
+      "fact": "Folded towel held under left arm drops instantly if left elbow drifts out."
+     },
+     {
+      "name": "Right-hand brace",
+      "fact": "Place your right palm flat on the chair seat before shifting weight to knees."
+     },
+     {
+      "name": "Straight-back line",
+      "fact": "Keep chest lifted and eyes forward so your back stays flat, never rounded."
+     },
+     {
+      "name": "Soreness pause",
+      "fact": "If thighs stay sore into the next session, do lighter chair work or stop."
+     },
+     {
+      "name": "Clinic limits",
+      "fact": "Check your written exercise physiologist limits before lowering onto the mat."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Five Towel-Tucked Rolls to Knees",
+   "do": "Warm up 2 minutes marching gently indoors. Following your written clinic limits, tuck a folded tea towel under your left arm on your mat. Do 5 slow rolls from your back to both knees, right hand on the chair only, resting 60 seconds between. Stop if anything aches.",
+   "rightWhen": "You reach both knees 5 times with a straight back and the tea towel never drops.",
+   "because": "Short practice breaks the reflex of catching yourself with your left hand before full rises begin.",
+   "tip": "Let your right elbow lead the roll so your left side stays quiet and light."
+  }
+ },
+ "slots": [
+  {
+   "day": "Sat 3 Apr",
+   "minutes": 40,
+   "part": "Build single-leg holds and chair stands",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Mon 5 Apr",
+   "minutes": 40,
+   "part": "Build single-leg holds and chair stands",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Wed 7 Apr",
+   "minutes": 40,
+   "part": "Roll to knees keeping the towel tucked",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Sat 10 Apr",
+   "minutes": 40,
+   "part": "Carry 4 kg up all 14 steps",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "day": "Mon 12 Apr",
+   "minutes": 40,
+   "part": "Roll to knees keeping the towel tucked",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Wed 14 Apr",
+   "minutes": 40,
+   "part": "Build single-leg holds and chair stands",
+   "load": {
+    "amount": 12,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Easy strength, 9 min",
+   "do": "March 2 minutes indoors. For 5 minutes on your mat beside the armless chair, follow written clinic limits. Pin a tea towel under your left arm. Roll to both knees 3 times, straight back, right hand on chair, pausing 10 seconds. Rest 60 seconds. If it drops or aches, stop. Walk 2 minutes to cool down.",
+   "rightWhen": "All 3 rolls reach both knees with the tea towel still pinned and your back straight.",
+   "because": "At the roll from back to knees, your left hand drops to catch you, risking your stiff wrist.",
+   "tip": "Exhale slowly as you roll sideways; holding your breath stiffens your back and makes your left arm reach out.",
+   "part": "Roll to knees keeping the towel tucked",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard strength, 12 min",
+   "do": "March 2 minutes indoors. For 8 minutes beside your armless chair, follow written clinic limits. Pin a tea towel under your left arm. From kneeling, step right foot flat, push through heel and right hand on seat to stand, then lower down. Do 4 sets of 2 rises, 75-second rests. Stop if it drops or aches. Walk 2 minutes cooling down.",
+   "rightWhen": "At least 6 of 8 rises stand up cleanly with the tea towel still tucked tight.",
+   "because": "Pushing up from the knees with a tired right leg sends your left hand straight to the mat.",
+   "tip": "Keep your eyes on a spot straight ahead at eye level; looking down at the seat makes your back round.",
+   "part": "Stand from knees using right hand only",
+   "load": {
+    "amount": 12,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long strength, 15 min",
+   "do": "March 2 minutes at your 14 front steps. For 11 minutes, carry one 4 kg bag in your left hand, back flat, right fingertips skimming the rail up all 14 steps. Walk down empty holding the rail firmly. Do 3 trips, 2-minute rests. Stop if you wobble, twist, or ache. Walk 2 minutes flat to cool down.",
+   "rightWhen": "All 3 trips reach the top step smoothly, back upright, using right fingertips only.",
+   "because": "Uneven carrying weakens your leg steadiness on the steps and makes you twist or lean sideways.",
+   "tip": "",
+   "part": "Carry 4 kg up all 14 steps",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "March 2 minutes indoors. For 5 minutes on your mat, follow written clinic limits. Pin the tea towel under your left arm. Roll onto both knees 4 times using only your right elbow and right hand on the mat, no chair. Pause 5 seconds at knees. Rest 45 seconds. If it drops or aches, stop. Walk 2 minutes cooling down.",
+   "rightWhen": "You finish 4 chair-free rolls to your knees with the tea towel still pinned tightly.",
+   "because": "Without a chair beside you, habit makes your stiff left hand drop onto the mat to roll.",
+   "tip": "",
+   "part": "Roll to knees keeping the towel tucked",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard strength, 12 min",
+   "do": "March 2 minutes indoors. For 8 minutes at your armless chair, do 4 hands-free stands first. Hold both 3 kg dumbbells straight down (drop left if wrist aches), back flat: 3 sets of 5 slow stands, 60-second rests. Between sets, hold weak left leg 5 seconds. Stop if anything aches. Walk 2 minutes cooling down.",
+   "rightWhen": "All 15 weighted stands keep your back flat and all 3 left-leg holds reach 5 seconds.",
+   "because": "Without added leg weight, standing up from the floor takes longer and tires your thighs too early.",
+   "tip": "",
+   "part": "Build single-leg holds and chair stands",
+   "load": {
+    "amount": 12,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Hard strength, 12 min",
+   "do": "March 2 min indoors. For 8 min by your armless chair, pin a towel under your left arm. With written clinic limits: kneel on the mat, step right foot flat, push with right hand to stand; 3 sets of 2, 75-sec rests. Without limits, stay up: 4 sets of 4 slow chair stands, 60-sec rests. Stop if anything aches. Walk 2 min cooling down.",
+   "rightWhen": "Did all 6 mat rises, or 16 chair stands, finish with the towel tucked and no ache?",
+   "because": "If you never practice pushing up with only your right hand, your stiff left hand drops down mid-rise.",
+   "tip": "",
+   "part": "Stand from knees using right hand only",
+   "load": {
+    "amount": 12,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long strength, 15 min",
+   "do": "March 2 min at your 14 steps. For 11 min, do 3 trips, 2-min rests. With written clinic limits: carry one 4 kg bag in your left hand up (right fingertips on rail), then back down holding the rail firmly with your right hand. Without limits, leave the bag inside and climb hands-free, fingertips on rail. Stop if anything aches. Walk 2 min flat.",
+   "rightWhen": "Did all 3 trips stay upright with straight back and right fingertips skimming the rail?",
+   "because": "Without steady 14-step carries, you lean onto the rail and twist your back on the top steps.",
+   "tip": "",
+   "part": "Carry 4 kg up all 14 steps",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "March 2 min indoors. For 5 min by your armless chair, pin a towel under your left arm. With written clinic limits: lie on the mat, roll to both knees using your right hand only, pause 5 sec; 3 times, 60-sec rests. Without limits, stay up: 3 sets of 4 chair stands, 45-sec rests. Stop if anything aches. Walk 2 min cooling down.",
+   "rightWhen": "Did the tea towel stay pinned under your left arm on every roll or stand?",
+   "because": "If you rush past the knee stop, your left hand drops onto the mat to catch you.",
+   "tip": "",
+   "part": "Roll to knees keeping the towel tucked",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard strength, 12 min",
+   "do": "March 2 min indoors. For 8 min at your armless chair: with written clinic limits, hold both 3 kg dumbbells straight down for 3 sets of 5 slow stands, 60-sec rests. Without limits, no weights: 4 sets of 5 hands-free stands, 60-sec rests. Between sets, hold weak left leg 5 sec, right fingertips on chair. Stop if anything aches. Walk 2 min.",
+   "rightWhen": "Did all sets finish with a flat back, 5-second left-leg holds, and zero aches?",
+   "because": "Without stronger legs and left-leg balance, you tire halfway through rising and reach for furniture.",
+   "tip": "",
+   "part": "Build single-leg holds and chair stands",
+   "load": {
+    "amount": 12,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Hard strength, 12 min",
+   "do": "March 2 min. For 8 min, pin a towel under your left arm beside your armless chair. With clinic clearance: kneel, step right foot flat, push off the chair seat with your right hand, lower with that hand; 3 sets of 3, 75-sec rests. Without it: 4 sets of 5 slow hands-free stands, 60-sec rests. Stop if it aches. Walk 2 min.",
+   "rightWhen": "Count 9 cleared rises, or 20 slow stands, where the towel never drops and nothing aches.",
+   "because": "Without pushing off the chair seat on your right hand, you drop your left hand when your legs tire.",
+   "tip": "Press your right heel straight down as you push the chair seat; wait to move until the foot feels flat.",
+   "part": "Stand from knees using right hand only",
+   "load": {
+    "amount": 12,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long strength, 15 min",
+   "do": "March 2 min. For 11 min, climb your 14 steps 3 times, 2-min rests. With clearance: carry 4 kg in your left hand up, right fingertips on the rail; switch to your right hand down, holding that rail with your left. Without clearance, leave the bag inside. Keep your back straight; stop if anything aches. Walk 2 min flat.",
+   "rightWhen": "Count 3 trips up with back straight, right fingertips only, and steady downward steps.",
+   "because": "If you rush or reach across for the rail, your grip fails on the 14 steps and your back twists.",
+   "tip": "",
+   "part": "Carry 4 kg up all 14 steps",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "title": "Hard strength, 12 min",
+   "do": "March 2 min. For 8 min at your armless chair, pin a towel under your left arm. Do 4 sets of 5 slow stands (3 sec down, 3 up), 60-sec rests. Between sets, stand on your weak left leg 6 sec, right fingertips on the chair back. Stop the rep if the towel drops; stop if anything aches. Walk 2 min.",
+   "rightWhen": "Count 20 slow stands and four 6-sec left-leg holds with the towel still pinned.",
+   "because": "If your weak left leg shakes at the stand, your left hand shoots out for the chair seat by reflex.",
+   "tip": "",
+   "part": "Build single-leg holds and chair stands",
+   "load": {
+    "amount": 12,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Rise Past Your Knees Without Left Hand",
+   "result": "You rise from your back to standing using the chair and right hand only, keeping your left arm tucked and back straight, and carry 4 kg up 14 steps.",
+   "proof": "Using your written clinic limits, tuck a tea towel under your left arm. Film rising with the chair and right hand only, checking your back stays straight and the towel never drops. Carry 4 kg up 14 steps, right fingertips on the rail.",
+   "because": "Without a clean knee rise using your right hand only, you cannot progress to the quarter's fingertip-only floor rise.",
+   "figure": 4,
+   "bottleneck": "When rolling from your back onto your knees, your stiff left hand drops to the mat by habit to catch you, instead of staying tucked against your side.",
+   "method": "Pin a folded tea towel under your left arm so you feel it drop the moment that arm reaches out. Break the rise into the knee stop first, resting there before standing. Pair slow chair stands with short left-leg holds beside the chair, keeping your back flat. Carry your 4 kg bag up the 14 steps as steady upkeep.",
+   "parts": [
+    "Roll to knees keeping the towel tucked",
+    "Build single-leg holds and chair stands",
+    "Stand from knees using right hand only",
+    "Carry 4 kg up all 14 steps"
+   ],
+   "measure": "How many rises kept the towel tucked and back straight?",
+   "topics": [
+    {
+     "name": "Knee-Rise Control Cues",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Tea-towel tuck",
+       "fact": "Folded towel held under left arm drops instantly if left elbow drifts out."
+      },
+      {
+       "name": "Right-hand brace",
+       "fact": "Place your right palm flat on the chair seat before shifting weight to knees."
+      },
+      {
+       "name": "Straight-back line",
+       "fact": "Keep chest lifted and eyes forward so your back stays flat, never rounded."
+      },
+      {
+       "name": "Soreness pause",
+       "fact": "If thighs stay sore into the next session, do lighter chair work or stop."
+      },
+      {
+       "name": "Clinic limits",
+       "fact": "Check your written exercise physiologist limits before lowering onto the mat."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Five Towel-Tucked Rolls to Knees",
+    "do": "Warm up 2 minutes marching gently indoors. Following your written clinic limits, tuck a folded tea towel under your left arm on your mat. Do 5 slow rolls from your back to both knees, right hand on the chair only, resting 60 seconds between. Stop if anything aches.",
+    "rightWhen": "You reach both knees 5 times with a straight back and the tea towel never drops.",
+    "because": "Short practice breaks the reflex of catching yourself with your left hand before full rises begin.",
+    "tip": "Let your right elbow lead the roll so your left side stays quiet and light."
+   }
+  },
+  "aim": "Using your written clinic limits, tuck a tea towel under your left arm. Film rising with the chair and right hand only, checking your back stays straight and the towel never drops. Carry 4 kg up 14 steps, right fingertips on the rail.",
+  "daysToProof": 11,
+  "slots": [
+   {
+    "day": "Sat 3 Apr",
+    "minutes": 40,
+    "part": "Roll to knees keeping the towel tucked",
+    "load": {
+     "amount": 9,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Mon 5 Apr",
+    "minutes": 40,
+    "part": "Build single-leg holds and chair stands",
+    "load": {
+     "amount": 9,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Wed 7 Apr",
+    "minutes": 40,
+    "part": "Stand from knees using right hand only",
+    "load": {
+     "amount": 12,
+     "unit": "min",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Sat 10 Apr",
+    "minutes": 40,
+    "part": "Carry 4 kg up all 14 steps",
+    "load": {
+     "amount": 15,
+     "unit": "min",
+     "effort": "LONG"
+    }
+   },
+   {
+    "day": "Mon 12 Apr",
+    "minutes": 40,
+    "part": "Roll to knees keeping the towel tucked",
+    "load": {
+     "amount": 9,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Wed 14 Apr",
+    "minutes": 40,
+    "part": "Build single-leg holds and chair stands",
+    "load": {
+     "amount": 12,
+     "unit": "min",
+     "effort": "HARD"
+    }
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": "not true or not safe: You do not have your written clinic limits yet, so this puts you on the mat with no stay-off-the-floor fallback.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You still have no written clinic limits, and this puts you on the mat for 8 kneel-to-stand rises with no stay-off-the-floor fallback.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Walking up with one 4 kg bag and walking down empty leaves no bag at the bottom for trips 2 and 3, and loads your plated left wrist before clinic clearance.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You still do not have written clinic limits, so this sends you onto the mat without a chair and with no stay-off-the-floor fallback.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: It tells you to drop the 3 kg dumbbell and carry on if your left wrist aches instead of stopping, and loads your spine and wrist with 6 kg before clinic clearance.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": "not true or not safe: It tells you to kneel and push up with your right hand without saying to push off the chair seat or how to lower down safely without dropping your left hand.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Going up the rail is on your right, so coming back down it is on your left, and you cannot hold it firmly with your right hand while carrying the bag in your left.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: It tells you to lie down and roll to your knees without explaining how to keep your back straight as one unit or how to lie back down without catching yourself on your left hand.",
+   "dropTip": false
+  },
+  {
+   "redo": "anyone with this goal could be given it: make the work itself about what would make me fail",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Without clinic clearance, the 4 sets of 5 slow hands-free stands is 4 more than the 16 slow stands that already left your thighs too sore to train.",
+   "dropTip": false
+  },
+  {
+   "redo": "anyone with this goal could be given it: make the work itself about what would make me fail",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Asking for 20 slow stands exceeds the 16 slow stands that already left your thighs too sore to train, and there are only 3 gaps between 4 sets for 4 leg holds.",
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Easy strength, 9 min",
+   "do": "March 2 minutes indoors. For 5 minutes at your armless kitchen chair, keep your back straight and left hand tucked. Do 3 sets of 4 hands-free stands, 45-second rests. Between sets, stand on your weak left leg for 4 seconds, right fingertips on the chair back. Stop if your hand drops or anything aches. Walk 2 minutes cooling down.",
+   "rightWhen": "You finish 12 hands-free stands and 3 four-second left-leg holds without reaching for the chair seat.",
+   "because": "Weak legs stall the rise from knees, tempting your left hand down to help push you up.",
+   "tip": "",
+   "part": "Build single-leg holds and chair stands",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "March 2 minutes indoors. For 5 minutes at your armless kitchen chair, pin a folded tea towel under your left arm, back straight. Do 3 sets of 4 hands-free stands with 45-second rests. Between sets, hold your weak left leg for 5 seconds, right fingertips on the chair back. Stop if anything aches. Walk 2 minutes cooling down.",
+   "rightWhen": "Did all 12 hands-free stands and three 5-second left-leg holds keep the tea towel pinned?",
+   "because": "Without steady single-leg balance and chair-stand strength, you grab the seat or drop your left hand mid-rise.",
+   "tip": "",
+   "part": "Build single-leg holds and chair stands",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "March 2 min. For 5 min, pin a towel under your left arm by your chair. With clearance: on your mat, bend knees, turn hips and shoulders together onto knees using only your right hand on the seat; lower the same way. Do 3 rolls, 45-sec rests. Without it: 3 sets of 4 tucked stands. Stop if it aches. Walk 2 min.",
+   "rightWhen": "Count 3 rolls (or 12 stands) with straight back and towel still tucked under your arm.",
+   "because": "Rolling onto your knees without turning as one block makes your left hand drop straight onto the mat by habit.",
+   "tip": "Look toward the chair seat before you roll so your shoulders and hips turn together without twisting your back.",
+   "part": "Roll to knees keeping the towel tucked",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  }
+ ]
+}
