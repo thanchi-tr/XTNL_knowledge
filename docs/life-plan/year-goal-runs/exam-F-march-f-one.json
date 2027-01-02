@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "figure": "1 of 2 named. mum yes, my brother no (head was turned)",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "2 drawings, 0 named",
+      "note": "he guessed my sister for both. eyes way too high. wanted the rubber so bad"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "6 eggs, no features",
+      "note": "looking down and looking up came out the same as straight on"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "4 of 6, baby woke up",
+      "note": "he kept looking at his phone so mostly tops of heads. less creepy than i thought tho"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "1 head, 20 min, marks done first",
+      "note": "he said oh thats me. spent ages on one eye, did the mouth in the last minute"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "3 heads, 3 ticks on each",
+      "note": "had eyes too high on all 3 till i measured. did it over two nights, 60 min in one go isnt happening"
+    },
+    {
+      "state": "SKIPPED",
+      "said": "HARD",
+      "recorded": "didnt do it",
+      "note": "teething, up every hour. never went back to it so still not done turned heads"
+    }
+  ]
+}

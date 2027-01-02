@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "figure": "5:02 straight through, 11 of 11 ticked, no dead spots",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "7:40 long, went dead at 1:50",
+      "note": "laptop took 15 min just to load the files and froze once. after 1:50 its just blokes talking"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "13 beats, 7 and 6",
+      "note": "better away from the editor. theres a fridge hum right through interview 2"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "14 beats, 5 then 3 then 6",
+      "note": "only 3 out of no. 4, he mumbles and sat too far off the mic. no. 5 is gold"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "14 cards fit, 402 sec. 6 spare",
+      "note": "sentence took me 40 min. its about who kept the doors open, not the building"
+    },
+    {
+      "state": "DONE",
+      "said": "EASY",
+      "recorded": "11 cards, 304 sec",
+      "note": "done in under an hour. 5 of the 11 are the same voice, no. 5"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "5:11, all 11 ticked, 2 weak spots",
+      "note": "swapped one card, trimmed the other. sound only ran fine on the laptop. hum still there"
+    }
+  ]
+}

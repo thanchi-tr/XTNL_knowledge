@@ -181,6 +181,7 @@ eq("…for two weeks; then it grows", [lim([run("2027-01-18", 2)], "2027-01-31",
   eq("the first four weeks of a body are easy and long, never hard; after them one a week is", [efforts(days).includes("HARD"), efforts(["2027-04-06", "2027-04-08", "2027-04-10", "2027-04-11"], days.map((day) => ({ day, amount: 10, unit: "km", effort: "EASY" }))).filter((e) => e === "HARD").length], [false, 1]);
   const onDay = (d: string, mine: number[] = [2, 6, 7]) => Y.onItsDay([{ k: "call", on: 7 }, { k: "free", on: null }], d, (s) => s.on, mine)?.k ?? null;
   eq("a step of the Sunday call waits for Sunday and the next goes first; a weekday no longer mine binds nothing; nothing else left: none", [onDay("2027-03-06"), onDay("2027-03-07"), onDay("2027-03-06", [2, 6]), Y.onItsDay([{ on: 7 }], "2027-03-06", (s) => s.on, [6, 7])], ["free", "call", "call", null]);
+  eq("…and on its day it goes before one left over from the week", Y.onItsDay([{ k: "left", on: null }, { k: "long", on: 6 }], "2027-03-06", (s) => s.on, [2, 4, 6])?.k, "long");
   eq("a time to bring down is no longest session", [Y.sessionUnit({ unit: "min", startFigure: 30, yearFigure: 25 }).down, Y.sessionUnit({ unit: "km", startFigure: 5, yearFigure: 10 }).down], [true, false]);
 }
 eq("nothing known: only an easy one", [Y.fits({ amount: 3, effort: "EASY" }, lim([], "2027-01-18")), Y.fits({ amount: 3, effort: "HARD" }, lim([], "2027-01-18"))], [true, false]);

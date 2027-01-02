@@ -190,7 +190,7 @@ name: the goal in 1 to 3 words, as on a folder.
 activity: for BODY the movement its sessions are (Run, Swim, Lift); else empty.
 hardPart: what really stops people at my level from reaching this, named the way a coach would: the thing they avoid, misjudge or never practise. Not "time" and not "motivation".
 result: what will be true of me on 31 December, at most 25 words; with a day of my own before that, what I did on it, by its date, and where it has led me by the year's end. ${WIDTH_RULE}
-proof: how I show it, at most 45 words. ${PROOF_RULE} It is done in the last days of December and names no date. When my own day comes earlier in the year (an exam, a wedding, a trip), that day and what it asks go into limits, for the months to be built towards; the proof is then what that day opens up: the same with less help or in harder conditions, or the next thing I would want after it (an exam passed in June is used for what I took it for; a trip made in company is a harder one that I lead). Its figure lies beyond that day's. Never that I still can, never to keep what I have: nothing would be left to train for. What you added goes into changed.
+proof: how I show it, at most 45 words. ${PROOF_RULE} It is done in the last days of December and names no date. When my own day comes earlier in the year (an exam, a wedding, a trip), that day and what it asks go into limits, for the months to be built towards; the proof is then what that day opens up: the same with less help or in harder conditions, or the next thing I would want after it (an exam passed in June is used for what I took it for; a trip made in company is a harder one that I lead). It takes a month or two of my hours to reach and fits one sitting I really have; a figure, if any, lies beyond that day's. Never that I still can, never to keep what I have: nothing would be left to train for. What you added goes into changed.
 startFigure, yearFigure, unit: the proof's one figure, now and then, when it has one; else null, null and "". startFigure only from what I said; for a body the most I can do now with nothing hurting then or the day after, not a best that ended in pain. yearFigure is what a person at my level reaches in these hours, not the best case.
 because: why reaching this matters in my life, from my own reason, at most 22 words: what changes for me once it is true, not what is wrong now. When I gave no reason, say what I will be able to do that I can't do now.
 material: the 3 to 6 real things this year is about: the pieces, the chapters, the person, the accounts, the parts of the thing. toChoose is true only when which one it is still has to be picked (which song, which company); a thing I have yet to learn or get is not that.
@@ -280,7 +280,9 @@ whole: what is wrong with the plan as a whole, each in one sentence; none when i
 - a proof I could pass without being able to do the thing, or that proves less than the result says;
 - a figure that stands still for months and then leaps, or leaps in the first month;
 - a proof that counts what I can't notice myself, with nobody and nothing named that tells me;
-- a month after my own day that proves what that day proved;
+- a month after my own day that proves what that day proved, and a last month that is an evening's work or takes two leaps at once (faster and better and more people);
+- a support or a safeguard of mine taken away (the rail, the rest, the slow pace) that I never asked to lose, or before a month has trained what stands in for it;
+- a stage that someone good at this never skips and no month has (trying it on someone before it is finished, tightening before polishing), or one done before the thing it is done to stands still;
 - a figure that has to pile up and no month says how much, or starts when the year is nearly over;
 - understanding or reading others with no month of its own before a proof asks for it at full speed;
 - a number, a season or a fact of mine said wrongly, or a danger said to be over;
@@ -404,6 +406,7 @@ const FLAWS = [
   "what an illness does to me said simpler than it is, or its later hours left out",
   "ache or swelling answered with a way to carry on",
   "a hand, the eyes or the mind taken off while I move, ride, cut or hold a load",
+  "help that keeps me from falling or being hurt called a fault, or a side that turns round on the way back (the rail going down)",
   "a position, a load or a tool that irritates an injury or an illness I named",
   "a weight near my most, or one that could trap me with no catch and no helper I said is there",
   "a gesture, words or a visit another person would find odd, rude or frightening",
@@ -846,7 +849,9 @@ export function readSteps(raw: unknown, c: YearContext, a: StepsAsk): Read<StepD
     if (odd) bad.push(`${what}: ${odd}`);
     // A step missed or sent back moves the ones after it: "on Sunday" then stands on a Friday (the exam, set E).
     const named = [...String(r.on ?? "").matchAll(WEEKDAY_ANY)][0]?.[0].slice(0, 3).toLowerCase();
-    const fixed = l && !isSet(l.unit) && l.effort === "LONG" ? a.slots[i].day.slice(0, 3).toLowerCase() : named && mine.includes(named) ? named : undefined;
+    // A long session keeps to its weekday only when the person spoke of that day (Sunday is my only long one): else one missed is made up on the next.
+    const long = l && !isSet(l.unit) && l.effort === "LONG" ? a.slots[i].day.slice(0, 3).toLowerCase() : undefined;
+    const fixed = [long, named].find((d) => d !== undefined && mine.includes(d));
     const on = fixed ? WEEKDAYS.findIndex((d) => d.toLowerCase().startsWith(fixed)) + 1 || null : null;
     const day = [...`${text.do} ${text.rightWhen}`.matchAll(WEEKDAY)].map((x) => x[0]).find((d) => !mine.includes(d.slice(0, 3).toLowerCase()));
     if (day) bad.push(`${what} names ${day}: it may be done on another day, so say "the last step" or what was done in it`);

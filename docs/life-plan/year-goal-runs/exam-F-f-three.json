@@ -1,0 +1,1538 @@
+{
+ "id": "f-three",
+ "tag": "exam-F",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 8027,
+   "usd": 0.017346,
+   "tokensIn": 2449,
+   "tokensOut": 1823,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BUILD",
+    "theme": "Arts and music",
+    "name": "Hall Film",
+    "activity": "",
+    "hardPart": "Getting buried in hours of interview footage without locking a clear story spine early, and leaving the rough cut too late before calving eats three months.",
+    "result": "You screen your finished 20-minute hall film on Saturday 16 October, and by December you hold a final archived copy with backup.",
+    "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "You keep the voices and stories of your community alive on screen and deliver the film you promised the committee.",
+    "changed": "Your 16 October screening is moved into limits, and the year-end proof checks a final archived copy with a clean playback and backup.",
+    "material": [
+     {
+      "name": "The 5 filmed interviews",
+      "toChoose": false
+     },
+     {
+      "name": "Any remaining interviews to film",
+      "toChoose": true
+     },
+     {
+      "name": "Old photos, clips, and hall records",
+      "toChoose": false
+     },
+     {
+      "name": "Story outline and 20-minute rough cut",
+      "toChoose": false
+     },
+     {
+      "name": "Sound, music, and final edit",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "People enjoy sitting through the 20-minute screening at the 140th",
+     "The committee is glad you delivered on your word"
+    ],
+    "limits": [
+     "Hall's 140th screening is on Saturday 16 October (20-minute film on the big screen)",
+     "Calving runs July to September, so those months are ratty",
+     "Slow laptop and hopeless internet",
+     "Budget is about $300",
+     "4.5 hours a week on Tuesday, Thursday, and Sunday only"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 35562,
+   "usd": 0.0622605,
+   "tokensIn": 3122,
+   "tokensOut": 7677,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You have a five-minute edited story sample from your existing interviews, proving your film's spine works before filming more.",
+      "proof": "On your laptop, play a 5-minute edited sample cut from the 5 filmed interviews straight through with headphones, checking every clip tells one clear story without rambling or dead air.",
+      "figure": 5,
+      "because": "Without a working story spine now, you will bury yourself in extra interview footage and miss June's rough cut.",
+      "title": "Cut a five-minute story sample"
+     },
+     {
+      "result": "You have a full 20-minute rough cut on your laptop with all interviews, photos, and records laid in story order.",
+      "proof": "On your laptop, play the full 20-minute rough cut straight through with headphones, checking every story beat is in order with zero blank gaps or missing interviews.",
+      "figure": 20,
+      "because": "Without a complete rough cut before calving begins in July, the ratty winter months will leave you short in October.",
+      "title": "Assemble the full twenty-minute rough cut"
+     },
+     {
+      "result": "Your finished 20-minute film, with clean sound, music, titles, and credits, plays cleanly off a USB stick on a screen.",
+      "proof": "Off your USB stick, play the finished 20-minute film straight through on a TV or hall screen with speakers, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": 20,
+      "because": "Without testing the exported file off a USB stick first, a playback glitch or audio drop could ruin Saturday's screening.",
+      "title": "Test the finished film on screen"
+     },
+     {
+      "result": "You have screened your 20-minute hall film on 16 October and now hold a verified final master and external backup.",
+      "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+      "figure": 20,
+      "because": "Without one verified final file and external backup, the finished film can still be lost to a failed laptop.",
+      "title": "Archive the screened twenty-minute film"
+     }
+    ],
+    "months": [
+     {
+      "result": "You have a five-minute edited story sample from your existing interviews, proving your film's spine works before filming more.",
+      "proof": "On your laptop, play a 5-minute edited sample cut from the 5 filmed interviews straight through with headphones, checking every clip tells one clear story without rambling or dead air.",
+      "figure": 5,
+      "because": "Without a locked story spine from existing footage, new interviews will sprawl and push your rough cut past June.",
+      "title": "Cut a five-minute story sample"
+     },
+     {
+      "result": "You have filmed the remaining chosen interviews, copied them safely off the camera, and built a 10-minute interview cut.",
+      "proof": "On your laptop, play your 10-minute timeline of old and new interviews straight through with headphones, confirming every new voice is clear and saved in a second folder.",
+      "figure": 10,
+      "because": "Without the missing voices filmed and cut now, your film will have holes you cannot patch during calving.",
+      "title": "Film and cut remaining interviews"
+     },
+     {
+      "result": "Your old photos, clips, and hall records are sorted on your laptop and cut into a 15-minute film draft.",
+      "proof": "On your laptop, play the 15-minute draft straight through with headphones, confirming every photo and record matches what is being said and holds long enough to read.",
+      "figure": 15,
+      "because": "Without photos and hall records placed on the timeline now, the film stays talking heads and feels like a slideshow.",
+      "title": "Weave photos and records into cut"
+     },
+     {
+      "result": "You have a full 20-minute rough cut on your laptop with all interviews, photos, and records laid in story order.",
+      "proof": "On your laptop, play the full 20-minute rough cut straight through with headphones, checking every story beat is in order with zero blank gaps or missing interviews.",
+      "figure": 20,
+      "because": "Without a full rough cut locked before July calving starts, editing will stall and miss the October screening.",
+      "title": "Assemble the full twenty-minute rough cut"
+     },
+     {
+      "result": "Every voice on the 20-minute cut plays at an even volume with distracting background noise trimmed and chosen music placed.",
+      "proof": "With headphones on your laptop, listen straight through the 20-minute cut with a pen, marking zero spots where music drowns a voice or a sudden jump makes you reach for volume.",
+      "figure": null,
+      "because": "Without balanced sound and trimmed noise, people in a big hall will strain to hear the stories over music.",
+      "title": "Balance voices and place the music"
+     },
+     {
+      "result": "Your film has an opening title, name captions, and end credits, exported as one playable file on your slow laptop.",
+      "proof": "Play the exported 20-minute video file straight through on your laptop with headphones, checking every name and date on screen is spelled right with no frozen or blank frames.",
+      "figure": null,
+      "because": "Without a clean exported file with checked names, you cannot test playback on another screen before October.",
+      "title": "Add titles, credits, and export file"
+     },
+     {
+      "result": "Your finished 20-minute film, with clean sound, music, titles, and credits, plays cleanly off a USB stick on a screen.",
+      "proof": "Off your USB stick, play the finished 20-minute film straight through on a TV or hall screen with speakers, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": 20,
+      "because": "Without rehearsing from the USB stick on real speakers, an export error or quiet mix could spoil the hall screening.",
+      "title": "Test the finished film on screen"
+     },
+     {
+      "result": "Your finished 20-minute hall film is shown on the big screen at the hall's 140th on Saturday 16 October.",
+      "proof": "On Saturday 16 October, play your finished 20-minute film straight through from start to finish on the hall's big screen and speakers, confirming it runs without stops or dropped sound.",
+      "figure": 20,
+      "because": "Without showing the film on the real night, you break your word to the committee and miss the 140th.",
+      "title": "Screen the film at the hall"
+     },
+     {
+      "result": "Any small glitch noticed at the screening is fixed, and the final film plus raw interviews sit organised together.",
+      "proof": "On your laptop, open your labelled archive folder and play the first and last 2 minutes of the corrected film file, checking every interview, photo, and project file is listed inside.",
+      "figure": null,
+      "because": "Without fixing screening glitches and gathering raw files now, the final archived copy could carry avoidable flaws or missing originals.",
+      "title": "Fix screening flaws and pack archive"
+     },
+     {
+      "result": "You hold a verified final 20-minute film file and a full backup copy saved safely on an external drive.",
+      "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+      "figure": 20,
+      "because": "Without one verified final file and external backup, the finished film can still be lost to a failed laptop.",
+      "title": "Archive the screened twenty-minute film"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 123556,
+   "usd": 0.098427,
+   "tokensIn": 5178,
+   "tokensOut": 12088,
+   "error": "",
+   "notes": [
+    "M3: You alone cannot prove the story spine works; no fresh listener or written check is in the proof.",
+    "M4: Too much packed into 16.5 hours, and the proof skips checking the backup folder for copied camera files.",
+    "M5: Playing the draft never shows the remaining photos and records are sorted, and music is still ungathered.",
+    "M6: Proof ignores whether photos and records are in, and skips checking your pacing on a listener.",
+    "M7: Heavy sound work during calving with hopeless internet for music, and the proof never checks background noise.",
+    "M8: You check spelling and dates alone with no hall record or written list named to catch your own mistakes.",
+    "M9: The 'or' lets you skip rehearsing on the real hall screen and speakers before Saturday 16 October.",
+    "M11: Playing 4 minutes misses middle glitches, and the external drive still has no backup copied before December.",
+    "M9 lets you test on a home TV instead of the hall's real screen and speakers before Saturday 16 October.",
+    "M7 puts music sourcing and sound mixing into July calving despite hopeless internet and no earlier music month.",
+    "M8 checks every name and date from memory with no written hall record named to catch your typos.",
+    "No month covers buying or getting the USB stick or external backup drive within your $300 budget.",
+    "M4 packs choosing, filming, backing up, and cutting all remaining interviews into 16.5 hours across three weekdays.",
+    "M11 checks only the first and last 2 minutes, which misses any glitch in the middle 16 minutes.",
+    "Q1 written again",
+    "M3 written again",
+    "M4 written again",
+    "M5 written again",
+    "Q2 written again",
+    "M6 written again",
+    "M7 written again",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "16.5 hours covers logging 5 interviews and cutting a 5-minute sample, though a slow laptop stretches rendering.",
+      "unshown": "Whether your story spine actually works for anyone else, since you judge it alone on headphones.",
+      "before": "",
+      "breaks": "You alone cannot prove the story spine works; no fresh listener or written check is in the proof."
+     },
+     {
+      "no": 4,
+      "hours": "Filming remaining interviews, backing them up, and cutting a 10-minute timeline can exceed 16.5 hours across three weekdays.",
+      "unshown": "That raw camera files are safely copied off the camera; playing the timeline never checks the backup folder.",
+      "before": "Builds on M3's 5-minute sample by adding new interviews up to 10 minutes.",
+      "breaks": "Too much packed into 16.5 hours, and the proof skips checking the backup folder for copied camera files."
+     },
+     {
+      "no": 5,
+      "hours": "Scanning or sorting old photos and records plus cutting to 15 minutes fits tightly in 16.5 hours.",
+      "unshown": "That all old photos, clips, and records are sorted on your laptop; only clips used in the draft show.",
+      "before": "Adds photos, clips, and records onto M4's 10-minute interview cut to reach 15 minutes.",
+      "breaks": "Playing the draft never shows the remaining photos and records are sorted, and music is still ungathered."
+     },
+     {
+      "no": 6,
+      "hours": "Extending the 15-minute draft to a 20-minute rough cut in story order fits well inside 16.5 hours.",
+      "unshown": "That every chosen photo and record is placed; the proof checks gaps and interviews, not photos or records.",
+      "before": "Completes M5's 15-minute draft into the full 20-minute story-order rough cut.",
+      "breaks": "Proof ignores whether photos and records are in, and skips checking your pacing on a listener."
+     },
+     {
+      "no": 7,
+      "hours": "Calving makes July ratty; balancing voices, trimming noise, and finding music offline will overrun 16.5 hours.",
+      "unshown": "That distracting background noise is trimmed; the proof only marks music drowning voices or sudden volume jumps.",
+      "before": "Adds sound balancing, noise cleanup, and music onto M6's 20-minute rough cut.",
+      "breaks": "Heavy sound work during calving with hopeless internet for music, and the proof never checks background noise."
+     },
+     {
+      "no": 8,
+      "hours": "Adding titles, captions, and credits plus slow-laptop exporting fits 18 hours, if re-exports stay rare during calving.",
+      "unshown": "That opening title, captions, and credits are all present; checking spelling alone skips missing items.",
+      "before": "Adds titles, credits, and a single exported file to M7's mixed 20-minute cut.",
+      "breaks": "You check spelling and dates alone with no hall record or written list named to catch your own mistakes."
+     },
+     {
+      "no": 9,
+      "hours": "Testing an exported file on a screen takes one sitting; 16.5 hours allows fixes and re-export during calving.",
+      "unshown": "That the film works on the hall's actual screen; an 'or' lets you pass on a home TV.",
+      "before": "Moves M8's laptop-exported file onto a USB stick and plays it on external speakers.",
+      "breaks": "The 'or' lets you skip rehearsing on the real hall screen and speakers before Saturday 16 October."
+     },
+     {
+      "no": 10,
+      "hours": "Screening takes under an hour with setup; 16.5 hours easily covers final prep on the big night.",
+      "unshown": "",
+      "before": "Runs M9's tested USB file for the real hall crowd on Saturday 16 October.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "Fixing small glitches, re-exporting, and gathering archive files fits well inside 16.5 hours, with room to spare.",
+      "unshown": "That any glitch in the middle is fixed; playing only the first and last 2 minutes skips it.",
+      "before": "Repairs flaws seen at M10's screening and gathers raw interviews and project files together.",
+      "breaks": "Playing 4 minutes misses middle glitches, and the external drive still has no backup copied before December."
+     },
+     {
+      "no": 12,
+      "hours": "Very light: verifying the final file and external backup takes far less than 16.5 hours.",
+      "unshown": "",
+      "before": "Confirms M11's corrected film plays straight through on speakers and sits backed up on an external drive.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "M9 lets you test on a home TV instead of the hall's real screen and speakers before Saturday 16 October.",
+     "M7 puts music sourcing and sound mixing into July calving despite hopeless internet and no earlier music month.",
+     "M8 checks every name and date from memory with no written hall record named to catch your typos.",
+     "No month covers buying or getting the USB stick or external backup drive within your $300 budget.",
+     "M4 packs choosing, filming, backing up, and cutting all remaining interviews into 16.5 hours across three weekdays.",
+     "M11 checks only the first and last 2 minutes, which misses any glitch in the middle 16 minutes."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "You have a five-minute edited story sample cut from your existing interviews, with clear pacing and one plain story line.",
+      "proof": "On your laptop, play the 5-minute sample straight through with headphones, ticking off each story point on a written outline and noting zero rambling or dead air.",
+      "figure": 5,
+      "because": "Without a checked story line now, extra interviews sprawl and push your rough cut past June.",
+      "title": "Cut a five-minute story sample"
+     },
+     {
+      "what": "M3",
+      "result": "You have a five-minute edited story sample cut from your existing interviews, with clear pacing and one plain story line.",
+      "proof": "On your laptop, play the 5-minute sample straight through with headphones, ticking off each story point on a written outline and noting zero rambling or dead air.",
+      "figure": null,
+      "because": "Without a checked story line now, extra interviews sprawl and push your rough cut past June.",
+      "title": "Cut a five-minute story sample"
+     },
+     {
+      "what": "M4",
+      "result": "You have filmed the remaining chosen interviews, copied every raw file off the camera to a backup folder, and built a 10-minute cut.",
+      "proof": "Play your 10-minute timeline of old and new interviews with headphones, confirming clear voices, then open the backup folder and match every camera file name and count.",
+      "figure": null,
+      "because": "Without the missing voices filmed and safely backed up now, calving leaves unfillable holes in your rough cut.",
+      "title": "Film and back up remaining interviews"
+     },
+     {
+      "what": "M5",
+      "result": "Your chosen photos, clips, records, and offline music files sit sorted on your laptop, with a 15-minute film draft built.",
+      "proof": "Open your sorted folders to confirm every photo, record, and music file is named, then play the 15-minute draft on headphones checking every image holds long enough to read.",
+      "figure": null,
+      "because": "Without sorted images and offline music now, calving and hopeless internet stall your rough cut and sound edit.",
+      "title": "Sort photos and cut fifteen-minute draft"
+     },
+     {
+      "what": "Q2",
+      "result": "You have a full 20-minute rough cut on your laptop with all chosen interviews, photos, and records laid in story order.",
+      "proof": "On your laptop, play the 20-minute rough cut straight through with headphones, ticking every chosen interview, photo, and record off your list with zero blank gaps.",
+      "figure": 20,
+      "because": "Without a complete rough cut before July calving starts, ratty winter months leave you short in October.",
+      "title": "Assemble the full twenty-minute rough cut"
+     },
+     {
+      "what": "M6",
+      "result": "You have a full 20-minute rough cut on your laptop with all chosen interviews, photos, and records laid in story order.",
+      "proof": "On your laptop, play the 20-minute rough cut straight through with headphones, ticking every chosen interview, photo, and record off your list with zero blank gaps.",
+      "figure": null,
+      "because": "Without a complete rough cut before July calving starts, ratty winter months leave you short in October.",
+      "title": "Assemble the full twenty-minute rough cut"
+     },
+     {
+      "what": "M7",
+      "result": "Every voice on the 20-minute cut plays evenly with background noise trimmed and your already-gathered music placed underneath.",
+      "proof": "Listen straight through the 20-minute cut on headphones with a pen, marking zero spots where noise distracts, music drowns a voice, or volume jumps.",
+      "figure": null,
+      "because": "Without even voices, trimmed noise, and balanced music, people in the hall strain to hear the stories.",
+      "title": "Balance voices, trim noise, place music"
+     },
+     {
+      "what": "M8",
+      "result": "Your film carries an opening title, name captions, and end credits, exported as one playable 20-minute file on your laptop.",
+      "proof": "Play the exported 20-minute file straight through on headphones, checking opening title, captions, and credits appear and matching every name and date against your written hall records.",
+      "figure": null,
+      "because": "Without one clean exported file with verified names and dates, you risk public mistakes on Saturday's big screen.",
+      "title": "Add checked titles, credits, and export"
+     },
+     {
+      "what": "Q3",
+      "result": "Your finished 20-minute film plays cleanly off a USB stick on the hall's actual screen and speakers, with a spare copy ready.",
+      "proof": "At the hall, play the finished 20-minute film straight through off your USB stick on the real screen and speakers, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": 20,
+      "because": "Without rehearsing on the real hall screen and speakers, a cable, playback, or sound fault spoils Saturday 16 October.",
+      "title": "Rehearse finished film on hall screen"
+     },
+     {
+      "what": "M9",
+      "result": "Your finished 20-minute film plays cleanly off a USB stick on the hall's actual screen and speakers, with a spare copy ready.",
+      "proof": "At the hall, play the finished 20-minute film straight through off your USB stick on the real screen and speakers, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": null,
+      "because": "Without rehearsing on the real hall screen and speakers, a cable, playback, or sound fault spoils Saturday 16 October.",
+      "title": "Rehearse finished film on hall screen"
+     },
+     {
+      "what": "M11",
+      "result": "Any screening glitch is fixed, and your corrected film, raw interviews, photos, and project files sit organised on your laptop and external drive.",
+      "proof": "Play the full corrected 20-minute file straight through on headphones checking zero flaws, then open your external drive archive folder and confirm every raw interview, photo, and project file sits inside.",
+      "figure": null,
+      "because": "Without fixing middle-film flaws and loading the external drive now, your final archive risks defects or lost originals.",
+      "title": "Fix screening flaws and pack backup"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 132524,
+   "usd": 0.1040625,
+   "tokensIn": 5195,
+   "tokensOut": 12836,
+   "error": "",
+   "notes": [
+    "M4: No external drive is named for backups yet, despite your budget and the year's backup requirement.",
+    "M5: Proof leaves out clips, and hopeless internet needs offline music gathered well before editing.",
+    "M6: Proof never checks the rough cut against your written story order.",
+    "M7: Heavy sound mixing sits in ratty calving July instead of splitting lighter voice work from music.",
+    "M8: Peak calving August has spare room to carry music mixing shifted out of July.",
+    "M9: Proof never tests the spare copy, and 30 September leaves just 16 days before 16 October.",
+    "M11: Proof omits laptop organisation, and building the full external drive archive duplicates M12's job.",
+    "M12: Repeats M11's check and archive; M11 should leave building and verifying the external backup to M12.",
+    "Calving runs July to September, yet the plan puts heavy audio mixing into July while August has 18 hours with lighter work.",
+    "The external drive required by the year's proof appears out of nowhere in November instead of backing up raw footage from April.",
+    "M5 claims clips are sorted and M9 claims a spare USB copy is ready, yet neither proof actually checks those things.",
+    "September closes only sixteen days before Saturday 16 October, leaving tight room if the hall rehearsal turns up a problem.",
+    "M11 already checks the corrected 20-minute file and packs the external drive archive, leaving M12 repeating the same job with under an hour of work.",
+    "M4 written again",
+    "M5 written again",
+    "Q2 written again",
+    "M6 written again",
+    "M7 written again",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "Logging 5 interviews, locking a story outline, cutting 5 minutes takes 12 to 15 hours; fits 16.5.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 4,
+      "hours": "Finding, filming remaining interviews on 3 days, backing up, and cutting 10 minutes pushes past 16.5 hours.",
+      "unshown": "",
+      "before": "M3 cut 5 minutes from old interviews; new here are remaining interviews, backup folder, and 10-minute cut.",
+      "breaks": "No external drive is named for backups yet, despite your budget and the year's backup requirement."
+     },
+     {
+      "no": 5,
+      "hours": "Gathering, sorting photos, clips, records, offline music, and cutting 15 minutes takes 14 to 16 hours; tight.",
+      "unshown": "Result claims clips sit sorted on your laptop; proof checks photos, records, and music files only.",
+      "before": "M4 built a 10-minute cut; new here are sorted assets, offline music, and a 15-minute draft.",
+      "breaks": "Proof leaves out clips, and hopeless internet needs offline music gathered well before editing."
+     },
+     {
+      "no": 6,
+      "hours": "Expanding 15 minutes to 20 and checking all items takes 10 to 14 hours; fits 16.5.",
+      "unshown": "Result claims items sit in story order; proof only ticks them present with zero blank gaps.",
+      "before": "M5 cut 15 minutes; new here is finishing the full 20-minute rough cut.",
+      "breaks": "Proof never checks the rough cut against your written story order."
+     },
+     {
+      "no": 7,
+      "hours": "Levelling voices, trimming noise, and mixing music across 20 minutes pushes past ratty July calving hours.",
+      "unshown": "",
+      "before": "M6 built the 20-minute rough cut; new here are balanced voices, trimmed noise, and placed music.",
+      "breaks": "Heavy sound mixing sits in ratty calving July instead of splitting lighter voice work from music."
+     },
+     {
+      "no": 8,
+      "hours": "Titles, captions, credits, checking names, and slow-laptop export takes 10 to 14 hours; fits 18.",
+      "unshown": "",
+      "before": "M7 finished sound; new here are checked titles, captions, credits, and one exported 20-minute file.",
+      "breaks": "Peak calving August has spare room to carry music mixing shifted out of July."
+     },
+     {
+      "no": 9,
+      "hours": "One hall rehearsal takes a single sitting; only fixes and re-exporting fill the rest of 16.5 hours.",
+      "unshown": "Result claims a spare copy is ready; proof only plays the main USB stick, never the spare.",
+      "before": "M8 exported the file; new here is rehearsing it on the hall's real screen and speakers.",
+      "breaks": "Proof never tests the spare copy, and 30 September leaves just 16 days before 16 October."
+     },
+     {
+      "no": 10,
+      "hours": "The screening lasts 20 minutes; October mostly waits for the 16th once September rehearsal ends.",
+      "unshown": "",
+      "before": "M9 rehearsed at the hall; new here is screening live on Saturday 16 October.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "Fixing small glitches and copying files to a drive takes 4 to 8 hours; well under 16.5.",
+      "unshown": "Result claims files sit organised on your laptop and drive; proof checks only the external drive folder.",
+      "before": "M9 and M10 already played the finished film; new here are fixes and the external drive archive.",
+      "breaks": "Proof omits laptop organisation, and building the full external drive archive duplicates M12's job."
+     },
+     {
+      "no": 12,
+      "hours": "Playing a 20-minute file and checking an archive M11 built takes under an hour, not 16.5.",
+      "unshown": "",
+      "before": "M11 already fixed glitches, checked the file, and packed the drive; almost nothing is new here.",
+      "breaks": "Repeats M11's check and archive; M11 should leave building and verifying the external backup to M12."
+     }
+    ],
+    "whole": [
+     "Calving runs July to September, yet the plan puts heavy audio mixing into July while August has 18 hours with lighter work.",
+     "The external drive required by the year's proof appears out of nowhere in November instead of backing up raw footage from April.",
+     "M5 claims clips are sorted and M9 claims a spare USB copy is ready, yet neither proof actually checks those things.",
+     "September closes only sixteen days before Saturday 16 October, leaving tight room if the hall rehearsal turns up a problem.",
+     "M11 already checks the corrected 20-minute file and packs the external drive archive, leaving M12 repeating the same job with under an hour of work."
+    ],
+    "changes": [
+     {
+      "what": "M4",
+      "result": "You have filmed the remaining chosen interviews, copied every raw file onto an external drive, and built a 10-minute cut.",
+      "proof": "Play your 10-minute timeline of old and new interviews with headphones, confirming clear voices, then open your external drive backup folder and match every camera file name and count.",
+      "figure": null,
+      "because": "Without the missing voices filmed and backed up off your laptop now, calving or a disk failure ruins your rough cut.",
+      "title": "Film and back up remaining interviews"
+     },
+     {
+      "what": "M5",
+      "result": "Your chosen photos, clips, records, and offline music files sit sorted on your laptop, with a 15-minute film draft built.",
+      "proof": "Open your sorted folders to confirm every photo, clip, record, and offline music file is named, then play the 15-minute draft on headphones checking every image holds long enough to read.",
+      "figure": null,
+      "because": "Without sorted photos, clips, records, and offline music now, calving and hopeless internet stall your rough cut and sound edit.",
+      "title": "Sort all assets and cut fifteen minutes"
+     },
+     {
+      "what": "Q2",
+      "result": "You have a full 20-minute rough cut on your laptop with all chosen interviews, photos, and records laid in story order.",
+      "proof": "On your laptop, play the 20-minute rough cut straight through with headphones, ticking every chosen interview, photo, and record off your written story order with zero blank gaps.",
+      "figure": 20,
+      "because": "Without a complete rough cut in story order before July calving starts, ratty winter months leave you short in October.",
+      "title": "Assemble the full twenty-minute rough cut"
+     },
+     {
+      "what": "M6",
+      "result": "You have a full 20-minute rough cut on your laptop with all chosen interviews, photos, and records laid in story order.",
+      "proof": "On your laptop, play the 20-minute rough cut straight through with headphones, ticking every chosen interview, photo, and record off your written story order with zero blank gaps.",
+      "figure": 20,
+      "because": "Without a complete rough cut in story order before July calving starts, ratty winter months leave you short in October.",
+      "title": "Assemble the full twenty-minute rough cut"
+     },
+     {
+      "what": "M7",
+      "result": "Every voice on your 20-minute cut plays at an even level with distracting background noise trimmed down.",
+      "proof": "Listen straight through the 20-minute cut on headphones with a pen, marking zero spots where background noise distracts or voice volume jumps.",
+      "figure": null,
+      "because": "Without even, clean voices first, laying music on top in August leaves people in the hall straining to hear stories.",
+      "title": "Balance voices and trim background noise"
+     },
+     {
+      "what": "M8",
+      "result": "Your 20-minute film carries balanced music, an opening title, name captions, and end credits, exported as one playable file on your laptop.",
+      "proof": "Play the exported 20-minute file straight through on headphones, confirming music never drowns voices, titles and credits appear, and every name and date matches your hall records.",
+      "figure": null,
+      "because": "Without balanced music, checked names, and one clean exported file, you risk drowned voices or public errors on Saturday's screen.",
+      "title": "Place music, add titles, and export"
+     },
+     {
+      "what": "Q3",
+      "result": "Your finished 20-minute film plays cleanly on the hall's actual screen and speakers from both your main and spare USB sticks.",
+      "proof": "At the hall, play the finished 20-minute film straight through off your main USB stick, then start your spare USB stick and test two minutes, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": 20,
+      "because": "Without testing both USB sticks on the real hall screen and speakers, a cable, drive, or sound fault spoils Saturday 16 October.",
+      "title": "Rehearse finished film and spare copy"
+     },
+     {
+      "what": "M9",
+      "result": "Your finished 20-minute film plays cleanly on the hall's actual screen and speakers from both your main and spare USB sticks.",
+      "proof": "At the hall, play the finished 20-minute film straight through off your main USB stick, then start your spare USB stick and test two minutes, noting zero glitches, unreadable titles, or muffled voices.",
+      "figure": 20,
+      "because": "Without testing both USB sticks on the real hall screen and speakers, a cable, drive, or sound fault spoils Saturday 16 October.",
+      "title": "Rehearse finished film and spare copy"
+     },
+     {
+      "what": "M11",
+      "result": "Any screening glitch is fixed, and your corrected film, raw interviews, photos, clips, records, and project files sit organised on your laptop.",
+      "proof": "Play the corrected 20-minute file straight through on headphones checking zero flaws, then open your laptop archive folders and confirm every raw interview, photo, clip, record, and project file sits inside.",
+      "figure": null,
+      "because": "Without fixing glitches and gathering every file into one laptop folder now, your December backup can miss originals or keep flaws.",
+      "title": "Fix screening flaws and organise files"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 77870,
+   "usd": 0.025434,
+   "tokensIn": 2616,
+   "tokensOut": 2868,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You try to build a story straight inside the editor from five long interviews, so you drown in talk and string together loose quotes with dead air and no clear line.",
+    "method": "Do a paper edit first: log each good line with its timecode on paper, then pick one story thread and order lines on cards before opening the editor. Cut a tight radio edit using sound alone so every sentence moves the story. Only trim breaths and pauses last, after the full five minutes flows from start to finish.",
+    "parts": [
+     "Build a paper edit from five interviews",
+     "Shape one story spine on paper cards",
+     "Assemble a rough sound-only cut",
+     "Trim dead air and play back straight through"
+    ],
+    "result": "You have a finished five-minute story sample cut from your five filmed interviews, with clear pacing and one plain story line.",
+    "proof": "On your laptop, play the 5-minute sample straight through with headphones, ticking off each story point on a written outline and noting zero rambling or dead air.",
+    "figure": 5,
+    "because": "Without this sample, you will not know if your five interviews hold one clear story line before you cut twenty minutes.",
+    "title": "Cut a five-minute story sample",
+    "measure": "How many minutes of the rough story cut play clean from start to finish?",
+    "topics": [
+     {
+      "name": "Story cutting order",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Paper edit",
+        "fact": "Write good quotes and timecodes on paper before opening the editor."
+       },
+       {
+        "name": "Story spine",
+        "fact": "One plain sentence saying what changed, linking every clip you keep."
+       },
+       {
+        "name": "Radio edit",
+        "fact": "Lay down voices alone first to test flow without pictures distracting."
+       },
+       {
+        "name": "Kill your darlings",
+        "fact": "Cut a great quote if it slows or turns off the spine."
+       },
+       {
+        "name": "Dead air trim",
+        "fact": "Leave short natural breaths between speakers; cut ums, restarts, and stalls."
+       }
+      ]
+     },
+     {
+      "name": "Slow laptop cutting",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Proxy file",
+        "fact": "Small copy of a big clip so your laptop plays smoothly."
+       },
+       {
+        "name": "Timecode",
+        "fact": "The clock number showing the exact second a quote starts."
+       },
+       {
+        "name": "Audio bed",
+        "fact": "Steady quiet room sound laid under cuts to hide sudden silence."
+       },
+       {
+        "name": "L-cut",
+        "fact": "Next speaker's voice starts slightly before you see their face."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Logging even ten minutes stops you jumping straight into the editor blind and losing time to random scrubbing.",
+     "do": "Pick your best interview and play ten minutes without stopping. On paper, write the start timecode and a five-word note for each sharp, honest line you hear. Do not open your editing timeline and do not try to pick the whole film yet.",
+     "rightWhen": "You have at least five timecoded quotes written on paper from that ten-minute stretch.",
+     "tip": "Ignore ums and pauses for now; only jot down lines that make you lean in.",
+     "title": "Log ten minutes from one interview",
+     "on": "Build a paper edit from five interviews"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 32020,
+   "usd": 0.0050115,
+   "tokensIn": 746,
+   "tokensOut": 519,
+   "error": "",
+   "notes": [
+    "Timecode: \"The clock number showing the exact second a quote starts.\" became \"Shows hours, minutes, seconds, and the exact frame a clip starts.\"",
+    "L-cut: \"Next speaker's voice starts slightly before you see their face.\" became \"Previous speaker's voice keeps playing after the picture cuts away.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 7,
+      "right": "Shows hours, minutes, seconds, and the exact frame a clip starts."
+     },
+     {
+      "number": 9,
+      "right": "Previous speaker's voice keeps playing after the picture cuts away."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 22157,
+   "usd": 0.036303,
+   "tokensIn": 2662,
+   "tokensOut": 4308,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You lose the thread when you dump five long interviews straight into the editor with no plan. Footy clips don't teach you to shape talk. Step one tests the gap cold. Two and three pull tight lines onto paper. Four and five force one spine on cards. Six tests the joined paper edit for a clean five-minute run.",
+    "steps": [
+     {
+      "because": "Without trying cold, you guess where the edit stalls and waste sittings fixing parts that already work.",
+      "do": "Open your editor on the laptop and load the five interview files. Set a timer for 60 minutes. Try to assemble a rough 5-minute sample straight from the footage without notes. Then put on headphones, play it straight through once, and write down the exact minute it gets boring, repeats itself, or goes dead. Stop at 90 minutes.",
+      "rightWhen": "You have a rough file, a break-down minute written on paper, and your honest clean-playtime count.",
+      "tip": "",
+      "title": "Attempt a five-minute cut cold",
+      "on": ""
+     },
+     {
+      "because": "Skipping the log means hunting inside your slow laptop editor later, burning time scrolling past useless talk.",
+      "do": "Close the editor and open only a basic media player. Watch interviews one and two straight through with a pen and lined paper. Each time someone says a complete, vivid line under 20 seconds, pause and write the interview number, start-to-end timecode, and exact first five words. If a story drags past 30 seconds, skip it.",
+      "rightWhen": "Two sheets list at least 15 short lines, each with interview number, timecode, and opening words.",
+      "tip": "Listen with your eyes shut during good bits. If the line only makes sense with the speaker's face, mark it weak.",
+      "title": "Log strong lines from two interviews",
+      "on": ""
+     },
+     {
+      "because": "Leaving three interviews unlogged leaves your sample lopsided, built from whoever you opened first instead of the best talk.",
+      "do": "Do the same paper log for interviews three, four, and five using the same media player and pen. Write the interview number, start-to-end timecode, and first five words for each vivid line under 20 seconds. If you ran out of time last step, finish interview two's last ten minutes first, then skim-skip long setups on three to five.",
+      "rightWhen": "All five interviews are logged on paper with at least 35 timed lines total and zero blank timecodes.",
+      "tip": "",
+      "title": "Log lines from the last three interviews",
+      "on": ""
+     },
+     {
+      "because": "Without one chosen thread, your five-minute sample turns into random hall memories strung together with no reason to keep watching.",
+      "do": "Copy your best 25 lines from the last step onto separate slips of paper or index cards—one line per card with timecode and length in seconds. Lay them on a table. Write one plain sentence on a separate card saying what this five-minute film is about. Pull aside every card that does not serve that single sentence.",
+      "rightWhen": "One sentence card sits at the top, and 12 to 18 kept cards clearly back it up.",
+      "tip": "",
+      "title": "Cut logged lines down to paper cards",
+      "on": ""
+     },
+     {
+      "because": "An unordered stack still lets dead air and doubled points sneak in once you put clips on the timeline.",
+      "do": "Take the kept cards from the last step and arrange them in one row from hook to closing line. Add up the seconds written on the cards. If the total goes over 315 seconds, pull the weakest cards until you hit 285 to 310 seconds. If a jump confuses you, write a bridge card marking the missing gap.",
+      "rightWhen": "One numbered row totals 285 to 310 seconds, with no two cards saying the same thing.",
+      "tip": "Read the cards aloud fast as a single story. Wherever you have to explain what the speaker meant, that card needs cutting.",
+      "title": "Order kept cards to five minutes",
+      "on": ""
+     },
+     {
+      "because": "A card order looks tidy on a table until real pauses, coughs, and flat deliveries wreck the five-minute flow.",
+      "do": "Set your numbered card row from the last step beside the laptop. Without opening the editor yet, play each listed timecode in order in your media player while starting a stopwatch. Tick each card as it plays cleanly. Cross out any line that rambles, repeats, or sounds flat, then swap in a spare logged line from steps two or three.",
+      "rightWhen": "Stopwatch lands near five minutes, every card ticked, and zero rambling or dead-air lines left uncrossed.",
+      "tip": "",
+      "title": "Verify the paper edit straight through",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 71870,
+   "usd": 0.0481905,
+   "tokensIn": 2427,
+   "tokensOut": 5940,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "This step throws away a whole 90-minute sitting making a rough cut straight in the editor—the exact habit that makes you fail—and none of the later steps use that file.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "noting zero rambling or dead air",
+      "mine": "Tries editing five interviews straight inside the editor to spot dead air.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Writing only the first five words and a timecode means you cannot read the full quote later, and pausing to rewind for start times makes two long interviews hard to finish in 90 minutes.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "zero rambling or dead air",
+      "mine": "Logs short vivid lines on paper outside the editor.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Fitting three long interviews plus any leftover from interview two into one 90-minute sitting while pausing to write exact timecodes cannot be done without heavy skimming.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "zero rambling or dead air",
+      "mine": "Logs remaining interviews on paper outside the editor.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Every card is under 20 seconds, so keeping 12 to 18 cards often leaves you short of five minutes, and copying only lines from the last step ignores interviews one and two.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "each story point on a written outline",
+      "mine": "Cuts quotes to one thread so no loose memories remain.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "With 12 to 18 cards each under 20 seconds, you will usually land under 285 seconds, yet the step only tells you what to do if you go over 315 seconds.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "each story point on a written outline",
+      "mine": "Numbers one row and cuts doubled points before touching the editor.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Manually switching between five interview files and scrubbing to 15-plus timecodes breaks the continuous stopwatch and real pacing, so you never hear the five-minute sample play straight through.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "play the 5-minute sample straight through",
+      "mine": "Checks real pauses and flat lines on paper before editing.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 62331,
+   "usd": 0.060471,
+   "tokensIn": 3359,
+   "tokensOut": 7391,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You drown inside the editor trying to cut five long interviews straight into a story, leaving loose quotes and dead air. First we pull timecoded story beats on paper under strict time caps. Then we lock one story line on cards with real second counts. Finally, we test that order straight through as a sound-only cut.",
+    "steps": [
+     {
+      "because": "Without timecoded beats on paper, you stall hunting inside the editor and leave rambling quotes inside your five-minute play.",
+      "do": "Close the editor and open interviews one and two in a basic media player with headphones. Spend at most 40 minutes on each. Skip greetings and tangents. For each complete hall story moment of 15 to 45 seconds, pause and write the interview number, start-to-end timecode, length in seconds, and first five words on lined paper. Do not rewind twice. Stop at 90 minutes.",
+      "rightWhen": "One page holds 10 to 16 timecoded beats from interviews one and two, each 15 to 45 seconds.",
+      "tip": "Write the last three words of each beat too, so you know the exact spot to cut cleanly later.",
+      "title": "Log story beats from interviews one and two",
+      "on": ""
+     },
+     {
+      "because": "Skipping interviews three to five leaves your outline lopsided, so your five-minute playthrough repeats the same two voices and stalls.",
+      "do": "Using a fresh lined sheet and the same media player, spend a strict 25-minute cap each on interviews three, four, and five. If an answer drifts or repeats your cold-cut dead spots, jump ahead two minutes. Log 4 to 6 complete beats of 15 to 45 seconds per interview with interview number, timecodes, seconds, and first five words. If one finishes early, move straight on.",
+      "rightWhen": "Your second sheet holds 12 to 18 timecoded beats covering interviews three, four, and five.",
+      "tip": "",
+      "title": "Log capped beats from the last three interviews",
+      "on": ""
+     },
+     {
+      "because": "Without one plain sentence filtering all five interviews, your written outline mixes loose topics and your playthrough drifts off story.",
+      "do": "Pull both paper sheets covering all five interviews. Copy your 20 strongest beats onto separate paper cards or slips—one beat per card with interview number, timecodes, seconds, and a four-word label. On a top card, write one plain sentence saying what this five-minute film is about. Sort the 20 cards into two piles: fits that sentence, or spare. Add up the seconds in the fits pile.",
+      "rightWhen": "One sentence card sits above a fits pile with total seconds written down, plus a spare pile.",
+      "tip": "Pick beats from at least four different interviews in the fits pile, so the story never sounds like one person rambling.",
+      "title": "Sort logged beats onto cards around one line",
+      "on": ""
+     },
+     {
+      "because": "Without locking the card order and total seconds, your five-minute play runs long, stops short, or jumps awkwardly between beats.",
+      "do": "Lay your fits cards from the last step in one row, hook to closing line. Total the seconds. Over 315, pull weak or repeated cards down to 285–315. Under 285, pull cards back from your spare pile or either log sheet. Read the labels aloud; write a bridge note for any confusing jump. Number the row.",
+      "rightWhen": "One numbered card row totals 285 to 315 seconds and reads clearly from first card to last.",
+      "tip": "",
+      "title": "Order story cards to hit five minutes",
+      "on": ""
+     },
+     {
+      "because": "Without hearing the numbered cards joined together, you miss dead air, clipped endings, and flat spots until the full screening check.",
+      "do": "If your row missed 285 to 315 seconds, fix it first. Open your laptop editor and drop only the audio from your numbered cards onto the timeline in order using their timecodes. Skip music, picture polish, and breath trims. Play it straight through once with headphones, ticking each card. Mark any rambling or dead spot and swap in a spare card.",
+      "rightWhen": "One sound-only timeline plays straight through for about five minutes with every card ticked and weak spots marked.",
+      "tip": "Close your eyes or look away from the screen while listening; ears catch boring stretches faster than eyes do.",
+      "title": "Assemble and play a sound-only card cut",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 78997,
+   "usd": 0.0470835,
+   "tokensIn": 2484,
+   "tokensOut": 5781,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Capping each interview at 40 minutes means you may stop short of the best stories if either interview runs longer than that.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "written outline and noting zero rambling",
+      "mine": "Logs beats on paper outside the editor first",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Jumping ahead two minutes when an answer drifts can easily skip right over a good 15 to 45 second hall story hiding right after the drift.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "ticking off each story point on a written outline",
+      "mine": "Logs beats on paper outside editor, skipping dead spots",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Picking your 20 strongest beats before writing the one-sentence theme risks choosing flashy quotes that do not actually fit the story line you end up picking.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "each story point on a written outline",
+      "mine": "Sorts beats under one clear sentence outside the editor",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Pulling cards back from the spare pile to hit 285 seconds puts beats back in that you just sorted out for not fitting the story sentence, and a paper bridge note will not fix a confusing jump in the edited audio.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "each story point on a written outline",
+      "mine": "Locks card order and target length before opening editor",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Swapping in a spare card after listening leaves you with an untested cut until you play it through again, and closing your eyes while listening makes it awkward to tick cards and mark dead spots on time.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "On your laptop, play the 5-minute sample straight through with headphones, ticking off each story point on a written outline and noting zero rambling or dead air.",
+      "mine": "Builds audio-only cut from paper cards to catch dead air",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "finish the film about our hall. 20 min, shown on the big screen at the halls 140th on sat 16 october. not a slideshow with sad piano, a proper one people want to sit through",
+  "reason": "two of the people i was going to film have already died. i told the committee it was nearly done last year and it wasnt",
+  "level": "filmed 5 interviews. can use the camera. ive cut little clips for the footy club, 2-3 min. nothing this long",
+  "limits": "calving july to sept so those months are ratty. slow laptop. internet is hopeless out here. about $300 to spend",
+  "hoursPerWeek": 4.5,
+  "daysPerWeek": 3,
+  "weekdays": [
+   2,
+   4,
+   7
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "BUILD",
+  "theme": "Arts and music",
+  "name": "Hall Film",
+  "activity": "",
+  "result": "You screen your finished 20-minute hall film on Saturday 16 October, and by December you hold a final archived copy with backup.",
+  "because": "You keep the voices and stories of your community alive on screen and deliver the film you promised the committee.",
+  "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "Getting buried in hours of interview footage without locking a clear story spine early, and leaving the rough cut too late before calving eats three months.",
+  "changed": "Your 16 October screening is moved into limits, and the year-end proof checks a final archived copy with a clean playback and backup.",
+  "material": [
+   {
+    "name": "The 5 filmed interviews",
+    "known": true
+   },
+   {
+    "name": "Any remaining interviews to film",
+    "known": false
+   },
+   {
+    "name": "Old photos, clips, and hall records",
+    "known": true
+   },
+   {
+    "name": "Story outline and 20-minute rough cut",
+    "known": true
+   },
+   {
+    "name": "Sound, music, and final edit",
+    "known": true
+   }
+  ],
+  "watch": [
+   "People enjoy sitting through the 20-minute screening at the 140th",
+   "The committee is glad you delivered on your word"
+  ],
+  "limits": [
+   "Hall's 140th screening is on Saturday 16 October (20-minute film on the big screen)",
+   "Calving runs July to September, so those months are ratty",
+   "Slow laptop and hopeless internet",
+   "Budget is about $300",
+   "4.5 hours a week on Tuesday, Thursday, and Sunday only"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Cut a five-minute story sample",
+    "result": "You have a five-minute edited story sample cut from your existing interviews, with clear pacing and one plain story line.",
+    "proof": "On your laptop, play the 5-minute sample straight through with headphones, ticking off each story point on a written outline and noting zero rambling or dead air.",
+    "because": "Without a checked story line now, extra interviews sprawl and push your rough cut past June.",
+    "figure": 5
+   },
+   {
+    "quarter": 2,
+    "title": "Assemble the full twenty-minute rough cut",
+    "result": "You have a full 20-minute rough cut on your laptop with all chosen interviews, photos, and records laid in story order.",
+    "proof": "On your laptop, play the 20-minute rough cut straight through with headphones, ticking every chosen interview, photo, and record off your written story order with zero blank gaps.",
+    "because": "Without a complete rough cut in story order before July calving starts, ratty winter months leave you short in October.",
+    "figure": 20
+   },
+   {
+    "quarter": 3,
+    "title": "Rehearse finished film and spare copy",
+    "result": "Your finished 20-minute film plays cleanly on the hall's actual screen and speakers from both your main and spare USB sticks.",
+    "proof": "At the hall, play the finished 20-minute film straight through off your main USB stick, then start your spare USB stick and test two minutes, noting zero glitches, unreadable titles, or muffled voices.",
+    "because": "Without testing both USB sticks on the real hall screen and speakers, a cable, drive, or sound fault spoils Saturday 16 October.",
+    "figure": 20
+   },
+   {
+    "quarter": 4,
+    "title": "Archive the screened twenty-minute film",
+    "result": "You have screened your 20-minute hall film on 16 October and now hold a verified final master and external backup.",
+    "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+    "because": "Without one verified final file and external backup, the finished film can still be lost to a failed laptop.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Cut a five-minute story sample",
+    "result": "You have a five-minute edited story sample cut from your existing interviews, with clear pacing and one plain story line.",
+    "proof": "On your laptop, play the 5-minute sample straight through with headphones, ticking off each story point on a written outline and noting zero rambling or dead air.",
+    "because": "Without a checked story line now, extra interviews sprawl and push your rough cut past June.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Film and back up remaining interviews",
+    "result": "You have filmed the remaining chosen interviews, copied every raw file onto an external drive, and built a 10-minute cut.",
+    "proof": "Play your 10-minute timeline of old and new interviews with headphones, confirming clear voices, then open your external drive backup folder and match every camera file name and count.",
+    "because": "Without the missing voices filmed and backed up off your laptop now, calving or a disk failure ruins your rough cut.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Sort all assets and cut fifteen minutes",
+    "result": "Your chosen photos, clips, records, and offline music files sit sorted on your laptop, with a 15-minute film draft built.",
+    "proof": "Open your sorted folders to confirm every photo, clip, record, and offline music file is named, then play the 15-minute draft on headphones checking every image holds long enough to read.",
+    "because": "Without sorted photos, clips, records, and offline music now, calving and hopeless internet stall your rough cut and sound edit.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Assemble the full twenty-minute rough cut",
+    "result": "You have a full 20-minute rough cut on your laptop with all chosen interviews, photos, and records laid in story order.",
+    "proof": "On your laptop, play the 20-minute rough cut straight through with headphones, ticking every chosen interview, photo, and record off your written story order with zero blank gaps.",
+    "because": "Without a complete rough cut in story order before July calving starts, ratty winter months leave you short in October.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Balance voices and trim background noise",
+    "result": "Every voice on your 20-minute cut plays at an even level with distracting background noise trimmed down.",
+    "proof": "Listen straight through the 20-minute cut on headphones with a pen, marking zero spots where background noise distracts or voice volume jumps.",
+    "because": "Without even, clean voices first, laying music on top in August leaves people in the hall straining to hear stories.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Place music, add titles, and export",
+    "result": "Your 20-minute film carries balanced music, an opening title, name captions, and end credits, exported as one playable file on your laptop.",
+    "proof": "Play the exported 20-minute file straight through on headphones, confirming music never drowns voices, titles and credits appear, and every name and date matches your hall records.",
+    "because": "Without balanced music, checked names, and one clean exported file, you risk drowned voices or public errors on Saturday's screen.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Rehearse finished film and spare copy",
+    "result": "Your finished 20-minute film plays cleanly on the hall's actual screen and speakers from both your main and spare USB sticks.",
+    "proof": "At the hall, play the finished 20-minute film straight through off your main USB stick, then start your spare USB stick and test two minutes, noting zero glitches, unreadable titles, or muffled voices.",
+    "because": "Without testing both USB sticks on the real hall screen and speakers, a cable, drive, or sound fault spoils Saturday 16 October.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Screen the film at the hall",
+    "result": "Your finished 20-minute hall film is shown on the big screen at the hall's 140th on Saturday 16 October.",
+    "proof": "On Saturday 16 October, play your finished 20-minute film straight through from start to finish on the hall's big screen and speakers, confirming it runs without stops or dropped sound.",
+    "because": "Without showing the film on the real night, you break your word to the committee and miss the 140th.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Fix screening flaws and organise files",
+    "result": "Any screening glitch is fixed, and your corrected film, raw interviews, photos, clips, records, and project files sit organised on your laptop.",
+    "proof": "Play the corrected 20-minute file straight through on headphones checking zero flaws, then open your laptop archive folders and confirm every raw interview, photo, clip, record, and project file sits inside.",
+    "because": "Without fixing glitches and gathering every file into one laptop folder now, your December backup can miss originals or keep flaws.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Archive the screened twenty-minute film",
+    "result": "You hold a verified final 20-minute film file and a full backup copy saved safely on an external drive.",
+    "proof": "In one sitting, play your final 20-minute film file straight through on a screen with speakers, checking it has clear sound, no blank frames, steady pacing, and a full backup saved on an external drive.",
+    "because": "Without one verified final file and external backup, the finished film can still be lost to a failed laptop.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Cut a five-minute story sample",
+  "result": "You have a finished five-minute story sample cut from your five filmed interviews, with clear pacing and one plain story line.",
+  "proof": "On your laptop, play the 5-minute sample straight through with headphones, ticking off each story point on a written outline and noting zero rambling or dead air.",
+  "because": "Without this sample, you will not know if your five interviews hold one clear story line before you cut twenty minutes.",
+  "figure": null,
+  "bottleneck": "You try to build a story straight inside the editor from five long interviews, so you drown in talk and string together loose quotes with dead air and no clear line.",
+  "method": "Do a paper edit first: log each good line with its timecode on paper, then pick one story thread and order lines on cards before opening the editor. Cut a tight radio edit using sound alone so every sentence moves the story. Only trim breaths and pauses last, after the full five minutes flows from start to finish.",
+  "parts": [
+   "Build a paper edit from five interviews",
+   "Shape one story spine on paper cards",
+   "Assemble a rough sound-only cut",
+   "Trim dead air and play back straight through"
+  ],
+  "measure": "How many minutes of the rough story cut play clean from start to finish?",
+  "topics": [
+   {
+    "name": "Story cutting order",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Paper edit",
+      "fact": "Write good quotes and timecodes on paper before opening the editor."
+     },
+     {
+      "name": "Story spine",
+      "fact": "One plain sentence saying what changed, linking every clip you keep."
+     },
+     {
+      "name": "Radio edit",
+      "fact": "Lay down voices alone first to test flow without pictures distracting."
+     },
+     {
+      "name": "Kill your darlings",
+      "fact": "Cut a great quote if it slows or turns off the spine."
+     },
+     {
+      "name": "Dead air trim",
+      "fact": "Leave short natural breaths between speakers; cut ums, restarts, and stalls."
+     }
+    ]
+   },
+   {
+    "name": "Slow laptop cutting",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Proxy file",
+      "fact": "Small copy of a big clip so your laptop plays smoothly."
+     },
+     {
+      "name": "Timecode",
+      "fact": "Shows hours, minutes, seconds, and the exact frame a clip starts."
+     },
+     {
+      "name": "Audio bed",
+      "fact": "Steady quiet room sound laid under cuts to hide sudden silence."
+     },
+     {
+      "name": "L-cut",
+      "fact": "Previous speaker's voice keeps playing after the picture cuts away."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Log ten minutes from one interview",
+   "do": "Pick your best interview and play ten minutes without stopping. On paper, write the start timecode and a five-word note for each sharp, honest line you hear. Do not open your editing timeline and do not try to pick the whole film yet.",
+   "rightWhen": "You have at least five timecoded quotes written on paper from that ten-minute stretch.",
+   "because": "Logging even ten minutes stops you jumping straight into the editor blind and losing time to random scrubbing.",
+   "tip": ""
+  }
+ },
+ "slots": [
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 90,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Thu 4 Mar",
+   "minutes": 90,
+   "part": "Build a paper edit from five interviews"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 90,
+   "part": "Build a paper edit from five interviews"
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 90,
+   "part": "Shape one story spine on paper cards"
+  },
+  {
+   "day": "Thu 11 Mar",
+   "minutes": 90,
+   "part": "Shape one story spine on paper cards"
+  },
+  {
+   "day": "Sun 14 Mar",
+   "minutes": 90,
+   "part": "joined: Build a paper edit from five interviews + Shape one story spine on paper cards"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Log strong lines from two interviews",
+   "do": "Close the editor and open only a basic media player. Watch interviews one and two straight through with a pen and lined paper. Each time someone says a complete, vivid line under 20 seconds, pause and write the interview number, start-to-end timecode, and exact first five words. If a story drags past 30 seconds, skip it.",
+   "rightWhen": "Two sheets list at least 15 short lines, each with interview number, timecode, and opening words.",
+   "because": "Skipping the log means hunting inside your slow laptop editor later, burning time scrolling past useless talk.",
+   "tip": "",
+   "part": "Build a paper edit from five interviews",
+   "load": null
+  },
+  {
+   "title": "Log lines from the last three interviews",
+   "do": "Do the same paper log for interviews three, four, and five using the same media player and pen. Write the interview number, start-to-end timecode, and first five words for each vivid line under 20 seconds. If you ran out of time last step, finish interview two's last ten minutes first, then skim-skip long setups on three to five.",
+   "rightWhen": "All five interviews are logged on paper with at least 35 timed lines total and zero blank timecodes.",
+   "because": "Leaving three interviews unlogged leaves your sample lopsided, built from whoever you opened first instead of the best talk.",
+   "tip": "",
+   "part": "Build a paper edit from five interviews",
+   "load": null
+  },
+  {
+   "title": "Cut logged lines down to paper cards",
+   "do": "Copy your best 25 lines from the last step onto separate slips of paper or index cards—one line per card with timecode and length in seconds. Lay them on a table. Write one plain sentence on a separate card saying what this five-minute film is about. Pull aside every card that does not serve that single sentence.",
+   "rightWhen": "One sentence card sits at the top, and 12 to 18 kept cards clearly back it up.",
+   "because": "Without one chosen thread, your five-minute sample turns into random hall memories strung together with no reason to keep watching.",
+   "tip": "",
+   "part": "Shape one story spine on paper cards",
+   "load": null
+  },
+  {
+   "title": "Order kept cards to five minutes",
+   "do": "Take the kept cards from the last step and arrange them in one row from hook to closing line. Add up the seconds written on the cards. If the total goes over 315 seconds, pull the weakest cards until you hit 285 to 310 seconds. If a jump confuses you, write a bridge card marking the missing gap.",
+   "rightWhen": "One numbered row totals 285 to 310 seconds, with no two cards saying the same thing.",
+   "because": "An unordered stack still lets dead air and doubled points sneak in once you put clips on the timeline.",
+   "tip": "Read the cards aloud fast as a single story. Wherever you have to explain what the speaker meant, that card needs cutting.",
+   "part": "Shape one story spine on paper cards",
+   "load": null
+  },
+  {
+   "title": "Verify the paper edit straight through",
+   "do": "Set your numbered card row from the last step beside the laptop. Without opening the editor yet, play each listed timecode in order in your media player while starting a stopwatch. Tick each card as it plays cleanly. Cross out any line that rambles, repeats, or sounds flat, then swap in a spare logged line from steps two or three.",
+   "rightWhen": "Stopwatch lands near five minutes, every card ticked, and zero rambling or dead-air lines left uncrossed.",
+   "because": "A card order looks tidy on a table until real pauses, coughs, and flat deliveries wreck the five-minute flow.",
+   "tip": "",
+   "part": "joined: Build a paper edit from five interviews + Shape one story spine on paper cards",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Cut a five-minute story sample",
+   "result": "You have a finished five-minute story sample cut from your five filmed interviews, with clear pacing and one plain story line.",
+   "proof": "On your laptop, play the 5-minute sample straight through with headphones, ticking off each story point on a written outline and noting zero rambling or dead air.",
+   "because": "Without this sample, you will not know if your five interviews hold one clear story line before you cut twenty minutes.",
+   "figure": null,
+   "bottleneck": "You try to build a story straight inside the editor from five long interviews, so you drown in talk and string together loose quotes with dead air and no clear line.",
+   "method": "Do a paper edit first: log each good line with its timecode on paper, then pick one story thread and order lines on cards before opening the editor. Cut a tight radio edit using sound alone so every sentence moves the story. Only trim breaths and pauses last, after the full five minutes flows from start to finish.",
+   "parts": [
+    "Build a paper edit from five interviews",
+    "Shape one story spine on paper cards",
+    "Assemble a rough sound-only cut",
+    "Trim dead air and play back straight through"
+   ],
+   "measure": "How many minutes of the rough story cut play clean from start to finish?",
+   "topics": [
+    {
+     "name": "Story cutting order",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Paper edit",
+       "fact": "Write good quotes and timecodes on paper before opening the editor."
+      },
+      {
+       "name": "Story spine",
+       "fact": "One plain sentence saying what changed, linking every clip you keep."
+      },
+      {
+       "name": "Radio edit",
+       "fact": "Lay down voices alone first to test flow without pictures distracting."
+      },
+      {
+       "name": "Kill your darlings",
+       "fact": "Cut a great quote if it slows or turns off the spine."
+      },
+      {
+       "name": "Dead air trim",
+       "fact": "Leave short natural breaths between speakers; cut ums, restarts, and stalls."
+      }
+     ]
+    },
+    {
+     "name": "Slow laptop cutting",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Proxy file",
+       "fact": "Small copy of a big clip so your laptop plays smoothly."
+      },
+      {
+       "name": "Timecode",
+       "fact": "Shows hours, minutes, seconds, and the exact frame a clip starts."
+      },
+      {
+       "name": "Audio bed",
+       "fact": "Steady quiet room sound laid under cuts to hide sudden silence."
+      },
+      {
+       "name": "L-cut",
+       "fact": "Previous speaker's voice keeps playing after the picture cuts away."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Log ten minutes from one interview",
+    "do": "Pick your best interview and play ten minutes without stopping. On paper, write the start timecode and a five-word note for each sharp, honest line you hear. Do not open your editing timeline and do not try to pick the whole film yet.",
+    "rightWhen": "You have at least five timecoded quotes written on paper from that ten-minute stretch.",
+    "because": "Logging even ten minutes stops you jumping straight into the editor blind and losing time to random scrubbing.",
+    "tip": ""
+   }
+  },
+  "aim": "On your laptop, play the 5-minute sample straight through with headphones, ticking off each story point on a written outline and noting zero rambling or dead air.",
+  "daysToProof": 11,
+  "slots": [
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 90,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Thu 4 Mar",
+    "minutes": 90,
+    "part": "Build a paper edit from five interviews"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 90,
+    "part": "Build a paper edit from five interviews"
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 90,
+    "part": "Shape one story spine on paper cards"
+   },
+   {
+    "day": "Thu 11 Mar",
+    "minutes": 90,
+    "part": "Shape one story spine on paper cards"
+   },
+   {
+    "day": "Sun 14 Mar",
+    "minutes": 90,
+    "part": "joined: Build a paper edit from five interviews + Shape one story spine on paper cards"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Fitting three long interviews plus any leftover from interview two into one 90-minute sitting while pausing to write exact timecodes cannot be done without heavy skimming.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Every card is under 20 seconds, so keeping 12 to 18 cards often leaves you short of five minutes, and copying only lines from the last step ignores interviews one and two.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: With 12 to 18 cards each under 20 seconds, you will usually land under 285 seconds, yet the step only tells you what to do if you go over 315 seconds.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Manually switching between five interview files and scrubbing to 15-plus timecodes breaks the continuous stopwatch and real pacing, so you never hear the five-minute sample play straight through.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Attempt a five-minute cut cold",
+   "do": "Open your editor on the laptop and load the five interview files. Set a timer for 60 minutes. Try to assemble a rough 5-minute sample straight from the footage without notes. Then put on headphones, play it straight through once, and write down the exact minute it gets boring, repeats itself, or goes dead. Stop at 90 minutes.",
+   "rightWhen": "You have a rough file, a break-down minute written on paper, and your honest clean-playtime count.",
+   "because": "Without trying cold, you guess where the edit stalls and waste sittings fixing parts that already work.",
+   "tip": "",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Log story beats from interviews one and two",
+   "do": "Close the editor and open interviews one and two in a basic media player with headphones. Spend at most 40 minutes on each. Skip greetings and tangents. For each complete hall story moment of 15 to 45 seconds, pause and write the interview number, start-to-end timecode, length in seconds, and first five words on lined paper. Do not rewind twice. Stop at 90 minutes.",
+   "rightWhen": "One page holds 10 to 16 timecoded beats from interviews one and two, each 15 to 45 seconds.",
+   "because": "Without timecoded beats on paper, you stall hunting inside the editor and leave rambling quotes inside your five-minute play.",
+   "tip": "Write the last three words of each beat too, so you know the exact spot to cut cleanly later.",
+   "part": "Build a paper edit from five interviews",
+   "load": null
+  },
+  {
+   "title": "Log capped beats from the last three interviews",
+   "do": "Using a fresh lined sheet and the same media player, spend a strict 25-minute cap each on interviews three, four, and five. If an answer drifts or repeats your cold-cut dead spots, jump ahead two minutes. Log 4 to 6 complete beats of 15 to 45 seconds per interview with interview number, timecodes, seconds, and first five words. If one finishes early, move straight on.",
+   "rightWhen": "Your second sheet holds 12 to 18 timecoded beats covering interviews three, four, and five.",
+   "because": "Skipping interviews three to five leaves your outline lopsided, so your five-minute playthrough repeats the same two voices and stalls.",
+   "tip": "",
+   "part": "Build a paper edit from five interviews",
+   "load": null
+  },
+  {
+   "title": "Sort logged beats onto cards around one line",
+   "do": "Pull both paper sheets covering all five interviews. Copy your 20 strongest beats onto separate paper cards or slips—one beat per card with interview number, timecodes, seconds, and a four-word label. On a top card, write one plain sentence saying what this five-minute film is about. Sort the 20 cards into two piles: fits that sentence, or spare. Add up the seconds in the fits pile.",
+   "rightWhen": "One sentence card sits above a fits pile with total seconds written down, plus a spare pile.",
+   "because": "Without one plain sentence filtering all five interviews, your written outline mixes loose topics and your playthrough drifts off story.",
+   "tip": "",
+   "part": "Shape one story spine on paper cards",
+   "load": null
+  },
+  {
+   "title": "Order story cards to hit five minutes",
+   "do": "Lay your fits cards from the last step in one row, hook to closing line. Total the seconds. Over 315, pull weak or repeated cards down to 285–315. Under 285, pull cards back from your spare pile or either log sheet. Read the labels aloud; write a bridge note for any confusing jump. Number the row.",
+   "rightWhen": "One numbered card row totals 285 to 315 seconds and reads clearly from first card to last.",
+   "because": "Without locking the card order and total seconds, your five-minute play runs long, stops short, or jumps awkwardly between beats.",
+   "tip": "",
+   "part": "Shape one story spine on paper cards",
+   "load": null
+  },
+  {
+   "title": "Assemble and play a sound-only card cut",
+   "do": "If your row missed 285 to 315 seconds, fix it first. Open your laptop editor and drop only the audio from your numbered cards onto the timeline in order using their timecodes. Skip music, picture polish, and breath trims. Play it straight through once with headphones, ticking each card. Mark any rambling or dead spot and swap in a spare card.",
+   "rightWhen": "One sound-only timeline plays straight through for about five minutes with every card ticked and weak spots marked.",
+   "because": "Without hearing the numbered cards joined together, you miss dead air, clipped endings, and flat spots until the full screening check.",
+   "tip": "Close your eyes or look away from the screen while listening; ears catch boring stretches faster than eyes do.",
+   "part": "joined: Build a paper edit from five interviews + Shape one story spine on paper cards",
+   "load": null
+  }
+ ]
+}

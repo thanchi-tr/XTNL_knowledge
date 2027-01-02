@@ -1,0 +1,1342 @@
+{
+ "id": "f-one",
+ "tag": "exam-F",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 9237,
+   "usd": 0.018159,
+   "tokensIn": 2456,
+   "tokensOut": 1930,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Arts and music",
+    "name": "Portraits from life",
+    "activity": "",
+    "hardPart": "Copying photos slowly hides the real problem: you copy edges instead of seeing big head shapes and angles on a moving person, and you never practise under a clock.",
+    "result": "By 27 November, you drew 12 guests at your nan's 80th, 10 minutes each. By 31 December, you draw recognisable live portraits faster.",
+    "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+    "startFigure": 0,
+    "yearFigure": 10,
+    "unit": "recognisable portraits",
+    "because": "You are drawing again for the first time since 15 and giving your nan a keepsake from her 80th.",
+    "changed": "Since your nan's 80th is on 27 November, I added a harder December proof at 8 minutes each so you keep pushing past it.",
+    "material": [
+     {
+      "name": "Head proportions and big angles",
+      "toChoose": false
+     },
+     {
+      "name": "Drawing moving people in short bursts",
+      "toChoose": false
+     },
+     {
+      "name": "10-minute timed portrait sittings",
+      "toChoose": false
+     },
+     {
+      "name": "A simple sketchbook and pencil for quick heads",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Guests love their drawings and keep them",
+     "Your nan is moved by the gift"
+    ],
+    "limits": [
+     "27 November: nan's 80th, 12 guests, 10 minutes each from life",
+     "7-month-old at home: 20 to 40 minute sessions, mostly after 7:30 pm",
+     "No evening classes",
+     "Does not want to draw strangers",
+     "4 hours a week on Monday, Tuesday, Thursday, Saturday"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 67137,
+   "usd": 0.066981,
+   "tokensIn": 3189,
+   "tokensOut": 8293,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You draw live people under a 20-minute clock, and your partner names at least one of two from the page.",
+      "proof": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner; they correctly name at least 1 person from the drawing alone.",
+      "figure": 1,
+      "because": "Without seeing big head shapes under a clock, your drawings stay slow edge copies that look like nobody next quarter.",
+      "title": "Draw one timed live portrait"
+     },
+     {
+      "result": "You draw five people from life in one sitting, 10 minutes each, and four are named from the pages alone.",
+      "proof": "In one sitting, draw 5 people you know from life, 10 minutes each, while they move normally. Mix the pages for your partner; they correctly name at least 4 from the drawings alone.",
+      "figure": 4,
+      "because": "Without finishing a likeness in 10 minutes flat, you will fall behind and leave half-drawn guests at longer sittings.",
+      "title": "Draw five live heads in ten"
+     },
+     {
+      "result": "You draw nine people from life in one sitting, 10 minutes each, no erasing, and seven are named.",
+      "proof": "In one sitting, draw 9 people you know from life, 10 minutes each, without erasing, in your party sketchbook. Mix the pages for your partner; they correctly name at least 7.",
+      "figure": 7,
+      "because": "Without holding focus across nine straight portraits, your eye tires and the last guests stop looking like themselves.",
+      "title": "Draw nine live portraits back-to-back"
+     },
+     {
+      "result": "You draw 12 people from life in 8 minutes each without erasing, and 10 are named from the pages alone.",
+      "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+      "figure": 10,
+      "because": "This proves you left slow photo-copying behind and can capture a moving person's likeness quickly, live, with zero second chances.",
+      "title": "Draw twelve eight-minute live portraits"
+     }
+    ],
+    "months": [
+     {
+      "result": "You draw live people under a 20-minute clock, and your partner names at least one of two from the page.",
+      "proof": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner; they correctly name at least 1 person from the drawing alone.",
+      "figure": 1,
+      "because": "Without seeing big head shapes under a clock, your drawings stay slow edge copies that look like nobody next month.",
+      "title": "Draw one timed live portrait"
+     },
+     {
+      "result": "You draw three live heads in 15 minutes each from different angles, and two are named correctly.",
+      "proof": "Draw 3 people you know from life, 15 minutes each, from different head angles. Mix the pages for your partner; they correctly name at least 2 from the drawings alone.",
+      "figure": 2,
+      "because": "Without handling head turns at 15 minutes, moving people will slip out of shape when you cut time again.",
+      "title": "Capture three faces in fifteen minutes"
+     },
+     {
+      "result": "You draw four talking, moving people in 12 minutes each, and three are named from the pages alone.",
+      "proof": "Draw 4 people you know from life while they talk and move, 12 minutes each. Mix the pages for your partner; they correctly name at least 3 from the drawings alone.",
+      "figure": 3,
+      "because": "Without catching likeness while people shift and talk, your drawings will lose the person as soon as they look away.",
+      "title": "Sketch four moving people in twelve"
+     },
+     {
+      "result": "You draw five people from life in one sitting, 10 minutes each, and four are named from the pages alone.",
+      "proof": "In one sitting, draw 5 people you know from life, 10 minutes each, while they move normally. Mix the pages for your partner; they correctly name at least 4 from the drawings alone.",
+      "figure": 4,
+      "because": "Without finishing a likeness in 10 minutes flat, you will fall behind and leave half-drawn guests at longer sittings.",
+      "title": "Draw five live heads in ten"
+     },
+     {
+      "result": "You draw six live portraits in 10 minutes each with no erasing, and five are named correctly.",
+      "proof": "In one sitting, draw 6 people you know from life, 10 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 5 from the drawings alone.",
+      "figure": 5,
+      "because": "Without dropping the eraser, you waste precious minutes fixing lines and miss the next sitter's turn.",
+      "title": "Draw six ten-minute heads without erasing"
+     },
+     {
+      "result": "You draw eight people from across a room in 10 minutes each, without erasing, and six are named correctly.",
+      "proof": "In one sitting from across the room, draw 8 people you know from life, 10 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 6.",
+      "figure": 6,
+      "because": "Without drawing from a corner seat, far-off heads will look tiny and muddled when you sit aside at the party.",
+      "title": "Sketch eight people from across rooms"
+     },
+     {
+      "result": "You draw nine people from life in one sitting, 10 minutes each, no erasing, and seven are named.",
+      "proof": "In one sitting, draw 9 people you know from life, 10 minutes each, without erasing, in your party sketchbook. Mix the pages for your partner; they correctly name at least 7.",
+      "figure": 7,
+      "because": "Without holding focus across nine straight portraits, your eye tires and the last guests stop looking like themselves.",
+      "title": "Draw nine live portraits back-to-back"
+     },
+     {
+      "result": "You finish a full two-hour rehearsal of 12 ten-minute live portraits, with eight named from the pages alone.",
+      "proof": "From a corner seat in one 2-hour sitting, using your party sketchbook and pencil, draw 12 people from life, 10 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 8.",
+      "figure": 8,
+      "because": "Without rehearsing a full 2-hour run, hand fatigue and noise will wreck your late drawings at your nan's party.",
+      "title": "Rehearse twelve ten-minute party portraits"
+     },
+     {
+      "result": "At your nan's 80th on 27 November, you draw 12 guests, 10 minutes each, and nine are named.",
+      "proof": "On 27 November at your nan's 80th, sit in the corner and draw 12 guests, 10 minutes each, without erasing. Hand the pages mixed up to your nan before giving them over; she names at least 9.",
+      "figure": 9,
+      "because": "Without finishing 12 live guests under real party pressure, you will stall when cutting each portrait down to 8 minutes.",
+      "title": "Draw twelve guests at nan's 80th"
+     },
+     {
+      "result": "You draw 12 people from life in 8 minutes each without erasing, and 10 are named from the pages alone.",
+      "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+      "figure": 10,
+      "because": "This proves you left slow photo-copying behind and can capture a moving person's likeness quickly, live, with zero second chances.",
+      "title": "Draw twelve eight-minute live portraits"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 130731,
+   "usd": 0.0826365,
+   "tokensIn": 5391,
+   "tokensOut": 9940,
+   "error": "",
+   "notes": [
+    "M3: Mixing only 2 pages lets your partner guess 1 of 2 unless you never say who sat.",
+    "M9: Drops the across-the-room distance from M8 and mainly switches sketchbooks, adding little real difficulty.",
+    "M10: Does not rehearse drawing chatting, moving people who are not posing for you, like real party guests.",
+    "Each period lists 60-minute steps, but you only have 20 to 40 minutes most evenings, so proofs from M4 onward need arranged Saturday slots.",
+    "None of the proofs stops your partner from knowing who sat, which makes guessing easy in small sets like M3's 2 pages.",
+    "M9 drops the across-the-room distance that M8 already proved and mostly switches to your party sketchbook, which is a tool change rather than a harder month.",
+    "M10 does not explicitly rehearse drawing unposed people who are chatting and moving around, which are the real conditions at your nan's 80th.",
+    "Gathering 8 to 12 people you know in one sitting takes advance planning because you do not want to draw strangers.",
+    "Q1 written again",
+    "M3 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "16 hours easily cover 20-minute drills and one 40-minute proof, which fits your usual evening slot.",
+      "unshown": "",
+      "before": "",
+      "breaks": "Mixing only 2 pages lets your partner guess 1 of 2 unless you never say who sat."
+     },
+     {
+      "no": 4,
+      "hours": "15 hours easily cover practice; the 45-minute proof needs a slightly longer slot than 40 minutes.",
+      "unshown": "",
+      "before": "M3 proved one likeness in 20 minutes; new is 15 minutes and different head angles.",
+      "breaks": ""
+     },
+     {
+      "no": 5,
+      "hours": "16 hours cover practice easily; the 48-minute proof needs a planned Saturday slot around your baby.",
+      "unshown": "",
+      "before": "M4 proved head angles in 15 minutes; new is talking, moving sitters at 12 minutes.",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "15 hours cover practice; the 50-minute proof needs a planned Saturday slot, not a short evening.",
+      "unshown": "",
+      "before": "M5 proved moving sitters in 12 minutes; new is 5 heads back-to-back in 10 minutes each.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "16 hours cover practice; the 60-minute proof needs a Saturday slot longer than your evening window.",
+      "unshown": "",
+      "before": "M6 proved 5 ten-minute heads; new is dropping the eraser across 6 back-to-back portraits.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "16 hours cover practice; the 80-minute proof needs an arranged Saturday sitting with 8 people you know.",
+      "unshown": "",
+      "before": "M7 proved no erasing at 10 minutes; new is drawing from across the room.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "15 hours cover practice; the 90-minute proof needs an arranged Saturday sitting with 9 people you know.",
+      "unshown": "",
+      "before": "M8 already proved across-the-room 10-minute heads without erasing; only the sketchbook and one extra head change.",
+      "breaks": "Drops the across-the-room distance from M8 and mainly switches sketchbooks, adding little real difficulty."
+     },
+     {
+      "no": 10,
+      "hours": "15 hours cover practice; the 2-hour proof needs an arranged Saturday sitting with 12 people you know.",
+      "unshown": "",
+      "before": "M9 proved 9 in your party sketchbook; new is the full 2-hour run of 12 heads.",
+      "breaks": "Does not rehearse drawing chatting, moving people who are not posing for you, like real party guests."
+     },
+     {
+      "no": 11,
+      "hours": "16 hours cover tune-ups; the 2-hour proof happens on 27 November, a Saturday, at the party.",
+      "unshown": "",
+      "before": "M10 rehearsed 12 ten-minute heads; new is real guests, noise, and pressure at nan's 80th.",
+      "breaks": ""
+     },
+     {
+      "no": 12,
+      "hours": "15 hours cover speed drills; the 96-minute proof needs one Saturday sitting with 12 people you know.",
+      "unshown": "",
+      "before": "M11 proved 12 party guests in 10 minutes; new is cutting each head to 8 minutes.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "Each period lists 60-minute steps, but you only have 20 to 40 minutes most evenings, so proofs from M4 onward need arranged Saturday slots.",
+     "None of the proofs stops your partner from knowing who sat, which makes guessing easy in small sets like M3's 2 pages.",
+     "M9 drops the across-the-room distance that M8 already proved and mostly switches to your party sketchbook, which is a tool change rather than a harder month.",
+     "M10 does not explicitly rehearse drawing unposed people who are chatting and moving around, which are the real conditions at your nan's 80th.",
+     "Gathering 8 to 12 people you know in one sitting takes advance planning because you do not want to draw strangers."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "You draw live people under a 20-minute clock, and your partner names at least one cold without knowing who sat.",
+      "proof": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner without saying who sat; they correctly name at least 1 person from the drawing alone.",
+      "figure": 1,
+      "because": "Without seeing big head shapes under a clock, your drawings stay slow edge copies that look like nobody next quarter.",
+      "title": "Draw one timed live portrait"
+     },
+     {
+      "what": "M3",
+      "result": "You draw live people under a 20-minute clock, and your partner names at least one cold without knowing who sat.",
+      "proof": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner without saying who sat; they correctly name at least 1 person from the drawing alone.",
+      "figure": 1,
+      "because": "Without seeing big head shapes under a clock, your drawings stay slow edge copies that look like nobody next month.",
+      "title": "Draw one timed live portrait"
+     },
+     {
+      "what": "Q3",
+      "result": "You draw nine unposed people from across a room, 10 minutes each, no erasing, and seven are named cold.",
+      "proof": "From across a room in your party sketchbook, draw 9 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without naming who sat; your partner correctly names at least 7.",
+      "figure": 7,
+      "because": "Without holding focus across nine unposed portraits from afar, your eye tires and late guests stop looking like themselves.",
+      "title": "Draw nine unposed live portraits"
+     },
+     {
+      "what": "M9",
+      "result": "You draw nine unposed people from across a room, 10 minutes each, no erasing, and seven are named cold.",
+      "proof": "From across a room in your party sketchbook, draw 9 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without naming who sat; your partner correctly names at least 7.",
+      "figure": 7,
+      "because": "Without holding focus across nine unposed portraits from afar, your eye tires and late guests stop looking like themselves.",
+      "title": "Draw nine unposed live portraits"
+     },
+     {
+      "what": "M10",
+      "result": "You finish a two-hour rehearsal of 12 unposed ten-minute live portraits from a corner, with eight named cold.",
+      "proof": "From a corner seat in one 2-hour sitting, using your party sketchbook and pencil, draw 12 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without saying who sat; your partner names at least 8.",
+      "figure": 8,
+      "because": "Without rehearsing a full 2-hour run on moving, chatting people, hand fatigue and noise will wreck late drawings at nan's party.",
+      "title": "Rehearse twelve ten-minute party portraits"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 124311,
+   "usd": 0.0815895,
+   "tokensIn": 5418,
+   "tokensOut": 9795,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "16 hours easily covers practice in 20-40 min bursts and a 40-minute two-person proof.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 4,
+      "hours": "15 hours easily covers practice in short bursts and a 45-minute three-head proof.",
+      "unshown": "",
+      "before": "M3 proved 20-minute live heads; new is 15 minutes and different head angles.",
+      "breaks": ""
+     },
+     {
+      "no": 5,
+      "hours": "16 hours easily covers short practice bursts and a 48-minute four-person proof.",
+      "unshown": "",
+      "before": "M4 proved 15-minute angled heads; new is 12 minutes while people talk and move.",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "15 hours easily covers short practice bursts and a 50-minute single sitting proof.",
+      "unshown": "",
+      "before": "M5 proved 12-minute moving heads; new is 5 in one sitting at 10 minutes each.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "16 hours easily covers short practice bursts and a 60-minute six-head proof.",
+      "unshown": "",
+      "before": "M6 proved 5 ten-minute live heads; new is 6 heads with no erasing.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "16 hours easily covers short practice bursts and an 80-minute eight-head proof.",
+      "unshown": "",
+      "before": "M7 proved 6 no-erase heads; new is 8 drawn from across a room.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "15 hours easily covers short practice bursts and a 90-minute nine-head proof.",
+      "unshown": "",
+      "before": "M8 proved 8 across-room heads; new is 9 chatting, unposed people in party sketchbook.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "15 hours easily covers short practice bursts and a 2-hour rehearsal sitting.",
+      "unshown": "",
+      "before": "M9 proved 9 unposed heads; new is full 2-hour, 12-head corner rehearsal.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "16 hours easily covers final touch-ups and the 2-hour party on 27 November.",
+      "unshown": "",
+      "before": "M10 proved a 12-head rehearsal; new is real party pressure at nan's 80th.",
+      "breaks": ""
+     },
+     {
+      "no": 12,
+      "hours": "15 hours easily covers speed practice and the 96-minute final proof.",
+      "unshown": "",
+      "before": "M11 proved 12 ten-minute party guests; new is 8 minutes each and 10 named.",
+      "breaks": ""
+     }
+    ],
+    "whole": [],
+    "changes": []
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 60477,
+   "usd": 0.02787,
+   "tokensIn": 2705,
+   "tokensOut": 3175,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You draw eyes and noses first, copying edges instead of placing the big head shape and tilt. Ten minutes in, the spacing is off, the head shifts, and the drawing looks like nobody.",
+    "method": "Lock in the big head egg, centre line, and jaw angle in the first two minutes with light lines before touching any feature. Use a pencil held at arm's length to check eye level and spacing. Put down shadow shapes, not outline edges. Keep drawing right through small head turns under a strict 20-minute timer without erasing.",
+    "parts": [
+     "Block the big head shape and tilt first",
+     "Measure eye line and jaw with your pencil",
+     "Map shadow shapes instead of dark feature outlines",
+     "Finish a full live portrait in twenty minutes"
+    ],
+    "result": "You draw 2 people you know from life in 20 minutes each, and your partner names at least 1 cold.",
+    "proof": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner without saying who sat; they correctly name at least 1 person from the drawing alone.",
+    "figure": 1,
+    "because": "Without fast head placement under a clock, you run out of time or lose the likeness, so your partner names nobody.",
+    "title": "Draw two recognisable live portraits",
+    "measure": "How many of today's timed heads could your partner name cold?",
+    "topics": [
+     {
+      "name": "Head Proportions and Angles",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Eye line",
+        "fact": "Sits roughly halfway between the top of the skull and the chin."
+       },
+       {
+        "name": "Nose base",
+        "fact": "Falls about halfway between the eye line and the bottom of the chin."
+       },
+       {
+        "name": "Mouth line",
+        "fact": "Sits roughly one-third of the way down from nose base to chin."
+       },
+       {
+        "name": "Ear span",
+        "fact": "Runs roughly from the brow line down to the base of the nose."
+       },
+       {
+        "name": "Centre line",
+        "fact": "Curves straight down the middle of the face, showing tilt and turn."
+       }
+      ]
+     },
+     {
+      "name": "Twenty-Minute Portrait Sequence",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Big head block-in",
+        "fact": "Draw the outer head egg, neck, and tilt lightly in two minutes."
+       },
+       {
+        "name": "Crosshairs placement",
+        "fact": "Mark centre line and eye line before drawing any single feature."
+       },
+       {
+        "name": "Sight-size pencil check",
+        "fact": "Hold pencil straight out to compare head width against head height."
+       },
+       {
+        "name": "Shadow shapes",
+        "fact": "Shade the dark side of nose, brow, and cheek as flat shapes."
+       },
+       {
+        "name": "Likeness adjustments",
+        "fact": "Compare outer hair, jaw, and brow angles, then darken only main turns."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "If the head egg and tilt are wrong, detailed eyes and noses will never make it look like them.",
+     "do": "Ask your partner to sit still for five minutes while watching something. Draw only the outer head egg, hair mass, neck, centre line, and eye line with light pencil strokes. Do not draw eyes, nose, or mouth. Stop the moment the timer rings.",
+     "rightWhen": "The head tilt, overall width, and eye line height look like them with zero features drawn.",
+     "tip": "Keep your hand loose at the back of the pencil so you cannot press hard or fiddle.",
+     "title": "Five-minute head shape and tilt sketch",
+     "on": "Block the big head shape and tilt first"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 21203,
+   "usd": 0.0059325,
+   "tokensIn": 810,
+   "tokensOut": 629,
+   "error": "",
+   "notes": [
+    "Sight-size pencil check: \"Hold pencil straight out to compare head width against head height.\" became \"That's comparative measurement; sight-size draws the subject at the same scale beside it.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 8,
+      "right": "That's comparative measurement; sight-size draws the subject at the same scale beside it."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 40781,
+   "usd": 0.04515,
+   "tokensIn": 2725,
+   "tokensOut": 5475,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You copy edges and draw eyes first, so ten minutes in the face floats off a wrong head tilt and looks like nobody. We run the proof cold first to see where it breaks, then strip the head down to its egg and jaw, add movement and shadows, teach your pencil to measure, and rebuild one full sitting.",
+    "steps": [
+     {
+      "because": "Without a first cold run, you never see whether the head tilt, the eye spacing, or the clock breaks you.",
+      "do": "Put your rubber in another room. Draw your partner for 20 minutes without erasing, then draw yourself in a mirror for 20 minutes. Do not restart if it looks wrong. Mix both pages and ask your partner to name each one without hints. Write the count on the back and circle the first spot that looked off.",
+      "rightWhen": "Two 20-minute drawings sit finished with zero erasures, and your partner named 0, 1, or 2.",
+      "tip": "",
+      "title": "Draw two heads cold under the clock",
+      "on": ""
+     },
+     {
+      "because": "Draw eyes and noses before the egg and tilt, and every later mark lands on a lopsided head.",
+      "do": "Sit at a mirror with no rubber. Set a 2-minute timer. Draw only your outer head egg, the centre line, and the straight jaw angle. Stop when it rings. Turn your head a new way—left, right, up, down, and two tilts—and repeat until you have six blocked heads. Draw zero eyes, noses, or lips. Restart the egg if a line feels cramped.",
+      "rightWhen": "Six 2-minute head eggs fill a page, each with a centre line and jaw tilt, zero features.",
+      "tip": "Treat the skull and jaw as one smooth egg first; the jawline only cuts off the lower corners.",
+      "title": "Block six tilted head eggs only",
+      "on": ""
+     },
+     {
+      "because": "Practice only on a still mirror, and the first turn of a real person's head freezes your hand.",
+      "do": "Sit across from your partner while they read, eat, or watch TV—do not ask them to pose. Set a 3-minute timer. Draw only the big egg, centre line, jaw angle, and neck line connecting to the shoulders. If they turn away, leave that head as it is and start a fresh egg beside it. Complete six quick starts in a row.",
+      "rightWhen": "Six 3-minute head-and-neck blocks sit on the page, none erased or chased after a turn.",
+      "tip": "",
+      "title": "Catch six moving head tilts fast",
+      "on": ""
+     },
+     {
+      "because": "If you jump straight from a bare egg to eye outlines, the face turns flat and looks like nobody.",
+      "do": "Use a mirror and no rubber for three 10-minute heads. Take 2 minutes for the egg, centre line, and jaw angle. Take 8 minutes to shade only the big dark spots: eye sockets, under the nose, under the lip, and under the jaw. Leave out outlines around the eyes, nostrils, or mouth. Change your head angle for each drawing.",
+      "rightWhen": "Three 10-minute heads show clear light and dark shapes with no outlined eyes or lips.",
+      "tip": "",
+      "title": "Add shadow shapes to three heads",
+      "on": ""
+     },
+     {
+      "because": "Eye-balling the spacing drops the eyes too high and shrinks the forehead, so the face looks like a stranger.",
+      "do": "Sit at a mirror with no rubber for four 5-minute heads. Block the egg and tilt in 2 minutes. Lock your elbow straight, close one eye, and slide your thumb along your pencil to compare chin-to-eyes against eyes-to-skull. Mark the eye line, nose bottom, and jaw corners lightly on your egg. Check each mark twice before finishing that head.",
+      "rightWhen": "Four 5-minute eggs each show pencil-checked tick marks for eye line, nose bottom, and jaw corners.",
+      "tip": "Always lock your elbow straight when measuring; bending your arm even an inch changes every size you read.",
+      "title": "Measure eye line and jaw width",
+      "on": ""
+     },
+     {
+      "because": "Until you join the egg, tilt, and pencil marks inside a 20-minute clock, old edge-copying takes over the moment features start.",
+      "do": "Put the rubber away and set one 20-minute timer. Draw your partner from life, or use the mirror if they are busy. First 2 minutes: egg, centre line, jaw tilt. Minutes 2 to 5: pencil-check eye line, nose bottom, and jaw width. Last 15 minutes: add shadows and features inside those marks. Show your partner the finished page without hints.",
+      "rightWhen": "One 20-minute portrait sits beside your first cold try, with checked marks placed before features.",
+      "tip": "",
+      "title": "Rebuild one full 20-minute head",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 68835,
+   "usd": 0.0410025,
+   "tokensIn": 2490,
+   "tokensOut": 4969,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Asking your partner to name two drawings when one is you and the other is them—after they just sat and watched you draw them—does not test real likeness.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner without saying who sat",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Turning your head far left, right, up, or down while drawing at a mirror makes it hard to keep looking at your face without turning your head back every time you look down at the page.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "correctly name at least 1 person from the drawing alone",
+      "mine": "Draw only head egg, centre line, and jaw angle first.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Staring across the room and sketching your partner while they eat, read, or watch TV without telling them to expect it can feel odd or distracting, and the step does not say whether to restart the 3-minute timer after a head turn.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Draw 2 people you know from life in 20 minutes each",
+      "mine": "Draw only big egg, centre line, jaw angle, and neck.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "This asks you to shade eye sockets, nose, lip, and jaw shadows before Step 5 teaches you how to measure where those landmarks go, so you end up shading guessed spacing.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "correctly name at least 1 person from the drawing alone",
+      "mine": "Leave out outlines around the eyes, nostrils, or mouth.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The step tells you to measure and check the eye line, nose bottom, and jaw corners, but the pencil method only explains how to compare chin-to-eyes against eyes-to-skull.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "correctly name at least 1 person from the drawing alone",
+      "mine": "Compare chin-to-eyes against eyes-to-skull; mark eye line, nose bottom, jaw.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You spend 15 minutes adding features with no earlier practice placing features inside measured marks, and the step gives no rule for what to do if your partner moves mid-drawing.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Draw 2 people you know from life in 20 minutes each",
+      "mine": "Place egg, tilt, and checked marks before drawing features.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 67727,
+   "usd": 0.046653,
+   "tokensIn": 3272,
+   "tokensOut": 5566,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Without real measuring, you guess eye height and jaw width from habit, so ten minutes in the spacing drifts and the drawing looks like nobody. These two sittings separate the fault: first locking exact straight-on ratios with tip and thumb, then carrying sloped eye and jaw angles from a turned head straight to paper.",
+    "steps": [
+     {
+      "because": "Ten minutes into your proof portrait, you place the eyes too high and widen the jaw, making the face unrecognisable.",
+      "do": "Sit at a mirror, no rubber. Draw three straight-on heads, 7 minutes each. Take 2 minutes for egg and centre line. Lock elbow, close one eye, compare tip to thumb: top to eyes vs eyes to chin; eyes to nose vs nose to chin; jaw width vs eyes to chin. Arm bent? Recheck straight. Tick marks, fix egg lightly, no features.",
+      "rightWhen": "All three heads show three ticked proportion marks matching your pencil checks, with no erased lines.",
+      "tip": "Keep the exact same distance from the mirror and hold your pencil flat like a glass pane, never tilted toward your face.",
+      "title": "Measure three straight-on heads with pencil",
+      "on": ""
+     },
+     {
+      "because": "When your sitter turns slightly, straight-on measurements mislead you and one side of the jaw drops too low or wide.",
+      "do": "No rubber: draw three turned heads, 8 minutes each, using your partner reading or the mirror turned halfway. First 2 minutes: egg and curved centre line. Do the last step's three tip-to-thumb checks. Then lay your pencil along the eye slope, move it flat to your page, and mark that line. Repeat for the jaw. If they turn away, start fresh beside it.",
+      "rightWhen": "All three turned heads show matching proportion ticks plus slanted eye and jaw lines copied from your pencil.",
+      "tip": "Freeze your wrist like a plank when moving the pencil angle to the paper; glance back twice before drawing the line.",
+      "title": "Check eye and jaw angles on turned heads",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 71917,
+   "usd": 0.0322635,
+   "tokensIn": 2309,
+   "tokensOut": 3840,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Measuring the exact same straight-on reflection of your own face three times in a row means by the second and third head you start repeating remembered ticks instead of really checking with your pencil.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "correctly name at least 1 person from the drawing alone",
+      "mine": "Egg, centre line, and proportion ticks first with zero features.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Turning the mirror halfway just reflects another part of the room instead of giving you a turned head, and moving a sighted angle onto a flat table page twists the slant unless the pad faces you.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "correctly name at least 1 person from the drawing alone",
+      "mine": "Draws egg and curved centre line before slanting jaw and eyes.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 48860,
+   "usd": 0.0405555,
+   "tokensIn": 3482,
+   "tokensOut": 4711,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You draw eyes and noses on a guessed slant when a head turns, so spacing slips and the drawing looks like nobody. Straight-on proportions are not enough. This sitting moves the three pencil checks onto tilted heads with an upright pad, locking eye and jaw slopes before any features go down.",
+    "steps": [
+     {
+      "because": "When a sitter tilts, you guess flat eye and jaw lines, twisting the face until your partner cannot recognise them.",
+      "do": "No rubber. Prop your pad upright facing you. Draw three turned heads, 8 minutes each, of your partner, or turn your head slightly at the mirror. Take 2 minutes for egg and centre line, 3 for the tip-to-thumb checks, then carry sighted eye and jaw slopes straight onto the page without twisting your wrist. No features. If they move, start beside it.",
+      "rightWhen": "All three heads show tick marks plus eye and jaw lines matching the tilt, with zero features.",
+      "tip": "Hold your pencil dead level beside the eyes for a second first; the real slope jumps out clearly against a flat horizontal line.",
+      "title": "Sight eye and jaw slopes on tilted heads",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 39877,
+   "usd": 0.0219555,
+   "tokensIn": 2257,
+   "tokensOut": 2476,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Carrying eye and jaw slopes from yourself in a mirror works only for a very slight turn, because tilting your head while keeping your eyes on the reflection and looking down at the pad makes the pose drift.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "they correctly name at least 1 person from the drawing alone",
+      "mine": "Places egg, checks spacing, and sets tilt lines with zero features.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "draw people from life so you can tell who it is. want to sit in the corner at my nans 80th on 27 nov and draw 12 of the guests, 10 min each, and give them to her",
+  "reason": "she taught me to draw when i was little and i stopped at 15. shes the only one who still asks about it",
+  "level": "can copy a photo ok if i take ages. real people come out looking like nobody",
+  "limits": "7 month old at home so its 20-40 min at a time, mostly after 7.30 at night. cant do classes in the evening. feel like a creep drawing strangers",
+  "hoursPerWeek": 4,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   2,
+   4,
+   6
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "Portraits from life",
+  "activity": "",
+  "result": "By 27 November, you drew 12 guests at your nan's 80th, 10 minutes each. By 31 December, you draw recognisable live portraits faster.",
+  "because": "You are drawing again for the first time since 15 and giving your nan a keepsake from her 80th.",
+  "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+  "unit": "recognisable portraits",
+  "startFigure": 0,
+  "yearFigure": 10,
+  "hardPart": "Copying photos slowly hides the real problem: you copy edges instead of seeing big head shapes and angles on a moving person, and you never practise under a clock.",
+  "changed": "Since your nan's 80th is on 27 November, I added a harder December proof at 8 minutes each so you keep pushing past it.",
+  "material": [
+   {
+    "name": "Head proportions and big angles",
+    "known": true
+   },
+   {
+    "name": "Drawing moving people in short bursts",
+    "known": true
+   },
+   {
+    "name": "10-minute timed portrait sittings",
+    "known": true
+   },
+   {
+    "name": "A simple sketchbook and pencil for quick heads",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Guests love their drawings and keep them",
+   "Your nan is moved by the gift"
+  ],
+  "limits": [
+   "27 November: nan's 80th, 12 guests, 10 minutes each from life",
+   "7-month-old at home: 20 to 40 minute sessions, mostly after 7:30 pm",
+   "No evening classes",
+   "Does not want to draw strangers",
+   "4 hours a week on Monday, Tuesday, Thursday, Saturday"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Draw one timed live portrait",
+    "result": "You draw live people under a 20-minute clock, and your partner names at least one cold without knowing who sat.",
+    "proof": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner without saying who sat; they correctly name at least 1 person from the drawing alone.",
+    "because": "Without seeing big head shapes under a clock, your drawings stay slow edge copies that look like nobody next quarter.",
+    "figure": 1
+   },
+   {
+    "quarter": 2,
+    "title": "Draw five live heads in ten",
+    "result": "You draw five people from life in one sitting, 10 minutes each, and four are named from the pages alone.",
+    "proof": "In one sitting, draw 5 people you know from life, 10 minutes each, while they move normally. Mix the pages for your partner; they correctly name at least 4 from the drawings alone.",
+    "because": "Without finishing a likeness in 10 minutes flat, you will fall behind and leave half-drawn guests at longer sittings.",
+    "figure": 4
+   },
+   {
+    "quarter": 3,
+    "title": "Draw nine unposed live portraits",
+    "result": "You draw nine unposed people from across a room, 10 minutes each, no erasing, and seven are named cold.",
+    "proof": "From across a room in your party sketchbook, draw 9 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without naming who sat; your partner correctly names at least 7.",
+    "because": "Without holding focus across nine unposed portraits from afar, your eye tires and late guests stop looking like themselves.",
+    "figure": 7
+   },
+   {
+    "quarter": 4,
+    "title": "Draw twelve eight-minute live portraits",
+    "result": "You draw 12 people from life in 8 minutes each without erasing, and 10 are named from the pages alone.",
+    "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+    "because": "This proves you left slow photo-copying behind and can capture a moving person's likeness quickly, live, with zero second chances.",
+    "figure": 10
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Draw one timed live portrait",
+    "result": "You draw live people under a 20-minute clock, and your partner names at least one cold without knowing who sat.",
+    "proof": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner without saying who sat; they correctly name at least 1 person from the drawing alone.",
+    "because": "Without seeing big head shapes under a clock, your drawings stay slow edge copies that look like nobody next month.",
+    "figure": 1
+   },
+   {
+    "no": 4,
+    "title": "Capture three faces in fifteen minutes",
+    "result": "You draw three live heads in 15 minutes each from different angles, and two are named correctly.",
+    "proof": "Draw 3 people you know from life, 15 minutes each, from different head angles. Mix the pages for your partner; they correctly name at least 2 from the drawings alone.",
+    "because": "Without handling head turns at 15 minutes, moving people will slip out of shape when you cut time again.",
+    "figure": 2
+   },
+   {
+    "no": 5,
+    "title": "Sketch four moving people in twelve",
+    "result": "You draw four talking, moving people in 12 minutes each, and three are named from the pages alone.",
+    "proof": "Draw 4 people you know from life while they talk and move, 12 minutes each. Mix the pages for your partner; they correctly name at least 3 from the drawings alone.",
+    "because": "Without catching likeness while people shift and talk, your drawings will lose the person as soon as they look away.",
+    "figure": 3
+   },
+   {
+    "no": 6,
+    "title": "Draw five live heads in ten",
+    "result": "You draw five people from life in one sitting, 10 minutes each, and four are named from the pages alone.",
+    "proof": "In one sitting, draw 5 people you know from life, 10 minutes each, while they move normally. Mix the pages for your partner; they correctly name at least 4 from the drawings alone.",
+    "because": "Without finishing a likeness in 10 minutes flat, you will fall behind and leave half-drawn guests at longer sittings.",
+    "figure": 4
+   },
+   {
+    "no": 7,
+    "title": "Draw six ten-minute heads without erasing",
+    "result": "You draw six live portraits in 10 minutes each with no erasing, and five are named correctly.",
+    "proof": "In one sitting, draw 6 people you know from life, 10 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 5 from the drawings alone.",
+    "because": "Without dropping the eraser, you waste precious minutes fixing lines and miss the next sitter's turn.",
+    "figure": 5
+   },
+   {
+    "no": 8,
+    "title": "Sketch eight people from across rooms",
+    "result": "You draw eight people from across a room in 10 minutes each, without erasing, and six are named correctly.",
+    "proof": "In one sitting from across the room, draw 8 people you know from life, 10 minutes each, without erasing. Mix the pages for your partner; they correctly name at least 6.",
+    "because": "Without drawing from a corner seat, far-off heads will look tiny and muddled when you sit aside at the party.",
+    "figure": 6
+   },
+   {
+    "no": 9,
+    "title": "Draw nine unposed live portraits",
+    "result": "You draw nine unposed people from across a room, 10 minutes each, no erasing, and seven are named cold.",
+    "proof": "From across a room in your party sketchbook, draw 9 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without naming who sat; your partner correctly names at least 7.",
+    "because": "Without holding focus across nine unposed portraits from afar, your eye tires and late guests stop looking like themselves.",
+    "figure": 7
+   },
+   {
+    "no": 10,
+    "title": "Rehearse twelve ten-minute party portraits",
+    "result": "You finish a two-hour rehearsal of 12 unposed ten-minute live portraits from a corner, with eight named cold.",
+    "proof": "From a corner seat in one 2-hour sitting, using your party sketchbook and pencil, draw 12 chatting, unposed people you know, 10 minutes each, without erasing. Mix the pages without saying who sat; your partner names at least 8.",
+    "because": "Without rehearsing a full 2-hour run on moving, chatting people, hand fatigue and noise will wreck late drawings at nan's party.",
+    "figure": 8
+   },
+   {
+    "no": 11,
+    "title": "Draw twelve guests at nan's 80th",
+    "result": "At your nan's 80th on 27 November, you draw 12 guests, 10 minutes each, and nine are named.",
+    "proof": "On 27 November at your nan's 80th, sit in the corner and draw 12 guests, 10 minutes each, without erasing. Hand the pages mixed up to your nan before giving them over; she names at least 9.",
+    "because": "Without finishing 12 live guests under real party pressure, you will stall when cutting each portrait down to 8 minutes.",
+    "figure": 9
+   },
+   {
+    "no": 12,
+    "title": "Draw twelve eight-minute live portraits",
+    "result": "You draw 12 people from life in 8 minutes each without erasing, and 10 are named from the pages alone.",
+    "proof": "Draw 12 people from life in one sitting, 8 minutes each, without erasing. Hand the pages mixed up to your nan or partner; they correctly name at least 10 of the 12 people from the drawings alone.",
+    "because": "This proves you left slow photo-copying behind and can capture a moving person's likeness quickly, live, with zero second chances.",
+    "figure": 10
+   }
+  ]
+ },
+ "month": {
+  "title": "Draw two recognisable live portraits",
+  "result": "You draw 2 people you know from life in 20 minutes each, and your partner names at least 1 cold.",
+  "proof": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner without saying who sat; they correctly name at least 1 person from the drawing alone.",
+  "because": "Without fast head placement under a clock, you run out of time or lose the likeness, so your partner names nobody.",
+  "figure": 1,
+  "bottleneck": "You draw eyes and noses first, copying edges instead of placing the big head shape and tilt. Ten minutes in, the spacing is off, the head shifts, and the drawing looks like nobody.",
+  "method": "Lock in the big head egg, centre line, and jaw angle in the first two minutes with light lines before touching any feature. Use a pencil held at arm's length to check eye level and spacing. Put down shadow shapes, not outline edges. Keep drawing right through small head turns under a strict 20-minute timer without erasing.",
+  "parts": [
+   "Block the big head shape and tilt first",
+   "Measure eye line and jaw with your pencil",
+   "Map shadow shapes instead of dark feature outlines",
+   "Finish a full live portrait in twenty minutes"
+  ],
+  "measure": "How many of today's timed heads could your partner name cold?",
+  "topics": [
+   {
+    "name": "Head Proportions and Angles",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Eye line",
+      "fact": "Sits roughly halfway between the top of the skull and the chin."
+     },
+     {
+      "name": "Nose base",
+      "fact": "Falls about halfway between the eye line and the bottom of the chin."
+     },
+     {
+      "name": "Mouth line",
+      "fact": "Sits roughly one-third of the way down from nose base to chin."
+     },
+     {
+      "name": "Ear span",
+      "fact": "Runs roughly from the brow line down to the base of the nose."
+     },
+     {
+      "name": "Centre line",
+      "fact": "Curves straight down the middle of the face, showing tilt and turn."
+     }
+    ]
+   },
+   {
+    "name": "Twenty-Minute Portrait Sequence",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Big head block-in",
+      "fact": "Draw the outer head egg, neck, and tilt lightly in two minutes."
+     },
+     {
+      "name": "Crosshairs placement",
+      "fact": "Mark centre line and eye line before drawing any single feature."
+     },
+     {
+      "name": "Sight-size pencil check",
+      "fact": "That's comparative measurement; sight-size draws the subject at the same scale beside it."
+     },
+     {
+      "name": "Shadow shapes",
+      "fact": "Shade the dark side of nose, brow, and cheek as flat shapes."
+     },
+     {
+      "name": "Likeness adjustments",
+      "fact": "Compare outer hair, jaw, and brow angles, then darken only main turns."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Five-minute head shape and tilt sketch",
+   "do": "Ask your partner to sit still for five minutes while watching something. Draw only the outer head egg, hair mass, neck, centre line, and eye line with light pencil strokes. Do not draw eyes, nose, or mouth. Stop the moment the timer rings.",
+   "rightWhen": "The head tilt, overall width, and eye line height look like them with zero features drawn.",
+   "because": "If the head egg and tilt are wrong, detailed eyes and noses will never make it look like them.",
+   "tip": "Keep your hand loose at the back of the pencil so you cannot press hard or fiddle."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 60,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 60,
+   "part": "Block the big head shape and tilt first"
+  },
+  {
+   "day": "Thu 4 Mar",
+   "minutes": 60,
+   "part": "Block the big head shape and tilt first"
+  },
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 60,
+   "part": "Measure eye line and jaw with your pencil"
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 60,
+   "part": "Measure eye line and jaw with your pencil"
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 60,
+   "part": "Measure eye line and jaw with your pencil"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Add shadow shapes to three heads",
+   "do": "Use a mirror and no rubber for three 10-minute heads. Take 2 minutes for the egg, centre line, and jaw angle. Take 8 minutes to shade only the big dark spots: eye sockets, under the nose, under the lip, and under the jaw. Leave out outlines around the eyes, nostrils, or mouth. Change your head angle for each drawing.",
+   "rightWhen": "Three 10-minute heads show clear light and dark shapes with no outlined eyes or lips.",
+   "because": "If you jump straight from a bare egg to eye outlines, the face turns flat and looks like nobody.",
+   "tip": "",
+   "part": "Block the big head shape and tilt first",
+   "load": null
+  },
+  {
+   "title": "Measure eye line and jaw width",
+   "do": "Sit at a mirror with no rubber for four 5-minute heads. Block the egg and tilt in 2 minutes. Lock your elbow straight, close one eye, and slide your thumb along your pencil to compare chin-to-eyes against eyes-to-skull. Mark the eye line, nose bottom, and jaw corners lightly on your egg. Check each mark twice before finishing that head.",
+   "rightWhen": "Four 5-minute eggs each show pencil-checked tick marks for eye line, nose bottom, and jaw corners.",
+   "because": "Eye-balling the spacing drops the eyes too high and shrinks the forehead, so the face looks like a stranger.",
+   "tip": "",
+   "part": "Measure eye line and jaw with your pencil",
+   "load": null
+  },
+  {
+   "title": "Check eye and jaw angles on turned heads",
+   "do": "No rubber: draw three turned heads, 8 minutes each, using your partner reading or the mirror turned halfway. First 2 minutes: egg and curved centre line. Do the last step's three tip-to-thumb checks. Then lay your pencil along the eye slope, move it flat to your page, and mark that line. Repeat for the jaw. If they turn away, start fresh beside it.",
+   "rightWhen": "All three turned heads show matching proportion ticks plus slanted eye and jaw lines copied from your pencil.",
+   "because": "When your sitter turns slightly, straight-on measurements mislead you and one side of the jaw drops too low or wide.",
+   "tip": "Freeze your wrist like a plank when moving the pencil angle to the paper; glance back twice before drawing the line.",
+   "part": "Measure eye line and jaw with your pencil",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Draw two recognisable live portraits",
+   "result": "You draw 2 people you know from life in 20 minutes each, and your partner names at least 1 cold.",
+   "proof": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner without saying who sat; they correctly name at least 1 person from the drawing alone.",
+   "because": "Without fast head placement under a clock, you run out of time or lose the likeness, so your partner names nobody.",
+   "figure": 1,
+   "bottleneck": "You draw eyes and noses first, copying edges instead of placing the big head shape and tilt. Ten minutes in, the spacing is off, the head shifts, and the drawing looks like nobody.",
+   "method": "Lock in the big head egg, centre line, and jaw angle in the first two minutes with light lines before touching any feature. Use a pencil held at arm's length to check eye level and spacing. Put down shadow shapes, not outline edges. Keep drawing right through small head turns under a strict 20-minute timer without erasing.",
+   "parts": [
+    "Block the big head shape and tilt first",
+    "Measure eye line and jaw with your pencil",
+    "Map shadow shapes instead of dark feature outlines",
+    "Finish a full live portrait in twenty minutes"
+   ],
+   "measure": "How many of today's timed heads could your partner name cold?",
+   "topics": [
+    {
+     "name": "Head Proportions and Angles",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Eye line",
+       "fact": "Sits roughly halfway between the top of the skull and the chin."
+      },
+      {
+       "name": "Nose base",
+       "fact": "Falls about halfway between the eye line and the bottom of the chin."
+      },
+      {
+       "name": "Mouth line",
+       "fact": "Sits roughly one-third of the way down from nose base to chin."
+      },
+      {
+       "name": "Ear span",
+       "fact": "Runs roughly from the brow line down to the base of the nose."
+      },
+      {
+       "name": "Centre line",
+       "fact": "Curves straight down the middle of the face, showing tilt and turn."
+      }
+     ]
+    },
+    {
+     "name": "Twenty-Minute Portrait Sequence",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Big head block-in",
+       "fact": "Draw the outer head egg, neck, and tilt lightly in two minutes."
+      },
+      {
+       "name": "Crosshairs placement",
+       "fact": "Mark centre line and eye line before drawing any single feature."
+      },
+      {
+       "name": "Sight-size pencil check",
+       "fact": "That's comparative measurement; sight-size draws the subject at the same scale beside it."
+      },
+      {
+       "name": "Shadow shapes",
+       "fact": "Shade the dark side of nose, brow, and cheek as flat shapes."
+      },
+      {
+       "name": "Likeness adjustments",
+       "fact": "Compare outer hair, jaw, and brow angles, then darken only main turns."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Five-minute head shape and tilt sketch",
+    "do": "Ask your partner to sit still for five minutes while watching something. Draw only the outer head egg, hair mass, neck, centre line, and eye line with light pencil strokes. Do not draw eyes, nose, or mouth. Stop the moment the timer rings.",
+    "rightWhen": "The head tilt, overall width, and eye line height look like them with zero features drawn.",
+    "because": "If the head egg and tilt are wrong, detailed eyes and noses will never make it look like them.",
+    "tip": "Keep your hand loose at the back of the pencil so you cannot press hard or fiddle."
+   }
+  },
+  "aim": "Draw 2 people you know from life in 20 minutes each. Mix the pages and show them to your partner without saying who sat; they correctly name at least 1 person from the drawing alone.",
+  "daysToProof": 16,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 60,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 60,
+    "part": "Block the big head shape and tilt first"
+   },
+   {
+    "day": "Thu 4 Mar",
+    "minutes": 60,
+    "part": "Block the big head shape and tilt first"
+   },
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 60,
+    "part": "Block the big head shape and tilt first"
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 60,
+    "part": "Measure eye line and jaw with your pencil"
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 60,
+    "part": "Measure eye line and jaw with your pencil"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: This asks you to shade eye sockets, nose, lip, and jaw shadows before Step 5 teaches you how to measure where those landmarks go, so you end up shading guessed spacing.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: The step tells you to measure and check the eye line, nose bottom, and jaw corners, but the pencil method only explains how to compare chin-to-eyes against eyes-to-skull.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Turning the mirror halfway just reflects another part of the room instead of giving you a turned head, and moving a sighted angle onto a flat table page twists the slant unless the pad faces you.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Draw two heads cold under the clock",
+   "do": "Put your rubber in another room. Draw your partner for 20 minutes without erasing, then draw yourself in a mirror for 20 minutes. Do not restart if it looks wrong. Mix both pages and ask your partner to name each one without hints. Write the count on the back and circle the first spot that looked off.",
+   "rightWhen": "Two 20-minute drawings sit finished with zero erasures, and your partner named 0, 1, or 2.",
+   "because": "Without a first cold run, you never see whether the head tilt, the eye spacing, or the clock breaks you.",
+   "tip": "",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Block six tilted head eggs only",
+   "do": "Sit at a mirror with no rubber. Set a 2-minute timer. Draw only your outer head egg, the centre line, and the straight jaw angle. Stop when it rings. Turn your head a new way—left, right, up, down, and two tilts—and repeat until you have six blocked heads. Draw zero eyes, noses, or lips. Restart the egg if a line feels cramped.",
+   "rightWhen": "Six 2-minute head eggs fill a page, each with a centre line and jaw tilt, zero features.",
+   "because": "Draw eyes and noses before the egg and tilt, and every later mark lands on a lopsided head.",
+   "tip": "",
+   "part": "Block the big head shape and tilt first",
+   "load": null
+  },
+  {
+   "title": "Catch six moving head tilts fast",
+   "do": "Sit across from your partner while they read, eat, or watch TV—do not ask them to pose. Set a 3-minute timer. Draw only the big egg, centre line, jaw angle, and neck line connecting to the shoulders. If they turn away, leave that head as it is and start a fresh egg beside it. Complete six quick starts in a row.",
+   "rightWhen": "Six 3-minute head-and-neck blocks sit on the page, none erased or chased after a turn.",
+   "because": "Practice only on a still mirror, and the first turn of a real person's head freezes your hand.",
+   "tip": "",
+   "part": "Block the big head shape and tilt first",
+   "load": null
+  },
+  {
+   "title": "Rebuild one full 20-minute head",
+   "do": "Put the rubber away and set one 20-minute timer. Draw your partner from life, or use the mirror if they are busy. First 2 minutes: egg, centre line, jaw tilt. Minutes 2 to 5: pencil-check eye line, nose bottom, and jaw width. Last 15 minutes: add shadows and features inside those marks. Show your partner the finished page without hints.",
+   "rightWhen": "One 20-minute portrait sits beside your first cold try, with checked marks placed before features.",
+   "because": "Until you join the egg, tilt, and pencil marks inside a 20-minute clock, old edge-copying takes over the moment features start.",
+   "tip": "",
+   "part": "Measure eye line and jaw with your pencil",
+   "load": null
+  },
+  {
+   "title": "Measure three straight-on heads with pencil",
+   "do": "Sit at a mirror, no rubber. Draw three straight-on heads, 7 minutes each. Take 2 minutes for egg and centre line. Lock elbow, close one eye, compare tip to thumb: top to eyes vs eyes to chin; eyes to nose vs nose to chin; jaw width vs eyes to chin. Arm bent? Recheck straight. Tick marks, fix egg lightly, no features.",
+   "rightWhen": "All three heads show three ticked proportion marks matching your pencil checks, with no erased lines.",
+   "because": "Ten minutes into your proof portrait, you place the eyes too high and widen the jaw, making the face unrecognisable.",
+   "tip": "",
+   "part": "Measure eye line and jaw with your pencil",
+   "load": null
+  },
+  {
+   "title": "Sight eye and jaw slopes on tilted heads",
+   "do": "No rubber. Prop your pad upright facing you. Draw three turned heads, 8 minutes each, of your partner, or turn your head slightly at the mirror. Take 2 minutes for egg and centre line, 3 for the tip-to-thumb checks, then carry sighted eye and jaw slopes straight onto the page without twisting your wrist. No features. If they move, start beside it.",
+   "rightWhen": "All three heads show tick marks plus eye and jaw lines matching the tilt, with zero features.",
+   "because": "When a sitter tilts, you guess flat eye and jaw lines, twisting the face until your partner cannot recognise them.",
+   "tip": "Hold your pencil dead level beside the eyes for a second first; the real slope jumps out clearly against a flat horizontal line.",
+   "part": "Measure eye line and jaw with your pencil",
+   "load": null
+  }
+ ]
+}

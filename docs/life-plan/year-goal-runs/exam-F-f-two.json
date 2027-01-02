@@ -1,0 +1,1694 @@
+{
+ "id": "f-two",
+ "tag": "exam-F",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 3463,
+   "usd": 0.006942,
+   "tokensIn": 2413,
+   "tokensOut": 443,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "How heavy is your usual shopping load, and how many front steps do you have?",
+      "options": [
+       "1 to 2 light bags, 3 to 5 steps",
+       "2 heavy bags (about 5kg each), 3 to 5 steps",
+       "2 heavy bags, 6 or more steps",
+       "I am not sure of the weight"
+      ]
+     },
+     {
+      "text": "Have you tried getting up from the floor recently, and what happened?",
+      "options": [
+       "I can do it using a chair or furniture",
+       "I can do it with my hands on the floor, slowly",
+       "I haven't tried since October",
+       "My left wrist hurts if I put weight on it"
+      ]
+     },
+     {
+      "text": "Does your doctor say it is safe to lift weights and put weight on your left wrist?",
+      "options": [
+       "Yes, cleared for both",
+       "Light weight only on the left wrist",
+       "I haven't asked them yet"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Health and body",
+    "name": "Get up & carry",
+    "activity": "Lift",
+    "hardPart": "",
+    "result": "",
+    "proof": "",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "",
+    "changed": "",
+    "material": [],
+    "watch": [],
+    "limits": [
+     "Osteoporosis",
+     "Broke left wrist 2 years ago",
+     "No gym",
+     "Works mornings and afternoons on school days"
+    ]
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 12675,
+   "usd": 0.01608,
+   "tokensIn": 2800,
+   "tokensOut": 1584,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Health and body",
+    "name": "Floor and steps",
+    "activity": "Strength",
+    "hardPart": "Learning a floor get-up that protects your stiff left wrist and straight spine, instead of avoiding the floor out of fear of getting hurt again.",
+    "result": "By 31 December, you get up off the floor with no furniture and carry your 8 kg of shopping up your 14 front steps in one go.",
+    "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+    "startFigure": 4,
+    "yearFigure": 8,
+    "unit": "kg up the steps in one trip",
+    "because": "You live alone without the fear of getting stuck on the floor again, and bring your shopping inside in one trip.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Floor get-up protecting the left wrist",
+      "toChoose": false
+     },
+     {
+      "name": "Two 3 kg dumbbells",
+      "toChoose": false
+     },
+     {
+      "name": "Solid armless kitchen chair",
+      "toChoose": false
+     },
+     {
+      "name": "14 front steps with right-hand rail",
+      "toChoose": false
+     },
+     {
+      "name": "GP referral for five exercise physiologist visits",
+      "toChoose": false
+     }
+    ],
+    "watch": [],
+    "limits": [
+     "Osteoporosis (-2.8 spine, -2.6 hip): no sit-ups, rounding the back or twisting under load",
+     "Plated left wrist with half extension: do not push off a flat left hand",
+     "Use the exercise physiologist referral to check safe loading for your spine and wrist",
+     "Home only, no gym",
+     "2 hours a week on Monday, Wednesday and Saturday only",
+     "School crossing shifts 8 to 9 and 2:30 to 3:30 on school days"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 100833,
+   "usd": 0.0893475,
+   "tokensIn": 3535,
+   "tokensOut": 11206,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can rise from your mat using your chair and carry 4 kg up all 14 front steps safely.",
+      "proof": "Using moves your exercise physiologist cleared, rise from your back on your mat using your chair and right hand only, keeping your back straight and left wrist spared. Carry 4 kg up 14 steps using the rail.",
+      "figure": 4,
+      "because": "Without cleared floor moves that spare your wrist, heavier steps and unaided get-ups risk another fall or wrist strain.",
+      "title": "Rise with chair and carry 4 kg"
+     },
+     {
+      "result": "You can rise from your mat with no furniture and carry 5.5 kg up 14 steps with no rail.",
+      "proof": "Lie on your back on your mat and stand up with no furniture, back straight, sparing your left wrist. Carry 5.5 kg split into two bags up all 14 steps without the rail, pausing once halfway.",
+      "figure": 5.5,
+      "because": "If you still need furniture to rise or the rail for balance, climbing with 7 kg in two hands will fail.",
+      "title": "Rise without chair and carry 5.5 kg"
+     },
+     {
+      "result": "You can get up off your mat unaided and carry 7 kg up 14 steps without stopping or using the rail.",
+      "proof": "Start lying on your back on your mat and stand up with no furniture, back straight, sparing your left wrist. Then carry two 3.5 kg bags up all 14 front steps without stopping or holding the rail.",
+      "figure": 7,
+      "because": "Stopping on the climb hides leg fatigue; without a non-stop 7 kg trip now, 8 kg will stall near the top.",
+      "title": "Climb non-stop carrying 7 kg"
+     },
+     {
+      "result": "You can get up off the floor with no furniture and carry 8 kg up all 14 steps in one trip.",
+      "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+      "figure": 8,
+      "because": "If either part fails, you still face getting stuck after a slip or making two trips with your shopping.",
+      "title": "Rise unaided and carry 8 kg"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can rise from your mat using your chair and carry 4 kg up all 14 front steps safely.",
+      "proof": "Using moves your exercise physiologist cleared, rise from your back on your mat using your chair and right hand only, keeping your back straight and left wrist spared. Carry 4 kg up 14 steps using the rail.",
+      "figure": 4,
+      "because": "Without cleared floor moves that spare your wrist, heavier steps and unaided get-ups risk another fall or wrist strain.",
+      "title": "Rise with chair and carry 4 kg"
+     },
+     {
+      "result": "You can rise touching the chair lightly with your right fingertips and climb 14 steps carrying 4.5 kg.",
+      "proof": "From lying on your back on your mat, stand up keeping your back straight and sparing your left wrist, touching the chair only lightly with your right fingertips. Carry one 4.5 kg bag up 14 steps using the rail.",
+      "figure": 4.5,
+      "because": "If you still heave your weight onto the chair seat, dropping furniture support altogether next month will fail.",
+      "title": "Rise lightly and carry 4.5 kg"
+     },
+     {
+      "result": "You can rise to half-kneeling with no chair and walk up 14 steps carrying 5 kg without the rail.",
+      "proof": "From your back on your mat, rise to half-kneeling with no chair, back straight, sparing your left wrist, then finish standing with one chair touch. Carry 5 kg split into two bags up 14 steps without the rail.",
+      "figure": 5,
+      "because": "Without half-kneeling strength and rail-free balance now, standing unaided and carrying two heavier bags will wobble.",
+      "title": "Climb rail-free carrying 5 kg"
+     },
+     {
+      "result": "You can rise from your mat with no furniture and carry 5.5 kg up 14 steps with no rail.",
+      "proof": "Lie on your back on your mat and stand up with no furniture, back straight, sparing your left wrist. Carry 5.5 kg split into two bags up all 14 steps without the rail, pausing once halfway.",
+      "figure": 5.5,
+      "because": "If you still need furniture to rise or the rail for balance, climbing with 7 kg in two hands will fail.",
+      "title": "Rise without chair and carry 5.5 kg"
+     },
+     {
+      "result": "You can rise from your mat unaided and carry two 3 kg bags up 14 steps with no pause.",
+      "proof": "Start lying on your back on your mat and stand up with no furniture, back straight, sparing your left wrist. Then carry two 3 kg bags up all 14 front steps without stopping or holding the rail.",
+      "figure": 6,
+      "because": "Removing the halfway pause tests leg stamina; if you stop here, heavier bags will stall you near the top.",
+      "title": "Climb non-stop carrying 6 kg"
+     },
+     {
+      "result": "You can get up unaided starting on your side and carry 6.5 kg up 14 steps without stopping.",
+      "proof": "Start lying on your right side on your mat, roll safely and stand up with no furniture, back straight, sparing your left wrist. Then carry 6.5 kg split into two bags up 14 steps without stopping or the rail.",
+      "figure": 6.5,
+      "because": "If you only practise rising from your back, getting caught sideways after a real slip can stall your get-up.",
+      "title": "Rise from side and carry 6.5 kg"
+     },
+     {
+      "result": "You can get up off your mat unaided and carry 7 kg up 14 steps without stopping or using the rail.",
+      "proof": "Start lying on your back on your mat and stand up with no furniture, back straight, sparing your left wrist. Then carry two 3.5 kg bags up all 14 front steps without stopping or holding the rail.",
+      "figure": 7,
+      "because": "Stopping on the climb hides leg fatigue; without a non-stop 7 kg trip now, 8 kg will stall near the top.",
+      "title": "Climb non-stop carrying 7 kg"
+     },
+     {
+      "result": "You can rise unaided after your walk home and carry 7.5 kg up 14 steps without stopping.",
+      "proof": "After walking 1.2 km home, lie on your back on your mat and stand up with no furniture, back straight, sparing your left wrist. Carry 7.5 kg in two bags up 14 steps without stopping or the rail.",
+      "figure": 7.5,
+      "because": "Shopping arrives on tired legs; if you only test fresh, carrying 8 kg home will give out halfway up.",
+      "title": "Rise tired and carry 7.5 kg"
+     },
+     {
+      "result": "You can rise unaided from your mat and carry two 4 kg bags up all 14 steps, pausing once.",
+      "proof": "Start lying on your back on your mat and stand up with no furniture, back straight, sparing your left wrist. Then carry two 4 kg shopping bags up all 14 steps with no rail, pausing once halfway.",
+      "figure": 8,
+      "because": "Without feeling the full 8 kg weight in both hands first, going non-stop next month risks your grip or balance.",
+      "title": "Carry 8 kg with one pause"
+     },
+     {
+      "result": "You can get up off the floor with no furniture and carry 8 kg up all 14 steps in one trip.",
+      "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+      "figure": 8,
+      "because": "If either part fails, you still face getting stuck after a slip or making two trips with your shopping.",
+      "title": "Rise unaided and carry 8 kg"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 139333,
+   "usd": 0.1180545,
+   "tokensIn": 5798,
+   "tokensOut": 14581,
+   "error": "",
+   "notes": [
+    "M3: Carrying 4 kg with the rail asks nothing new; nothing proves you saw the physiologist or kept your back straight.",
+    "M4: No plain sign proves a light fingertip touch; nothing checks that your back stays straight.",
+    "M5: Steps backwards on floor rising after month 4. Dropping the rail with two bags jumps ahead of your balance.",
+    "M6: Result hides the halfway pause in the proof, and nothing checks that your back stays straight.",
+    "M7: Nothing is named to confirm your back stays straight during the floor get-up.",
+    "M8: Proof ignores your left side, and nothing confirms your back stays straight.",
+    "M9: Only adds 0.5 kg to month 7's proof, and nothing checks your back stays straight.",
+    "M10: Nothing is named to confirm your back stays straight when you rise while tired.",
+    "M11: Nothing is named to confirm your back stays straight during the floor get-up.",
+    "No proof names a way to confirm your back stays straight, even though you cannot see your own spine while rising.",
+    "Month 3 assumes the exercise physiologist cleared your moves without building the fridge referral visit into the proof.",
+    "Month 3 asks you to carry 4 kg up 14 steps using the rail, which you already do today.",
+    "Month 5 steps backwards on the floor rise compared to month 4, moving from fingertip standing back to half-kneeling plus a chair touch.",
+    "Month 5 drops the rail with two bags on 14 steps despite your three-second left-leg balance and no bridge step before it.",
+    "Month 6's result leaves out the halfway pause that its proof allows.",
+    "Month 8 tests rising only from your right side, leaving your plated-wrist left side untested.",
+    "Month 9 repeats month 7's exact proof with only 0.5 kg added.",
+    "Q1 written again",
+    "M3 written again",
+    "M4 written again",
+    "M5 written again",
+    "Q2 written again",
+    "M6 written again",
+    "M7 written again",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "13 sessions give 8 hours 40 minutes; enough to visit the exercise physiologist and practise chair rises.",
+      "unshown": "Result claims safe loading, yet proof assumes exercise physiologist clearance without showing you got it or checked your back.",
+      "before": "Carrying 4 kg up 14 steps with the rail you already do. The chair-assisted floor rise is new.",
+      "breaks": "Carrying 4 kg with the rail asks nothing new; nothing proves you saw the physiologist or kept your back straight."
+     },
+     {
+      "no": 4,
+      "hours": "11 sessions give 7 hours 20 minutes; tight for jumping straight from full chair push to fingertips.",
+      "unshown": "Touching lightly has no plain sign to tell whether you leaned weight on the chair.",
+      "before": "Rising with a chair and rail climbing came in month 3; fingertip balance and 4.5 kg are new.",
+      "breaks": "No plain sign proves a light fingertip touch; nothing checks that your back stays straight."
+     },
+     {
+      "no": 5,
+      "hours": "13 sessions give 8 hours 40 minutes; tight for dropping the rail with your current balance.",
+      "unshown": "",
+      "before": "Rising with a chair touch came in month 4; half-kneeling unaided, two bags and no rail are new.",
+      "breaks": "Steps backwards on floor rising after month 4. Dropping the rail with two bags jumps ahead of your balance."
+     },
+     {
+      "no": 6,
+      "hours": "12 sessions give 8 hours; enough to add 0.5 kg and drop the last chair touch.",
+      "unshown": "Result leaves out the halfway pause that the proof allows on the 14 steps.",
+      "before": "No-rail two-bag climbing came in month 5; unaided floor rising and 5.5 kg are new.",
+      "breaks": "Result hides the halfway pause in the proof, and nothing checks that your back stays straight."
+     },
+     {
+      "no": 7,
+      "hours": "12 sessions give 8 hours; enough to add 0.5 kg and remove the halfway pause.",
+      "unshown": "",
+      "before": "Unaided rising and no-rail climbing came in month 6; non-stop climbing and 6 kg are new.",
+      "breaks": "Nothing is named to confirm your back stays straight during the floor get-up."
+     },
+     {
+      "no": 8,
+      "hours": "12 sessions give 8 hours; enough to add 0.5 kg and practise rising from the side.",
+      "unshown": "Result claims starting on your side, yet proof only tests your right side, never your left.",
+      "before": "Unaided rising and non-stop climbing came in month 7; right-side start and 6.5 kg are new.",
+      "breaks": "Proof ignores your left side, and nothing confirms your back stays straight."
+     },
+     {
+      "no": 9,
+      "hours": "12 sessions give 8 hours; enough to add 0.5 kg to the month 7 climb.",
+      "unshown": "",
+      "before": "Unaided back rising and non-stop no-rail climbing came in month 7; only 0.5 kg more is new.",
+      "breaks": "Only adds 0.5 kg to month 7's proof, and nothing checks your back stays straight."
+     },
+     {
+      "no": 10,
+      "hours": "12 sessions give 8 hours; enough to add 0.5 kg and test after walking home.",
+      "unshown": "",
+      "before": "Unaided rising and non-stop climbing came in months 7 and 9; post-walk fatigue and 7.5 kg are new.",
+      "breaks": "Nothing is named to confirm your back stays straight when you rise while tired."
+     },
+     {
+      "no": 11,
+      "hours": "12 sessions give 8 hours; enough to move up to two 4 kg bags with one pause.",
+      "unshown": "",
+      "before": "Unaided rising and paused no-rail climbing came in month 6; carrying 8 kg total is new.",
+      "breaks": "Nothing is named to confirm your back stays straight during the floor get-up."
+     },
+     {
+      "no": 12,
+      "hours": "12 sessions give 8 hours; enough to remove the halfway pause from month 11.",
+      "unshown": "",
+      "before": "Unaided rising and 8 kg with one pause came in month 11; dropping the pause is new.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "No proof names a way to confirm your back stays straight, even though you cannot see your own spine while rising.",
+     "Month 3 assumes the exercise physiologist cleared your moves without building the fridge referral visit into the proof.",
+     "Month 3 asks you to carry 4 kg up 14 steps using the rail, which you already do today.",
+     "Month 5 steps backwards on the floor rise compared to month 4, moving from fingertip standing back to half-kneeling plus a chair touch.",
+     "Month 5 drops the rail with two bags on 14 steps despite your three-second left-leg balance and no bridge step before it.",
+     "Month 6's result leaves out the halfway pause that its proof allows.",
+     "Month 8 tests rising only from your right side, leaving your plated-wrist left side untested.",
+     "Month 9 repeats month 7's exact proof with only 0.5 kg added."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "You get physiologist-cleared floor moves, rise using your chair, and carry 4 kg up 14 steps with light rail touch.",
+      "proof": "Your exercise physiologist clears your straight-back rise from your back using the chair and right hand only, sparing your left wrist. Carry one 4 kg bag up 14 steps touching the rail with your right fingertips only.",
+      "figure": 4,
+      "because": "Without physiologist-cleared form and lighter rail reliance, heavier climbs and chair-free rises risk another fall or wrist strain.",
+      "title": "Get cleared and rise using chair"
+     },
+     {
+      "what": "M3",
+      "result": "You get physiologist-cleared floor moves, rise using your chair, and carry 4 kg up 14 steps with light rail touch.",
+      "proof": "Your exercise physiologist clears your straight-back rise from your back using the chair and right hand only, sparing your left wrist. Carry one 4 kg bag up 14 steps touching the rail with your right fingertips only.",
+      "figure": 4,
+      "because": "Without physiologist-cleared form and lighter rail reliance, heavier climbs and chair-free rises risk another fall or wrist strain.",
+      "title": "Get cleared and rise using chair"
+     },
+     {
+      "what": "M4",
+      "result": "You rise to half-kneeling unaided, finish standing with one chair touch, and carry 4.5 kg up 14 steps using light rail touch.",
+      "proof": "Record a video checking your straight back as you rise to half-kneeling with no chair, sparing your left wrist, then stand with one right-hand chair touch. Carry one 4.5 kg bag up 14 steps with fingertip rail touch.",
+      "figure": 4.5,
+      "because": "Without half-kneeling strength and lighter rail use now, standing on fingertips and dropping the rail next month will wobble.",
+      "title": "Rise to half-kneeling without a chair"
+     },
+     {
+      "what": "M5",
+      "result": "You stand using only fingertips on the chair and carry 5 kg split into two bags up 14 steps, pausing twice.",
+      "proof": "Record a video checking your straight back as you rise from your back, sparing your left wrist and touching the chair seat with fingertips without shifting it. Carry two 2.5 kg bags up 14 steps, rail-free, pausing twice.",
+      "figure": 5,
+      "because": "Without fingertip-only standing and paused two-bag balance now, unaided rising and 5.5 kg with one pause will fail.",
+      "title": "Rise on fingertips and lose rail"
+     },
+     {
+      "what": "Q2",
+      "result": "You rise from your mat with no furniture and carry 5.5 kg up 14 steps rail-free, pausing once halfway.",
+      "proof": "Record a video checking your straight back as you rise from your back with no furniture, sparing your left wrist. Carry 5.5 kg split into two bags up all 14 steps without the rail, pausing once halfway.",
+      "figure": 5.5,
+      "because": "If you still need furniture to rise or two pauses on the steps, non-stop 6 kg climbs will stall.",
+      "title": "Rise unaided and carry 5.5 kg"
+     },
+     {
+      "what": "M6",
+      "result": "You rise from your mat with no furniture and carry 5.5 kg up 14 steps rail-free, pausing once halfway.",
+      "proof": "Record a video checking your straight back as you rise from your back with no furniture, sparing your left wrist. Carry 5.5 kg split into two bags up all 14 steps without the rail, pausing once halfway.",
+      "figure": 5.5,
+      "because": "If you still need furniture to rise or two pauses on the steps, non-stop 6 kg climbs will stall.",
+      "title": "Rise unaided and carry 5.5 kg"
+     },
+     {
+      "what": "M7",
+      "result": "You rise from your mat unaided and carry two 3 kg bags up 14 steps with no pause.",
+      "proof": "Record a video checking your straight back as you rise from your back with no furniture, sparing your left wrist. Carry two 3 kg bags up all 14 front steps without stopping or holding the rail.",
+      "figure": 6,
+      "because": "Dropping the halfway pause tests leg stamina; if you stop here, heavier bags will stall you near the top.",
+      "title": "Climb non-stop carrying 6 kg"
+     },
+     {
+      "what": "M8",
+      "result": "You rise unaided starting on either side and carry 6.5 kg up 14 steps without stopping.",
+      "proof": "On video checking your straight back, rise unaided once from your right side and once from your left, sparing your left wrist. Carry 6.5 kg split into two bags up 14 steps without stopping or the rail.",
+      "figure": 6.5,
+      "because": "A real slip can leave you on either side; rising only from your back risks stalling sideways.",
+      "title": "Rise from both sides carrying 6.5 kg"
+     },
+     {
+      "what": "Q3",
+      "result": "You rise unaided after your walk home and carry 7 kg up 14 steps without stopping or using the rail.",
+      "proof": "After walking 1.2 km home, record a video checking your straight back as you rise unaided, sparing your left wrist. Carry two 3.5 kg bags up all 14 front steps without stopping or holding the rail.",
+      "figure": 7,
+      "because": "Repeating a rested climb adds little; without tired-leg testing at 7 kg, carrying 7.5 kg home will fail halfway.",
+      "title": "Carry 7 kg after a walk"
+     },
+     {
+      "what": "M9",
+      "result": "You rise unaided after your walk home and carry 7 kg up 14 steps without stopping or using the rail.",
+      "proof": "After walking 1.2 km home, record a video checking your straight back as you rise unaided, sparing your left wrist. Carry two 3.5 kg bags up all 14 front steps without stopping or holding the rail.",
+      "figure": 7,
+      "because": "Repeating a rested climb adds little; without tired-leg testing at 7 kg, carrying 7.5 kg home will fail halfway.",
+      "title": "Carry 7 kg after a walk"
+     },
+     {
+      "what": "M10",
+      "result": "You rise unaided after your walk home and carry 7.5 kg up 14 steps without stopping.",
+      "proof": "After walking 1.2 km home, record a video checking your straight back as you rise unaided, sparing your left wrist. Carry 7.5 kg in two bags up 14 steps without stopping or the rail.",
+      "figure": 7.5,
+      "because": "Shopping arrives on tired legs; if you only test at 7 kg, 8 kg home will give out near the top.",
+      "title": "Rise tired carrying 7.5 kg"
+     },
+     {
+      "what": "M11",
+      "result": "You rise unaided from your mat and carry two 4 kg bags up all 14 steps, pausing once.",
+      "proof": "Record a video checking your straight back as you rise from your back with no furniture, sparing your left wrist. Carry two 4 kg shopping bags up all 14 steps with no rail, pausing once halfway.",
+      "figure": 8,
+      "because": "Without feeling the full 8 kg weight in both hands first, going non-stop next month risks your grip or balance.",
+      "title": "Carry 8 kg with one pause"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 109138,
+   "usd": 0.066339,
+   "tokensIn": 5821,
+   "tokensOut": 7681,
+   "error": "",
+   "notes": [
+    "M3: The proof makes another person clearing you decide if you pass, instead of what you do.",
+    "M10: Repeats M9's exact test with just 0.5 kg more and no new condition.",
+    "M11: Drops the tired walk and puts a pause back, making it easier than M10 in two ways.",
+    "M3's proof depends on what the exercise physiologist decides rather than what you record and do, and tells their finding in advance.",
+    "M10 repeats M9's exact proof after the walk, changing only the weight by 0.5 kg with no new condition.",
+    "M11 steps backwards from M9 and M10 by dropping the walk and adding a halfway pause back in.",
+    "Q1 written again",
+    "M3 written again",
+    "M10 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "13 steps of 40 minutes is plenty for the physiologist visit, chair rise, and 4 kg carry.",
+      "unshown": "",
+      "before": "You already carry 4 kg up using the rail. New: physiologist check, chair rise, fingertip rail touch.",
+      "breaks": "The proof makes another person clearing you decide if you pass, instead of what you do."
+     },
+     {
+      "no": 4,
+      "hours": "11 steps of 40 minutes covers half-kneeling practice and moving from 4 kg to 4.5 kg.",
+      "unshown": "",
+      "before": "M3 proved the chair rise and fingertip touch. New: half-kneeling unaided and 4.5 kg.",
+      "breaks": ""
+     },
+     {
+      "no": 5,
+      "hours": "13 steps of 40 minutes easily covers fingertip chair work and two-bag balance at 5 kg.",
+      "unshown": "",
+      "before": "M4 proved half-kneeling and 4.5 kg. New: fingertip-only chair touch, two bags, no rail, 5 kg.",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "12 steps of 40 minutes is enough to drop chair help and cut pauses to one.",
+      "unshown": "",
+      "before": "M5 proved fingertip rising and 5 kg paused twice. New: unaided rise, 5.5 kg, one pause.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "12 steps of 40 minutes fits building stamina to drop the pause at 6 kg.",
+      "unshown": "",
+      "before": "M6 proved the unaided rise and 5.5 kg paused once. New: no pause, 6 kg.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "12 steps of 40 minutes covers side-lying rises and the 0.5 kg step to 6.5 kg.",
+      "unshown": "",
+      "before": "M7 proved rising from your back and 6 kg non-stop. New: rising from both sides, 6.5 kg.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "12 steps of 40 minutes covers adding the 1.2 km walk and stepping up to 7 kg.",
+      "unshown": "",
+      "before": "M8 proved rested rises and 6.5 kg non-stop. New: after walking 1.2 km, 7 kg.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "12 steps of 40 minutes is more than needed for only 0.5 kg more weight.",
+      "unshown": "",
+      "before": "M9 already proved walking 1.2 km, unaided rise, and non-stop rail-free carry. Only adds 0.5 kg.",
+      "breaks": "Repeats M9's exact test with just 0.5 kg more and no new condition."
+     },
+     {
+      "no": 11,
+      "hours": "12 steps of 40 minutes covers building from 7.5 kg up to 8 kg.",
+      "unshown": "",
+      "before": "M9 and M10 already proved tired, non-stop climbs. Going rested with a pause steps backwards.",
+      "breaks": "Drops the tired walk and puts a pause back, making it easier than M10 in two ways."
+     },
+     {
+      "no": 12,
+      "hours": "12 steps of 40 minutes covers turning the full 8 kg load into a non-stop climb.",
+      "unshown": "",
+      "before": "M7 proved the unaided rise from your back. New: 8 kg straight up with no pause.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "M3's proof depends on what the exercise physiologist decides rather than what you record and do, and tells their finding in advance.",
+     "M10 repeats M9's exact proof after the walk, changing only the weight by 0.5 kg with no new condition.",
+     "M11 steps backwards from M9 and M10 by dropping the walk and adding a halfway pause back in."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "You follow your exercise physiologist's written safe form, rise using your chair, and carry 4 kg up 14 steps with light rail touch.",
+      "proof": "After your exercise physiologist checks your spine and left wrist form in writing, record a video rising from your back using the chair and right hand only. Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+      "figure": 4,
+      "because": "Without checked straight-back form and lighter rail reliance, heavier climbs and chair-free rises risk another fall or wrist strain.",
+      "title": "Check form and rise using chair"
+     },
+     {
+      "what": "M3",
+      "result": "You follow your exercise physiologist's written safe form, rise using your chair, and carry 4 kg up 14 steps with light rail touch.",
+      "proof": "After your exercise physiologist checks your spine and left wrist form in writing, record a video rising from your back using the chair and right hand only. Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+      "figure": 4,
+      "because": "Without checked straight-back form and lighter rail reliance, heavier climbs and chair-free rises risk another fall or wrist strain.",
+      "title": "Check form and rise using chair"
+     },
+     {
+      "what": "M10",
+      "result": "You rise unaided after walking 1.2 km and immediately carry 7.5 kg of real groceries up 14 steps without stopping.",
+      "proof": "After walking 1.2 km home, record a video rising unaided with a straight back, sparing your left wrist. With no rest, carry 7.5 kg of real groceries in two shopping bags up 14 steps without stopping or the rail.",
+      "figure": 7.5,
+      "because": "Without doing the rise and uneven shopping carry back to back, real groceries on tired legs will stall halfway.",
+      "title": "Carry real groceries straight after rising"
+     },
+     {
+      "what": "M11",
+      "result": "You rise unaided after walking 1.2 km and carry 8 kg up 14 steps rail-free, pausing once halfway.",
+      "proof": "After walking 1.2 km home, record a video rising unaided with a straight back, sparing your left wrist. Carry two 4 kg shopping bags up all 14 steps with no rail, pausing once halfway.",
+      "figure": 8,
+      "because": "Without holding the full 8 kg on tired legs first, the non-stop trip home next month risks your grip or balance.",
+      "title": "Carry 8 kg tired pausing once"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 40879,
+   "usd": 0.033756,
+   "tokensIn": 3074,
+   "tokensOut": 3886,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You have not had your exercise physiologist check your back and wrist yet, and pushing with a flat left hand collapses the wrist before you get up off the mat.",
+    "method": "Get written guidance from your exercise physiologist before loading your back or wrist. Break the floor rise into rolling onto your side, reaching your chair, kneeling, stepping one foot up, and pushing with your right hand only. Practice slow chair stands without hands. Walk your 14 steps carrying 4 kg with light fingertip rail touch.",
+    "parts": [
+     "Have your exercise physiologist check your form",
+     "Rise from mat using chair and right hand",
+     "Stand from your kitchen chair without hands",
+     "Carry 4 kg up steps with fingertip touch"
+    ],
+    "result": "You follow your exercise physiologist's written safe form, rise from the mat using your chair and right hand only, and carry 4 kg up your 14 steps with light right-fingertip rail touch.",
+    "proof": "After your exercise physiologist checks your spine and left wrist form in writing, record a video rising from your back using the chair and right hand only. Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+    "figure": 4,
+    "because": "Without safe written form, a wrist-safe chair rise, and lighter rail touch, you cannot pass this quarter's proof.",
+    "title": "Build Your Safe Floor Rise",
+    "measure": "How many chair stands in 30 seconds without hands?",
+    "topics": [
+     {
+      "name": "Floor get-up procedure",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Straight back",
+        "fact": "Keep your back flat like a plank, never rounded or twisted."
+       },
+       {
+        "name": "Left wrist guard",
+        "fact": "Never push up from a flat left palm on the floor."
+       },
+       {
+        "name": "Chair reach",
+        "fact": "Roll onto your side first and crawl to your solid chair."
+       },
+       {
+        "name": "One foot up",
+        "fact": "Kneel beside the chair, then plant your stronger right foot flat."
+       },
+       {
+        "name": "Stop sign",
+        "fact": "Stop straight away if your wrist, back, or knee aches or swells."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Without practicing the roll safely, you freeze on the floor or put weight on your plated left wrist.",
+     "do": "Lie on your back on your mat next to your solid chair. Keeping your back straight, roll slowly onto your right side. Rest your right hand on the seat and pause. Do this three times slowly. Stop if your back or wrist aches.",
+     "rightWhen": "You reach the chair with your right hand, keeping your back straight and left wrist unloaded.",
+     "tip": "Keep your left hand tucked loosely by your chest so it cannot slip onto the floor.",
+     "title": "Practice your side roll to chair",
+     "on": "Rise from mat using chair and right hand"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 8908,
+   "usd": 0.0029805,
+   "tokensIn": 667,
+   "tokensOut": 264,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 66000,
+   "usd": 0.049002,
+   "tokensIn": 3463,
+   "tokensOut": 5841,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Your wrist gave out when you pushed flat on the bathroom floor, and fear of hurting your spine stopped everything after. Your left leg holds half as long as your right. These six sittings book your exercise physiologist check, test your baseline, rebuild the floor rise without a flat left hand, strengthen your chair stand, and load your stairs.",
+    "steps": [
+     {
+      "because": "Without your written clearance from the clinic, you hesitate on the mat and never trust the rise.",
+      "do": "Take the referral off the fridge. Spend 5 minutes phoning to book your first visit. Warm up 2 minutes marching gently. Do 1 minute for a 30-second armless kitchen chair stand count without hands. Spend 1 minute timing left, then right leg balance beside the chair. Spend 4 minutes writing those numbers down. Cool down 2 minutes walking. Stop if anything aches.",
+      "rightWhen": "An appointment is booked, and you wrote down your chair stand and balance numbers.",
+      "tip": "Keep a fingertip hovering above the kitchen chair during the balance check so you can steady yourself without breaking your count.",
+      "title": "Book your check and log baseline",
+      "on": ""
+     },
+     {
+      "because": "Putting a flat left hand on the mat collapses the plated wrist before you even reach kneeling.",
+      "do": "Warm up 2 minutes marching slowly. For 5 minutes on your mat beside your kitchen chair, roll onto your side, back straight. Put your right hand on the seat, keeping your left wrist off the floor. Kneel, step your left foot forward, and stand. Do 3 easy reps with 45-second rests. Walk 2 minutes to cool down. Stop if anything aches.",
+      "rightWhen": "You stood up 3 times using only your right hand, with zero flat left-hand pressure.",
+      "tip": "Tuck a folded towel under your knees if the mat feels hard, so you stay tall instead of rushing forward.",
+      "title": "Practice kneeling rise beside your chair",
+      "on": ""
+     },
+     {
+      "because": "When your legs tire near the top of the rise, you drop back or grab the chair.",
+      "do": "Warm up 3 minutes walking gently indoors. For 8 minutes beside your armless kitchen chair, do 4 sets of 4 slow stands: 3 seconds up, 3 seconds down, hands crossed on chest, back straight. Rest 60 seconds between sets. If you need your hands, stop the set. For 2 minutes, practice left-leg holds beside the chair. Walk 2 minutes to cool down.",
+      "rightWhen": "You finished all 4 sets of 4 slow stands without touching the chair with your hands.",
+      "tip": "",
+      "title": "Do slow armless kitchen chair stands",
+      "on": ""
+     },
+     {
+      "because": "Pulling hard on the rail hides weak legs and twists your back under the shopping load.",
+      "do": "Warm up 2 minutes marching gently at the street. For 5 minutes, carry one 4 kg bag up all 14 front steps in your left hand, touching the rail lightly with right fingertips only. Walk down empty-handed holding the rail. Do 2 trips. If your back rounds or your left wrist aches, halve the weight or stop. Walk 2 minutes flat to cool down.",
+      "rightWhen": "You climbed all 14 steps twice with 4 kg and only light right-fingertip rail contact.",
+      "tip": "Keep your eyes on the top step, not your feet, so your chest stays open and your back stays straight.",
+      "title": "Carry one bag up front steps",
+      "on": ""
+     },
+     {
+      "because": "Without written rules for your spine and wrist, you guess on the mat and hold back.",
+      "do": "Warm up 2 minutes with seated heel lifts. For 5 minutes, use your notes from the first step. If you have been seen, copy the written safe-form rules for your back, left wrist, and 3 kg dumbbells onto one card. If not yet seen, phone to confirm your booking and write three questions on the referral. Walk 2 minutes to cool down.",
+      "rightWhen": "One card lists your written safe-form rules, or your booking is confirmed with three questions ready.",
+      "tip": "",
+      "title": "Check and copy your safe-form rules",
+      "on": ""
+     },
+     {
+      "because": "Without checking the whole sequence from lying flat, a hurried roll rounds your back mid-rise.",
+      "do": "Warm up 3 minutes walking gently. Prop your phone to record your mat and kitchen chair. For 10 minutes, do 4 calm rises from lying flat: roll to your side, right hand on chair, left wrist off floor, kneel straight, step left foot up, stand, then lower back down. Rest 90 seconds between. Walk 2 minutes to cool down. Stop if anything aches.",
+      "rightWhen": "The video shows 4 rises from your back with a straight spine and no flat left hand.",
+      "tip": "",
+      "title": "Film your full chair-assisted floor rise",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 63519,
+   "usd": 0.0477675,
+   "tokensIn": 2865,
+   "tokensOut": 5796,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You already timed your chair stands at 9 (using hands for the last 2) and your balance at 6 seconds right and 3 seconds left, so re-testing them here repeats work you already did.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "After your exercise physiologist checks your spine and left wrist form in writing",
+      "mine": "Phoning to book your referral before trying the floor rise.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Step 1 only booked the clinic visit, so this puts you down on the floor doing rises before your exercise physiologist has checked your spine and plated left wrist.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "record a video rising from your back using the chair and right hand only.",
+      "mine": "Rising with right hand only so your left wrist stays off.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "There is no rest between the last chair stand set and the 2 minutes of left-leg holds, so you test your weaker leg while tired, with no reminder to stop if anything aches.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You should stop outright if your back rounds or your plated left wrist aches rather than halve the weight, and you are loading that wrist with 4 kg before the clinic has checked it.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+      "mine": "Carrying 4 kg on your plated left wrist side up steps.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Doing a 2-minute warm-up and a 2-minute cool-down around copying a card or making a phone call pads out a desk task.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "After your exercise physiologist checks your spine and left wrist form in writing",
+      "mine": "Writing down safe-form rules for your back and plated left wrist.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Step 5 left open that you may not have been seen yet, so this films 4 rises from lying flat before your exercise physiologist has checked your spine and wrist in writing.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "record a video rising from your back using the chair and right hand only.",
+      "mine": "Filming the rise with your left wrist kept off the floor.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 75020,
+   "usd": 0.0680475,
+   "tokensIn": 4160,
+   "tokensOut": 8241,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break when your stiff left wrist touches down and collapses, or your back rounds standing up. Testing the floor before clearance risks October again. These sittings rehearse the right-hand push standing, train hands-free chair stands and your left leg, walk the steps unloaded, get written clearance, then film the rise only once cleared.",
+    "steps": [
+     {
+      "because": "At the rise, your left hand automatically drops to push, collapses the plated wrist, and drops you back down.",
+      "do": "Warm up 2 minutes marching slowly. For 5 minutes beside your armless kitchen chair, stay off the floor until cleared. Tuck your left hand on your chest. Straight back, right hand only on the seat, left foot forward, stand smoothly. Do 3 sets of 2 reps with 45-second rests. Stop outright if your back rounds or wrist aches. Walk 2 minutes to cool down.",
+      "rightWhen": "You finished 6 reps with your left hand staying tucked on your chest and your back straight.",
+      "tip": "Make a light fist with your left hand against your collarbone so it stops reaching out from habit.",
+      "title": "Rehearse right-hand rise beside your chair",
+      "on": ""
+     },
+     {
+      "because": "On your last two reps, tired legs force your hands down, loading your plated left wrist right before you stand.",
+      "do": "Warm up 3 minutes walking indoors. For 7 minutes at your armless kitchen chair, arms crossed, back straight: 4 sets of 4 slow stands (3 seconds down, 3 up), 60-second rests. Stop the set if a hand reaches down. For 3 minutes, stand on your weak left leg beside the chair for 3 seconds: 3 sets of 3, 20-second rests. Walk 2 minutes cooling down.",
+      "rightWhen": "You finished all 16 chair stands without using either hand and held every left-leg balance cleanly.",
+      "tip": "",
+      "title": "Stand hands-free and hold left leg",
+      "on": ""
+     },
+     {
+      "because": "Grabbing the rail or leaning into a 4 kg bag rounds your back before the clinic has cleared your wrist.",
+      "do": "Warm up 2 minutes marching at your steps. For 5 minutes, leave the 4 kg bag inside until cleared. Left hand on chest, back straight, climb all 14 steps letting only right fingertips skim the rail; descend holding firmly. Do 2 trips, 60-second rests. Stop outright if you wobble or round your back. Walk 2 minutes flat to cool down.",
+      "rightWhen": "You climbed all 14 steps twice touching the rail with right fingertips only and zero back rounding.",
+      "tip": "Keep your eyes on the top step, not your feet, so your chest stays upright and your back stays flat.",
+      "title": "Walk 14 front steps unloaded with fingertips",
+      "on": ""
+     },
+     {
+      "because": "Without written clearance on your back and plated wrist, you cannot safely lie on the mat or lift 4 kg.",
+      "do": "Warm up 2 minutes marching gently. For 5 minutes at your booked visit, show the right-hand rise and carry, and get written limits for your spine, left wrist, and 3 kg dumbbells. If your visit is later, stay off the floor and do 2 sets of 4 hands-free chair stands instead. Walk 2 minutes to cool down.",
+      "rightWhen": "You hold written clearance on safe form for your spine and wrist, or know your exact visit date.",
+      "tip": "",
+      "title": "Check spine and wrist form in clinic",
+      "on": ""
+     },
+     {
+      "because": "Lying flat without written clearance risks hurting your back or wrist; skipping the film hides whether your left hand touches.",
+      "do": "Warm up 3 minutes walking indoors. For 10 minutes, only with written clearance from the last step, film 4 rises on your mat: roll sideways, straight back, right hand on chair, left tucked, kneel, stand, lower. Rest 90 seconds between. Stop outright if anything aches. Without clearance, stay up: 4 sets of 5 hands-free chair stands, 60-second rests. Walk 2 minutes cooling down.",
+      "rightWhen": "Your video shows 4 straight-back rises with no left-hand touch, or you finished 20 hands-free chair stands.",
+      "tip": "",
+      "title": "Film floor rise once cleared in writing",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 70663,
+   "usd": 0.0521745,
+   "tokensIn": 2858,
+   "tokensOut": 6385,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "This tells you to stay off the floor and stand beside the chair, then asks for a right-hand rise without saying where you start, so you cannot do it as written.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "rising from your back using the chair and right hand only",
+      "mine": "tucks the left hand on your chest so it cannot push",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It does not remind you to keep a hand near the chair back while balancing on your weaker left leg, which is a bit light on safety when you live alone.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "rising from your back using the chair and right hand only",
+      "mine": "crosses arms and stops if a hand reaches down",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Keeping your eyes on the top step instead of where your feet land while climbing 14 steps with only fingertips on the rail invites a trip and a fall.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "Carry one 4 kg bag up 14 steps touching the rail with right fingertips only",
+      "mine": "leaves the 4 kg bag inside until cleared",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to show the carry at your clinic visit without telling you to bring a 4 kg bag, and it wraps a full assessment into a 5-minute block between a warm-up and cool-down.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "After your exercise physiologist checks your spine and left wrist form in writing",
+      "mine": "gets written limits for your spine and left wrist",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to lower back down onto the mat four times without explaining how to get down safely without dropping onto your left wrist, and it forgets to tell you to prop the phone up first.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "record a video rising from your back using the chair and right hand only",
+      "mine": "waits for written clearance before getting down on the mat",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 50718,
+   "usd": 0.0580485,
+   "tokensIn": 4449,
+   "tokensOut": 6850,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break when your plated left wrist gives way on a flat push or your back rounds without written clearance from your exercise physiologist. These two sittings split the risk: the first checks clearance and trains your staggered stand upright, and the second builds the filmed right-hand rise once cleared.",
+    "steps": [
+     {
+      "because": "Without written spine and wrist limits, dropping to the floor or loading your left hand repeats the October collapse.",
+      "do": "Warm up 2 minutes marching gently indoors. For 5 minutes at your armless kitchen chair, follow your written clinic limits if you have them; without them, stay off the floor. Left hand tucked on your chest, weak left foot forward, right heel back, back straight: do 3 sets of 3 stands, 45-second rests. Stop outright if anything aches. Cool down 2 minutes walking.",
+      "rightWhen": "You complete 3 sets of 3 straight-back stands with zero left-wrist load and zero aches.",
+      "tip": "Press your front left heel straight down into the floor as you stand so your spine stays tall without leaning forward.",
+      "title": "Check clearance and rehearse staggered chair stands",
+      "on": ""
+     },
+     {
+      "because": "In the proof, skipping filmed practice leaves you guessing how to stand straight without your left hand collapsing.",
+      "do": "Warm up 3 minutes walking indoors. For 10 minutes, with written clearance, do 4 mat rises from lying flat: roll sideways, straight back, left hand tucked, kneel, right hand on chair, left foot up, stand, lower, resting 90 seconds. Film the last. Without clearance, do 4 sets of 4 slow staggered stands, 60-second rests. Stop if anything aches. Cool down 2 minutes walking.",
+      "rightWhen": "Your video shows a straight back and tucked left hand, or you finish 4 staggered sets.",
+      "tip": "Prop your phone sideways at chair-seat height so the video clearly shows whether your back stays straight during the kneel.",
+      "title": "Film right-hand mat rises with chair",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 26202,
+   "usd": 0.0306015,
+   "tokensIn": 2721,
+   "tokensOut": 3536,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Pressing your front left heel straight down pushes your body back into the chair, and you cannot stand from a chair without hinging forward at the hips first.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "rising from your back using the chair and right hand only.",
+      "mine": "keeping your left hand tucked with zero wrist load",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Telling you to roll sideways, kneel with your left hand tucked, and later lower back down leaves out which side to roll onto and how to lower safely with one hand, risking a trapped right arm or a hard drop onto your hip or back.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "record a video rising from your back using the chair and right hand only.",
+      "mine": "requiring written clearance and a tucked left hand",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "be able to get up off the floor by myself, no furniture, and carry my shopping up my front steps in one go",
+  "reason": "slipped in the bathroom in october and was on the floor 40 mins before i worked out how to get up. i live alone. frightened me more than i let on",
+  "level": "walk a fair bit. not strong. bones are thin",
+  "limits": "osteoporosis, broke my left wrist 2 yrs ago. not going to a gym. work mornings and afternoons on school days",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 3,
+  "weekdays": [
+   1,
+   3,
+   6
+  ],
+  "answers": [
+   {
+    "q": "How heavy is your usual shopping load, and how many front steps do you have?",
+    "a": "I'm 63, a school crossing supervisor in Launceston, divorced, living alone. I stand at the crossing from 8 to 9 and 2.30 to 3.30, Monday to Friday in term, and I walk there, 1.2 km each way. I had a bone density scan in September, minus 2.8 in the spine and minus 2.6 at the hip, and I've taken a tablet every Monday morning since. No broken bones in my back, they x-rayed it. I broke the left wrist in November 2024. It was plated, and it only bends back about half as far as the other. When I was on the bathroom floor I rolled over, put both hands flat to push, the wrist gave, and I went down again. In the end I hauled myself up on the bath. I can get out of a kitchen chair nine times in thirty seconds, and I use my hands for the last two. I can stand on my right leg for six seconds and my left for three. There are 14 steps up from the street with a rail on the right. I take the shopping up in two trips, one 4 kg bag each time. I own a mat, two 3 kg dumbbells and a solid chair with no arms. The GP gave me a referral for five visits to an exercise physiologist. It's on the fridge. I did sit-ups from a magazine for a fortnight, read they might be bad for my spine, and stopped everything."
+   },
+   {
+    "q": "Have you tried getting up from the floor recently, and what happened?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "Does your doctor say it is safe to lift weights and put weight on your left wrist?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "BODY",
+  "theme": "Health and body",
+  "name": "Floor and steps",
+  "activity": "Strength",
+  "result": "By 31 December, you get up off the floor with no furniture and carry your 8 kg of shopping up your 14 front steps in one go.",
+  "because": "You live alone without the fear of getting stuck on the floor again, and bring your shopping inside in one trip.",
+  "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+  "unit": "kg up the steps in one",
+  "startFigure": 4,
+  "yearFigure": 8,
+  "hardPart": "Learning a floor get-up that protects your stiff left wrist and straight spine, instead of avoiding the floor out of fear of getting hurt again.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Floor get-up protecting the left wrist",
+    "known": true
+   },
+   {
+    "name": "Two 3 kg dumbbells",
+    "known": true
+   },
+   {
+    "name": "Solid armless kitchen chair",
+    "known": true
+   },
+   {
+    "name": "14 front steps with right-hand rail",
+    "known": true
+   },
+   {
+    "name": "GP referral for five exercise physiologist visits",
+    "known": true
+   }
+  ],
+  "watch": [],
+  "limits": [
+   "Osteoporosis (-2.8 spine, -2.6 hip): no sit-ups, rounding the back or twisting under load",
+   "Plated left wrist with half extension: do not push off a flat left hand",
+   "Use the exercise physiologist referral to check safe loading for your spine and wrist",
+   "Home only, no gym",
+   "2 hours a week on Monday, Wednesday and Saturday only",
+   "School crossing shifts 8 to 9 and 2:30 to 3:30 on school days"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Check form and rise using chair",
+    "result": "You follow your exercise physiologist's written safe form, rise using your chair, and carry 4 kg up 14 steps with light rail touch.",
+    "proof": "After your exercise physiologist checks your spine and left wrist form in writing, record a video rising from your back using the chair and right hand only. Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+    "because": "Without checked straight-back form and lighter rail reliance, heavier climbs and chair-free rises risk another fall or wrist strain.",
+    "figure": 4
+   },
+   {
+    "quarter": 2,
+    "title": "Rise unaided and carry 5.5 kg",
+    "result": "You rise from your mat with no furniture and carry 5.5 kg up 14 steps rail-free, pausing once halfway.",
+    "proof": "Record a video checking your straight back as you rise from your back with no furniture, sparing your left wrist. Carry 5.5 kg split into two bags up all 14 steps without the rail, pausing once halfway.",
+    "because": "If you still need furniture to rise or two pauses on the steps, non-stop 6 kg climbs will stall.",
+    "figure": 5.5
+   },
+   {
+    "quarter": 3,
+    "title": "Carry 7 kg after a walk",
+    "result": "You rise unaided after your walk home and carry 7 kg up 14 steps without stopping or using the rail.",
+    "proof": "After walking 1.2 km home, record a video checking your straight back as you rise unaided, sparing your left wrist. Carry two 3.5 kg bags up all 14 front steps without stopping or holding the rail.",
+    "because": "Repeating a rested climb adds little; without tired-leg testing at 7 kg, carrying 7.5 kg home will fail halfway.",
+    "figure": 7
+   },
+   {
+    "quarter": 4,
+    "title": "Rise unaided and carry 8 kg",
+    "result": "You can get up off the floor with no furniture and carry 8 kg up all 14 steps in one trip.",
+    "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+    "because": "If either part fails, you still face getting stuck after a slip or making two trips with your shopping.",
+    "figure": 8
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Check form and rise using chair",
+    "result": "You follow your exercise physiologist's written safe form, rise using your chair, and carry 4 kg up 14 steps with light rail touch.",
+    "proof": "After your exercise physiologist checks your spine and left wrist form in writing, record a video rising from your back using the chair and right hand only. Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+    "because": "Without checked straight-back form and lighter rail reliance, heavier climbs and chair-free rises risk another fall or wrist strain.",
+    "figure": 4
+   },
+   {
+    "no": 4,
+    "title": "Rise to half-kneeling without a chair",
+    "result": "You rise to half-kneeling unaided, finish standing with one chair touch, and carry 4.5 kg up 14 steps using light rail touch.",
+    "proof": "Record a video checking your straight back as you rise to half-kneeling with no chair, sparing your left wrist, then stand with one right-hand chair touch. Carry one 4.5 kg bag up 14 steps with fingertip rail touch.",
+    "because": "Without half-kneeling strength and lighter rail use now, standing on fingertips and dropping the rail next month will wobble.",
+    "figure": 4.5
+   },
+   {
+    "no": 5,
+    "title": "Rise on fingertips and lose rail",
+    "result": "You stand using only fingertips on the chair and carry 5 kg split into two bags up 14 steps, pausing twice.",
+    "proof": "Record a video checking your straight back as you rise from your back, sparing your left wrist and touching the chair seat with fingertips without shifting it. Carry two 2.5 kg bags up 14 steps, rail-free, pausing twice.",
+    "because": "Without fingertip-only standing and paused two-bag balance now, unaided rising and 5.5 kg with one pause will fail.",
+    "figure": 5
+   },
+   {
+    "no": 6,
+    "title": "Rise unaided and carry 5.5 kg",
+    "result": "You rise from your mat with no furniture and carry 5.5 kg up 14 steps rail-free, pausing once halfway.",
+    "proof": "Record a video checking your straight back as you rise from your back with no furniture, sparing your left wrist. Carry 5.5 kg split into two bags up all 14 steps without the rail, pausing once halfway.",
+    "because": "If you still need furniture to rise or two pauses on the steps, non-stop 6 kg climbs will stall.",
+    "figure": 5.5
+   },
+   {
+    "no": 7,
+    "title": "Climb non-stop carrying 6 kg",
+    "result": "You rise from your mat unaided and carry two 3 kg bags up 14 steps with no pause.",
+    "proof": "Record a video checking your straight back as you rise from your back with no furniture, sparing your left wrist. Carry two 3 kg bags up all 14 front steps without stopping or holding the rail.",
+    "because": "Dropping the halfway pause tests leg stamina; if you stop here, heavier bags will stall you near the top.",
+    "figure": 6
+   },
+   {
+    "no": 8,
+    "title": "Rise from both sides carrying 6.5 kg",
+    "result": "You rise unaided starting on either side and carry 6.5 kg up 14 steps without stopping.",
+    "proof": "On video checking your straight back, rise unaided once from your right side and once from your left, sparing your left wrist. Carry 6.5 kg split into two bags up 14 steps without stopping or the rail.",
+    "because": "A real slip can leave you on either side; rising only from your back risks stalling sideways.",
+    "figure": 6.5
+   },
+   {
+    "no": 9,
+    "title": "Carry 7 kg after a walk",
+    "result": "You rise unaided after your walk home and carry 7 kg up 14 steps without stopping or using the rail.",
+    "proof": "After walking 1.2 km home, record a video checking your straight back as you rise unaided, sparing your left wrist. Carry two 3.5 kg bags up all 14 front steps without stopping or holding the rail.",
+    "because": "Repeating a rested climb adds little; without tired-leg testing at 7 kg, carrying 7.5 kg home will fail halfway.",
+    "figure": 7
+   },
+   {
+    "no": 10,
+    "title": "Carry real groceries straight after rising",
+    "result": "You rise unaided after walking 1.2 km and immediately carry 7.5 kg of real groceries up 14 steps without stopping.",
+    "proof": "After walking 1.2 km home, record a video rising unaided with a straight back, sparing your left wrist. With no rest, carry 7.5 kg of real groceries in two shopping bags up 14 steps without stopping or the rail.",
+    "because": "Without doing the rise and uneven shopping carry back to back, real groceries on tired legs will stall halfway.",
+    "figure": 7.5
+   },
+   {
+    "no": 11,
+    "title": "Carry 8 kg tired pausing once",
+    "result": "You rise unaided after walking 1.2 km and carry 8 kg up 14 steps rail-free, pausing once halfway.",
+    "proof": "After walking 1.2 km home, record a video rising unaided with a straight back, sparing your left wrist. Carry two 4 kg shopping bags up all 14 steps with no rail, pausing once halfway.",
+    "because": "Without holding the full 8 kg on tired legs first, the non-stop trip home next month risks your grip or balance.",
+    "figure": 8
+   },
+   {
+    "no": 12,
+    "title": "Rise unaided and carry 8 kg",
+    "result": "You can get up off the floor with no furniture and carry 8 kg up all 14 steps in one trip.",
+    "proof": "Start lying on your back on your mat and stand up with no furniture, keeping your back straight and sparing your left wrist. Then carry two 4 kg shopping bags up all 14 front steps in one trip without stopping.",
+    "because": "If either part fails, you still face getting stuck after a slip or making two trips with your shopping.",
+    "figure": 8
+   }
+  ]
+ },
+ "month": {
+  "title": "Build Your Safe Floor Rise",
+  "result": "You follow your exercise physiologist's written safe form, rise from the mat using your chair and right hand only, and carry 4 kg up your 14 steps with light right-fingertip rail touch.",
+  "proof": "After your exercise physiologist checks your spine and left wrist form in writing, record a video rising from your back using the chair and right hand only. Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+  "because": "Without safe written form, a wrist-safe chair rise, and lighter rail touch, you cannot pass this quarter's proof.",
+  "figure": 4,
+  "bottleneck": "You have not had your exercise physiologist check your back and wrist yet, and pushing with a flat left hand collapses the wrist before you get up off the mat.",
+  "method": "Get written guidance from your exercise physiologist before loading your back or wrist. Break the floor rise into rolling onto your side, reaching your chair, kneeling, stepping one foot up, and pushing with your right hand only. Practice slow chair stands without hands. Walk your 14 steps carrying 4 kg with light fingertip rail touch.",
+  "parts": [
+   "Have your exercise physiologist check your form",
+   "Rise from mat using chair and right hand",
+   "Stand from your kitchen chair without hands",
+   "Carry 4 kg up steps with fingertip touch"
+  ],
+  "measure": "How many chair stands in 30 seconds without hands?",
+  "topics": [
+   {
+    "name": "Floor get-up procedure",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Straight back",
+      "fact": "Keep your back flat like a plank, never rounded or twisted."
+     },
+     {
+      "name": "Left wrist guard",
+      "fact": "Never push up from a flat left palm on the floor."
+     },
+     {
+      "name": "Chair reach",
+      "fact": "Roll onto your side first and crawl to your solid chair."
+     },
+     {
+      "name": "One foot up",
+      "fact": "Kneel beside the chair, then plant your stronger right foot flat."
+     },
+     {
+      "name": "Stop sign",
+      "fact": "Stop straight away if your wrist, back, or knee aches or swells."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Practice your side roll to chair",
+   "do": "Lie on your back on your mat next to your solid chair. Keeping your back straight, roll slowly onto your right side. Rest your right hand on the seat and pause. Do this three times slowly. Stop if your back or wrist aches.",
+   "rightWhen": "You reach the chair with your right hand, keeping your back straight and left wrist unloaded.",
+   "because": "Without practicing the roll safely, you freeze on the floor or put weight on your plated left wrist.",
+   "tip": "Keep your left hand tucked loosely by your chest so it cannot slip onto the floor."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 40,
+   "part": "Have your exercise physiologist check your form",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 40,
+   "part": "Carry 4 kg up steps with fingertip touch",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 40,
+   "part": "Stand from your kitchen chair without hands",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 40,
+   "part": "Have your exercise physiologist check your form",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Sat 13 Mar",
+   "minutes": 40,
+   "part": "Rise from mat using chair and right hand",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "day": "Sat 13 Mar",
+   "minutes": 40,
+   "part": "Rise from mat using chair and right hand",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Easy strength, 9 min",
+   "do": "Warm up 2 minutes marching slowly. For 5 minutes on your mat beside your kitchen chair, roll onto your side, back straight. Put your right hand on the seat, keeping your left wrist off the floor. Kneel, step your left foot forward, and stand. Do 3 easy reps with 45-second rests. Walk 2 minutes to cool down. Stop if anything aches.",
+   "rightWhen": "You stood up 3 times using only your right hand, with zero flat left-hand pressure.",
+   "because": "Putting a flat left hand on the mat collapses the plated wrist before you even reach kneeling.",
+   "tip": "Tuck a folded towel under your knees if the mat feels hard, so you stay tall instead of rushing forward.",
+   "part": "Rise from mat using chair and right hand",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Long strength, 15 min",
+   "do": "Warm up 3 minutes walking gently indoors. For 8 minutes beside your armless kitchen chair, do 4 sets of 4 slow stands: 3 seconds up, 3 seconds down, hands crossed on chest, back straight. Rest 60 seconds between sets. If you need your hands, stop the set. For 2 minutes, practice left-leg holds beside the chair. Walk 2 minutes to cool down.",
+   "rightWhen": "You finished all 4 sets of 4 slow stands without touching the chair with your hands.",
+   "because": "When your legs tire near the top of the rise, you drop back or grab the chair.",
+   "tip": "",
+   "part": "Stand from your kitchen chair without hands",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   },
+   "on": 6
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "Warm up 2 minutes marching gently at the street. For 5 minutes, carry one 4 kg bag up all 14 front steps in your left hand, touching the rail lightly with right fingertips only. Walk down empty-handed holding the rail. Do 2 trips. If your back rounds or your left wrist aches, halve the weight or stop. Walk 2 minutes flat to cool down.",
+   "rightWhen": "You climbed all 14 steps twice with 4 kg and only light right-fingertip rail contact.",
+   "because": "Pulling hard on the rail hides weak legs and twists your back under the shopping load.",
+   "tip": "Keep your eyes on the top step, not your feet, so your chest stays open and your back stays straight.",
+   "part": "Carry 4 kg up steps with fingertip touch",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "Warm up 2 minutes with seated heel lifts. For 5 minutes, use your notes from the first step. If you have been seen, copy the written safe-form rules for your back, left wrist, and 3 kg dumbbells onto one card. If not yet seen, phone to confirm your booking and write three questions on the referral. Walk 2 minutes to cool down.",
+   "rightWhen": "One card lists your written safe-form rules, or your booking is confirmed with three questions ready.",
+   "because": "Without written rules for your spine and wrist, you guess on the mat and hold back.",
+   "tip": "",
+   "part": "Have your exercise physiologist check your form",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Long strength, 15 min",
+   "do": "Warm up 3 minutes walking gently. Prop your phone to record your mat and kitchen chair. For 10 minutes, do 4 calm rises from lying flat: roll to your side, right hand on chair, left wrist off floor, kneel straight, step left foot up, stand, then lower back down. Rest 90 seconds between. Walk 2 minutes to cool down. Stop if anything aches.",
+   "rightWhen": "The video shows 4 rises from your back with a straight spine and no flat left hand.",
+   "because": "Without checking the whole sequence from lying flat, a hurried roll rounds your back mid-rise.",
+   "tip": "",
+   "part": "Rise from mat using chair and right hand",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   },
+   "on": 6
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "Warm up 2 minutes marching slowly. For 5 minutes beside your armless kitchen chair, stay off the floor until cleared. Tuck your left hand on your chest. Straight back, right hand only on the seat, left foot forward, stand smoothly. Do 3 sets of 2 reps with 45-second rests. Stop outright if your back rounds or wrist aches. Walk 2 minutes to cool down.",
+   "rightWhen": "You finished 6 reps with your left hand staying tucked on your chest and your back straight.",
+   "because": "At the rise, your left hand automatically drops to push, collapses the plated wrist, and drops you back down.",
+   "tip": "Make a light fist with your left hand against your collarbone so it stops reaching out from habit.",
+   "part": "Rise from mat using chair and right hand",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "Warm up 2 minutes marching gently. For 5 minutes at your booked visit, show the right-hand rise and carry, and get written limits for your spine, left wrist, and 3 kg dumbbells. If your visit is later, stay off the floor and do 2 sets of 4 hands-free chair stands instead. Walk 2 minutes to cool down.",
+   "rightWhen": "You hold written clearance on safe form for your spine and wrist, or know your exact visit date.",
+   "because": "Without written clearance on your back and plated wrist, you cannot safely lie on the mat or lift 4 kg.",
+   "tip": "",
+   "part": "Have your exercise physiologist check your form",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Long strength, 15 min",
+   "do": "Warm up 3 minutes walking indoors. For 10 minutes, with written clearance, do 4 mat rises from lying flat: roll sideways, straight back, left hand tucked, kneel, right hand on chair, left foot up, stand, lower, resting 90 seconds. Film the last. Without clearance, do 4 sets of 4 slow staggered stands, 60-second rests. Stop if anything aches. Cool down 2 minutes walking.",
+   "rightWhen": "Your video shows a straight back and tucked left hand, or you finish 4 staggered sets.",
+   "because": "In the proof, skipping filmed practice leaves you guessing how to stand straight without your left hand collapsing.",
+   "tip": "Prop your phone sideways at chair-seat height so the video clearly shows whether your back stays straight during the kneel.",
+   "part": "Rise from mat using chair and right hand",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   },
+   "on": 6
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Build Your Safe Floor Rise",
+   "result": "You follow your exercise physiologist's written safe form, rise from the mat using your chair and right hand only, and carry 4 kg up your 14 steps with light right-fingertip rail touch.",
+   "proof": "After your exercise physiologist checks your spine and left wrist form in writing, record a video rising from your back using the chair and right hand only. Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+   "because": "Without safe written form, a wrist-safe chair rise, and lighter rail touch, you cannot pass this quarter's proof.",
+   "figure": 4,
+   "bottleneck": "You have not had your exercise physiologist check your back and wrist yet, and pushing with a flat left hand collapses the wrist before you get up off the mat.",
+   "method": "Get written guidance from your exercise physiologist before loading your back or wrist. Break the floor rise into rolling onto your side, reaching your chair, kneeling, stepping one foot up, and pushing with your right hand only. Practice slow chair stands without hands. Walk your 14 steps carrying 4 kg with light fingertip rail touch.",
+   "parts": [
+    "Have your exercise physiologist check your form",
+    "Rise from mat using chair and right hand",
+    "Stand from your kitchen chair without hands",
+    "Carry 4 kg up steps with fingertip touch"
+   ],
+   "measure": "How many chair stands in 30 seconds without hands?",
+   "topics": [
+    {
+     "name": "Floor get-up procedure",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Straight back",
+       "fact": "Keep your back flat like a plank, never rounded or twisted."
+      },
+      {
+       "name": "Left wrist guard",
+       "fact": "Never push up from a flat left palm on the floor."
+      },
+      {
+       "name": "Chair reach",
+       "fact": "Roll onto your side first and crawl to your solid chair."
+      },
+      {
+       "name": "One foot up",
+       "fact": "Kneel beside the chair, then plant your stronger right foot flat."
+      },
+      {
+       "name": "Stop sign",
+       "fact": "Stop straight away if your wrist, back, or knee aches or swells."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Practice your side roll to chair",
+    "do": "Lie on your back on your mat next to your solid chair. Keeping your back straight, roll slowly onto your right side. Rest your right hand on the seat and pause. Do this three times slowly. Stop if your back or wrist aches.",
+    "rightWhen": "You reach the chair with your right hand, keeping your back straight and left wrist unloaded.",
+    "because": "Without practicing the roll safely, you freeze on the floor or put weight on your plated left wrist.",
+    "tip": "Keep your left hand tucked loosely by your chest so it cannot slip onto the floor."
+   }
+  },
+  "aim": "After your exercise physiologist checks your spine and left wrist form in writing, record a video rising from your back using the chair and right hand only. Carry one 4 kg bag up 14 steps touching the rail with right fingertips only.",
+  "daysToProof": 13,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 40,
+    "part": "Have your exercise physiologist check your form",
+    "load": {
+     "amount": 15,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 40,
+    "part": "Rise from mat using chair and right hand",
+    "load": {
+     "amount": 9,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 40,
+    "part": "Stand from your kitchen chair without hands",
+    "load": {
+     "amount": 15,
+     "unit": "min",
+     "effort": "LONG"
+    }
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 40,
+    "part": "Carry 4 kg up steps with fingertip touch",
+    "load": {
+     "amount": 9,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 40,
+    "part": "Have your exercise physiologist check your form",
+    "load": {
+     "amount": 9,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Sat 13 Mar",
+    "minutes": 40,
+    "part": "Rise from mat using chair and right hand",
+    "load": {
+     "amount": 15,
+     "unit": "min",
+     "effort": "LONG"
+    }
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Step 1 only booked the clinic visit, so this puts you down on the floor doing rises before your exercise physiologist has checked your spine and plated left wrist.",
+   "dropTip": false
+  },
+  {
+   "redo": "anyone with this goal could be given it: make the work itself about what would make me fail",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You should stop outright if your back rounds or your plated left wrist aches rather than halve the weight, and you are loading that wrist with 4 kg before the clinic has checked it.",
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Step 5 left open that you may not have been seen yet, so this films 4 rises from lying flat before your exercise physiologist has checked your spine and wrist in writing.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: This tells you to stay off the floor and stand beside the chair, then asks for a right-hand rise without saying where you start, so you cannot do it as written.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": "not true or not safe: It tells you to show the carry at your clinic visit without telling you to bring a 4 kg bag, and it wraps a full assessment into a 5-minute block between a warm-up and cool-down.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": "not true or not safe: Telling you to roll sideways, kneel with your left hand tucked, and later lower back down leaves out which side to roll onto and how to lower safely with one hand, risking a trapped right arm or a hard drop onto your hip or back.",
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Easy strength, 15 min",
+   "do": "Take the referral off the fridge. Spend 5 minutes phoning to book your first visit. Warm up 2 minutes marching gently. Do 1 minute for a 30-second armless kitchen chair stand count without hands. Spend 1 minute timing left, then right leg balance beside the chair. Spend 4 minutes writing those numbers down. Cool down 2 minutes walking. Stop if anything aches.",
+   "rightWhen": "An appointment is booked, and you wrote down your chair stand and balance numbers.",
+   "because": "Without your written clearance from the clinic, you hesitate on the mat and never trust the rise.",
+   "tip": "Keep a fingertip hovering above the kitchen chair during the balance check so you can steady yourself without breaking your count.",
+   "part": "Have your exercise physiologist check your form",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "Warm up 2 minutes marching at your steps. For 5 minutes, leave the 4 kg bag inside until cleared. Left hand on chest, back straight, climb all 14 steps letting only right fingertips skim the rail; descend holding firmly. Do 2 trips, 60-second rests. Stop outright if you wobble or round your back. Walk 2 minutes flat to cool down.",
+   "rightWhen": "You climbed all 14 steps twice touching the rail with right fingertips only and zero back rounding.",
+   "because": "Grabbing the rail or leaning into a 4 kg bag rounds your back before the clinic has cleared your wrist.",
+   "tip": "",
+   "part": "Carry 4 kg up steps with fingertip touch",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Long strength, 15 min",
+   "do": "Warm up 3 minutes walking indoors. For 7 minutes at your armless kitchen chair, arms crossed, back straight: 4 sets of 4 slow stands (3 seconds down, 3 up), 60-second rests. Stop the set if a hand reaches down. For 3 minutes, stand on your weak left leg beside the chair for 3 seconds: 3 sets of 3, 20-second rests. Walk 2 minutes cooling down.",
+   "rightWhen": "You finished all 16 chair stands without using either hand and held every left-leg balance cleanly.",
+   "because": "On your last two reps, tired legs force your hands down, loading your plated left wrist right before you stand.",
+   "tip": "",
+   "part": "Stand from your kitchen chair without hands",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   },
+   "on": 6
+  },
+  {
+   "title": "Easy strength, 9 min",
+   "do": "Warm up 2 minutes marching gently indoors. For 5 minutes at your armless kitchen chair, follow your written clinic limits if you have them; without them, stay off the floor. Left hand tucked on your chest, weak left foot forward, right heel back, back straight: do 3 sets of 3 stands, 45-second rests. Stop outright if anything aches. Cool down 2 minutes walking.",
+   "rightWhen": "You complete 3 sets of 3 straight-back stands with zero left-wrist load and zero aches.",
+   "because": "Without written spine and wrist limits, dropping to the floor or loading your left hand repeats the October collapse.",
+   "tip": "",
+   "part": "Have your exercise physiologist check your form",
+   "load": {
+    "amount": 9,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Long strength, 15 min",
+   "do": "Warm up 3 minutes walking indoors. For 10 minutes, only with written clearance from the last step, film 4 rises on your mat: roll sideways, straight back, right hand on chair, left tucked, kneel, stand, lower. Rest 90 seconds between. Stop outright if anything aches. Without clearance, stay up: 4 sets of 5 hands-free chair stands, 60-second rests. Walk 2 minutes cooling down.",
+   "rightWhen": "Your video shows 4 straight-back rises with no left-hand touch, or you finished 20 hands-free chair stands.",
+   "because": "Lying flat without written clearance risks hurting your back or wrist; skipping the film hides whether your left hand touches.",
+   "tip": "",
+   "part": "Rise from mat using chair and right hand",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "LONG"
+   },
+   "on": 6
+  }
+ ]
+}

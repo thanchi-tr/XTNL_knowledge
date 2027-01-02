@@ -302,10 +302,10 @@ const SHARE: Record<Effort, number> = { LONG: 1, HARD: 0.8, EASY: 0.6 };
 const CALM_DAYS = 28;
 /**
  * The next step for a day. One that can only be done on its own weekday (the Sunday call, the week's long ride) waits for
- * it, and another goes first; a weekday the person no longer has binds nothing. Null: all that is left waits for another day.
+ * it while another goes first, and has that day before any other; a weekday the person no longer has binds nothing. Null: all that is left waits for another day.
  */
 export const onItsDay = <T>(line: readonly T[], day: DayKey, onOf: (s: T) => number | null | undefined, days: readonly number[]): T | null =>
-  line.find((s) => { const on = onOf(s); return !on || !days.includes(on) || on === weekdayOf(day); }) ?? null;
+  line.find((s) => onOf(s) === weekdayOf(day)) ?? line.find((s) => { const on = onOf(s); return !on || !days.includes(on); }) ?? null;
 
 export function sessionsFor(days: readonly DayKey[], own: readonly Load[], others: readonly Load[], unit: LoadUnit, start: number | null, perWeek: number, practice: readonly DayKey[], aim: number | null, hurt: boolean): Omit<Load, "day">[] {
   const planned: Load[] = [];
@@ -317,18 +317,20 @@ export function sessionsFor(days: readonly DayKey[], own: readonly Load[], other
     const wants = (d: DayKey): Effort => {
       const k = week.indexOf(d);
       if (week.length >= 2 && k === week.length - 1) return isSet(unit) ? "HARD" : "LONG";
-      return week.length >= 3 && k === Math.floor((week.length - 1) / 2) && !calm ? "HARD" : "EASY";
+      return week.length >= 3 && k === Math.floor((week.length - 1) / 2) ? "HARD" : "EASY";
     };
     const nearHard = others.some((o) => o.effort !== "EASY" && Math.abs(daysBetween(o.day, day)) === 1);
-    const effort: Effort = l.most === null || !l.hard || nearHard || hurt ? "EASY" : wants(day);
+    // In calm weeks the hard one is run easy and keeps its length: the week is as much, only gentler.
+    const place = l.most === null || !l.hard || nearHard || hurt ? "EASY" : wants(day);
+    const effort: Effort = place === "HARD" && calm ? "EASY" : place;
     let amount: number;
     if (l.most === null) amount = firstEasy(unit);
     else {
       const longest = Math.min(l.most, aim === null ? l.most : aim >= (start ?? 0) ? Math.max(aim, l.most / 1.1) : aim);
-      amount = longest * (isSet(unit) ? (effort === "EASY" ? EASY_SHARE : 1) : SHARE[effort]);
+      amount = longest * (isSet(unit) ? (effort === "EASY" ? EASY_SHARE : 1) : SHARE[place]);
       if (!isSet(unit)) {
         const rest = week.filter((d) => d >= day).reduce((a, d) => a + SHARE[wants(d)], 0);
-        amount = Math.min(amount, Math.max(0, l.week ?? amount) * (SHARE[effort] / Math.max(SHARE[effort], rest)));
+        amount = Math.min(amount, Math.max(0, l.week ?? amount) * (SHARE[place] / Math.max(SHARE[place], rest)));
       }
     }
     planned.push({ day, unit, effort, amount: roundAs(unit, amount) });

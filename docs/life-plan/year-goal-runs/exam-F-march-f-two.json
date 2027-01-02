@@ -1,0 +1,36 @@
+{
+  "passed": false,
+  "figure": "Bag up 14 steps fine. Left hand went down getting to knees",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "7 stands no hands. Left leg 3 sec, right 6",
+      "note": "Rang the clinic. First visit is Tues 16 March, nothing sooner."
+    },
+    {
+      "state": "DONE",
+      "said": "EASY",
+      "recorded": "14 steps, 2 trips, fingertips only",
+      "note": "No bag. Going up is fine. I don't like coming down."
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "14 of 16 stands, left leg 3 sec most times",
+      "note": "Hand went to the seat on the last two. Thighs sore till Tuesday."
+    },
+    {
+      "state": "SKIPPED",
+      "said": "HARD",
+      "recorded": "Not done",
+      "note": "Legs still sore from Saturday so I left it."
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "20 chair stands, no hands",
+      "note": "No clearance yet so stayed off the floor. Haven't been down on the mat once. Bit nervous of it to be honest."
+    }
+  ]
+}
