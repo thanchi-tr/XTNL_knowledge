@@ -64,11 +64,13 @@ export function hoursBetween(t: Time, from: DayKey, to: DayKey): number {
 }
 const pad = (n: number): string => String(n).padStart(2, "0");
 const lastOf = (year: number, month: number): number => new Date(Date.UTC(year, month, 0)).getUTCDate();
-/** The person's own day in this year; null when they named none, or it is over. Of a month with no date its middle counts, and from then on its last day. */
+/** "at the end of March", "early May": where in a month with no date. */
+const inMonth = (words: string): number => (/\b(?:end of|late)\b/i.test(words) ? 31 : /\b(?:early|start of|beginning of)\b/i.test(words) ? 5 : 15);
+/** The person's own day in this year; null when they named none, or it is over. Of a month with no date its middle counts, unless they said which end of it, and from then on its last day. */
 export function ownDayOf(s: Pick<Size, "day">, from: DayKey, year: number): DayKey | null {
   if (!s.day || (s.day.year !== undefined && s.day.year !== year)) return null;
   const on = (d: number): DayKey => `${year}-${pad(s.day!.month)}-${pad(Math.min(d, lastOf(year, s.day!.month)))}`;
-  return (s.day.date === null ? [on(15), on(31)] : [on(s.day.date)]).find((d) => d > from) ?? null;
+  return (s.day.date === null ? [on(inMonth(s.day.words)), on(31)] : [on(s.day.date)]).find((d) => d > from) ?? null;
 }
 
 /** Easter Sunday of a year in the Orthodox churches. */
@@ -231,15 +233,22 @@ export function roadLines(r: Road, t: Time, from: DayKey): RoadLine[] {
   const now = partOf(r);
   // With a day of their own each stage is that same thing on that day: nothing of it is left for a later year.
   if (!now || r.part === null || r.own || r.size.soon || (r.size.day && (r.size.day.year ?? r.year) === r.year)) return [];
+  const day = r.size.day?.year ? ownDayOf(r.size, from, r.size.day.year) : null;
+  const byDay = day ? { hours: hoursBetween(t, from, addDays(day, -1)), weeks: (Date.parse(day) - Date.parse(from)) / (7 * 86_400_000), year: r.size.day!.year! } : null;
+  // For a day in a later year only what can be reached by that day comes after this one.
+  const inTime = (hours: Range, weeks: Range): boolean => !byDay || (middle(hours) <= byDay.hours * STAGE_OVER && middle(weeks) <= byDay.weeks);
   const has = hoursBetween(t, from, `${r.year}-12-31`);
   const full = Math.max(1, hoursBetween(t, `${r.year + 1}-01-01`, `${r.year + 1}-12-31`));
   const later = new Map<number, string>();
   for (const s of r.size.stages.slice(r.part + 1)) {
+    if (!inTime(s.hours, s.weeks)) continue;
     const byWeeks = Number(addDays(from, Math.ceil(middle(s.weeks) * 7)).slice(0, 4));
-    const at = Math.max(r.year + 1, r.year + Math.ceil((middle(s.hours) - has) / full), byWeeks);
+    const at = Math.min(Math.max(r.year + 1, r.year + Math.ceil((middle(s.hours) - has) / full), byWeeks), byDay?.year ?? Infinity);
     if (at - r.year <= FAR_YEARS) later.set(at, s.result);
   }
-  return [{ when: `${r.year}, this year`, what: now.result }, ...[...later].slice(0, 3).map(([y, what]) => ({ when: String(y), what })), { when: "In the end", what: r.size.end }];
+  const whole = inTime(neededOf(r.size), r.size.weeks);
+  if (!later.size && !whole) return [];
+  return [{ when: `${r.year}, this year`, what: now.result }, ...[...later].slice(0, 3).map(([y, what]) => ({ when: String(y), what })), ...(whole ? [{ when: byDay ? "On your day" : "In the end", what: r.size.end }] : [])];
 }
 
 // ── In words ────────────────────────────────────────────────────────────────
@@ -302,10 +311,10 @@ export function sizeLine(r: Road, l: Look): string {
   return `You take all of it this year: it needs roughly ${rangeWords(l.needs)}, and ${has}. ${l.over <= 2 ? "Expect to get a good way, not to the end." : "Expect a start on each part, not the whole of it."}`;
 }
 
-/** What was put off and is ticked after all comes on top of the year's part: said when that is more than there is. `hours`: what the year has of it in all. */
+/** What was put off and is ticked after all comes on top of the year's part, and what was unticked of it goes off (below nought): said when that is more than there is. `hours`: what the year has of it in all. */
 export function tickedLine(r: Road | null, more: readonly Range[], l: Pick<Look, "until" | "own" | "dated"> | null, hours: number): string {
   const part = r && !r.edited ? partOf(r) : null;
-  if (!part || !l || !more.length || r!.size.by === "HABIT") return "";
+  if (!part || !l || !more.some((x) => x.high > 0) || r!.size.by === "HABIT") return "";
   const sum = more.reduce((a, x) => ({ low: a.low + x.low, high: a.high + x.high }), { ...part.hours });
   return middle(sum) / Math.max(hours, 0.5) <= TIGHT_MOST ? "" : `With what you ticked, this year takes roughly ${rangeWords(sum)}, and it has ${hoursThere(hours)} ${untilWords(l)}. Expect a start on each part, or untick some.`;
 }

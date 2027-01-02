@@ -147,12 +147,17 @@ export function trainedOf(frame: Frame, months: readonly Planned[], no: number, 
   return { had, moved, owed: [...new Set(before.flatMap((m) => [...of(m.draft), ...of(m.full)]))].filter((n) => !had.includes(n) && !ahead.has(n) && isPlanned(frame.needs![n - 1] ?? { have: "YES", out: "", name: "", weight: 0 })) };
 }
 /** What the goal takes, and where the year has it: the months by number; none and no reason is a need nothing was planned for yet. */
-const moreOf = (f: Frame, n: NonNullable<Frame["needs"]>[number]): { more?: Range } => {
+const moreOf = (f: Frame, n: NonNullable<Frame["needs"]>[number]): Pick<NeedView, "more" | "less"> => {
   const part = f.road && !f.road.edited ? partOf(f.road) : null;
-  const extra = part?.parts.length ? (n.from ?? []).filter((k) => !part.parts.includes(k)).flatMap((k) => f.road!.size.parts[k - 1]?.hours ?? []) : [];
-  return extra.length ? { more: extra.reduce((a, x) => ({ low: a.low + x.low, high: a.high + x.high }), { low: 0, high: 0 }) } : {};
+  const sumOf = (ks: readonly number[]): Range => ks.flatMap((k) => f.road!.size.parts[k - 1]?.hours ?? []).reduce((a, x) => ({ low: a.low + x.low, high: a.high + x.high }), { low: 0, high: 0 });
+  // Its share of this year's part, which takes less than its parts do in full.
+  const own = (n.from ?? []).filter((k) => part?.parts.includes(k));
+  const [mine, all] = own.length ? [sumOf(own), sumOf(part!.parts)] : [];
+  const less = mine && all!.high > 0 ? { less: { low: (part!.hours.low * mine.low) / Math.max(1, all!.low), high: (part!.hours.high * mine.high) / all!.high } } : {};
+  const extra = part?.parts.length ? (n.from ?? []).filter((k) => !part.parts.includes(k)) : [];
+  return { ...less, ...(extra.length ? { more: sumOf(extra) } : {}) };
 };
-export interface NeedView { name: string; months: number[]; have: boolean; out: string; /** Left out on purpose, by the planner or the user. */ left: boolean; /** Hours of its parts that this year's part doesn't have. */ more?: Range }
+export interface NeedView { name: string; months: number[]; have: boolean; out: string; /** Left out on purpose, by the planner or the user. */ left: boolean; /** Hours of its parts that this year's part doesn't have. */ more?: Range; /** Hours of this year's part that are its own. */ less?: Range }
 export function needsOf(frame: Frame, months: readonly Planned[]): NeedView[] {
   const drafted = months.some((m) => coversOf(rec(m.draft).covers).length > 0);
   const lost = new Set(drafted ? homeless(frame, months.map((m) => ({ covers: coversOf(rec(fullOf(m) ? m.full : m.draft).covers) }))) : []);

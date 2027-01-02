@@ -50,15 +50,15 @@ async function april(run: LabRun, g: LabGoal): Promise<void> {
   const c = lived1(run, lived, before);
   // What March trained is known to April, as in the app: without it a plan that leaves March's skill behind was sent back.
   Object.assign(c, trainedOf(frame, year.months.map((x) => ({ no: x.no, draft: x, full: x.no === months[0].no ? month : null })), months[at].no));
-  // A body's March as code would have given it, every session done: what April may ask for is counted from it.
+  // A body's March as code would have given it, without what was skipped: what April may ask for is counted from it.
   const session = Y.sessionUnit(frame);
   const march = before.flatMap((m) => Y.practiceDays(m, p));
-  const own: Y.Load[] = frame.kind === "BODY" ? Y.sessionsFor(march, [], [], session.unit, session.start, g.days.length, march, session.down ? null : month.figure, false).map((l, i) => ({ ...l, day: march[i] })) : [];
+  const own: Y.Load[] = frame.kind === "BODY" ? Y.sessionsFor(march, [], [], session.unit, session.start, g.days.length, march, session.down ? null : month.figure, false).map((l, i) => ({ ...l, day: march[i] })).filter((_, i) => lived.steps[i]?.state !== "SKIPPED") : [];
   const periods = periodsOf(months, p).filter((x) => x.no >= months[at].no);
   next.months = months.slice(at);
   next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await secondReader(next, c, await one(next, P.REQUEST.quarter(c, year, periods, minutes), (raw, last) => P.readYear(raw, frame, periods, run.input, c.had, last)), periods, minutes) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
   save(next);
-  await monthAndSteps(next, g, { c, own, had: month.topics.map((t) => t.name), facts: month.topics.flatMap((t) => t.items.map((x) => `${x.name}: ${x.fact}`)) });
+  await monthAndSteps(next, g, { c, own, hurt: lived.steps.at(-1)?.said === "HURT", had: month.topics.map((t) => t.name), facts: month.topics.flatMap((t) => t.items.map((x) => `${x.name}: ${x.fact}`)) });
   save(next);
 }
 

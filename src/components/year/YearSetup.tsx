@@ -84,7 +84,10 @@ export const leftOf = (needs: readonly NeedView[]): number[] => needs.flatMap((n
 export const noneLeft = (needs: readonly NeedView[], leave: readonly number[]): boolean => needs.length > 0 && needs.every((n, k) => n.have || leave.includes(k + 1));
 /** All that the goal takes, each ticked or left out by its number. */
 /** The hours of what is ticked and isn't in this year's part. */
-export const tickedOf = (needs: readonly NeedView[], leave: readonly number[]): Range[] => needs.flatMap((n, k) => (n.more && !n.have && !leave.includes(k + 1) ? [n.more] : []));
+export const tickedOf = (needs: readonly NeedView[], leave: readonly number[]): Range[] => needs.flatMap((n, k) => {
+  const out = leave.includes(k + 1);
+  return n.have ? [] : n.less && out ? [{ low: -n.less.low, high: -n.less.high }] : n.more && !out ? [n.more] : [];
+});
 export function Takes({ needs, leave, onLeave, note = "" }: { /** What the ticked ones take, when it is more than there is. */ note?: string; needs: readonly NeedView[]; leave: number[]; onLeave: (x: number[]) => void }) {
   if (needs.length === 0) return null;
   return (

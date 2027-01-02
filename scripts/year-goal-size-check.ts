@@ -8,9 +8,10 @@ import "./_no-model";
 import * as P from "../src/lib/year-goal-plan";
 import * as Z from "../src/lib/year-goal-size";
 import { gapsIn, jobOf, nextWork, stepsAskOf, stepsDue, type WorkRow, type YearFacts } from "../src/lib/year-goal-work";
-import { inputOf, lookOf, roadOn, type GoalRow, type MonthRow, type StepRow } from "../src/lib/year-goal-view";
+import { inputOf, lookOf, needsOf, roadOn, type GoalRow, type MonthRow, type StepRow } from "../src/lib/year-goal-view";
 import { TIMES_ASKED, timesWords } from "../src/lib/year-goal";
 import { outWords } from "../src/components/year/year-draft";
+import { tickedOf } from "../src/components/year/YearSetup";
 import { NEEDS, needsFor, sizeAnswer } from "./_year-fake";
 
 let passed = 0;
@@ -140,6 +141,10 @@ const input: P.YearInput = { slot: 0, words: "I want to draw characters for game
   const now = Z.lookAt(june, { hoursPerWeek: 5, days: [1, 2, 3, 4, 5] }, "2027-01-04", 2027);
   check("…so the hours go to 31 December, and the person is told of both", now.until === "2027-12-31" && !now.own && now.verdict === "FITS" && /June 2028 comes after this year/.test(Z.dayNote(june, now)) && Z.lookAt(june, { hoursPerWeek: 5, days: [1, 2, 3, 4, 5] }, "2028-01-01", 2028).own, [now.until, Z.dayNote(june, now)]);
   check("a day nobody can find is said to be none", dayOf("at the end of term", "at the end of term") === "at the end of term" && /has no month/.test(String(dayOf("at the end of term", "at the end of term", 0, 0, "2027-01-03", false))) && /not its month/.test(Z.dayNote({ by: "HOURS", day: null, undated: "at the end of term" }, now)));
+  const ends = (words: string, from = "2027-02-15") => Z.ownDayOf({ day: { words, month: 3, date: null } }, from, 2027);
+  eq("the end of a month is its last day, its beginning an early one", [ends("at the end of March"), ends("late March"), ends("in early March"), ends("in March"), ends("in March", "2027-03-20")], ["2027-03-31", "2027-03-31", "2027-03-05", "2027-03-15", "2027-03-31"]);
+  const wed = (from: string, stages: Z.Stage[], total: number) => Z.roadLines({ ...Z.roadFor(exactly(total, { stages, day: { words: "in March 2028", month: 3, date: null, year: 2028 } }), { hoursPerWeek: 1.5, days: [1, 3, 5] }, from, 2027, "PART"), choice: "PART", part: 0 }, { hoursPerWeek: 1.5, days: [1, 3, 5] }, from).map((x) => x.when);
+  eq("for a day in a later year nothing comes after that day", [wed("2027-03-04", [stage(40), stage(300)], 600), wed("2027-03-04", [stage(40), stage(70)], 600), wed("2027-03-04", [stage(40), stage(65)], 78)], [[], ["2027, this year", "2028"], ["2027, this year", "2028", "On your day"]]);
   const march = exactly(180, { day: { words: "20 March", month: 3, date: 20, year: 2028 } });
   const wait = (s: Z.Size) => Z.lookAt(s, { hoursPerWeek: 5, days: [1, 2, 3, 4, 5] }, "2027-10-15", 2027).waits;
   eq("nobody is sent to wait for a year that their day cuts short", [wait(march), wait(exactly(180))], [false, true]);
@@ -217,7 +222,20 @@ const frameRaw = (needs: object[], more: object = {}) => ({
   const many = P.readFrame(frameRaw([...Array.from({ length: 14 }, (_, k) => ({ name: `Skill ${"abcdefghijklmn"[k]}`, weight: 5, have: "NO", out: "", from: k < 3 ? [k + 1] : [] })), { name: "Selling", weight: 5, have: "NO", out: "", from: [4] }]), false, true, input.words, whole4);
   check("a part held only by a need too many to keep is named as well", many.ok && many.value.status === "OK" && many.value.frame.needs!.some((n) => n.name === SIZE.parts[3].name && n.out === Z.UNSAID), many);
   const other = P.readFrame(frameRaw([1, 2, 3].map((k) => ({ name: ["Figures", "Hands", "Arranging a picture"][k - 1], weight: 30, have: "NO", out: "", from: [k] })), { result: "You have one finished character in colour, on 18 September." }), false, true, input.words, part);
-  check("a later part that is trained under another name isn't shown a second time as left out, and is told as this year's", other.ok && other.value.status === "OK" && !other.value.frame.needs!.some((n) => n.name === "Composition") && roadOn({ size: SIZE, choice: "PART", part: 0, year: 2027 }, other.value.frame)!.part!.parts.includes(3), other);
+  const names = other.ok && other.value.status === "OK" ? other.value.frame : null;
+  check("a number it was never shown counts for nothing: what was put off is still named, and isn't this year's", names !== null && names.needs!.some((n) => n.name === "Composition" && n.out === Z.LATER) && !names.needs!.find((n) => n.name === "Arranging a picture")!.from!.length && roadOn({ size: SIZE, choice: "PART", part: 0, year: 2027 }, names)!.part!.parts.join() === "1,2", names?.needs);
+  // From the answer to the words on the screen: nothing here is filled in by hand.
+  const seen = needsOf({ ...names!, road: { size: SIZE, choice: "PART", part: 0, year: 2027 } }, []);
+  const at = (name: string): number => seen.findIndex((n) => n.name === name) + 1;
+  const off = seen.flatMap((n, k) => (n.left ? [k + 1] : []));
+  const r27: Z.Road = { size: SIZE, choice: "PART", part: 0, year: 2027 };
+  const there = { until: "2027-12-31", own: false, dated: false };
+  const say = (leave: number[]) => Z.tickedLine(r27, tickedOf(seen, leave), there, 160);
+  check("ticking what was put off is said with its hours, straight from what was read", say(off) === "" && /roughly \d+ to \d+ hours/.test(say(off.filter((n) => n !== at("Composition")))), [off, say(off), say(off.filter((n) => n !== at("Composition")))]);
+  const swapped = [...off.filter((n) => n !== at("Composition")), at("Figures"), at("Hands")];
+  check("…and unticking this year's own takes its hours off again", Z.tickedLine(r27, tickedOf(seen, swapped), there, 210) === "" && Z.tickedLine(r27, tickedOf(seen, swapped.slice(0, -2)), there, 210) !== "", [Z.tickedLine(r27, tickedOf(seen, swapped), there, 210), Z.tickedLine(r27, tickedOf(seen, swapped.slice(0, -2)), there, 210)]);
+  const bunch = P.readFrame(frameRaw([...[1, 2].map((k) => ({ name: SIZE.parts[k - 1].name, weight: 40, have: "NO", out: "", from: [k] })), { name: "Finishing", weight: 20, have: "NO", out: "no hours left", from: [3, 4] }]), false, false, input.words, { size: SIZE, part: null, all: true });
+  check("what is left out under one name is named one by one", bunch.ok && bunch.value.status === "OK" && bunch.value.frame.needs!.some((n) => n.name === "Finishing: composition, clients" && n.out === "no hours left"), bunch);
   const fixed = P.readFrame(frameRaw([1, 2].map((k) => ({ name: ["Figures", "Hands"][k - 1], weight: 30, have: "NO", out: "", from: [k] })), { result: "You have one finished character in colour, on 18 September." }), false, true, input.words, { ...part, own: true, size: { ...SIZE, day: { words: "18 September", month: 9, date: 18 } } });
   const overDay = P.readFrame(frameRaw([1, 2].map((k) => ({ name: ["Figures", "Hands"][k - 1], weight: 30, have: "NO", out: "", from: [k] })), { result: "You have one finished character in colour, on 18 September." }), false, true, input.words, { ...part, size: { ...SIZE, day: { words: "18 September", month: 9, date: 18 } } });
   check("…but for one that is over already it is, as the card said", overDay.ok && overDay.value.status === "OK" && overDay.value.frame.needs!.some((n) => n.name === "Composition" && n.out === Z.LATER) && roadOn(Z.roadFor(exactly(20, { day: { words: "x", month: 9, date: 18 } }), TIME, "2027-03-01", 2027, null), null)!.own === true && roadOn(Z.roadFor(exactly(20, { day: { words: "x", month: 9, date: 18 } }), TIME, "2027-10-01", 2027, null), null)!.own === undefined, overDay);

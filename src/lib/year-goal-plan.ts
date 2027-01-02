@@ -912,7 +912,7 @@ function addMissing(f: Frame, road: NonNullable<YearInput["road"]>): void {
   const now = new Set(road.part?.parts.length ? road.part.parts : road.size.parts.map((_, k) => k + 1));
   road.size.parts.forEach((p, k) => {
     if (held.has(k + 1) || names.has(p.name.toLowerCase().replace(/\s+/g, " ").trim())) return;
-    f.needs!.push({ name: p.name, weight: Math.min(40, Math.max(1, Math.round((100 * middle(p.hours)) / Math.max(1, all)))), have: "NO", out: now.has(k + 1) ? UNSAID : keptWhy(road) });
+    f.needs!.push({ name: p.name, weight: Math.min(40, Math.max(1, Math.round((100 * middle(p.hours)) / Math.max(1, all)))), have: "NO", out: now.has(k + 1) ? UNSAID : keptWhy(road), from: [k + 1] });
   });
 }
 
@@ -927,6 +927,8 @@ export function readFrame(raw: unknown, answered: boolean, last = false, mine = 
   if (!kind) return no("no kind");
   const unit = txt(r.unit, 24);
   const yearFigure = unit ? num(r.yearFigure) : null;
+  // Only the numbers it was shown: another is a guess, and would hide what the person put off.
+  const shown = new Set(road ? (road.part?.parts.length ? road.part.parts : road.size.parts.map((_, k) => k + 1)) : []);
   const frame: Frame = {
     kind,
     theme: GOAL_THEMES.find((t) => t === r.theme) ?? "Other",
@@ -943,7 +945,7 @@ export function readFrame(raw: unknown, answered: boolean, last = false, mine = 
     material: arr(r.material).map((m) => ({ name: txt(rec(m).name, 80), known: rec(m).toChoose !== true })).filter((m) => m.name).slice(0, 6),
     watch: strs(r.watch, 4, 160).map(capital),
     limits: strs(r.limits, 6, 160),
-    needs: arr(r.needs).map(rec).map((n): Need => ({ name: capital(txt(n.name, 70)), weight: Math.max(1, Math.round(num(n.weight) ?? 1)), have: n.have === "YES" || n.have === "PART" ? n.have : "NO", out: n.have === "YES" ? "" : txt(n.out, 140), ...(road ? { from: arr(n.from).map(Number).filter((k) => Number.isInteger(k) && k > 0 && k <= road.size.parts.length) } : {}) })).filter((n) => n.name).slice(0, 14),
+    needs: arr(r.needs).map(rec).map((n): Need => ({ name: capital(txt(n.name, 70)), weight: Math.max(1, Math.round(num(n.weight) ?? 1)), have: n.have === "YES" || n.have === "PART" ? n.have : "NO", out: n.have === "YES" ? "" : txt(n.out, 140), ...(road ? { from: arr(n.from).map(Number).filter((k) => shown.has(k)) } : {}) })).filter((n) => n.name).slice(0, 14),
   };
   if (last) frame.needs = mergedNeeds(frame.needs ?? []);
   bad.push(...needFaults(frame.needs ?? [], last), ...askedFaults(r.asked, frame, last));
@@ -953,6 +955,9 @@ export function readFrame(raw: unknown, answered: boolean, last = false, mine = 
       const hours = (n.from ?? []).filter((k) => road.size.parts[k - 1]?.hours.high > 0);
       // Counted with hours still to go: it can't be one I have. Said twice, I have a part of it, and it stays mine to leave out.
       if (n.have === "YES" && hours.length) { if (last) n.have = "PART"; else bad.push(`"${n.name}" is YES, and ${hours.map((k) => road.size.parts[k - 1].name).join(", ")} was counted as still to learn: NO or PART`); }
+      // What is left out is left out by name, each of them.
+      const over = (n.from ?? []).map((k) => road.size.parts[k - 1].name.toLowerCase());
+      if (n.out && over.length > 1 && over.length <= 3 && !over.every((x) => n.name.toLowerCase().includes(x))) n.name = `${n.name}: ${over.join(", ")}`.slice(0, 160);
       // One name over five skills hides four of them.
       if ((n.from ?? []).length > 3) { if (last) n.name = `${n.name}: ${n.from!.map((k) => road.size.parts[k - 1].name.toLowerCase()).join(", ")}`.slice(0, 160); else bad.push(`"${n.name}" holds ${n.from!.length} of the parts counted before: each can be tested by itself, so name them apart, at most three in one need`); }
     }

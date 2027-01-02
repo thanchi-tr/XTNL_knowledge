@@ -61,14 +61,14 @@ export interface LabRun {
 export const lab: { dir: string; fake: null | ((r: P.YearRequest, note: string, seed: number) => Promise<YearReply>) } = { dir: RUNS, fake: null };
 export const file = (tag: string, id: string): string => `${lab.dir}/${tag}-${id}.json`;
 export const save = (run: LabRun): void => writeFileSync(file(run.tag, run.id), JSON.stringify(run, null, 1) + "\n");
-export async function one<T>(run: LabRun, req: P.YearRequest, read: (raw: unknown, last: boolean) => Read<T>, before = ""): Promise<T> {
+export async function one<T>(run: LabRun, req: P.YearRequest, read: (raw: unknown, last: boolean) => Read<T>, before = "", /** Times in a row it gave no answer: the next seed, and less thinking, as in the app. */ misses = 0): Promise<T> {
   let note = before;
   for (const last of [false, true]) {
     // Three characters a token is more tokens than English ever takes.
     const most = costOf(Math.ceil((req.prompt.length + note.length + 4000 + JSON.stringify(req.schema).length) / 3), req.maxTokens);
     const held = lab.fake ? "" : reserveUsd(`${run.tag} ${run.id} ${req.call}`, most);
     const t0 = Date.now();
-    const r = lab.fake ? await lab.fake(req, note, last ? 8 : 7) : await askYear(paid(), req, note, last ? 8 : 7, 280_000);
+    const r = lab.fake ? await lab.fake(req, note, (last ? 8 : 7) + misses) : await askYear(paid(), req, note, (last ? 8 : 7) + misses);
     const usd = r.used ? costOf(r.used.tokensIn, r.used.tokensOut) : null;
     if (usd && held) settleUsd(held, usd);
     const out = r.ok ? read(r.raw, last) : { ok: false as const, error: r.error };
@@ -85,10 +85,10 @@ export async function one<T>(run: LabRun, req: P.YearRequest, read: (raw: unknow
 }
 
 /** A reader the app goes on without: no answer is asked for once more, and after that `instead` stands, and the run says so. Out of money still stops. */
-async function orElse<T>(run: LabRun, ask: () => Promise<T>, instead: T): Promise<T> {
+async function orElse<T>(run: LabRun, ask: (misses: number) => Promise<T>, instead: T): Promise<T> {
   for (const again of [true, false]) {
     try {
-      return await ask();
+      return await ask(again ? 0 : 1);
     } catch (e) {
       const said = e instanceof Error ? e.message : "";
       if (!/^(?:PLAN|FACTS|CHECK): /.test(said)) throw e;
@@ -117,8 +117,8 @@ export async function sizeOnly(run: LabRun, g: LabGoal, choice: Choice = "PART")
   input.times ??= longDays(input.hoursPerWeek, g.days);
   if (run.size || run.uncounted) return;
   // As the app does it: no answer is asked for once more at once, and after two the goal goes on without a count. Out of money stops.
-  const once = () => one(run, P.REQUEST.size(input), (raw, last) => P.readSize(raw, input, last)).catch((e: Error) => { if (/refused twice/.test(e.message)) return null; if (/^SIZE: /.test(e.message)) return undefined; throw e; });
-  const ask = async () => { const a = await once(); return a === undefined ? ((await once()) ?? null) : a; };
+  const once = (misses = 0) => one(run, P.REQUEST.size(input), (raw, last) => P.readSize(raw, input, last), "", misses).catch((e: Error) => { if (/refused twice/.test(e.message)) return null; if (/^SIZE: /.test(e.message)) return undefined; throw e; });
+  const ask = async () => { const a = await once(); return a === undefined ? ((await once(1)) ?? null) : a; };
   let s = await ask();
   if (s?.status === "ASK") {
     // The tester answers with what this person knows.
@@ -163,7 +163,7 @@ export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): 
 }
 /** PLAN, after YEAR and after QUARTER. */
 export async function secondReader(run: LabRun, c: P.YearContext, d: P.YearDraft, periods: P.PeriodRow[], minutes: number): Promise<P.YearDraft> {
-  const read = (d: P.YearDraft) => orElse(run, () => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last, c.had)), d);
+  const read = (d: P.YearDraft) => orElse(run, (misses) => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last, c.had), "", misses), d);
   // Up to three times, as in the app: what was mended can break something else.
   let at = d;
   for (let i = 0; i < 3; i++) {
@@ -175,7 +175,7 @@ export async function secondReader(run: LabRun, c: P.YearContext, d: P.YearDraft
 }
 
 /** What the months before left: what was said of their steps, the sessions a body did, the topics it has cards for. */
-export interface Before { c: P.YearContext; own: Y.Load[]; had: string[]; facts?: string[] }
+export interface Before { c: P.YearContext; own: Y.Load[]; had: string[]; facts?: string[]; /** A body's last step hurt, and nobody said since that it is fine again. */ hurt?: boolean }
 export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Promise<void> {
   const { frame, months, year, input } = run;
   if (!frame || !months || !year) return;
@@ -192,11 +192,11 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
   if (!month) {
     month = await one(run, P.REQUEST.month(c, ask), (raw, last) => P.readMonth(raw, c, ask, last));
     const had = month.topics;
-    Object.assign(month, await orElse(run, () => one(run, P.REQUEST.facts(frame.name, had, month!.method, past?.facts), (raw) => P.readFacts(raw, had, month!.method)), { topics: had, method: month!.method }));
+    Object.assign(month, await orElse(run, (misses) => one(run, P.REQUEST.facts(frame.name, had, month!.method, past?.facts), (raw) => P.readFacts(raw, had, month!.method), "", misses), { topics: had, method: month!.method }));
     run.month = month;
   }
   const days = Y.daysToFill(months[0], p, [], run.start).slice(0, Y.BATCH_MOST);
-  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), session.down ? null : month.figure, false) : [];
+  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), session.down ? null : month.figure, past?.hurt ?? false) : [];
   const aches = frame.kind === "BODY" ? [] : P.achesIn(c.steps);
   const minutesFor = (d: string): number => P.sparedMinutes(Y.minutesOn({ hoursPerWeek: input.hoursPerWeek, days: g.days, times: input.times }, d), aches);
   run.slots = days.map((d, i) => ({ day: dayWords(d), minutes: minutesFor(d), part: Y.partOn(months[0], p, month.parts, d, !past), ...(loads[i] ? { load: loads[i] } : {}) }));
@@ -216,7 +216,7 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
     const note = back.length ? P.sentBack(back.filter((b) => at.includes(b.at))) : "";
     const made = await one(run, P.REQUEST.steps(c, sa), (raw, last) => P.readSteps(raw, c, sa, last), note);
     const tries = at.map((i) => back.filter((b) => b.at === i).length);
-    const said = await orElse<P.StepVerdict[]>(run, () => one(run, P.REQUEST.check(c, { ...sa, gaps }, made), (raw) => P.readCheck(raw, c, made, tries, at.map((x, k) => k > 0 && at[k - 1] !== x - 1))), made.map(() => ({ redo: null, dropTip: false })));
+    const said = await orElse<P.StepVerdict[]>(run, (misses) => one(run, P.REQUEST.check(c, { ...sa, gaps }, made), (raw) => P.readCheck(raw, c, made, tries, at.map((x, k) => k > 0 && at[k - 1] !== x - 1)), "", misses), made.map(() => ({ redo: null, dropTip: false })));
     for (const [k, s] of made.entries()) {
       if (!said[k].redo) place[at[k]] = said[k].dropTip || said[k].mend ? { ...s, tip: "", ...said[k].mend } : s;
       else {

@@ -279,8 +279,9 @@ function Change({ goal: g, today, onClose }: { goal: GoalCard; today: DayKey; on
   const short = timed && v.result === g.result && days.length > 0 && t.hoursPerWeek > 0 ? shortBy(g.sizing, { hoursPerWeek: g.hoursPerWeek, days: g.days, times: g.times }, { hoursPerWeek: t.hoursPerWeek, days, times: t.times ?? longDays(t.hoursPerWeek, days) }, g.from, today, g.to, tickedOf(g.needs, leave)) : null;
   const time = { hoursPerWeek: g.hoursPerWeek, days: g.days, times: g.times };
   // What was ticked just now, beside what the year has in all: the hours gone by and those to come.
-  const look = g.sizing && !timed && v.result === g.result ? lookAt(g.sizing.size, time, today > g.from ? today : g.from, g.year) : null;
-  const over = aim && look ? tickedLine(g.sizing, tickedOf(g.needs, leave), look, look.hours + goneBy(g.sizing!, time, g.from, today)) : "";
+  const next = timed ? { hoursPerWeek: t.hoursPerWeek, days, times: t.times ?? longDays(t.hoursPerWeek, days) } : time;
+  const look = g.sizing && v.result === g.result && next.days.length > 0 && next.hoursPerWeek > 0 ? lookAt(g.sizing.size, next, today > g.from ? today : g.from, g.year) : null;
+  const over = aim && look && !short ? tickedLine(g.sizing, tickedOf(g.needs, leave), look, look.hours + goneBy(g.sizing!, time, g.from, today)) : "";
   const box = (k: "result" | "because" | "proof" | "limits", label: string, max: number) => (
     <Field label={label} id={`yr-${g.id}-${k}`}>
       <textarea id={`yr-${g.id}-${k}`} className="input" rows={k === "limits" ? 2 : 3} maxLength={max} value={v[k]} onChange={(e) => setV((x) => ({ ...x, [k]: e.target.value }))} />
