@@ -156,7 +156,17 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
     run.verdicts = [...(run.verdicts ?? []), ...said];
     save(run);
   }
-  run.steps = kept;
+  // On the days the app would serve them: one tied to its weekday waits for it.
+  const line = [...kept];
+  const served: { step: P.StepDraft; day: string }[] = [];
+  for (const d of Y.practiceDays(months[0], p).filter((x) => x >= run.start)) {
+    const step = Y.onItsDay(line, d, (s) => s.on, g.days);
+    if (!step) continue;
+    line.splice(line.indexOf(step), 1);
+    served.push({ step, day: dayWords(d) });
+  }
+  run.slots = [...served.map((s) => ({ day: s.day, minutes, part: s.step.part, ...(s.step.load ? { load: s.step.load } : {}) })), ...run.slots.slice(served.length)];
+  run.steps = served.map((s) => s.step);
 }
 
 async function main() {

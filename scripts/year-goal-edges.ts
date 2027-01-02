@@ -313,6 +313,23 @@ async function main() {
       ok("…and when it is back everything comes", (await prisma.yearStep.count({ where: { goalId: four, state: "WAITING" } })) > 0, order(gone));
     },
 
+    // ── A step for the Sunday call on a Saturday: the next one goes first, and it stands on its Sunday ──
+    async sunday() {
+      const w = world();
+      const id = await w.begin(0);
+      await w.run(id);
+      const line = await prisma.yearStep.findMany({ where: { goalId: id, state: "WAITING" }, orderBy: { n: "asc" } });
+      // 2027-01-04 is a Monday.
+      await prisma.yearStep.update({ where: { id: line[0].id }, data: { body: { ...(line[0].body as object), on: 2 } } });
+      const open = async (day: string) => { w.clock = at(day, 7); await D.syncYearDay(w.user, w.clock); return (await prisma.yearStep.findFirst({ where: { goalId: id, state: "OPEN" } }))?.n; };
+      const sunday = await open("2027-01-03");
+      await D.syncYearDay(w.user, w.clock);
+      const monday = await open("2027-01-04");
+      const tuesday = await open("2027-01-05");
+      eq("a step tied to Tuesday lets the next one go first on the days before, and has its Tuesday", [sunday, monday, tuesday], [line[1].n, line[1].n, line[0].n]);
+      eq("…and no step is lost or stands twice", await prisma.yearStep.count({ where: { goalId: id, state: { in: ["WAITING", "OPEN"] }, extra: null } }), line.length);
+    },
+
     // ── Two at once on the steps: a step of code's own moved the number on ──
     async writing() {
       const w = world();

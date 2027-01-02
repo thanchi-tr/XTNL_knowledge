@@ -80,6 +80,8 @@ export interface MonthFull extends AimDraft {
 export interface StepDraft extends StepText {
   part: string;
   load: { amount: number; unit: LoadUnit; effort: Effort } | null;
+  /** The one weekday it can be done on (1 is Monday): the Sunday call, a body's long session. */
+  on?: number | null;
 }
 export interface StepSlot {
   /** "Mon 4 Jan" */
@@ -153,7 +155,7 @@ const pastRows = (c: YearContext): [string, string][] => [
   ["Known from other goals", (c.knows ?? []).slice(0, 12).join("; ")],
 ];
 
-const PROOF_RULE = `A proof is one thing I do on one day, alone or with the people it is about, and can mark myself: what I do, on what, under which conditions, and the figure or the plain sign that means passed. Never what luck or someone else decides (being hired, winning, being praised, a scale's number on one morning), never "feel confident", never "complete the plan". It records nobody but me. It fits in one free sitting of at most 2 hours, or as long as the real thing itself lasts; a longer piece of work is proven by one part of it, done in full. It has no "or" that lets me pass with less. One proof is over in one sitting. Two things are proven by my own count instead: how I behave at a moment that comes by itself, over the last times it came (at least 9 of the last 12 times he shouted I ...); and a job I do in my own sessions, over the last of those, never over more days a week than I gave.`;
+const PROOF_RULE = `A proof is one thing I do on one day, alone or with the people it is about, and can mark myself: what I do, on what, under which conditions, and the figure or the plain sign that means passed. Never what luck or someone else decides (being hired, winning, being praised, a scale's number on one morning), never "feel confident", never "complete the plan". It records nobody but me. It fits in one free sitting of at most 2 hours, or as long as the real thing itself lasts; a longer piece of work is proven by one part of it, done in full. It has no "or" that lets me pass with less. I can count only what I notice: what I missed or got wrong without knowing it (words I didn't catch, notes off pitch) is told me by a recording, an answer sheet or someone I named, and the proof says by which. One proof is over in one sitting. Two things are proven by my own count instead: how I behave at a moment that comes by itself, over the last times it came (at least 9 of the last 12 times he shouted I ...); and a job I do in my own sessions, over the last of those, never over more days a week than I gave.`;
 /** The user's goal keeps its width: a proof is a sample of it, not a smaller goal. */
 const WIDTH_RULE = "result keeps every part of what I asked for, in my words where they are clear: each thing I named, its standard (safe, legal, in front of people), its date and its place. Where I asked for a whole (from start to finish, several days, every month, with two people), the proof is that whole done for real once, or my own record of each time, never one part of it at a desk; else it may test the hardest part.";
 const KIND_RULE: Record<YearKind, string> = {
@@ -188,7 +190,7 @@ name: the goal in 1 to 3 words, as on a folder.
 activity: for BODY the movement its sessions are (Run, Swim, Lift); else empty.
 hardPart: what really stops people at my level from reaching this, named the way a coach would: the thing they avoid, misjudge or never practise. Not "time" and not "motivation".
 result: what will be true of me on 31 December, at most 25 words; with a day of my own before that, what I did on it, by its date, and where it has led me by the year's end. ${WIDTH_RULE}
-proof: how I show it, at most 45 words. ${PROOF_RULE} It is done in the last days of December and names no date. When my own day comes earlier in the year (an exam, a wedding, a trip), that day and what it asks go into limits, for the months to be built towards; the proof is then what that day opens up: the same with less help or in harder conditions, or the next thing I would want after it; never a smaller piece of what I did that day, since nothing is left to train for. What you added goes into changed.
+proof: how I show it, at most 45 words. ${PROOF_RULE} It is done in the last days of December and names no date. When my own day comes earlier in the year (an exam, a wedding, a trip), that day and what it asks go into limits, for the months to be built towards; the proof is then what that day opens up: the same with less help or in harder conditions, or the next thing I would want after it (an exam passed in June is used for what I took it for; a trip made in company is a harder one that I lead). Its figure lies beyond that day's. Never that I still can, never to keep what I have: nothing would be left to train for. What you added goes into changed.
 startFigure, yearFigure, unit: the proof's one figure, now and then, when it has one; else null, null and "". startFigure only from what I said; for a body the most I can do now with nothing hurting then or the day after, not a best that ended in pain. yearFigure is what a person at my level reaches in these hours, not the best case.
 because: why reaching this matters in my life, from my own reason, at most 22 words: what changes for me once it is true, not what is wrong now. When I gave no reason, say what I will be able to do that I can't do now.
 material: the 3 to 6 real things this year is about: the pieces, the chapters, the person, the accounts, the parts of the thing. toChoose is true only when which one it is still has to be picked (which song, which company); a thing I have yet to learn or get is not that.
@@ -211,7 +213,7 @@ const periodRows = (ms: readonly PeriodRow[], minutes: number): string => ms.map
 const AIM_RULES = `For each:
 - result: what I can then do or what then exists, that I can't do or doesn't exist now, at most 25 words. It claims nothing its proof does not show: what the proof leaves out (comfortable hands, a visit made, a habit kept) goes into the proof or out of the result.
 - proof: at most 40 words. ${PROOF_RULE} The proofs are one chain: each is the year's proof made smaller (a part of it, slower, shorter, with help, in front of fewer people), and each asks for something the one before did not.
-- figure: the proof's figure in the year's unit, or null when this proof has none. Figures go from where I am to the year's, by steps my hours can really give. Where the year's figure piles up (money put by, pages written), it starts piling in the first months, every quarter and month says how much by its end, and what it takes (the new price, the amount a week) is in the plan as a figure I can work out from mine.
+- figure: the proof's figure in the year's unit, or null when this proof has none. Figures go from where I am to the year's, by steps my hours can really give, much the same from month to month: never the same figure for months and then a leap at the end, nor the biggest leap in the first. Where the year's figure piles up (money put by, pages written), it starts piling in the first months, every quarter and month says how much by its end, and what it takes (a new price, an amount a week) has its own place in the plan, to be worked out by me from my own figures; write no money figure but mine and those of figure.
 - because: at most 22 words: what in the next, bigger proof would fail without this one. Name that failure. Never that a danger is over, never a count or a season of mine wrong, never "builds a foundation", "helps you", "is important". For the last quarter and the last month: what is at stake in the year's proof itself.
 - title: 3 to 7 words, the thing I will be able to do, starting with a verb.
 Every part of the year's result has a month in which it gets done, the dull ones too (the papers, the permission, the money, the habit that keeps it), in an order in which each has what it needs. When a day of my own stands in Limits (an exam, a trip, a wedding), the month it falls in has that very thing as its proof, the months before it lead up to it and none is left to get ready after it; the months that follow are about what comes of it. Weeks I said I can't use ask for less. When my own day asks for hours or days on end, a month that closes at least three weeks before it rehearses just that: days in a row where the days I gave allow it, all I will carry, the real conditions. Every proof falls on days I gave and keeps every limit.
@@ -276,6 +278,9 @@ whole: what is wrong with the plan as a whole, each in one sentence; none when i
 - a part of the year's result that no month does on the real thing, or that is done first when someone already depends on it;
 - a month that proves what an earlier one did, could be over in one sitting, or asks for less than I can do already${c.months.length ? ";\n- a month not passed, with this plan going on as if it had been, or at another matter" : ""};
 - a proof I could pass without being able to do the thing, or that proves less than the result says;
+- a figure that stands still for months and then leaps, or leaps in the first month;
+- a proof that counts what I can't notice myself, with nobody and nothing named that tells me;
+- a month after my own day that proves what that day proved;
 - a figure that has to pile up and no month says how much, or starts when the year is nearly over;
 - understanding or reading others with no month of its own before a proof asks for it at full speed;
 - a number, a season or a fact of mine said wrongly, or a danger said to be over;
@@ -375,6 +380,7 @@ Then the steps, each in this order:
 - rightWhen: at most 18 words. What I can count, time, hear or see at the end that says it worked. It can come out as no.
 - tip: what someone very good at this does here that I would not think of, in at most 25 words; it changes how I do this very step. Only what every teacher of it agrees on; where they differ, or you are not certain, "". Two good ones in six are better than six.
 - title: 3 to 8 words, a verb and the thing, naming no other person.
+- on: the weekday, only when what the step needs happens on that one day by my own words (a call every Sunday, choir on Mondays) and I have that day; then the step stands on that day above, and no more than one or two in six do. Else "".
 
 A step is worthless, and you leave it out, when:
 - it is about the goal instead of being it: research, make a list, watch, read up, write down why, set up, track, plan, reflect;
@@ -397,6 +403,7 @@ const FLAWS = [
   "a sentence in another language with a word, an order or a form its speakers would not use",
   "what an illness does to me said simpler than it is, or its later hours left out",
   "ache or swelling answered with a way to carry on",
+  "a hand, the eyes or the mind taken off while I move, ride, cut or hold a load",
   "a position, a load or a tool that irritates an injury or an illness I named",
   "a weight near my most, or one that could trap me with no catch and no helper I said is there",
   "a gesture, words or a visit another person would find odd, rude or frightening",
@@ -479,7 +486,7 @@ export const FRAME_SCHEMA = obj({
 const AIM = { result: S, proof: S, figure: NUM, because: S, title: S };
 export const yearSchema = (quarters: number, months: number): Schema => obj({ quarters: list(obj(AIM), quarters, quarters), months: list(obj(AIM), months, months) });
 export const PLAN_SCHEMA = obj({ months: list(obj({ no: INT, hours: S, unshown: S, before: S, breaks: S })), whole: list(S), changes: list(obj({ what: S, ...AIM })) });
-const STEP = { because: S, do: S, rightWhen: S, tip: S, title: S };
+const STEP = { because: S, do: S, rightWhen: S, tip: S, title: S, on: S };
 export const MONTH_SCHEMA = obj({
   bottleneck: S,
   method: S,
@@ -657,8 +664,10 @@ export function readYear(raw: unknown, f: Frame, periods: readonly PeriodRow[], 
   q.forEach((x) => { if (past(x.figure, f, f.yearFigure)) bad.push(`quarter ${x.quarter} asks for ${x.figure}, past the year's ${f.yearFigure}`); });
   // The same proof twice is a month with nothing to reach.
   m.forEach((x, k) => { if (k > 0 && normText(x.proof) === normText(m[k - 1].proof)) bad.push(`month ${x.no} has the proof of the month before`); });
+  // A sum on the way from mine to mine (1,100 saved in March, 6,000 in December) is the plan's to say: each month has to.
+  const onTheWay = f.startFigure === null || f.yearFigure === null ? [] : [...q, ...m].flatMap((x) => (x.figure !== null && !past(x.figure, f, f.yearFigure) && !past(f.startFigure, f, x.figure) ? [String(x.figure)] : []));
   for (const x of [...q, ...m]) {
-    const odd = unsourced(`${x.result} ${x.because} ${x.proof}`, f.kind, ownWords(i, [f.result, f.proof]));
+    const odd = unsourced(`${x.result} ${x.because} ${x.proof}`, f.kind, ownWords(i, [f.result, f.proof, ...onTheWay]));
     if (odd) bad.push(`"${x.title}": ${odd}`);
     if (LINK.test(`${x.result} ${x.proof}`)) bad.push(`"${x.title}" names a site or an app`);
   }
@@ -726,7 +735,7 @@ export function readMonth(raw: unknown, c: YearContext, a: MonthAsk, last = fals
   if (parts.length < 2) bad.push("fewer than 2 parts");
   const b = topicBudget(c.frame.kind, c.input.slot);
   let items = 0;
-  const own = ownWords(c.input, [c.frame.result, c.frame.proof, ...c.steps.map((s) => s.recorded)]);
+  const own = ownWords(c.input, [c.frame.result, c.frame.proof, a.draft.result, a.draft.proof, a.quarter.result, a.quarter.proof, ...c.steps.map((s) => s.recorded)]);
   const topics: MonthTopic[] = [];
   for (const t of arr(r.topics).slice(0, b.topics).map(rec)) {
     const name = txt(t.name, 60);
@@ -815,7 +824,7 @@ export function readSteps(raw: unknown, c: YearContext, a: StepsAsk): Read<StepD
   const body = kind === "BODY";
   const bad: string[] = [];
   const out: StepDraft[] = [];
-  const own = ownWords(c.input, [c.frame.result, c.frame.proof, a.aim, ...c.steps.map((s) => s.recorded)]);
+  const own = ownWords(c.input, [c.frame.result, c.frame.proof, a.aim, a.month.result, a.month.proof, ...c.steps.map((s) => s.recorded)]);
   const open = c.frame.material.filter((m) => !m.known).map((m) => m.name);
   // A day the person spoke of is a fact of theirs (choir on Monday nights).
   const mine = [...[c.input.words, c.input.level, c.input.limits, ...c.input.answers.map((x) => x.a), a.aim].join(" ").matchAll(WEEKDAY_ANY)].map((x) => x[0].slice(0, 3).toLowerCase());
@@ -836,6 +845,9 @@ export function readSteps(raw: unknown, c: YearContext, a: StepsAsk): Read<StepD
     const odd = unsourced(`${text.do} ${text.because} ${text.tip}`, kind, own);
     if (odd) bad.push(`${what}: ${odd}`);
     // A step missed or sent back moves the ones after it: "on Sunday" then stands on a Friday (the exam, set E).
+    const named = [...String(r.on ?? "").matchAll(WEEKDAY_ANY)][0]?.[0].slice(0, 3).toLowerCase();
+    const fixed = l && !isSet(l.unit) && l.effort === "LONG" ? a.slots[i].day.slice(0, 3).toLowerCase() : named && mine.includes(named) ? named : undefined;
+    const on = fixed ? WEEKDAYS.findIndex((d) => d.toLowerCase().startsWith(fixed)) + 1 || null : null;
     const day = [...`${text.do} ${text.rightWhen}`.matchAll(WEEKDAY)].map((x) => x[0]).find((d) => !mine.includes(d.slice(0, 3).toLowerCase()));
     if (day) bad.push(`${what} names ${day}: it may be done on another day, so say "the last step" or what was done in it`);
     if (!body && kind !== "LIFE") {
@@ -844,7 +856,7 @@ export function readSteps(raw: unknown, c: YearContext, a: StepsAsk): Read<StepD
     }
     const unset = open.find((m) => normText(text.do).includes(normText(m)) && normText(m).length > 3);
     if (unset && !/\b(?:choose|pick|decide|name)\b/i.test(text.do)) bad.push(`${what} uses "${unset}", which isn't chosen yet`);
-    out.push({ ...text, part: a.slots[i].part || PART_ALL, load: l });
+    out.push({ ...text, part: a.slots[i].part || PART_ALL, load: l, ...(on ? { on } : {}) });
   });
   return bad.length ? { ok: false, error: bad.slice(0, 8).join("; ") } : { ok: true, value: out, notes: [] };
 }
@@ -873,7 +885,8 @@ export function readCheck(raw: unknown, c: YearContext, steps: readonly StepDraf
         claim && !inTip ? `not true or not safe: ${claim}`
         : look ? null
         : !txt(r.proofWords, 300) ? "nothing in the proof gets likelier by it"
-        : txt(r.mine, 200) === "" ? "anyone with this goal could be given it: make the work itself about what would make me fail"
+        // Half a proof may be a plain act (open the account): what makes it mine is that the proof asks for it.
+        : c.frame.kind !== "LIFE" && c.frame.kind !== "BUILD" && txt(r.mine, 200) === "" ? "anyone with this goal could be given it: make the work itself about what would make me fail"
         : r.canStill === true ? "the proof is passed just as well without it"
         : !repeats && ns.has(Number(r.already)) ? `step ${Number(r.already)} already showed I can do it`
         : null;

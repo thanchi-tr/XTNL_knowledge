@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "figure": "4 min eyes on Eli, 3 of 5 signs caught, never asked Kate",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "EASY",
+      "recorded": "3 phrases, 5 each. thumb ok",
+      "note": "Lorraine says my eyebrows only go up when she reminds me. She picked it up quicker than me"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "4 of 6 turns off the chair",
+      "note": "Looked at the chair on the first two. Felt silly but it helped. Thumb a bit sore at 12 minutes"
+    },
+    {
+      "state": "SKIPPED",
+      "said": "RIGHT",
+      "recorded": "No call on Saturday",
+      "note": "Our call with Eli is Sundays at four, not Saturday. Did some AGAIN SLOW with Lorraine instead"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "2 of 5 caught. Looked at Kate once, about 2 min in",
+      "note": "Signed AGAIN and he did it again, slower, grinning. Got TRAIN. Missed a colour, theirs is different to mine"
+    }
+  ]
+}

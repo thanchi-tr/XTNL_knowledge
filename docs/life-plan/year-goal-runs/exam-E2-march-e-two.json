@@ -1,0 +1,30 @@
+{
+  "passed": false,
+  "figure": "8 of 9 sent, not Michelle. $1,180 saved, rates written",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "0 sent. stopped at 'i know things are tight but'",
+      "note": "wrote it 4 times. once the sorry went in i couldnt send it"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "3 sent, no sorry in any",
+      "note": "easier when the words arent mine. one paid $240 that night, didnt even mention it"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "2 sent, hendersons and dentist",
+      "note": "put 'no rush' on the dentists. hendersons said sorry and paid. dentist hasnt answered"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "3 more sent, 8 of 9. michelle not sent",
+      "note": "hers is typed out and sitting there. shes 2 houses, if she drops me thats a lot of hours gone. did it at 8pm, stuffed"
+    }
+  ]
+}

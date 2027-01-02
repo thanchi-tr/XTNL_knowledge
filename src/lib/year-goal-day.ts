@@ -365,7 +365,7 @@ export async function nextStepNow(userId: string, goalId: string, now = new Date
     const open = steps.find((s) => s.state === "OPEN");
     if (open?.openDay === today) return { ok: true, value: null };
     const month = months.find((m) => Y.inSpan(spanOf(m), today));
-    const next = month && steps.find((s) => s.monthNo === month.no && (s.state === "WAITING" || s.state === "OPEN") && !s.extra && s.doneDay !== today);
+    const next = month && Y.onItsDay(steps.filter((s) => s.monthNo === month.no && (s.state === "WAITING" || s.state === "OPEN") && !s.extra && s.doneDay !== today), today, (s) => stepOf(s)?.on, goal.days);
     if (!servedOn({ steps, months }, today) || steps.filter((s) => s.doneDay === today).length !== 1 || !next) return { ok: false, error: "Nothing more waits for today." };
     if (open && open !== next) await tx.yearStep.update({ where: { id: open.id }, data: { state: "WAITING", openDay: null } });
     await tx.yearStep.update({ where: { id: next.id }, data: { state: "OPEN", openDay: today, ...(next.state === "WAITING" ? { taskTry: next.taskTry + 1 } : {}) } });

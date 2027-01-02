@@ -1,0 +1,1584 @@
+{
+ "id": "e-three",
+ "tag": "exam-E2",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 5110,
+   "usd": 0.0112515,
+   "tokensIn": 2266,
+   "tokensOut": 1047,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "How old is your grandson, and how does he use Auslan?",
+      "options": [
+       "Baby or toddler, learning first signs",
+       "Child, uses simple signs and short sentences",
+       "Older child or teen, signs comfortably",
+       "Adult, fluent signer"
+      ]
+     },
+     {
+      "text": "What do you want to be able to do with him by December?",
+      "options": [
+       "Sign along to stories and daily routines",
+       "Have a relaxed 5-minute chat without stopping",
+       "Have a 15-minute chat on everyday topics",
+       "Keep up when he signs at normal speed"
+      ]
+     },
+     {
+      "text": "What can you do in Auslan right now?",
+      "options": [
+       "Single words and short phrases only",
+       "Simple sentences if the other person goes slow",
+       "A short chat on familiar topics"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "LANGUAGE",
+    "theme": "Languages",
+    "name": "Auslan",
+    "activity": "",
+    "hardPart": "",
+    "result": "",
+    "proof": "",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "",
+    "changed": "",
+    "material": [],
+    "watch": [],
+    "limits": []
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 11646,
+   "usd": 0.014451,
+   "tokensIn": 2629,
+   "tokensOut": 1401,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LANGUAGE",
+    "theme": "Languages",
+    "name": "Auslan for Eli",
+    "activity": "",
+    "hardPart": "Stopping yourself from turning to Kate to translate, and moving your face while you sign so sentences carry meaning instead of staying stiff one-word signs.",
+    "result": "Have a morning at Cook Park with Eli alone at the end of September, and hold a back-and-forth Auslan video chat with him in December.",
+    "proof": "On your last Sunday video call in December, spend 10 minutes signing with Eli without Kate translating. Use short sentences and clear facial expressions about trains, diggers, or his day, catching at least 4 of every 5 signs he sends you.",
+    "startFigure": 1,
+    "yearFigure": 4,
+    "unit": "signs in 5 caught",
+    "because": "You get to share real yarns with Eli straight between the two of you, without anyone translating in the middle.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Eli and your Sunday 4pm video calls",
+      "toChoose": false
+     },
+     {
+      "name": "The signs Eli and Kate use in Victoria, especially colours",
+      "toChoose": false
+     },
+     {
+      "name": "Trains, diggers, and everyday topics Eli loves",
+      "toChoose": false
+     },
+     {
+      "name": "Short Auslan sentences and facial expressions",
+      "toChoose": false
+     },
+     {
+      "name": "Lorraine as your home practice partner",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Eli looks straight at you during video calls instead of turning to Kate.",
+     "Eli relaxes and enjoys having a morning out at Cook Park just with you."
+    ],
+    "limits": [
+     "Arthritis in your right thumb: it gets sore after about 15 minutes of signing.",
+     "Not great with computers; you use Lorraine's tablet for video calls.",
+     "No driving at night.",
+     "Late September: Eli's family visits Orange for a week, including a morning at Cook Park with only you and Eli.",
+     "2 hours a week spread across Tuesday, Thursday, Saturday, and Sunday."
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 59212,
+   "usd": 0.067095,
+   "tokensIn": 3330,
+   "tokensOut": 8280,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "Keep watching Eli for 3 minutes on a Sunday call without asking Kate to translate, catching 2 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in March, keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you.",
+      "figure": 2,
+      "because": "Without breaking the habit of glancing at Kate, Eli stops looking back at you on longer calls.",
+      "title": "Keep your eyes on Eli"
+     },
+     {
+      "result": "Hold a 5-minute Sunday video chat with Eli using short sentences and no Kate translating, catching 3 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in June, spend 5 minutes signing short sentences about trains, diggers, or colours with Eli without Kate translating, catching at least 3 of every 5 signs he sends you.",
+      "figure": 3,
+      "because": "If you cannot catch 3 in 5 signs on screen for 5 minutes, a morning alone at Cook Park stalls.",
+      "title": "Sign back and forth live"
+     },
+     {
+      "result": "Have a morning alone with Eli at Cook Park, signing back and forth and catching 3 in 5 signs.",
+      "proof": "On one Tuesday, Thursday, Saturday, or Sunday morning of Eli's late-September visit at Cook Park, sign actively with only Eli for 10 minutes, resting your thumb as needed, catching at least 3 of every 5 signs he sends you.",
+      "figure": 3,
+      "because": "Without seeing Eli sign live without Kate, you never test yourself on the fast, unscripted signing he brings to calls.",
+      "title": "Yarn alone at Cook Park"
+     },
+     {
+      "result": "Hold a 10-minute Sunday video chat with Eli without Kate translating, catching 4 in 5 signs about his day.",
+      "proof": "On your last Sunday video call in December, spend 10 minutes signing with Eli without Kate translating. Use short sentences and clear facial expressions about trains, diggers, or his day, catching at least 4 of every 5 signs he sends you.",
+      "figure": 4,
+      "because": "If you glance at Kate or miss 2 in 5 signs, Eli stops looking at you and the chat dies.",
+      "title": "Chat with Eli ten minutes"
+     }
+    ],
+    "months": [
+     {
+      "result": "Keep watching Eli for 3 minutes on a Sunday call without asking Kate to translate, catching 2 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in March, keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you.",
+      "figure": 2,
+      "because": "Without breaking the habit of glancing at Kate, Eli stops looking back at you on longer calls.",
+      "title": "Keep your eyes on Eli"
+     },
+     {
+      "result": "Sign short 2-sign phrases with clear facial expressions so Lorraine understands them without you speaking.",
+      "proof": "On the last Saturday in April, sign 10 short 2-sign phrases about colours, food, and animals to Lorraine with clear eyebrows and head movements; she guesses at least 8 right without you speaking.",
+      "figure": null,
+      "because": "With a still face, Eli cannot tell when you are asking a question or just naming a thing.",
+      "title": "Move your face while signing"
+     },
+     {
+      "result": "Put together 3-sign sentences about trains and diggers from memory without looking up any signs.",
+      "proof": "On the last Thursday in May, sign 8 new 3-sign sentences about trains and diggers to Lorraine from memory, stopping if your thumb aches; she reads back at least 6 right.",
+      "figure": null,
+      "because": "Single words run out fast; without short sentences about trains and diggers, you cannot start a yarn.",
+      "title": "Build train and digger sentences"
+     },
+     {
+      "result": "Hold a 5-minute Sunday video chat with Eli using short sentences and no Kate translating, catching 3 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in June, spend 5 minutes signing short sentences about trains, diggers, or colours with Eli without Kate translating, catching at least 3 of every 5 signs he sends you.",
+      "figure": 3,
+      "because": "If you cannot catch 3 in 5 signs on screen for 5 minutes, a morning alone at Cook Park stalls.",
+      "title": "Sign back and forth live"
+     },
+     {
+      "result": "Ask and answer everyday park questions silently for 6 minutes using your face to show questions.",
+      "proof": "On the last Saturday in July, hold a 6-minute silent back-and-forth chat with Lorraine about a park outing, asking at least 5 clear questions using your eyebrows and catching her answers without speaking.",
+      "figure": null,
+      "because": "At Cook Park without Kate, you need to ask what Eli wants or needs without falling back on speech.",
+      "title": "Ask everyday park questions silently"
+     },
+     {
+      "result": "Handle two 10-minute silent back-and-forth chats with a thumb break between them, catching 3 in 5 signs.",
+      "proof": "On the last Tuesday in August, do two 10-minute silent chats with Lorraine about trains, diggers, and park stops with a 10-minute thumb rest between them, catching at least 3 of every 5 signs.",
+      "figure": 3,
+      "because": "Without rehearsing two rounds with a thumb break, your hand aches and you freeze midway through Cook Park.",
+      "title": "Rehearse a full park morning"
+     },
+     {
+      "result": "Have a morning alone with Eli at Cook Park, signing back and forth and catching 3 in 5 signs.",
+      "proof": "On one Tuesday, Thursday, Saturday, or Sunday morning of Eli's late-September visit at Cook Park, sign actively with only Eli for 10 minutes, resting your thumb as needed, catching at least 3 of every 5 signs he sends you.",
+      "figure": 3,
+      "because": "Without seeing Eli sign live without Kate, you never test yourself on the fast, unscripted signing he brings to calls.",
+      "title": "Yarn alone at Cook Park"
+     },
+     {
+      "result": "Use 5 new signs Eli showed you at Cook Park on a Sunday call, catching 3 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in October, use 5 signs Eli showed you at Cook Park in short sentences without Kate translating, catching at least 3 of every 5 signs he sends you.",
+      "figure": 3,
+      "because": "If you drop the signs Eli used in Orange, your Sunday calls slip back to stiff, forgotten single words.",
+      "title": "Keep Eli's visit signs alive"
+     },
+     {
+      "result": "Hold an 8-minute Sunday video chat with Eli about his day without Kate translating, catching 3 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in November, spend 8 minutes signing short sentences with Eli about trains, diggers, or his day without Kate translating, catching at least 3 of every 5 signs he sends you.",
+      "figure": 3,
+      "because": "Without proving 8 minutes on open topics, jumping straight to 10 minutes at 4 in 5 signs breaks down.",
+      "title": "Stretch calls to eight minutes"
+     },
+     {
+      "result": "Hold a 10-minute Sunday video chat with Eli without Kate translating, catching 4 in 5 signs about his day.",
+      "proof": "On your last Sunday video call in December, spend 10 minutes signing with Eli without Kate translating. Use short sentences and clear facial expressions about trains, diggers, or his day, catching at least 4 of every 5 signs he sends you.",
+      "figure": 4,
+      "because": "If you glance at Kate or miss 2 in 5 signs, Eli stops looking at you and the chat dies.",
+      "title": "Chat with Eli ten minutes"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 74186,
+   "usd": 0.078357,
+   "tokensIn": 5448,
+   "tokensOut": 9358,
+   "error": "",
+   "notes": [
+    "M4: Practises colours without checking Kate and Eli's Victorian signs, so you risk drilling signs Eli does not use.",
+    "M7: You could miss most of Lorraine's answers and still pass, because no caught-answer count is set.",
+    "M9: Proof is shorter than M8's two-round rehearsal and leaves a full morning at Cook Park unproven.",
+    "M10: Without a minimum call length, you could pass in a minute with far less signing than M6.",
+    "No month checks and practises the Victorian signs Kate and Eli use, especially colours, even though M6 tests colours on a live call with Eli.",
+    "M7 asks you to catch Lorraine's answers without setting a count that shows you passed.",
+    "M9 claims a morning alone with Eli, yet its proof only checks one 10-minute stretch, shorter than M8's two-round rehearsal.",
+    "M10 sets no minimum length for the Sunday call, so you could pass it in a minute with less live signing than M6.",
+    "M4 written again",
+    "M7 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "8 hours in 16 steps covers four Sunday calls and short drills watching Lorraine sign without looking away.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 4,
+      "hours": "8 hours in 16 steps easily fits 10 short 2-sign phrases and eyebrow practice with Lorraine.",
+      "unshown": "Victorian signs Eli and Kate actually use, especially colours, are missing from this plan.",
+      "before": "M3 proved watching Eli for 3 minutes. Facial expressions and 2-sign phrases are new here.",
+      "breaks": "Practises colours without checking Kate and Eli's Victorian signs, so you risk drilling signs Eli does not use."
+     },
+     {
+      "no": 5,
+      "hours": "8.5 hours in 17 steps fits learning train and digger signs and short 3-sign sentences with thumb breaks.",
+      "unshown": "",
+      "before": "M4 proved 2-sign phrases and face movement. Building 3-sign sentences on trains and diggers from memory is new.",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "8 hours in 16 steps fits Sunday calls and Lorraine drills building up to 5-minute chats.",
+      "unshown": "",
+      "before": "M3 proved 3 minutes at 2 in 5. Five minutes live with short sentences at 3 in 5 is new.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "8.5 hours in 17 steps fits silent park-question drills with Lorraine, staying inside your 15-minute thumb limit.",
+      "unshown": "Proof sets no pass count for catching Lorraine's answers, only asking 5 questions.",
+      "before": "M4 and M5 proved face movement and statements. Back-and-forth questions silently about a park outing are new.",
+      "breaks": "You could miss most of Lorraine's answers and still pass, because no caught-answer count is set."
+     },
+     {
+      "no": 8,
+      "hours": "8.5 hours in 17 steps fits building up to two 10-minute silent chats with a thumb break.",
+      "unshown": "",
+      "before": "M7 proved 6 minutes of park questions. Two 10-minute rounds with a thumb rest at 3 in 5 is new.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "8 hours in 16 steps fits final drills and the late-September Cook Park morning with Eli.",
+      "unshown": "Result claims a morning alone, but proof only checks one 10-minute stretch of signing.",
+      "before": "M8 proved two 10-minute rounds with Lorraine. Signing live outdoors with Eli alone is new.",
+      "breaks": "Proof is shorter than M8's two-round rehearsal and leaves a full morning at Cook Park unproven."
+     },
+     {
+      "no": 10,
+      "hours": "8.5 hours in 17 steps fits revising the visit signs and practising them with Lorraine between Sunday calls.",
+      "unshown": "No call length is set, so proof does not show sustained back-and-forth signing on the call.",
+      "before": "M6 proved 5 minutes on screen. Using 5 new signs Eli showed you at Cook Park is new.",
+      "breaks": "Without a minimum call length, you could pass in a minute with far less signing than M6."
+     },
+     {
+      "no": 11,
+      "hours": "8 hours in 16 steps fits Sunday calls and Lorraine drills stretching live chats from 5 to 8 minutes.",
+      "unshown": "",
+      "before": "M6 proved 5 minutes on set topics. Stretching to 8 minutes about Eli's day is new.",
+      "breaks": ""
+     },
+     {
+      "no": 12,
+      "hours": "8 hours in 16 steps fits final video-call practice lifting accuracy to 4 in 5 over 10 minutes.",
+      "unshown": "",
+      "before": "M11 proved 8 minutes at 3 in 5. Ten minutes at 4 in 5 with Eli is new.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "No month checks and practises the Victorian signs Kate and Eli use, especially colours, even though M6 tests colours on a live call with Eli.",
+     "M7 asks you to catch Lorraine's answers without setting a count that shows you passed.",
+     "M9 claims a morning alone with Eli, yet its proof only checks one 10-minute stretch, shorter than M8's two-round rehearsal.",
+     "M10 sets no minimum length for the Sunday call, so you could pass it in a minute with less live signing than M6."
+    ],
+    "changes": [
+     {
+      "what": "M4",
+      "result": "Sign short 2-sign phrases using Eli's Victorian colour signs and clear facial expressions so Lorraine understands without speech.",
+      "proof": "On the last Saturday in April, sign 10 short 2-sign phrases using Eli's colour signs plus food and animals to Lorraine with clear eyebrows and head movements; she guesses at least 8 right without you speaking.",
+      "figure": null,
+      "because": "With NSW colour signs and a still face, Eli misses what you mean and ignores questions on M6 calls.",
+      "title": "Use Eli's colour signs with face"
+     },
+     {
+      "what": "M7",
+      "result": "Ask and answer everyday park questions silently with Lorraine for 6 minutes using your face to show questions.",
+      "proof": "On the last Saturday in July, hold a 6-minute silent back-and-forth chat with Lorraine about a park outing, asking at least 5 clear questions with your eyebrows and catching at least 4 of her answers.",
+      "figure": null,
+      "because": "At Cook Park without Kate, missing Eli's answers stalls the yarn when you ask what he wants next.",
+      "title": "Ask and catch park questions silently"
+     },
+     {
+      "what": "Q3",
+      "result": "Spend a morning alone with Eli at Cook Park, signing two 10-minute rounds with a thumb break and catching 3 in 5 signs.",
+      "proof": "On one Tuesday, Thursday, Saturday, or Sunday morning of Eli's late-September visit at Cook Park, sign alone with Eli in two 10-minute rounds with a 10-minute thumb rest between, catching at least 3 of every 5 signs he sends.",
+      "figure": 3,
+      "because": "Without two live rounds alone with Eli, your hand aches and unscripted speed breaks your December video chat.",
+      "title": "Yarn alone at Cook Park"
+     },
+     {
+      "what": "M9",
+      "result": "Spend a morning alone with Eli at Cook Park, signing two 10-minute rounds with a thumb break and catching 3 in 5 signs.",
+      "proof": "On one Tuesday, Thursday, Saturday, or Sunday morning of Eli's late-September visit at Cook Park, sign alone with Eli in two 10-minute rounds with a 10-minute thumb rest between, catching at least 3 of every 5 signs he sends.",
+      "figure": 3,
+      "because": "Without two live rounds alone with Eli, your hand aches and unscripted speed breaks your December video chat.",
+      "title": "Yarn alone at Cook Park"
+     },
+     {
+      "what": "M10",
+      "result": "Hold a 6-minute Sunday call using 5 new signs Eli showed you at Cook Park, catching 3 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in October, spend 6 minutes with Eli without Kate translating, using 5 signs from Cook Park in short sentences and catching at least 3 of every 5 signs he sends.",
+      "figure": 3,
+      "because": "If you drop the Cook Park signs or cut calls short, Sunday chats slip back to stiff single words.",
+      "title": "Keep Eli's visit signs alive"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 85898,
+   "usd": 0.086031,
+   "tokensIn": 5494,
+   "tokensOut": 10372,
+   "error": "",
+   "notes": [
+    "M5: Only tests sending signs; no practice catching signed sentences before M6's live call.",
+    "M6: Proof lets you skip trains and diggers; no receptive sentence practice came before it.",
+    "M8: Rehearses indoors at home, missing the real outdoor park conditions of Cook Park.",
+    "M11: Proof's 'or' lets you skip Eli's day, and it stays at 3 in 5 before December's jump.",
+    "Between M3 and M6, no month practises catching signed sentences back before M6 asks for 5 minutes live with Eli.",
+    "M6's proof uses 'or' (trains, diggers, or colours), letting you pass using only colours without signing about trains or diggers.",
+    "M7 practises asking park questions and catching answers silently only after M6 already asked for a 5-minute live video chat.",
+    "M8 rehearses Cook Park indoors with Lorraine without matching the outdoor setting, and M9's proof covers 30 minutes rather than a full morning.",
+    "M11 only stretches M10 from 6 to 8 minutes at the same 3 in 5 figure, and its proof uses 'or' so you can skip Eli's day.",
+    "M5 written again",
+    "Q2 written again",
+    "M6 written again",
+    "M8 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "8 hours is plenty to practise watching Eli and stopping glances at Kate.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 4,
+      "hours": "8 hours fits learning Eli's colour signs, 2-sign phrases, and moving your face.",
+      "unshown": "",
+      "before": "New: Eli's colour signs, 2-sign phrases, and clear facial movements.",
+      "breaks": ""
+     },
+     {
+      "no": 5,
+      "hours": "8.5 hours fits train and digger signs and short 3-sign sentences.",
+      "unshown": "",
+      "before": "New: train and digger signs and 3-sign sentences from memory.",
+      "breaks": "Only tests sending signs; no practice catching signed sentences before M6's live call."
+     },
+     {
+      "no": 6,
+      "hours": "8 hours is enough to build up to a 5-minute call with Eli.",
+      "unshown": "Proof says trains, diggers, or colours, so colours alone pass.",
+      "before": "M3 proved 3 minutes at 2 in 5. New: 5 minutes, 3 in 5, short sentences.",
+      "breaks": "Proof lets you skip trains and diggers; no receptive sentence practice came before it."
+     },
+     {
+      "no": 7,
+      "hours": "8.5 hours fits park questions and silent back-and-forth practice with Lorraine.",
+      "unshown": "",
+      "before": "New: asking questions with eyebrows and catching park answers silently.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "8.5 hours fits building to two 10-minute rounds with a thumb rest.",
+      "unshown": "",
+      "before": "M6 proved 3 in 5 for 5 minutes. New: two 10-minute rounds and a thumb rest.",
+      "breaks": "Rehearses indoors at home, missing the real outdoor park conditions of Cook Park."
+     },
+     {
+      "no": 9,
+      "hours": "8 hours prepares for the late-September Cook Park visit on your four days.",
+      "unshown": "",
+      "before": "M8 proved two 10-minute rounds with Lorraine. New: live outdoors alone with Eli.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "8.5 hours is plenty to practise and use 5 new Cook Park signs.",
+      "unshown": "",
+      "before": "M6 proved 5 minutes at 3 in 5. New: 6 minutes using 5 Cook Park signs.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "8 hours fits moving from 6 to 8 minutes on a new topic.",
+      "unshown": "Result claims Eli's day; proof says trains, diggers, or his day.",
+      "before": "M10 proved 6 minutes at 3 in 5; 2 more minutes at the same rate is thin.",
+      "breaks": "Proof's 'or' lets you skip Eli's day, and it stays at 3 in 5 before December's jump."
+     },
+     {
+      "no": 12,
+      "hours": "8 hours fits stretching to 10 minutes on the last Sunday call in December.",
+      "unshown": "",
+      "before": "M11 proved 8 minutes at 3 in 5. New: 10 minutes and catching 4 in 5 signs.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "Between M3 and M6, no month practises catching signed sentences back before M6 asks for 5 minutes live with Eli.",
+     "M6's proof uses 'or' (trains, diggers, or colours), letting you pass using only colours without signing about trains or diggers.",
+     "M7 practises asking park questions and catching answers silently only after M6 already asked for a 5-minute live video chat.",
+     "M8 rehearses Cook Park indoors with Lorraine without matching the outdoor setting, and M9's proof covers 30 minutes rather than a full morning.",
+     "M11 only stretches M10 from 6 to 8 minutes at the same 3 in 5 figure, and its proof uses 'or' so you can skip Eli's day."
+    ],
+    "changes": [
+     {
+      "what": "M5",
+      "result": "Put together and catch 3-sign sentences about trains and diggers from memory without looking up any signs.",
+      "proof": "On the last Thursday in May, sign 6 new 3-sign sentences about trains and diggers to Lorraine from memory, stopping if your thumb aches, and catch 4 of 6 she signs back; she guesses at least 5 right.",
+      "figure": null,
+      "because": "Without catching short signed sentences back, you freeze when Eli replies during M6's live Sunday call.",
+      "title": "Sign and catch train and digger sentences"
+     },
+     {
+      "what": "Q2",
+      "result": "Hold a 5-minute Sunday video chat with Eli using short sentences about trains, diggers, and colours, catching 3 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in June, spend 5 minutes signing short sentences covering trains, diggers, and colours with Eli without Kate translating, catching at least 3 of every 5 signs he sends, confirmed after.",
+      "figure": 3,
+      "because": "If you cannot catch 3 in 5 signs on screen across all three topics, Cook Park stalls.",
+      "title": "Sign back and forth live"
+     },
+     {
+      "what": "M6",
+      "result": "Hold a 5-minute Sunday video chat with Eli using short sentences about trains, diggers, and colours, catching 3 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in June, spend 5 minutes signing short sentences covering trains, diggers, and colours with Eli without Kate translating, catching at least 3 of every 5 signs he sends, confirmed after.",
+      "figure": 3,
+      "because": "If you cannot catch 3 in 5 signs on screen across all three topics, Cook Park stalls.",
+      "title": "Sign back and forth live"
+     },
+     {
+      "what": "M8",
+      "result": "Handle two 10-minute silent back-and-forth chats outdoors with a thumb break between them, catching 3 in 5 signs.",
+      "proof": "On the last Tuesday in August, walk and sit outdoors with Lorraine for two 10-minute silent chats about trains, diggers, and park stops with a 10-minute thumb rest between, catching at least 3 of every 5 signs.",
+      "figure": 3,
+      "because": "Without rehearsing outdoors with a thumb break, distractions and hand ache break your focus at Cook Park.",
+      "title": "Rehearse a full park morning"
+     },
+     {
+      "what": "M11",
+      "result": "Hold an 8-minute Sunday video chat with Eli about his day without Kate translating, catching 4 in 5 signs.",
+      "proof": "On the last Sunday 4pm call in November, spend 8 minutes signing short sentences with Eli about his day without Kate translating, catching at least 4 of every 5 signs he sends, confirmed with Kate right after.",
+      "figure": 4,
+      "because": "Without proving 4 in 5 signs on his day, jumping straight to 10 minutes in December breaks down.",
+      "title": "Chat about Eli's day clearly"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 90053,
+   "usd": 0.0296715,
+   "tokensIn": 2916,
+   "tokensOut": 3373,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "When Eli signs a string of words on Sunday, you miss the first sign, look straight at Kate to translate, and lose Eli's eyes for the rest of the three minutes.",
+    "method": "First, watch for one familiar sign and Eli's face instead of stopping on unknown words. Second, sign 'again' or 'slow' straight to Eli rather than looking at Kate. Third, drill Victorian colours, trains, and diggers with Lorraine. Fourth, pair two signs with matching eyebrows, and rest your thumb before it aches.",
+    "parts": [
+     "Ask Eli to sign again, not Kate",
+     "Match Eli's face to catch the topic",
+     "Spot Victorian colours, trains, and diggers fast",
+     "Hold a three-minute turn watching only Eli"
+    ],
+    "result": "Watch Eli for 3 straight minutes on Sunday's call without turning to Kate, catching at least 2 of every 5 signs.",
+    "proof": "On the last Sunday 4pm call in March, keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you.",
+    "figure": 2,
+    "because": "Without staying on Eli and catching his core signs, you will still turn to Kate after the first miss.",
+    "title": "Watch Eli Without Turning to Kate",
+    "measure": "How many of 5 signs did you catch?",
+    "topics": [
+     {
+      "name": "Video Call Repair Signs",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Again",
+        "fact": "Ask Eli to repeat before looking at Kate."
+       },
+       {
+        "name": "Slow",
+        "fact": "Ask Eli to sign slower when hands blur."
+       },
+       {
+        "name": "Wait",
+        "fact": "Signal a quick pause while you catch up."
+       },
+       {
+        "name": "What sign",
+        "fact": "Ask Eli directly what a sign means."
+       }
+      ]
+     },
+     {
+      "name": "Eli's Face and Signs",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Eyebrows up",
+        "fact": "Raised eyebrows usually mark a yes-or-no question."
+       },
+       {
+        "name": "Eyebrows down",
+        "fact": "Lowered eyebrows usually mark a who, what, or where question."
+       },
+       {
+        "name": "Victorian colours",
+        "fact": "Some colour signs differ between NSW and Victoria."
+       },
+       {
+        "name": "Eyes on face",
+        "fact": "Watch the face first; hands sit below it."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "It trains the exact habit of staying with Eli when a sign flies past you.",
+     "do": "During Sunday's call, or with Lorraine signing simple words, keep your eyes on the signer's face for one full minute. If you miss a sign, use the sign for again and stay looking at them. Stop immediately if your right thumb feels sore.",
+     "rightWhen": "You stayed looking at the signer for the whole minute and asked them, not someone else.",
+     "tip": "Prop the tablet at eye level so you never have to hold it with your sore hand.",
+     "title": "Watch One Minute With Eyes on Eli"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 31487,
+   "usd": 0.003762,
+   "tokensIn": 718,
+   "tokensOut": 358,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 67550,
+   "usd": 0.0504105,
+   "tokensIn": 2907,
+   "tokensOut": 6140,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break at one spot: you miss Eli's first sign, look straight at Kate for English, and lose Eli's eyes. That happens because you have no reflex to pause him yourself. These six sittings find the exact break, drill the ask-again habit under pressure, try it live, then train reading faces before chasing words.",
+    "steps": [
+     {
+      "because": "If you skip this check, you keep guessing where your eyes break away during the three minutes.",
+      "do": "Sit across the kitchen table from Lorraine with a timer set to 3 minutes. Have her send 5 short groups of signs you know—animals, food, or colours—mixing one made-up gesture into each group. Keep your eyes on her face and hands the whole time. Count how many of 5 you catch, and mark the moment your eyes drop or your thumb aches.",
+      "rightWhen": "You finish 3 minutes, note your score out of 5, and name when you looked away.",
+      "tip": "Watch the signer's chin, not their hands; you catch both hands and the whole face in one glance.",
+      "title": "Test your three-minute eye focus cold"
+     },
+     {
+      "because": "When a fast sign flies past on the call, your hands freeze and your eyes jump sideways to Kate.",
+      "do": "At the kitchen table with Lorraine, drill 3 short Auslan phrases: AGAIN (eyebrows up, lean forward), AGAIN SLOW (eyebrows up, gentle nod), and WAIT AGAIN (eyebrows up, slight head tilt). Do 5 rounds each, swapping turns so Lorraine sends them too. Keep your face alive, never blank. Stop early if your right thumb starts to ache, and rest your hands on your lap.",
+      "rightWhen": "You sign all 3 phrases 5 times each with eyebrows up and zero thumb pain.",
+      "tip": "Keep your hands lower than usual when you practice alone; signing high wears out a stiff thumb faster.",
+      "title": "Practice ask-again phrases with raised eyebrows"
+     },
+     {
+      "because": "Even when you know AGAIN, habit pulls your head sideways at the first missed sign and breaks eye contact.",
+      "do": "Set an empty chair beside Lorraine to stand in for Kate. Have her send 5 strings of 3 signs too fast, slipping in unknown words about trains or diggers. Each time you miss one, refuse to look at the empty chair. Hold your eyes on Lorraine and sign AGAIN SLOW or WAIT AGAIN with raised eyebrows. Stop your hands before 15 minutes pass.",
+      "rightWhen": "Across all 5 rounds, your eyes never hit the empty chair and you signed AGAIN.",
+      "tip": "",
+      "title": "Block the sideways glance with a chair"
+     },
+     {
+      "because": "Table practice is safe, but a real call moves fast and Kate is sitting right there waiting to rescue you.",
+      "do": "Before the 4pm video call on Lorraine's tablet, set a timer for 3 minutes. Sit where Eli's face fills the screen. Keep your eyes on him and do not ask Kate to translate. When you miss a sign, send AGAIN SLOW or WAIT AGAIN straight to Eli with eyebrows up. Count how many of 5 you catch; rest your thumb if it aches.",
+      "rightWhen": "You last 3 minutes on Eli without asking Kate, and record signs caught out of 5.",
+      "tip": "Before the call starts, tap the table once and tell Kate out loud: three minutes with no translating.",
+      "title": "Use ask-again on the live video call"
+     },
+     {
+      "because": "If you watch only hands, you miss whether Eli is asking you a question or telling excited news about trains.",
+      "do": "Keep both hands flat in your lap so your thumb gets full rest. Sit with Lorraine across the table. She signs 5 pairs of words using 3 clear faces: eyebrows up for a yes-or-no question, eyebrows down for who-what-where, or wide eyes with a grin for big news. Call out the face meaning out loud before you guess a single word.",
+      "rightWhen": "You call the right face meaning on at least 4 of 5 pairs without moving your hands.",
+      "tip": "",
+      "title": "Read face shapes with your hands still"
+     },
+     {
+      "because": "On a live call, unknown signs drown you unless you grab the face and one known word to stay in.",
+      "do": "From the last step's face game, add your hands back. Lorraine sends 5 quick strings of 3 signs about trains, diggers, or colours—only 1 sign you know, 2 fast unknowns, plus a clear face. Ignore the 2 unknowns. Copy her face back right away, repeat the 1 known sign, and add AGAIN (eyebrows up). Say what the topic was out loud.",
+      "rightWhen": "You copy the face, catch the 1 known sign, and name the topic on 4 of 5.",
+      "tip": "",
+      "title": "Match the face to one known sign"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 58423,
+   "usd": 0.05196,
+   "tokensIn": 2775,
+   "tokensOut": 6373,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "This step asks Lorraine to sign 5 groups of Auslan words cold, even though you only said she would learn if asked and not that she knows any signs yet.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "keep your eyes on Eli for 3 minutes",
+      "mine": "Tests where your eyes drop when you hit a missed sign.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Lowering your hands rests your shoulders, not an arthritic thumb joint, and it trains you to sign below the tablet screen where Eli will not see you.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "without asking Kate to translate",
+      "mine": "Drills ask-again phrases so you stay on Eli instead of Kate.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "This step has Lorraine signing 5 fast strings of 3 Auslan signs including trains and diggers, but you never said she knows those signs or can sign at speed.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "keep your eyes on Eli for 3 minutes without asking Kate to translate",
+      "mine": "Blocks the sideways glance to Kate after a missed sign.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Where you sit does not change how big Eli looks on your screen, and if his face fills the screen his hands are cut off so you cannot see his signs.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "On the last Sunday 4pm call in March, keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you.",
+      "mine": "Tells Kate to hold off translating during the first three minutes.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You never said Lorraine knows Auslan, so she cannot be counted on to sign 5 pairs of words with clear Auslan faces for you to read.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "keep your eyes on Eli for 3 minutes",
+      "mine": "",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "This step expects Lorraine to sign 5 quick 3-sign Auslan strings about trains, diggers, and colours, even though you never said she knows those signs and your Orange colour signs differ from Eli's.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "catching at least 2 of every 5 signs he sends you",
+      "mine": "Ignores unknown signs and grabs one known sign to stay in.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 62755,
+   "usd": 0.059442,
+   "tokensIn": 3678,
+   "tokensOut": 7190,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break the moment Eli signs past one word: you look straight at Kate, lose Eli's eyes, and go blank-faced. Lorraine does not know Auslan, so we will not ask her to sign. These five sittings break the sideways-glance habit, run it live on the tablet call, then sharpen your face-reading and short signed replies.",
+    "steps": [
+     {
+      "because": "When Eli signs something fast, your head whips to Kate for English and Eli stops looking straight at you.",
+      "do": "Set an empty chair beside Lorraine at the kitchen table for Kate. Lorraine uses no Auslan: she mouths 6 short sentences silently, waving her hands once. On each miss, ignore the chair. Keep eyes on Lorraine, eyebrows up, and sign AGAIN, AGAIN SLOW, or WAIT AGAIN. Say 'eyes stayed' out loud. Stop early if your right thumb aches.",
+      "rightWhen": "Count how many of 6 turns you kept your eyes off the chair and signed back.",
+      "tip": "Lift your chin slightly and lock onto her nose bridge. Your side vision still catches her hands without hunting for each finger.",
+      "title": "Hold your gaze past the empty chair"
+     },
+     {
+      "because": "When Kate starts talking beside Eli on the call, your eyes flick sideways and you drop his next three signs.",
+      "do": "Put a note at eye level on the wall for Eli and set a 3-minute timer. Have Lorraine sit beside you and say 5 random English words at odd gaps. Do not turn your head. Keep eyes on the note, eyebrows up, and sign AGAIN SLOW or WAIT AGAIN straight at it. Lower your hands between turns to rest your thumb.",
+      "rightWhen": "At least 4 of 5 times you never turned your head when the side voice spoke.",
+      "tip": "",
+      "title": "Ignore a side voice for three minutes"
+     },
+     {
+      "because": "Without practising the stop-and-ask move live, you will freeze at the first missed sign and let Kate carry the whole call.",
+      "do": "On your 4pm video call on Lorraine's tablet, make sure both Eli's face and hands fit on screen. Run a 3-minute timer. When you miss a sign, never look at Kate. Keep eyes on Eli, eyebrows up, and sign AGAIN, AGAIN SLOW, or WAIT AGAIN. Count out of 5 signs caught. Rest your hands if your right thumb aches.",
+      "rightWhen": "Three straight minutes eyes on Eli, zero asks to Kate, and at least 2 of 5 signs caught.",
+      "tip": "Give Eli a full two-second beat after you sign AGAIN before worrying. Small children often pause while they reset their hands.",
+      "title": "Use ask-again signs on the video call"
+     },
+     {
+      "because": "If you stare only at Eli's fingers, you miss whether he is asking a question, hunting for something, or sharing news.",
+      "do": "Rest both hands flat in your lap. Across the table, Lorraine makes 6 silent faces, no signing: eyebrows up, eyebrows knit down, or wide eyes with a grin. Within two seconds, call out 'yes-no', 'who-what-where', or 'big news' aloud. If you miss one, have her hold it three seconds and try again.",
+      "rightWhen": "You called out the right face meaning on at least 5 of 6 silent turns.",
+      "tip": "Watch the space between the eyebrows first. That single patch moves earlier and more clearly than the mouth on most faces.",
+      "title": "Read three face shapes with hands down"
+     },
+     {
+      "because": "Signing with a blank face makes your short turns flat, and Eli stops reading your eyes to answer you back.",
+      "do": "Pick 6 signs you know from animals, food, or family—skip colours since yours differ from Eli's. Across the table, Lorraine gives one of the last step's 3 silent faces, no signing. Immediately mirror her face back, add one known sign, and say the matching topic out loud. Complete 6 turns. Stop early or drop your hands if your right thumb aches.",
+      "rightWhen": "Your face moved to match all 6 turns, never blank, with zero thumb ache.",
+      "tip": "Exaggerate your eyebrows more than feels normal. What feels silly in your chair reads clearly across a small screen.",
+      "title": "Mirror the face with one known sign"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 48191,
+   "usd": 0.043455,
+   "tokensIn": 2765,
+   "tokensOut": 5241,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "With Lorraine only mouthing silently and waving her hands once, there are no real signs to miss and no real distraction pulling your eyes to the empty chair.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "keep your eyes on Eli for 3 minutes without asking Kate to translate",
+      "mine": "Empty chair stands in for looking at Kate after a miss",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Kate only translates after you look at her, so signing AGAIN SLOW or WAIT AGAIN at a paper note whenever Lorraine speaks a random word trains the wrong trigger and rests on something you never said happens.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "keep your eyes on Eli for 3 minutes without asking Kate to translate",
+      "mine": "Trains keeping eyes forward without turning away toward Kate",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "You cannot change whether Eli's face and hands fit on the screen from Lorraine's tablet without asking Kate, and tallying out of 5 signs without checking with Kate leaves your count as a guess.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you",
+      "mine": "Stops you looking to Kate after missing Eli's first sign",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Wide eyes with a grin just shows excitement or surprise rather than a fixed Auslan marker meaning big news, so this drill oversimplifies how facial grammar actually works.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "catching at least 2 of every 5 signs he sends you",
+      "mine": "",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Copying a face onto a random noun while saying the face label out loud trains mechanical mimicry rather than matching your face to what you actually mean to sign.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "",
+      "mine": "",
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 49410,
+   "usd": 0.049374,
+   "tokensIn": 3886,
+   "tokensOut": 5806,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "When you miss Eli's first sign, you bail out to Kate and your face freezes. Once you drop his eyes, the whole thread goes. First you drill asking Eli straight on the live call. Next you read faces past missed starts with hands resting. Last you combine asking again with matching face and sign.",
+    "steps": [
+     {
+      "because": "Leave this out and on the live call one missed word makes you look at Kate, losing Eli's eyes completely.",
+      "do": "On the next 4pm call on Lorraine's tablet, fit both Eli's face and hands on screen. Set a 3-minute timer. When you miss a sign, ignore Kate, keep eyes on Eli, eyebrows up, and sign AGAIN, AGAIN SLOW, or WAIT AGAIN. On his repeat, catch one familiar sign and nod. Note how many of 5 you caught. Stop if your thumb aches.",
+      "rightWhen": "Did you keep eyes on Eli for 3 straight minutes and catch 2 of 5 signs?",
+      "tip": "Keep your hands lower in frame between turns so Eli sees your face clearly and your thumb gets short rests.",
+      "title": "Keep asking again on the video call"
+     },
+     {
+      "because": "Leave this out and when you miss Eli's first sign, a blank face stops you spotting a question or big news.",
+      "do": "Sit across from Lorraine with hands flat in your lap so your thumb rests. For 6 turns, she mumbles two words, shows one face (eyebrows up, eyebrows down, or wide eyes grinning), then says one word: train, digger, or family. Ignore the mumble. Copy her face back and call out 'yes-no', 'who-what-where', or 'big news' plus the word.",
+      "rightWhen": "Count 6 turns: did you match the face and call the right type on at least 4?",
+      "tip": "Let your eyebrows move first before you speak; moving your own face makes reading Eli's face much faster.",
+      "title": "Match faces past missed first words"
+     },
+     {
+      "because": "Leave this out and asking again with a flat face makes Eli unsure you understood, so he looks back at Kate.",
+      "do": "Prop Lorraine's tablet camera facing you. For 6 turns, Lorraine mumbles two words with a face from the last step, no topic word yet. Eyes on her, eyebrows up, sign AGAIN, AGAIN SLOW, or WAIT AGAIN. When she gives train, digger, or family, mirror her face, sign one matching word you know, and rest your hands. Stop if your thumb aches.",
+      "rightWhen": "In the camera screen, did your face clearly move on at least 4 of 6 turns?",
+      "tip": "Check your eyebrows on the repeat word, not just the ask-again sign; if they drop flat, pause and redo that turn.",
+      "title": "Pair asking again with a matched face"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 36782,
+   "usd": 0.0427185,
+   "tokensIn": 2669,
+   "tokensOut": 5162,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "This repeats your third earlier step almost word for word, only adding a nod after you catch a sign.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you",
+      "mine": "ignore Kate and keep eyes on Eli after a miss",
+      "canStill": false,
+      "already": 3
+     },
+     {
+      "objection": "Saying your own blank face stops you spotting a question gets cause and effect backwards, because your face changes what Eli reads, not what you see.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "keep your eyes on Eli for 3 minutes",
+      "mine": "she mumbles two words to stand for missing the first sign",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "You cannot keep your eyes on Lorraine for every turn while also watching the tablet screen to judge whether your own face moved.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "keep your eyes on Eli for 3 minutes without asking Kate to translate",
+      "mine": "ask again after missed words with eyes kept on her",
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "get better at auslan",
+  "reason": "for my grandson",
+  "level": "did a short course. know a fair few signs",
+  "limits": "arthritis in my right thumb. not great with computers. dont want to drive at night",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 4,
+  "weekdays": [
+   2,
+   4,
+   6,
+   7
+  ],
+  "answers": [
+   {
+    "q": "How old is your grandson, and how does he use Auslan?",
+    "a": "I'm 69, a retired train driver in Orange, New South Wales, married to Lorraine. Our grandson Eli is four and a half, he was born deaf, and he lives in Geelong with our daughter Kate and her husband. Auslan is his main language and he starts school next year. I did a community course here in 2025, six Tuesday evenings. I can fingerspell my name and most of the alphabet, slowly, and I know about 70 signs, mostly animals, food, family and colours. I know them one at a time and I can't put them together into a sentence. We video call every Sunday at four, for about 20 minutes, on Lorraine's tablet. Eli tells me something, I catch perhaps one sign in five, and I look at Kate and she says it out loud. He's started looking at her as well and not at me. I'm also told my face doesn't do anything when I sign. Some signs I learnt here are different to theirs, colours especially. I look up signs on the Auslan Signbank website, and then forget them by the week after. Eli is mad on trains and diggers. They're coming here for a week at the end of September. What I want is a morning at Cook Park with only him and me, and a proper yarn. My thumb gets sore after about 15 minutes. I don't know any deaf adults. Lorraine would learn with me if I asked."
+   },
+   {
+    "q": "What do you want to be able to do with him by December?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "What can you do in Auslan right now?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "LANGUAGE",
+  "theme": "Languages",
+  "name": "Auslan for Eli",
+  "activity": "",
+  "result": "Have a morning at Cook Park with Eli alone at the end of September, and hold a back-and-forth Auslan video chat with him in December.",
+  "because": "You get to share real yarns with Eli straight between the two of you, without anyone translating in the middle.",
+  "proof": "On your last Sunday video call in December, spend 10 minutes signing with Eli without Kate translating. Use short sentences and clear facial expressions about trains, diggers, or his day, catching at least 4 of every 5 signs he sends you.",
+  "unit": "signs in 5 caught",
+  "startFigure": 1,
+  "yearFigure": 4,
+  "hardPart": "Stopping yourself from turning to Kate to translate, and moving your face while you sign so sentences carry meaning instead of staying stiff one-word signs.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Eli and your Sunday 4pm video calls",
+    "known": true
+   },
+   {
+    "name": "The signs Eli and Kate use in Victoria, especially colours",
+    "known": true
+   },
+   {
+    "name": "Trains, diggers, and everyday topics Eli loves",
+    "known": true
+   },
+   {
+    "name": "Short Auslan sentences and facial expressions",
+    "known": true
+   },
+   {
+    "name": "Lorraine as your home practice partner",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Eli looks straight at you during video calls instead of turning to Kate.",
+   "Eli relaxes and enjoys having a morning out at Cook Park just with you."
+  ],
+  "limits": [
+   "Arthritis in your right thumb: it gets sore after about 15 minutes of signing.",
+   "Not great with computers; you use Lorraine's tablet for video calls.",
+   "No driving at night.",
+   "Late September: Eli's family visits Orange for a week, including a morning at Cook Park with only you and Eli.",
+   "2 hours a week spread across Tuesday, Thursday, Saturday, and Sunday."
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Keep your eyes on Eli",
+    "result": "Keep watching Eli for 3 minutes on a Sunday call without asking Kate to translate, catching 2 in 5 signs.",
+    "proof": "On the last Sunday 4pm call in March, keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you.",
+    "because": "Without breaking the habit of glancing at Kate, Eli stops looking back at you on longer calls.",
+    "figure": 2
+   },
+   {
+    "quarter": 2,
+    "title": "Sign back and forth live",
+    "result": "Hold a 5-minute Sunday video chat with Eli using short sentences about trains, diggers, and colours, catching 3 in 5 signs.",
+    "proof": "On the last Sunday 4pm call in June, spend 5 minutes signing short sentences covering trains, diggers, and colours with Eli without Kate translating, catching at least 3 of every 5 signs he sends, confirmed after.",
+    "because": "If you cannot catch 3 in 5 signs on screen across all three topics, Cook Park stalls.",
+    "figure": 3
+   },
+   {
+    "quarter": 3,
+    "title": "Yarn alone at Cook Park",
+    "result": "Spend a morning alone with Eli at Cook Park, signing two 10-minute rounds with a thumb break and catching 3 in 5 signs.",
+    "proof": "On one Tuesday, Thursday, Saturday, or Sunday morning of Eli's late-September visit at Cook Park, sign alone with Eli in two 10-minute rounds with a 10-minute thumb rest between, catching at least 3 of every 5 signs he sends.",
+    "because": "Without two live rounds alone with Eli, your hand aches and unscripted speed breaks your December video chat.",
+    "figure": 3
+   },
+   {
+    "quarter": 4,
+    "title": "Chat with Eli ten minutes",
+    "result": "Hold a 10-minute Sunday video chat with Eli without Kate translating, catching 4 in 5 signs about his day.",
+    "proof": "On your last Sunday video call in December, spend 10 minutes signing with Eli without Kate translating. Use short sentences and clear facial expressions about trains, diggers, or his day, catching at least 4 of every 5 signs he sends you.",
+    "because": "If you glance at Kate or miss 2 in 5 signs, Eli stops looking at you and the chat dies.",
+    "figure": 4
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Keep your eyes on Eli",
+    "result": "Keep watching Eli for 3 minutes on a Sunday call without asking Kate to translate, catching 2 in 5 signs.",
+    "proof": "On the last Sunday 4pm call in March, keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you.",
+    "because": "Without breaking the habit of glancing at Kate, Eli stops looking back at you on longer calls.",
+    "figure": 2
+   },
+   {
+    "no": 4,
+    "title": "Use Eli's colour signs with face",
+    "result": "Sign short 2-sign phrases using Eli's Victorian colour signs and clear facial expressions so Lorraine understands without speech.",
+    "proof": "On the last Saturday in April, sign 10 short 2-sign phrases using Eli's colour signs plus food and animals to Lorraine with clear eyebrows and head movements; she guesses at least 8 right without you speaking.",
+    "because": "With NSW colour signs and a still face, Eli misses what you mean and ignores questions on M6 calls.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Sign and catch train and digger sentences",
+    "result": "Put together and catch 3-sign sentences about trains and diggers from memory without looking up any signs.",
+    "proof": "On the last Thursday in May, sign 6 new 3-sign sentences about trains and diggers to Lorraine from memory, stopping if your thumb aches, and catch 4 of 6 she signs back; she guesses at least 5 right.",
+    "because": "Without catching short signed sentences back, you freeze when Eli replies during M6's live Sunday call.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Sign back and forth live",
+    "result": "Hold a 5-minute Sunday video chat with Eli using short sentences about trains, diggers, and colours, catching 3 in 5 signs.",
+    "proof": "On the last Sunday 4pm call in June, spend 5 minutes signing short sentences covering trains, diggers, and colours with Eli without Kate translating, catching at least 3 of every 5 signs he sends, confirmed after.",
+    "because": "If you cannot catch 3 in 5 signs on screen across all three topics, Cook Park stalls.",
+    "figure": 3
+   },
+   {
+    "no": 7,
+    "title": "Ask and catch park questions silently",
+    "result": "Ask and answer everyday park questions silently with Lorraine for 6 minutes using your face to show questions.",
+    "proof": "On the last Saturday in July, hold a 6-minute silent back-and-forth chat with Lorraine about a park outing, asking at least 5 clear questions with your eyebrows and catching at least 4 of her answers.",
+    "because": "At Cook Park without Kate, missing Eli's answers stalls the yarn when you ask what he wants next.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Rehearse a full park morning",
+    "result": "Handle two 10-minute silent back-and-forth chats outdoors with a thumb break between them, catching 3 in 5 signs.",
+    "proof": "On the last Tuesday in August, walk and sit outdoors with Lorraine for two 10-minute silent chats about trains, diggers, and park stops with a 10-minute thumb rest between, catching at least 3 of every 5 signs.",
+    "because": "Without rehearsing outdoors with a thumb break, distractions and hand ache break your focus at Cook Park.",
+    "figure": 3
+   },
+   {
+    "no": 9,
+    "title": "Yarn alone at Cook Park",
+    "result": "Spend a morning alone with Eli at Cook Park, signing two 10-minute rounds with a thumb break and catching 3 in 5 signs.",
+    "proof": "On one Tuesday, Thursday, Saturday, or Sunday morning of Eli's late-September visit at Cook Park, sign alone with Eli in two 10-minute rounds with a 10-minute thumb rest between, catching at least 3 of every 5 signs he sends.",
+    "because": "Without two live rounds alone with Eli, your hand aches and unscripted speed breaks your December video chat.",
+    "figure": 3
+   },
+   {
+    "no": 10,
+    "title": "Keep Eli's visit signs alive",
+    "result": "Hold a 6-minute Sunday call using 5 new signs Eli showed you at Cook Park, catching 3 in 5 signs.",
+    "proof": "On the last Sunday 4pm call in October, spend 6 minutes with Eli without Kate translating, using 5 signs from Cook Park in short sentences and catching at least 3 of every 5 signs he sends.",
+    "because": "If you drop the Cook Park signs or cut calls short, Sunday chats slip back to stiff single words.",
+    "figure": 3
+   },
+   {
+    "no": 11,
+    "title": "Chat about Eli's day clearly",
+    "result": "Hold an 8-minute Sunday video chat with Eli about his day without Kate translating, catching 4 in 5 signs.",
+    "proof": "On the last Sunday 4pm call in November, spend 8 minutes signing short sentences with Eli about his day without Kate translating, catching at least 4 of every 5 signs he sends, confirmed with Kate right after.",
+    "because": "Without proving 4 in 5 signs on his day, jumping straight to 10 minutes in December breaks down.",
+    "figure": 4
+   },
+   {
+    "no": 12,
+    "title": "Chat with Eli ten minutes",
+    "result": "Hold a 10-minute Sunday video chat with Eli without Kate translating, catching 4 in 5 signs about his day.",
+    "proof": "On your last Sunday video call in December, spend 10 minutes signing with Eli without Kate translating. Use short sentences and clear facial expressions about trains, diggers, or his day, catching at least 4 of every 5 signs he sends you.",
+    "because": "If you glance at Kate or miss 2 in 5 signs, Eli stops looking at you and the chat dies.",
+    "figure": 4
+   }
+  ]
+ },
+ "month": {
+  "title": "Watch Eli Without Turning to Kate",
+  "result": "Watch Eli for 3 straight minutes on Sunday's call without turning to Kate, catching at least 2 of every 5 signs.",
+  "proof": "On the last Sunday 4pm call in March, keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you.",
+  "because": "Without staying on Eli and catching his core signs, you will still turn to Kate after the first miss.",
+  "figure": 2,
+  "bottleneck": "When Eli signs a string of words on Sunday, you miss the first sign, look straight at Kate to translate, and lose Eli's eyes for the rest of the three minutes.",
+  "method": "First, watch for one familiar sign and Eli's face instead of stopping on unknown words. Second, sign 'again' or 'slow' straight to Eli rather than looking at Kate. Third, drill Victorian colours, trains, and diggers with Lorraine. Fourth, pair two signs with matching eyebrows, and rest your thumb before it aches.",
+  "parts": [
+   "Ask Eli to sign again, not Kate",
+   "Match Eli's face to catch the topic",
+   "Spot Victorian colours, trains, and diggers fast",
+   "Hold a three-minute turn watching only Eli"
+  ],
+  "measure": "How many of 5 signs did you catch?",
+  "topics": [
+   {
+    "name": "Video Call Repair Signs",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Again",
+      "fact": "Ask Eli to repeat before looking at Kate."
+     },
+     {
+      "name": "Slow",
+      "fact": "Ask Eli to sign slower when hands blur."
+     },
+     {
+      "name": "Wait",
+      "fact": "Signal a quick pause while you catch up."
+     },
+     {
+      "name": "What sign",
+      "fact": "Ask Eli directly what a sign means."
+     }
+    ]
+   },
+   {
+    "name": "Eli's Face and Signs",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Eyebrows up",
+      "fact": "Raised eyebrows usually mark a yes-or-no question."
+     },
+     {
+      "name": "Eyebrows down",
+      "fact": "Lowered eyebrows usually mark a who, what, or where question."
+     },
+     {
+      "name": "Victorian colours",
+      "fact": "Some colour signs differ between NSW and Victoria."
+     },
+     {
+      "name": "Eyes on face",
+      "fact": "Watch the face first; hands sit below it."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Watch One Minute With Eyes on Eli",
+   "do": "During Sunday's call, or with Lorraine signing simple words, keep your eyes on the signer's face for one full minute. If you miss a sign, use the sign for again and stay looking at them. Stop immediately if your right thumb feels sore.",
+   "rightWhen": "You stayed looking at the signer for the whole minute and asked them, not someone else.",
+   "because": "It trains the exact habit of staying with Eli when a sign flies past you.",
+   "tip": ""
+  }
+ },
+ "slots": [
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 30,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Thu 4 Mar",
+   "minutes": 30,
+   "part": "Ask Eli to sign again, not Kate"
+  },
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 30,
+   "part": "Ask Eli to sign again, not Kate"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 30,
+   "part": "Ask Eli to sign again, not Kate"
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 30,
+   "part": "Match Eli's face to catch the topic"
+  },
+  {
+   "day": "Thu 11 Mar",
+   "minutes": 30,
+   "part": "Match Eli's face to catch the topic"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Test your three-minute eye focus cold",
+   "do": "Sit across the kitchen table from Lorraine with a timer set to 3 minutes. Have her send 5 short groups of signs you know—animals, food, or colours—mixing one made-up gesture into each group. Keep your eyes on her face and hands the whole time. Count how many of 5 you catch, and mark the moment your eyes drop or your thumb aches.",
+   "rightWhen": "You finish 3 minutes, note your score out of 5, and name when you looked away.",
+   "because": "If you skip this check, you keep guessing where your eyes break away during the three minutes.",
+   "tip": "Watch the signer's chin, not their hands; you catch both hands and the whole face in one glance.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Block the sideways glance with a chair",
+   "do": "Set an empty chair beside Lorraine to stand in for Kate. Have her send 5 strings of 3 signs too fast, slipping in unknown words about trains or diggers. Each time you miss one, refuse to look at the empty chair. Hold your eyes on Lorraine and sign AGAIN SLOW or WAIT AGAIN with raised eyebrows. Stop your hands before 15 minutes pass.",
+   "rightWhen": "Across all 5 rounds, your eyes never hit the empty chair and you signed AGAIN.",
+   "because": "Even when you know AGAIN, habit pulls your head sideways at the first missed sign and breaks eye contact.",
+   "tip": "",
+   "part": "Ask Eli to sign again, not Kate",
+   "load": null
+  },
+  {
+   "title": "Use ask-again on the live video call",
+   "do": "Before the 4pm video call on Lorraine's tablet, set a timer for 3 minutes. Sit where Eli's face fills the screen. Keep your eyes on him and do not ask Kate to translate. When you miss a sign, send AGAIN SLOW or WAIT AGAIN straight to Eli with eyebrows up. Count how many of 5 you catch; rest your thumb if it aches.",
+   "rightWhen": "You last 3 minutes on Eli without asking Kate, and record signs caught out of 5.",
+   "because": "Table practice is safe, but a real call moves fast and Kate is sitting right there waiting to rescue you.",
+   "tip": "Before the call starts, tap the table once and tell Kate out loud: three minutes with no translating.",
+   "part": "Ask Eli to sign again, not Kate",
+   "load": null
+  },
+  {
+   "title": "Read face shapes with your hands still",
+   "do": "Keep both hands flat in your lap so your thumb gets full rest. Sit with Lorraine across the table. She signs 5 pairs of words using 3 clear faces: eyebrows up for a yes-or-no question, eyebrows down for who-what-where, or wide eyes with a grin for big news. Call out the face meaning out loud before you guess a single word.",
+   "rightWhen": "You call the right face meaning on at least 4 of 5 pairs without moving your hands.",
+   "because": "If you watch only hands, you miss whether Eli is asking you a question or telling excited news about trains.",
+   "tip": "",
+   "part": "Match Eli's face to catch the topic",
+   "load": null
+  },
+  {
+   "title": "Match the face to one known sign",
+   "do": "From the last step's face game, add your hands back. Lorraine sends 5 quick strings of 3 signs about trains, diggers, or colours—only 1 sign you know, 2 fast unknowns, plus a clear face. Ignore the 2 unknowns. Copy her face back right away, repeat the 1 known sign, and add AGAIN (eyebrows up). Say what the topic was out loud.",
+   "rightWhen": "You copy the face, catch the 1 known sign, and name the topic on 4 of 5.",
+   "because": "On a live call, unknown signs drown you unless you grab the face and one known word to stay in.",
+   "tip": "",
+   "part": "Match Eli's face to catch the topic",
+   "load": null
+  },
+  {
+   "title": "Ignore a side voice for three minutes",
+   "do": "Put a note at eye level on the wall for Eli and set a 3-minute timer. Have Lorraine sit beside you and say 5 random English words at odd gaps. Do not turn your head. Keep eyes on the note, eyebrows up, and sign AGAIN SLOW or WAIT AGAIN straight at it. Lower your hands between turns to rest your thumb.",
+   "rightWhen": "At least 4 of 5 times you never turned your head when the side voice spoke.",
+   "because": "When Kate starts talking beside Eli on the call, your eyes flick sideways and you drop his next three signs.",
+   "tip": "",
+   "part": "Ask Eli to sign again, not Kate",
+   "load": null
+  },
+  {
+   "title": "Read three face shapes with hands down",
+   "do": "Rest both hands flat in your lap. Across the table, Lorraine makes 6 silent faces, no signing: eyebrows up, eyebrows knit down, or wide eyes with a grin. Within two seconds, call out 'yes-no', 'who-what-where', or 'big news' aloud. If you miss one, have her hold it three seconds and try again.",
+   "rightWhen": "You called out the right face meaning on at least 5 of 6 silent turns.",
+   "because": "If you stare only at Eli's fingers, you miss whether he is asking a question, hunting for something, or sharing news.",
+   "tip": "Watch the space between the eyebrows first. That single patch moves earlier and more clearly than the mouth on most faces.",
+   "part": "Match Eli's face to catch the topic",
+   "load": null
+  },
+  {
+   "title": "Mirror the face with one known sign",
+   "do": "Pick 6 signs you know from animals, food, or family—skip colours since yours differ from Eli's. Across the table, Lorraine gives one of the last step's 3 silent faces, no signing. Immediately mirror her face back, add one known sign, and say the matching topic out loud. Complete 6 turns. Stop early or drop your hands if your right thumb aches.",
+   "rightWhen": "Your face moved to match all 6 turns, never blank, with zero thumb ache.",
+   "because": "Signing with a blank face makes your short turns flat, and Eli stops reading your eyes to answer you back.",
+   "tip": "Exaggerate your eyebrows more than feels normal. What feels silly in your chair reads clearly across a small screen.",
+   "part": "Match Eli's face to catch the topic",
+   "load": null
+  },
+  {
+   "title": "Match faces past missed first words",
+   "do": "Sit across from Lorraine with hands flat in your lap so your thumb rests. For 6 turns, she mumbles two words, shows one face (eyebrows up, eyebrows down, or wide eyes grinning), then says one word: train, digger, or family. Ignore the mumble. Copy her face back and call out 'yes-no', 'who-what-where', or 'big news' plus the word.",
+   "rightWhen": "Count 6 turns: did you match the face and call the right type on at least 4?",
+   "because": "Leave this out and when you miss Eli's first sign, a blank face stops you spotting a question or big news.",
+   "tip": "Let your eyebrows move first before you speak; moving your own face makes reading Eli's face much faster.",
+   "part": "Match Eli's face to catch the topic",
+   "load": null
+  },
+  {
+   "title": "Pair asking again with a matched face",
+   "do": "Prop Lorraine's tablet camera facing you. For 6 turns, Lorraine mumbles two words with a face from the last step, no topic word yet. Eyes on her, eyebrows up, sign AGAIN, AGAIN SLOW, or WAIT AGAIN. When she gives train, digger, or family, mirror her face, sign one matching word you know, and rest your hands. Stop if your thumb aches.",
+   "rightWhen": "In the camera screen, did your face clearly move on at least 4 of 6 turns?",
+   "because": "Leave this out and asking again with a flat face makes Eli unsure you understood, so he looks back at Kate.",
+   "tip": "Check your eyebrows on the repeat word, not just the ask-again sign; if they drop flat, pause and redo that turn.",
+   "part": "Match Eli's face to catch the topic",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Watch Eli Without Turning to Kate",
+   "result": "Watch Eli for 3 straight minutes on Sunday's call without turning to Kate, catching at least 2 of every 5 signs.",
+   "proof": "On the last Sunday 4pm call in March, keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you.",
+   "because": "Without staying on Eli and catching his core signs, you will still turn to Kate after the first miss.",
+   "figure": 2,
+   "bottleneck": "When Eli signs a string of words on Sunday, you miss the first sign, look straight at Kate to translate, and lose Eli's eyes for the rest of the three minutes.",
+   "method": "First, watch for one familiar sign and Eli's face instead of stopping on unknown words. Second, sign 'again' or 'slow' straight to Eli rather than looking at Kate. Third, drill Victorian colours, trains, and diggers with Lorraine. Fourth, pair two signs with matching eyebrows, and rest your thumb before it aches.",
+   "parts": [
+    "Ask Eli to sign again, not Kate",
+    "Match Eli's face to catch the topic",
+    "Spot Victorian colours, trains, and diggers fast",
+    "Hold a three-minute turn watching only Eli"
+   ],
+   "measure": "How many of 5 signs did you catch?",
+   "topics": [
+    {
+     "name": "Video Call Repair Signs",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Again",
+       "fact": "Ask Eli to repeat before looking at Kate."
+      },
+      {
+       "name": "Slow",
+       "fact": "Ask Eli to sign slower when hands blur."
+      },
+      {
+       "name": "Wait",
+       "fact": "Signal a quick pause while you catch up."
+      },
+      {
+       "name": "What sign",
+       "fact": "Ask Eli directly what a sign means."
+      }
+     ]
+    },
+    {
+     "name": "Eli's Face and Signs",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Eyebrows up",
+       "fact": "Raised eyebrows usually mark a yes-or-no question."
+      },
+      {
+       "name": "Eyebrows down",
+       "fact": "Lowered eyebrows usually mark a who, what, or where question."
+      },
+      {
+       "name": "Victorian colours",
+       "fact": "Some colour signs differ between NSW and Victoria."
+      },
+      {
+       "name": "Eyes on face",
+       "fact": "Watch the face first; hands sit below it."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Watch One Minute With Eyes on Eli",
+    "do": "During Sunday's call, or with Lorraine signing simple words, keep your eyes on the signer's face for one full minute. If you miss a sign, use the sign for again and stay looking at them. Stop immediately if your right thumb feels sore.",
+    "rightWhen": "You stayed looking at the signer for the whole minute and asked them, not someone else.",
+    "because": "It trains the exact habit of staying with Eli when a sign flies past you.",
+    "tip": ""
+   }
+  },
+  "aim": "On the last Sunday 4pm call in March, keep your eyes on Eli for 3 minutes without asking Kate to translate, catching at least 2 of every 5 signs he sends you.",
+  "daysToProof": 16,
+  "slots": [
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 30,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Thu 4 Mar",
+    "minutes": 30,
+    "part": "Ask Eli to sign again, not Kate"
+   },
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 30,
+    "part": "Ask Eli to sign again, not Kate"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 30,
+    "part": "Ask Eli to sign again, not Kate"
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 30,
+    "part": "Match Eli's face to catch the topic"
+   },
+   {
+    "day": "Thu 11 Mar",
+    "minutes": 30,
+    "part": "Match Eli's face to catch the topic"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": "not true or not safe: This step asks Lorraine to sign 5 groups of Auslan words cold, even though you only said she would learn if asked and not that she knows any signs yet.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": "not true or not safe: This step has Lorraine signing 5 fast strings of 3 Auslan signs including trains and diggers, but you never said she knows those signs or can sign at speed.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Where you sit does not change how big Eli looks on your screen, and if his face fills the screen his hands are cut off so you cannot see his signs.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You never said Lorraine knows Auslan, so she cannot be counted on to sign 5 pairs of words with clear Auslan faces for you to read.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: This step expects Lorraine to sign 5 quick 3-sign Auslan strings about trains, diggers, and colours, even though you never said she knows those signs and your Orange colour signs differ from Eli's.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Kate only translates after you look at her, so signing AGAIN SLOW or WAIT AGAIN at a paper note whenever Lorraine speaks a random word trains the wrong trigger and rests on something you never said happens.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "anyone with this goal could be given it: make the work itself about what would make me fail",
+   "dropTip": false
+  },
+  {
+   "redo": "nothing in the proof gets likelier by it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Saying your own blank face stops you spotting a question gets cause and effect backwards, because your face changes what Eli reads, not what you see.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You cannot keep your eyes on Lorraine for every turn while also watching the tablet screen to judge whether your own face moved.",
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Practice ask-again phrases with raised eyebrows",
+   "do": "At the kitchen table with Lorraine, drill 3 short Auslan phrases: AGAIN (eyebrows up, lean forward), AGAIN SLOW (eyebrows up, gentle nod), and WAIT AGAIN (eyebrows up, slight head tilt). Do 5 rounds each, swapping turns so Lorraine sends them too. Keep your face alive, never blank. Stop early if your right thumb starts to ache, and rest your hands on your lap.",
+   "rightWhen": "You sign all 3 phrases 5 times each with eyebrows up and zero thumb pain.",
+   "because": "When a fast sign flies past on the call, your hands freeze and your eyes jump sideways to Kate.",
+   "tip": "",
+   "part": "Ask Eli to sign again, not Kate",
+   "load": null
+  },
+  {
+   "title": "Hold your gaze past the empty chair",
+   "do": "Set an empty chair beside Lorraine at the kitchen table for Kate. Lorraine uses no Auslan: she mouths 6 short sentences silently, waving her hands once. On each miss, ignore the chair. Keep eyes on Lorraine, eyebrows up, and sign AGAIN, AGAIN SLOW, or WAIT AGAIN. Say 'eyes stayed' out loud. Stop early if your right thumb aches.",
+   "rightWhen": "Count how many of 6 turns you kept your eyes off the chair and signed back.",
+   "because": "When Eli signs something fast, your head whips to Kate for English and Eli stops looking straight at you.",
+   "tip": "Lift your chin slightly and lock onto her nose bridge. Your side vision still catches her hands without hunting for each finger.",
+   "part": "Ask Eli to sign again, not Kate",
+   "load": null
+  },
+  {
+   "title": "Use ask-again signs on the video call",
+   "do": "On your 4pm video call on Lorraine's tablet, make sure both Eli's face and hands fit on screen. Run a 3-minute timer. When you miss a sign, never look at Kate. Keep eyes on Eli, eyebrows up, and sign AGAIN, AGAIN SLOW, or WAIT AGAIN. Count out of 5 signs caught. Rest your hands if your right thumb aches.",
+   "rightWhen": "Three straight minutes eyes on Eli, zero asks to Kate, and at least 2 of 5 signs caught.",
+   "because": "Without practising the stop-and-ask move live, you will freeze at the first missed sign and let Kate carry the whole call.",
+   "tip": "Give Eli a full two-second beat after you sign AGAIN before worrying. Small children often pause while they reset their hands.",
+   "part": "Ask Eli to sign again, not Kate",
+   "load": null
+  },
+  {
+   "title": "Keep asking again on the video call",
+   "do": "On the next 4pm call on Lorraine's tablet, fit both Eli's face and hands on screen. Set a 3-minute timer. When you miss a sign, ignore Kate, keep eyes on Eli, eyebrows up, and sign AGAIN, AGAIN SLOW, or WAIT AGAIN. On his repeat, catch one familiar sign and nod. Note how many of 5 you caught. Stop if your thumb aches.",
+   "rightWhen": "Did you keep eyes on Eli for 3 straight minutes and catch 2 of 5 signs?",
+   "because": "Leave this out and on the live call one missed word makes you look at Kate, losing Eli's eyes completely.",
+   "tip": "Keep your hands lower in frame between turns so Eli sees your face clearly and your thumb gets short rests.",
+   "part": "Ask Eli to sign again, not Kate",
+   "load": null
+  }
+ ]
+}

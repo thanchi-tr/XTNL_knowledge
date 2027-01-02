@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "figure": "30.4km, checks 7.9 and 4.3, no hypo, brakes ok, hands numb",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "20km, 8.6 then 6.1, no hypo",
+      "note": "no written plan yet so stopped at 20. rang the clinic, nurse can see me fri 12th"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "13km, 9.4 and 7.2 on the ride. 3.7 at 9pm",
+      "note": "no plan so meant to go easy but pushed the hills. fine on the bike, went low on the couch. had juice"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "20km, 7.8 then 5.2, no hypo",
+      "note": "hands went at about 14km. shook them out, came back in a couple of min"
+    },
+    {
+      "state": "DONE",
+      "said": "EASY",
+      "recorded": "11.8km, 7.0 halfway, no numbness",
+      "note": "moving hands every km works when i remember"
+    },
+    {
+      "state": "SKIPPED",
+      "said": "HARD",
+      "recorded": "didnt ride",
+      "note": "got home late, and didnt want another low at night before seeing the nurse"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "19.8km, 8.1 then 4.6, no hypo",
+      "note": "got the plan from the nurse now. ate what it said and still dropped a lot in the 2nd hour. right hand numb at 16"
+    }
+  ]
+}

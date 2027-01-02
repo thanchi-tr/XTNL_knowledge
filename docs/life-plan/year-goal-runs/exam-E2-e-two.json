@@ -1,0 +1,2121 @@
+{
+ "id": "e-two",
+ "tag": "exam-E2",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 5418,
+   "usd": 0.011253,
+   "tokensIn": 2347,
+   "tokensOut": 1031,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "How much do you have put away right now for emergencies?",
+      "options": [
+       "Nothing yet",
+       "Under $1,000",
+       "$1,000 to $3,000",
+       "More than $3,000"
+      ]
+     },
+     {
+      "text": "How much do you want to put your prices up by for most customers?",
+      "options": [
+       "10%",
+       "15%",
+       "20%",
+       "Not sure yet"
+      ]
+     },
+     {
+      "text": "When do you want customers to pay you once a job is done?",
+      "options": [
+       "On the day",
+       "Within 7 days",
+       "Within 14 days"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "LIFE",
+    "theme": "Money",
+    "name": "",
+    "activity": "",
+    "hardPart": "",
+    "result": "",
+    "proof": "",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "",
+    "changed": "",
+    "material": [],
+    "watch": [],
+    "limits": []
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 16471,
+   "usd": 0.014619,
+   "tokensIn": 2736,
+   "tokensOut": 1402,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LIFE",
+    "theme": "Money",
+    "name": "Prices and Savings",
+    "activity": "",
+    "hardPart": "Backing down the moment a customer goes quiet or pushes back on money, and putting off awkward texts until the bill is weeks old.",
+    "result": "By 31 December, every regular is on your new rate, invoices go out weekly with reminders sent, and $6,000 sits in a separate savings account.",
+    "proof": "Open your separate savings account showing at least $6,000, and check your invoice log: every regular billed at the new rate, every invoice sent within 2 days of the job, and overdue reminders sent on schedule for the last 4 weeks.",
+    "startFigure": 1100,
+    "yearFigure": 6000,
+    "unit": "dollars saved",
+    "because": "When the ute breaks down or work slows in July, you pay for it yourself without borrowing from Tess.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Separate savings account",
+      "toChoose": false
+     },
+     {
+      "name": "The 26 regular customers (including 5 pensioners and 4 far drives)",
+      "toChoose": false
+     },
+     {
+      "name": "Overdue invoices ($4,300 owed by 9 customers, led by Michelle)",
+      "toChoose": false
+     },
+     {
+      "name": "Phone invoice and reminder template",
+      "toChoose": false
+     },
+     {
+      "name": "New hourly rate and travel fee",
+      "toChoose": true
+     }
+    ],
+    "watch": [
+     "Customers who drop off when the price goes up",
+     "Michelle and other late payers settling their old debts"
+    ],
+    "limits": [
+     "Stuffed by 7pm",
+     "Hate talking about money",
+     "Winter (July) is quieter",
+     "Won't be harsh with the 5 pensioner regulars who pay cash",
+     "3 hours a week across Monday, Wednesday, Friday, and Sunday only"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 77603,
+   "usd": 0.0588345,
+   "tokensIn": 3518,
+   "tokensOut": 7141,
+   "error": "\"Separate savings and chase overdue bills\": it gives a money figure that isn't mine (1600); \"Move first regulars onto new rate\": it gives a money figure that isn't mine (3100); \"Put remaining regulars on new rates\": it gives a money figure that isn't mine (4400); \"Separate savings and chase overdue bills\": it gives a money figure that isn't mine (1600); \"Send every invoice within two days\": it gives a money figure that isn't mine (2100); \"Hold firm on late payers today\": it gives a money figure that isn't mine (2600); \"Move first regulars onto new rate\": it gives a money figure that isn't mine (3100); \"Keep billing sharp through quiet winter\": it gives a money figure that isn't mine (3400)",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "Your savings sit apart with $1,600, your new rate and travel fee are chosen, and all nine overdue bills have a first reminder sent.",
+      "proof": "Open your separate savings account showing at least $1,600, and check your log: new rate, travel fee and pensioner rule written down, plus first reminder texts sent to all 9 overdue customers including Michelle.",
+      "figure": 1600,
+      "because": "Without a separate account, set rates, and first reminders sent, you will keep stalling and mixing spending with saved cash.",
+      "title": "Separate savings and chase overdue bills"
+     },
+     {
+      "result": "At least 8 non-pensioner regulars are billed at your new rate and travel fee, you mend any backdown same day, and $3,100 is saved.",
+      "proof": "Open your separate savings account showing at least $3,100, and check your invoice log: at least 8 regulars billed at your new rate with travel fee where needed, and overdue reminders sent within 2 days of falling due.",
+      "figure": 3100,
+      "because": "Without testing the new rate on real regulars before winter, you will hesitate through July and run out of year.",
+      "title": "Move first regulars onto new rate"
+     },
+     {
+      "result": "Every non-pensioner regular is billed at the new rate, pensioner cash terms are written clearly, and $4,400 sits in savings.",
+      "proof": "Open your separate savings account showing at least $4,400, and check your log: all 21 non-pensioner regulars billed at the new rate, and all 5 pensioners on your written fair cash arrangement.",
+      "figure": 4400,
+      "because": "Without every regular moved over before October, you cannot show clean full-rate billing and reminders across the last months.",
+      "title": "Put remaining regulars on new rates"
+     },
+     {
+      "result": "Every regular is on your new rate, invoices go out weekly with reminders sent, and $6,000 sits in your separate savings account.",
+      "proof": "Open your separate savings account showing at least $6,000, and check your invoice log: every regular billed at the new rate, invoices sent within 2 days of each job, and overdue reminders sent on schedule for 4 weeks.",
+      "figure": 6000,
+      "because": "At stake is never again borrowing from Tess while customers owe you more than a ute repair.",
+      "title": "Lock in rates, habits, and savings"
+     }
+    ],
+    "months": [
+     {
+      "result": "Your savings sit apart with $1,600, your new rate and travel fee are chosen, and all nine overdue bills have a first reminder sent.",
+      "proof": "Open your separate savings account showing at least $1,600, and check your log: new rate, travel fee and pensioner rule written down, plus first reminder texts sent to all 9 overdue customers including Michelle.",
+      "figure": 1600,
+      "because": "Without a separate account, set rates, and first reminders sent, you will keep stalling and mixing spending with saved cash.",
+      "title": "Separate savings and chase overdue bills"
+     },
+     {
+      "result": "You send invoices from your phone within 2 days of each job, catch the urge to stall, and hold $2,100 in savings.",
+      "proof": "Open your separate savings account showing at least $2,100, and count your log: invoices sent within 2 days for at least 9 of your last 12 jobs, using your phone template.",
+      "figure": 2100,
+      "because": "If bills still wait weeks on Sunday nights, overdue debt piles up again before you raise a single price.",
+      "title": "Send every invoice within two days"
+     },
+     {
+      "result": "You follow up overdue bills including the Hendersons and the dentist without backing down, send your sentence before stopping, and hold $2,600 saved.",
+      "proof": "Open your separate savings account showing at least $2,600, and check your log: follow-up reminders sent on schedule for Michelle, the Hendersons and the dentist, with any missed one sent the same day.",
+      "figure": 2600,
+      "because": "If you skip reminders for customers you like, the new rate will collapse the first time someone goes quiet.",
+      "title": "Hold firm on late payers today"
+     },
+     {
+      "result": "At least 8 non-pensioner regulars are billed at your new rate and travel fee, you mend any backdown same day, and $3,100 is saved.",
+      "proof": "Open your separate savings account showing at least $3,100, and check your invoice log: at least 8 regulars billed at your new rate with travel fee where needed, and overdue reminders sent within 2 days of falling due.",
+      "figure": 3100,
+      "because": "Without testing the new rate on real regulars before winter, you will hesitate through July and run out of year.",
+      "title": "Move first regulars onto new rate"
+     },
+     {
+      "result": "Even in quieter July, you spot the urge to discount, send bills within 2 days while tired, and hold $3,400 saved.",
+      "proof": "Open your separate savings account showing at least $3,400, and check your log: at least 9 of your last 12 July jobs invoiced within 2 days, with any late one sent the same day.",
+      "figure": 3400,
+      "because": "If quiet winter pushes you to skip billing or offer cheap rates, spring starts behind with too little time left.",
+      "title": "Keep billing sharp through quiet winter"
+     },
+     {
+      "result": "All 4 far-drive regulars and the dentist are on your new rate with travel fee, holding your line when questioned, with $3,900 saved.",
+      "proof": "Open your separate savings account showing at least $3,900, and check your log: all 4 long-drive regulars billed at the new rate plus travel fee, and your written sentence sent unchanged to Val.",
+      "figure": 3900,
+      "because": "If you keep swallowing long drives or backing down with Val, your hardest customers stay underpaid into busy spring.",
+      "title": "Raise rates on far drives too"
+     },
+     {
+      "result": "Every non-pensioner regular is billed at the new rate, pensioner cash terms are written clearly, and $4,400 sits in savings.",
+      "proof": "Open your separate savings account showing at least $4,400, and check your log: all 21 non-pensioner regulars billed at the new rate, and all 5 pensioners on your written fair cash arrangement.",
+      "figure": 4400,
+      "because": "Without every regular moved over before October, you cannot show clean full-rate billing and reminders across the last months.",
+      "title": "Put remaining regulars on new rates"
+     },
+     {
+      "result": "You hold your new rate and send late reminders in the same busy spring week without folding, with $4,900 saved.",
+      "proof": "Open your separate savings account showing at least $4,900, and count your log: at least 9 of your last 12 money moments handled without backing down, any slip mended the same day.",
+      "figure": 4900,
+      "because": "If busy spring makes you drop reminders when someone pushes back, overdue bills return and your savings stall.",
+      "title": "Handle pushback and late bills together"
+     },
+     {
+      "result": "On tired evenings before 7pm you still bill within 2 days, send reminders on schedule, keep every regular on new rates, and hold $5,400 saved.",
+      "proof": "Open your separate savings account showing at least $5,400, and check your log for the last 4 weeks: every invoice sent within 2 days and at least 9 of 12 overdue reminders sent on time.",
+      "figure": 5400,
+      "because": "Without four clean weeks at full load in November, December's final check will catch late bills or missing savings.",
+      "title": "Run full system while tired"
+     },
+     {
+      "result": "Every regular is on your new rate, invoices go out weekly with reminders sent, and $6,000 sits in your separate savings account.",
+      "proof": "Open your separate savings account showing at least $6,000, and check your invoice log: every regular billed at the new rate, invoices sent within 2 days of each job, and overdue reminders sent on schedule for 4 weeks.",
+      "figure": 6000,
+      "because": "At stake is never again borrowing from Tess while customers owe you more than a ute repair.",
+      "title": "Lock in rates, habits, and savings"
+     }
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 66345,
+   "usd": 0.0343515,
+   "tokensIn": 3726,
+   "tokensOut": 3835,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "Your $1,100 sits in a separate savings account, and you have sent overdue reminders to all 9 customers who owe you $4,300.",
+      "proof": "Open your separate savings account holding your $1,100 plus new transfers, and show your phone sent log with payment reminders sent to all 9 overdue customers, including Michelle for her $1,460.",
+      "figure": null,
+      "because": "Without a separate account and overdue reminders sent, next quarter's new billing system still leaves money uncollected.",
+      "title": "Separate savings and chase overdue bills"
+     },
+     {
+      "result": "You send every invoice within 2 days using your phone and have moved your first group of regulars onto your new rate.",
+      "proof": "Check your invoice log for the last 4 weeks: every invoice went out within 2 days of the job, and at least 9 of the last 12 price or reminder texts went out without backing down.",
+      "figure": null,
+      "because": "Without quick invoicing and firm texts, moving the rest of your customers in winter will slip back to old habits.",
+      "title": "Send fast invoices and raise rates"
+     },
+     {
+      "result": "All 26 regular customers are on their new rates, including your 5 pensioner regulars and 4 far drives, billed on time.",
+      "proof": "Check your invoice log from this month: all 26 regulars billed at their new rate, travel fees added for the 4 far drives, and every invoice sent within 2 days.",
+      "figure": null,
+      "because": "If any regular stays on the old $45 rate past September, you cannot reach your year-end savings proof.",
+      "title": "Move every regular to new rates"
+     },
+     {
+      "result": "By 31 December, every regular is on your new rate, invoices go out weekly with reminders sent, and $6,000 sits in a separate savings account.",
+      "proof": "Open your separate savings account showing at least $6,000, and check your invoice log: every regular billed at the new rate, every invoice sent within 2 days of the job, and overdue reminders sent on schedule for the last 4 weeks.",
+      "figure": 6000,
+      "because": "Missing either the $6,000 balance or the 4 weeks of on-schedule invoicing and reminders fails your year's proof.",
+      "title": "Reach $6,000 and hold every habit"
+     }
+    ],
+    "months": [
+     {
+      "result": "Your $1,100 sits in a separate savings account, and you have sent overdue reminders to all 9 customers who owe you $4,300.",
+      "proof": "Open your separate savings account holding your $1,100 plus new transfers, and show your phone sent log with payment reminders sent to all 9 overdue customers, including Michelle for her $1,460.",
+      "figure": null,
+      "because": "Without separating your savings and chasing the $4,300 owed, you start next month with the same cash squeeze.",
+      "title": "Separate savings and chase overdue bills"
+     },
+     {
+      "result": "You have a simple phone invoice and reminder template and send invoices within 2 days instead of every few weeks.",
+      "proof": "Show your phone invoice template and check the last 4 weeks of jobs: every invoice left your phone within 2 days of the work.",
+      "figure": null,
+      "because": "Without a 2-day invoicing habit, late-payer reminders next month arrive weeks too late to change how customers pay.",
+      "title": "Send every invoice within two days"
+     },
+     {
+      "result": "You send overdue reminders the day they are due instead of deleting the draft, and fix any missed one the same day.",
+      "proof": "Count your last 12 due reminders: you sent at least 9 on the day due, and fixed any missed one the same day.",
+      "figure": null,
+      "because": "If you still put off awkward texts, customers will push back when you tell them your new rate next month.",
+      "title": "Send overdue reminders the day due"
+     },
+     {
+      "result": "You send every invoice within 2 days using your phone and have moved your first group of regulars onto your new rate.",
+      "proof": "Check your invoice log for the last 4 weeks: every invoice went out within 2 days of the job, and at least 9 of the last 12 price or reminder texts went out without backing down.",
+      "figure": null,
+      "because": "Without holding firm on your first price rises, the quieter winter month will tempt you to drop back to $45.",
+      "title": "Move first regulars onto new rate"
+     },
+     {
+      "result": "You keep 2-day invoicing, same-day reminders, and weekly savings transfers running through the quieter winter month of July.",
+      "proof": "Check your July invoice log and bank app: every July job invoiced within 2 days, every overdue reminder sent on schedule, and savings higher than at the start of July.",
+      "figure": null,
+      "because": "If winter makes you stop transferring or sending reminders, you lose momentum right before telling the remaining regulars.",
+      "title": "Keep billing sharp through quiet winter"
+     },
+     {
+      "result": "You have told the Hendersons, the dentist, and your other non-pensioner regulars their new rate without backing down.",
+      "proof": "Show your sent messages to all remaining non-pensioner regulars with the new rate stated clearly, and check that at least 9 of the last 12 follow-ups held firm without apologising.",
+      "figure": null,
+      "because": "Leaving people you like on the old $45 rate blocks you from completing all 26 regulars next month.",
+      "title": "Tell remaining non-pensioners the new rate"
+     },
+     {
+      "result": "All 26 regular customers are on their new rates, including your 5 pensioner regulars and 4 far drives, billed on time.",
+      "proof": "Check your invoice log from this month: all 26 regulars billed at their new rate, travel fees added for the 4 far drives, and every invoice sent within 2 days.",
+      "figure": null,
+      "because": "Without all 26 regulars on the new rate by September, your final quarter cannot hit $6,000 in savings.",
+      "title": "Move every regular to new rates"
+     },
+     {
+      "result": "You hold 2-day invoicing, on-schedule reminders, and weekly savings transfers at the same time during busy spring weeks.",
+      "proof": "Check your October log: every job invoiced within 2 days, every reminder sent on schedule, and savings transferred every single week of the month.",
+      "figure": null,
+      "because": "If busy spring weeks push you back to Sunday-night batching, your November dry run will fail on the 2-day rule.",
+      "title": "Hold all three habits in spring"
+     },
+     {
+      "result": "You complete a full dry run of the year's check in November and fix any slip the same day.",
+      "proof": "Open your savings account and November invoice log: every regular billed at the new rate, every invoice sent within 2 days, and reminders sent on schedule for all 4 weeks.",
+      "figure": null,
+      "because": "Without proving the whole routine works in November, any hidden gap will cost you the December proof.",
+      "title": "Run a full dry run check"
+     },
+     {
+      "result": "By 31 December, every regular is on your new rate, invoices go out weekly with reminders sent, and $6,000 sits in a separate savings account.",
+      "proof": "Open your separate savings account showing at least $6,000, and check your invoice log: every regular billed at the new rate, every invoice sent within 2 days of the job, and overdue reminders sent on schedule for the last 4 weeks.",
+      "figure": 6000,
+      "because": "Missing either the $6,000 balance or the 4 weeks of on-schedule invoicing and reminders fails your year's proof.",
+      "title": "Reach $6,000 and hold every habit"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 103497,
+   "usd": 0.0699765,
+   "tokensIn": 5611,
+   "tokensOut": 8208,
+   "error": "\"Separate savings, set rates, chase arrears\": it gives a money figure that isn't mine (1600); \"Invoice fast and move eight regulars\": it gives a money figure that isn't mine (3100); \"Move all 26 regulars to new rates\": it gives a money figure that isn't mine (4400); \"Separate savings, set rates, chase arrears\": it gives a money figure that isn't mine (1600); \"Send phone invoices within two days\": it gives a money figure that isn't mine (2100); \"Send overdue reminders the day due\": it gives a money figure that isn't mine (2600); \"Move first eight regulars to new rate\": it gives a money figure that isn't mine (3100); \"Move five pensioners gently in winter\": it gives a money figure that isn't mine (3400)",
+   "notes": [],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "Opening one account and sending nine texts takes under two hours; ten hours of the twelve sit empty.",
+      "unshown": "The proof never sets a new hourly rate, travel fee, or dollar target for the new transfers.",
+      "before": "",
+      "breaks": "No savings target number, no chosen new rate or travel fee, and far too light for a whole month."
+     },
+     {
+      "no": 4,
+      "hours": "Building a phone template and invoicing about eleven jobs takes roughly four to six hours; fits easily in twelve.",
+      "unshown": "No savings target is checked at all, so the pile toward six thousand dollars does not move.",
+      "before": "All new.",
+      "breaks": "Leaves out any monthly savings balance target."
+     },
+     {
+      "no": 5,
+      "hours": "Sending and logging overdue reminders across the month takes roughly three to five hours; fits inside twelve.",
+      "unshown": "No savings target is checked at the end of May.",
+      "before": "Builds on M4 invoicing; adds sending overdue reminders the day due.",
+      "breaks": "Leaves out any monthly savings balance target."
+     },
+     {
+      "no": 6,
+      "hours": "Drafting and sending texts to the first group of regulars takes roughly six to eight hours; fits eleven and a quarter.",
+      "unshown": "Does not say how many regulars moved, mixes price and reminder texts in one count, and checks no savings target.",
+      "before": "Repeats M4 two-day invoicing; adds moving a vague first group onto an unchosen rate.",
+      "breaks": "No savings target, no rate chosen, vague group size, and mixed text count lets you pass with zero price rises."
+     },
+     {
+      "no": 7,
+      "hours": "Keeping invoicing and reminders running in quiet July takes roughly four hours; fits inside eleven and a quarter.",
+      "unshown": "Savings higher than the start of July could mean one dollar more.",
+      "before": "Already proved two-day invoicing in M4 and same-day reminders in M5; nothing new is built here.",
+      "breaks": "Repeats earlier months with no real new step and no dollar savings target."
+     },
+     {
+      "no": 8,
+      "hours": "Messaging the Hendersons, dentist, and remaining non-pensioners takes roughly six to eight hours; fits twelve.",
+      "unshown": "Checks no savings target and does not verify the new rate appears on sent invoices.",
+      "before": "Follows M6 price-rise texts with a new group of customers.",
+      "breaks": "Leaves out any monthly savings balance target and does not confirm billed invoices show the new rate."
+     },
+     {
+      "no": 9,
+      "hours": "Moving five pensioners and adding four travel fees on top of chasing the rest crowds eleven and a quarter hours.",
+      "unshown": "Checks no savings target and drops checking overdue reminders completely.",
+      "before": "Repeats M4 two-day invoicing; adds finishing all twenty-six regulars and four far drives.",
+      "breaks": "No savings target, drops overdue reminder check, and dumps pensioners and travel fees onto one month."
+     },
+     {
+      "no": 10,
+      "hours": "Running invoicing, reminders, and transfers in busy spring takes roughly six to eight hours; fits twelve.",
+      "unshown": "Checks no savings target and drops checking that all twenty-six regulars stay on the new rate.",
+      "before": "Repeats M4 invoicing, M5 reminders, and M7 transfers without adding a new check or dollar target.",
+      "breaks": "No savings target and repeats habits already proved with no check on the new rates."
+     },
+     {
+      "no": 11,
+      "hours": "Checking all twenty-six regulars, invoices, reminders, and savings takes roughly six hours; fits eleven and a quarter.",
+      "unshown": "Opens the savings account with no November dollar target, so you could be far short of six thousand.",
+      "before": "Combines M4, M5, and M9 into one full dry run before December.",
+      "breaks": "No November savings balance target, hiding any gap before December."
+     },
+     {
+      "no": 12,
+      "hours": "Closing the year check and hitting six thousand takes roughly six hours; fits twelve.",
+      "unshown": "",
+      "before": "Matches the M11 dry run and adds the six thousand dollar balance.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "The savings figure jumps from $1,100 in M3 straight to $6,000 in M12 with no monthly dollar targets in between.",
+     "No month chooses or writes down your new hourly rate, your travel fee for the four far drives, or your pensioner rate before telling customers.",
+     "M3 is too light for twelve hours while M9 dumps all remaining regulars, five pensioners, and four travel fees together.",
+     "M6 mixes price-rise texts and reminder texts into one count of nine in twelve, letting you pass without raising a single rate.",
+     "M7 and M10 repeat two-day invoicing and same-day reminders without adding a new skill or a dollar savings target."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "Your savings sit in a separate account at $1,600, your new rates are written down, and all 9 overdue bills are chased.",
+      "proof": "Open your separate savings account showing at least $1,600, show written rates for standard, pensioner, and travel fees, and show sent reminders to all 9 overdue customers including Michelle.",
+      "figure": 1600,
+      "because": "Without chosen rates, a separate $1,600 balance, and chased arrears, next quarter starts behind on cash.",
+      "title": "Separate savings, set rates, chase arrears"
+     },
+     {
+      "what": "Q2",
+      "result": "You invoice within 2 days, send reminders on time, move your first 8 regulars onto the new rate, and hold $3,100.",
+      "proof": "Open your savings account showing at least $3,100, and check your invoice log: 4 weeks of 2-day invoices, 8 regulars billed at the new rate, and 9 of 12 price texts held firm.",
+      "figure": 3100,
+      "because": "Without 8 regulars moved, firm price texts, and $3,100 saved, winter will stall your year-end target.",
+      "title": "Invoice fast and move eight regulars"
+     },
+     {
+      "what": "Q3",
+      "result": "All 26 regulars including 5 pensioners and 4 far drives are billed at their new rates, and $4,400 sits in savings.",
+      "proof": "Open your savings account showing at least $4,400, and check your September invoice log: all 26 regulars billed at their new rates with travel fees added, 2-day invoicing, and reminders sent.",
+      "figure": 4400,
+      "because": "If any regular stays on $45 or savings miss $4,400, Q4 cannot reach $6,000 by December.",
+      "title": "Move all 26 regulars to new rates"
+     },
+     {
+      "what": "M3",
+      "result": "Your savings sit in a separate account at $1,600, your new rates are written down, and all 9 overdue bills are chased.",
+      "proof": "Open your separate savings account showing at least $1,600, show written rates for standard, pensioner, and travel fees, and show sent reminders to all 9 overdue customers including Michelle.",
+      "figure": 1600,
+      "because": "Without chosen rates, separate savings at $1,600, and overdue reminders sent, April begins with the same cash squeeze.",
+      "title": "Separate savings, set rates, chase arrears"
+     },
+     {
+      "what": "M4",
+      "result": "You send every invoice from your phone within 2 days of the job and hold $2,100 in savings.",
+      "proof": "Open your savings account showing at least $2,100, show your phone invoice template, and check the last 4 weeks of jobs: every invoice sent within 2 days.",
+      "figure": 2100,
+      "because": "Without 2-day invoicing and $2,100 saved, May reminders arrive too late to fix slow payers.",
+      "title": "Send phone invoices within two days"
+     },
+     {
+      "what": "M5",
+      "result": "You send overdue reminders the day due instead of deleting drafts, fix misses same day, and hold $2,600 in savings.",
+      "proof": "Open your savings account showing at least $2,600, and count your last 12 due reminders: at least 9 sent on the day due, with any miss fixed the same day.",
+      "figure": 2600,
+      "because": "If you still put off awkward texts, June price-rise messages will stall before leaving your phone.",
+      "title": "Send overdue reminders the day due"
+     },
+     {
+      "what": "M6",
+      "result": "You move your first 8 non-pensioner regulars onto your new rate without backing down and hold $3,100 in savings.",
+      "proof": "Open your savings account showing at least $3,100, and check your invoice log: 4 weeks of 2-day invoices, 8 regulars billed at the new rate, and 9 of 12 price texts held firm.",
+      "figure": 3100,
+      "because": "Without 8 regulars paying the new rate and $3,100 saved, quieter July tempts you back to $45.",
+      "title": "Move first eight regulars to new rate"
+     },
+     {
+      "what": "M7",
+      "result": "You move your 5 pensioner regulars gently onto their agreed cash rate in quiet winter and hold $3,400 in savings.",
+      "proof": "Open your savings account showing at least $3,400, and check your July log: all 5 cash-paying pensioners billed at their agreed rate, and every July invoice sent within 2 days.",
+      "figure": 3400,
+      "because": "Putting off the 5 pensioner regulars leaves them to pile up with the remaining non-pensioners in September.",
+      "title": "Move five pensioners gently in winter"
+     },
+     {
+      "what": "M8",
+      "result": "You move the Hendersons, the dentist, and 5 more regulars onto the new rate without apologising and hold $3,900.",
+      "proof": "Open your savings account showing at least $3,900, show those 7 regulars billed at the new rate, and count at least 9 of your last 12 follow-ups held firm without apologising.",
+      "figure": 3900,
+      "because": "Keeping friends on $45 blocks finishing all 26 regulars next month.",
+      "title": "Move seven more regulars including friends"
+     },
+     {
+      "what": "M9",
+      "result": "You move the last 6 regulars and all 4 far-drive travel fees onto new rates and hold $4,400 in savings.",
+      "proof": "Open your savings account showing at least $4,400, and check your September invoice log: all 26 regulars billed at their new rates with travel fees added, 2-day invoicing, and reminders sent.",
+      "figure": 4400,
+      "because": "If any of the 26 regulars miss the new rate or travel fee, Q4 cannot hit $6,000.",
+      "title": "Move final six regulars and travel fees"
+     },
+     {
+      "what": "M10",
+      "result": "You hold 2-day invoicing, on-schedule reminders, and all 26 new rates through busy spring weeks and hold $4,900.",
+      "proof": "Open your savings account showing at least $4,900, and check your October log: all 26 regulars at new rates, every invoice within 2 days, and overdue reminders sent on schedule.",
+      "figure": 4900,
+      "because": "Slipping back to Sunday-night batching in spring breaks the November dry run.",
+      "title": "Hold all habits through busy spring"
+     },
+     {
+      "what": "M11",
+      "result": "You pass a full November dry run of the year check, fix any slip same day, and hold $5,400.",
+      "proof": "Open your savings account showing at least $5,400, and check your November log: all 26 regulars billed at new rates, every invoice within 2 days, and reminders on schedule for 4 weeks.",
+      "figure": 5400,
+      "because": "Any gap left unfixed in November or savings below $5,400 threatens the December proof.",
+      "title": "Run full dry run and reach $5,400"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 68296,
+   "usd": 0.0354405,
+   "tokensIn": 5827,
+   "tokensOut": 3560,
+   "error": "",
+   "notes": [
+    "M3: Opening an account and sending 9 texts leaves your new rate and travel fee unchosen.",
+    "M6: First group is unnamed, and no month chose your new rate or travel fee first.",
+    "M7: Nothing new is added for the 5 pensioner regulars while winter is quiet.",
+    "M8: Does not name the travel fee for the 4 far drives.",
+    "M9: No savings balance check before the final quarter starts.",
+    "M11: Dry run skips checking your savings balance against the $6,000 target.",
+    "No month chooses your new hourly rate or the travel fee for the 4 far drives before you tell customers.",
+    "The first group of regulars in month 6 is never counted or named, so the split across months 6, 8, and 9 is vague.",
+    "Only month 12 names a dollar target for the separate savings account, so you cannot tell in months 3 through 11 if your weekly transfers will reach $6,000.",
+    "Q1 written again",
+    "M3 written again",
+    "Q2 written again",
+    "M6 written again",
+    "M7 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "12 hours is plenty to open one account and send 9 overdue reminder texts.",
+      "unshown": "Does not show how much you transfer each week or your new rate and travel fee.",
+      "before": "All new: moving your $1,100 into a separate account and sending your first overdue reminders.",
+      "breaks": "Opening an account and sending 9 texts leaves your new rate and travel fee unchosen."
+     },
+     {
+      "no": 4,
+      "hours": "11.25 hours easily covers making a phone template and invoicing about 13 jobs a week.",
+      "unshown": "",
+      "before": "New: using a phone invoice template and sending every invoice within 2 days of the job.",
+      "breaks": ""
+     },
+     {
+      "no": 5,
+      "hours": "12 hours easily covers sending short reminder texts on your 4 admin days.",
+      "unshown": "",
+      "before": "New: sending overdue reminders on the day due instead of deleting the draft.",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "11.25 hours covers invoicing and messaging your first group of regulars.",
+      "unshown": "Does not show how many regulars moved or what new rate they are paying.",
+      "before": "Repeats 2-day invoicing from month 4; new is telling your first group of regulars the new rate.",
+      "breaks": "First group is unnamed, and no month chose your new rate or travel fee first."
+     },
+     {
+      "no": 7,
+      "hours": "11.25 hours is plenty during quieter July.",
+      "unshown": "Does not show how much savings rose or which rate your remaining regulars still pay.",
+      "before": "Repeats 2-day invoicing and reminders; new is holding them through quiet July.",
+      "breaks": "Nothing new is added for the 5 pensioner regulars while winter is quiet."
+     },
+     {
+      "no": 8,
+      "hours": "12 hours covers telling the remaining non-pensioner regulars and holding firm on replies.",
+      "unshown": "Does not show how many non-pensioners are left or whether travel fees were added.",
+      "before": "New: telling the Hendersons, the dentist, and the remaining non-pensioner regulars.",
+      "breaks": "Does not name the travel fee for the 4 far drives."
+     },
+     {
+      "no": 9,
+      "hours": "11.25 hours covers moving the final regulars and checking all 26 invoices.",
+      "unshown": "Does not show how close your separate savings account is to $6,000.",
+      "before": "New: all 26 regulars on new rates, including 5 pensioners and 4 far drives.",
+      "breaks": "No savings balance check before the final quarter starts."
+     },
+     {
+      "no": 10,
+      "hours": "12 hours covers 2-day invoicing, reminders, and weekly transfers during busy spring weeks.",
+      "unshown": "",
+      "before": "Repeats earlier habits; new is holding all three together during busy spring weeks.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "11.25 hours covers running a full dry run of the December check.",
+      "unshown": "Does not check whether your savings balance is on track for $6,000.",
+      "before": "New: running the full year-end check in November and fixing any slip the same day.",
+      "breaks": "Dry run skips checking your savings balance against the $6,000 target."
+     },
+     {
+      "no": 12,
+      "hours": "12 hours covers your final invoicing, reminders, and the 31 December check.",
+      "unshown": "",
+      "before": "New: reaching $6,000 in the separate savings account and passing the year's proof.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "No month chooses your new hourly rate or the travel fee for the 4 far drives before you tell customers.",
+     "The first group of regulars in month 6 is never counted or named, so the split across months 6, 8, and 9 is vague.",
+     "Only month 12 names a dollar target for the separate savings account, so you cannot tell in months 3 through 11 if your weekly transfers will reach $6,000."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "Your $1,100 sits in a separate savings account, your new hourly rate and travel fee are written down, and overdue reminders went to all 9 customers.",
+      "proof": "Open your separate savings account showing $1,100 plus your first weekly transfers, show your written new hourly rate and travel fee, and show sent overdue reminders to all 9 customers including Michelle for $1,460.",
+      "figure": null,
+      "because": "Without choosing your new rate and chasing the $4,300 owed, next quarter's billing still leaves money uncollected.",
+      "title": "Separate savings, set rates, chase arrears"
+     },
+     {
+      "what": "M3",
+      "result": "Your $1,100 sits in a separate savings account, your new hourly rate and travel fee are written down, and overdue reminders went to all 9 customers.",
+      "proof": "Open your separate savings account showing $1,100 plus your first weekly transfers, show your written new hourly rate and travel fee, and show sent overdue reminders to all 9 customers including Michelle for $1,460.",
+      "figure": null,
+      "because": "Without your new rate written down and the $4,300 chased, you start next month with the same cash squeeze.",
+      "title": "Separate savings, set rates, chase arrears"
+     },
+     {
+      "what": "Q2",
+      "result": "You send every invoice within 2 days using your phone and have moved your first 8 non-pensioner regulars onto your new rate.",
+      "proof": "Check your invoice log for the last 4 weeks: every invoice went out within 2 days, 8 named regulars are billed at your new rate, and at least 9 of the last 12 price or reminder texts held firm.",
+      "figure": null,
+      "because": "Without moving a counted first group onto your new rate, winter will leave too many regulars unmoved for September.",
+      "title": "Send fast invoices and raise rates"
+     },
+     {
+      "what": "M6",
+      "result": "Your first 8 non-pensioner regulars are billed at your new rate, and you held firm on pushback texts without backing down.",
+      "proof": "Check your invoice log: 8 named non-pensioner regulars billed at your new rate within 2 days, and at least 9 of the last 12 price or reminder texts sent without apologising or dropping back to $45.",
+      "figure": null,
+      "because": "Without holding firm on your first 8 regulars, quiet winter will tempt you to drop back to $45.",
+      "title": "Move first 8 regulars to new rate"
+     },
+     {
+      "what": "M7",
+      "result": "Your 5 pensioner regulars know their new arrangement for quiet July while 2-day invoicing, reminders, and weekly transfers keep running.",
+      "proof": "Check your July log and bank app: every July job invoiced within 2 days, reminders sent on schedule, all 5 pensioners spoken to clearly, and your savings balance higher than at the start of July.",
+      "figure": null,
+      "because": "If you put off the 5 pensioners through July, September gets jammed with every remaining customer at once.",
+      "title": "Keep billing sharp and move pensioners"
+     },
+     {
+      "what": "Q3",
+      "result": "All 26 regular customers are on their new rates, including your 5 pensioner regulars and 4 far drives, and your savings balance is checked.",
+      "proof": "Check your invoice log and bank app this month: all 26 regulars billed at their new rate within 2 days, travel fees added for the 4 far drives, and savings balance higher than at the end of Q2.",
+      "figure": null,
+      "because": "If any regular stays on $45 past September, your final quarter cannot reach $6,000 in savings.",
+      "title": "Move every regular to new rates"
+     },
+     {
+      "what": "M9",
+      "result": "All 26 regular customers are on their new rates, including your 5 pensioner regulars and 4 far drives, and your savings balance is checked.",
+      "proof": "Check your invoice log and bank app this month: all 26 regulars billed at their new rate within 2 days, travel fees added for the 4 far drives, and savings balance higher than at the end of Q2.",
+      "figure": null,
+      "because": "Without all 26 regulars moved and your balance checked by September, your final quarter cannot hit $6,000.",
+      "title": "Move every regular to new rates"
+     },
+     {
+      "what": "M11",
+      "result": "You complete a full dry run of the December check, including checking how close your separate savings account is to $6,000.",
+      "proof": "Open your separate savings account and November invoice log: note your balance against $6,000, confirm all 26 regulars billed at the new rate within 2 days, and reminders sent on schedule for all 4 weeks.",
+      "figure": null,
+      "because": "Without checking your savings gap in November, you risk coming up short on 31 December.",
+      "title": "Run a full dry run check"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 61063,
+   "usd": 0.085107,
+   "tokensIn": 5698,
+   "tokensOut": 10208,
+   "error": "\"Open savings, set rates, chase arrears\": it gives a money figure that isn't mine (1500); \"Move first 8 regulars and hold firm\": it gives a money figure that isn't mine (3000); \"Open savings, set rates, chase arrears\": it gives a money figure that isn't mine (1500); \"Send phone invoices within two days\": it gives a money figure that isn't mine (2000); \"Send reminders the day bills fall due\": it gives a money figure that isn't mine (2500); \"Move first 8 regulars and hold firm\": it gives a money figure that isn't mine (3000); \"Keep winter billing sharp with pensioners\": it gives a money figure that isn't mine (3300); \"Move remaining non-pensioners and far drives\": it gives a money figure that isn't mine (3800)",
+   "notes": [],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "12 hours fits opening one account, picking rates, and sending 9 texts.",
+      "unshown": "Names no dollar savings target beyond first weekly transfers.",
+      "before": "",
+      "breaks": "No dollar target toward $6,000, and asks for overdue texts before the reminder template exists."
+     },
+     {
+      "no": 4,
+      "hours": "11.25 hours fits building a phone template and invoicing fortnightly jobs.",
+      "unshown": "Result claims a reminder template, but the proof only checks the invoice template.",
+      "before": "M3 already asked you to send overdue texts, before this month's reminder template.",
+      "breaks": "Reminder template is unshown and out of order, and there is no dollar target toward $6,000."
+     },
+     {
+      "no": 5,
+      "hours": "12 hours fits sending due-day reminder texts for 26 regulars.",
+      "unshown": "Names no dollar target toward $6,000.",
+      "before": "M3 sent old arrears texts; timing due-day reminders and same-day fixes is new.",
+      "breaks": "No dollar target toward $6,000."
+     },
+     {
+      "no": 6,
+      "hours": "11.25 hours fits moving 8 regulars onto your new rate.",
+      "unshown": "Mixes price and reminder texts into one count; names no dollar target.",
+      "before": "M4 proved 2-day invoicing; holding firm on the first 8 price rises is new.",
+      "breaks": "No dollar target toward $6,000, and reminder texts could mask backing down on price."
+     },
+     {
+      "no": 7,
+      "hours": "11.25 hours easily fits 5 pensioner chats during quieter July.",
+      "unshown": "Spoken to clearly has no plain sign; higher balance names no dollar target.",
+      "before": "M4 and M5 proved invoicing and reminders; the 5 pensioners in July are new.",
+      "breaks": "Any $1 gain passes savings, and spoken to clearly is too vague to mark."
+     },
+     {
+      "no": 8,
+      "hours": "12 hours fits messaging the remaining 13 non-pensioner regulars.",
+      "unshown": "Names no dollar target and omits the 4 far-drive travel fees.",
+      "before": "M6 proved price pushback on 8 regulars; the friends you like are a harder new group.",
+      "breaks": "No dollar target toward $6,000, and far-drive travel fees are left for September."
+     },
+     {
+      "no": 9,
+      "hours": "11.25 hours fits billing 26 regulars and checking your bank app.",
+      "unshown": "Higher than Q2 names no dollar target toward $6,000.",
+      "before": "M6 to M8 raised rates; billing all 26 with travel fees together is new.",
+      "breaks": "Any $1 gain passes savings, and travel fees land after M8 already raised rates."
+     },
+     {
+      "no": 10,
+      "hours": "12 hours fits busy spring invoicing and reminders.",
+      "unshown": "Names no dollar target toward $6,000.",
+      "before": "M9 proved all 26 at new rates; holding all habits in busy spring is new.",
+      "breaks": "Demands zero missed reminders instead of a counted rate, with no dollar target."
+     },
+     {
+      "no": 11,
+      "hours": "11.25 hours fits a full log and bank check.",
+      "unshown": "Only asks to note the balance against $6,000, with no pass figure.",
+      "before": "Repeats M9 and M10 checks as a dry run with no new condition.",
+      "breaks": "No dollar target to pass, and demands zero missed reminders."
+     },
+     {
+      "no": 12,
+      "hours": "12 hours fits the final check and December billing.",
+      "unshown": "",
+      "before": "M9 to M11 checked billing and reminders; reaching $6,000 on 31 December is new.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "No month or quarter before M12 names a dollar target on the climb from $1,100 to $6,000, so saving $1 a month could pass every check until December.",
+     "M3 asks you to send 9 overdue reminder texts before M4 builds your reminder template.",
+     "M6 lumps price pushback and reminder texts into one 9-of-12 count, letting you pass without holding firm when a customer goes quiet on a price rise.",
+     "M9 adds travel fees for the 4 far drives after M6 and M8 already gave those customers a new rate, risking two price rises in a row for the same people.",
+     "M10 and M11 demand every reminder sent on schedule with no allowance for a missed one fixed the same day.",
+     "M11 repeats the M9 and M10 checks as a dry run without a set dollar target to pass."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "Your separate savings account holds $1,500, your new rate, travel fee, payment days, and reminder text are written, and all 9 overdue texts are sent.",
+      "proof": "Open your separate savings account showing $1,500, show your written new hourly rate, travel fee, payment days, and reminder text, and show sent reminders to all 9 overdue customers including Michelle for $1,460.",
+      "figure": 1500,
+      "because": "Without written rates, a reminder text, and the $4,300 chased, next month still runs on late money.",
+      "title": "Open savings, set rates, chase arrears"
+     },
+     {
+      "what": "M3",
+      "result": "Your separate savings account holds $1,500, your new rate, travel fee, payment days, and reminder text are written, and all 9 overdue texts are sent.",
+      "proof": "Open your separate savings account showing $1,500, show your written new hourly rate, travel fee, payment days, and reminder text, and show sent reminders to all 9 overdue customers including Michelle for $1,460.",
+      "figure": 1500,
+      "because": "Without written rates, a reminder text, and the $4,300 chased, next month still runs on late money.",
+      "title": "Open savings, set rates, chase arrears"
+     },
+     {
+      "what": "M4",
+      "result": "You have a phone invoice template, send every invoice within 2 days of the job, and hold $2,000 in separate savings.",
+      "proof": "Show your phone invoice template, check the last 4 weeks so every job was invoiced within 2 days, and open your separate savings account showing $2,000.",
+      "figure": 2000,
+      "because": "Without 2-day invoicing and $2,000 saved, reminders next month go out weeks late and the savings gap grows.",
+      "title": "Send phone invoices within two days"
+     },
+     {
+      "what": "M5",
+      "result": "You send overdue reminders the day they fall due, fix missed ones the same day, and hold $2,500 in separate savings.",
+      "proof": "Count your last 12 due reminders: at least 9 went out on the due day with any missed one fixed that same day. Show $2,500 in savings.",
+      "figure": 2500,
+      "because": "If you still delete reminder drafts, customers will ignore the price rise texts coming next month.",
+      "title": "Send reminders the day bills fall due"
+     },
+     {
+      "what": "Q2",
+      "result": "Your first 8 non-pensioner regulars are billed at your new rate, you hold firm on price pushback, and savings hold $3,000.",
+      "proof": "Check your last 4 weeks: 8 named regulars billed at your new rate within 2 days, at least 9 of your last 12 price replies held firm without backing down, and $3,000 in savings.",
+      "figure": 3000,
+      "because": "Without holding firm on price pushback for your first 8, quiet July will tempt you back to $45.",
+      "title": "Move first 8 regulars and hold firm"
+     },
+     {
+      "what": "M6",
+      "result": "Your first 8 non-pensioner regulars are billed at your new rate, you hold firm on price pushback, and savings hold $3,000.",
+      "proof": "Check your last 4 weeks: 8 named regulars billed at your new rate within 2 days, at least 9 of your last 12 price replies held firm without backing down, and $3,000 in savings.",
+      "figure": 3000,
+      "because": "Without holding firm on price pushback for your first 8, quiet July will tempt you back to $45.",
+      "title": "Move first 8 regulars and hold firm"
+     },
+     {
+      "what": "M7",
+      "result": "All 5 pensioner regulars know their clear new arrangement, 2-day invoicing and due-day reminders keep running in July, and savings hold $3,300.",
+      "proof": "Check your July log: every job invoiced within 2 days, at least 9 of your last 12 reminders on time, all 5 pensioners sent or given their new arrangement, and $3,300 in savings.",
+      "figure": 3300,
+      "because": "Putting off the 5 pensioners through quiet July crowds September and leaves your savings target behind.",
+      "title": "Keep winter billing sharp with pensioners"
+     },
+     {
+      "what": "M8",
+      "result": "The Hendersons, the dentist, the 4 far drives, and all other non-pensioner regulars have their new rate and travel fee, with $3,800 saved.",
+      "proof": "Show sent messages giving the new rate to every remaining non-pensioner and the travel fee to the 4 far drives, at least 9 of 12 replies held firm, and $3,800 in savings.",
+      "figure": 3800,
+      "because": "Leaving friends or far drives on old rates makes billing all 26 regulars next month impossible.",
+      "title": "Move remaining non-pensioners and far drives"
+     },
+     {
+      "what": "Q3",
+      "result": "All 26 regulars are billed at their new rates, travel fees are on all 4 far drives, and separate savings hold $4,300.",
+      "proof": "Check your September invoice log: all 26 regulars billed at their new rate within 2 days, travel fees charged on all 4 far drives, and open your separate savings account showing $4,300.",
+      "figure": 4300,
+      "because": "Any regular left on $45 past September leaves the final spring quarter short of $6,000.",
+      "title": "Bill all 26 regulars at new rates"
+     },
+     {
+      "what": "M9",
+      "result": "All 26 regulars are billed at their new rates, travel fees are on all 4 far drives, and separate savings hold $4,300.",
+      "proof": "Check your September invoice log: all 26 regulars billed at their new rate within 2 days, travel fees charged on all 4 far drives, and open your separate savings account showing $4,300.",
+      "figure": 4300,
+      "because": "Any regular left on $45 past September leaves the final spring quarter short of $6,000.",
+      "title": "Bill all 26 regulars at new rates"
+     },
+     {
+      "what": "M10",
+      "result": "You keep 2-day invoicing, due-day reminders, and weekly transfers running through busy October weeks, with $4,900 in separate savings.",
+      "proof": "Check October: every job invoiced within 2 days, at least 9 of your last 12 due reminders sent on time with misses fixed same day, and $4,900 in savings.",
+      "figure": 4900,
+      "because": "Sliding back to Sunday-night batching in busy spring breaks the 2-day rule in November.",
+      "title": "Hold billing habits through busy spring"
+     },
+     {
+      "what": "M11",
+      "result": "You pass a full November check of all 26 regulars, 2-day invoicing, due-day reminders, and $5,500 in separate savings.",
+      "proof": "Check the last 4 weeks: all 26 regulars billed at new rates within 2 days, at least 9 of 12 reminders on time with misses fixed same day, and $5,500 in savings.",
+      "figure": 5500,
+      "because": "Without hitting $5,500 and checking the 4-week log in November, December can fall short of $6,000.",
+      "title": "Rehearse December check with $5,500 saved"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 37281,
+   "usd": 0.029787,
+   "tokensIn": 5918,
+   "tokensOut": 2788,
+   "error": "",
+   "notes": [
+    "M4: Drops the weekly savings transfer check right after month 3 starts it.",
+    "M5: Drops the weekly savings transfer check during a month focused on reminders.",
+    "M6: Closes Q2 with no savings check to prove the balance is moving toward $6,000.",
+    "M8: Skips checking the savings balance before September's full-rate check.",
+    "Savings are checked in M3, M7, M9, M11, and M12, leaving M4, M5, M6, and M8 with no proof that money is still going into the separate account.",
+    "The plan never tells you to work out a weekly savings amount from your own new rate and rent so the $6,000 goal stays on track.",
+    "M4 written again",
+    "M5 written again",
+    "Q2 written again",
+    "M6 written again",
+    "M8 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "12 hours across 16 steps fits opening the account, setting rates, and texting 9 people.",
+      "unshown": "",
+      "before": "All new; first month separating savings, writing rates, and sending overdue reminders.",
+      "breaks": ""
+     },
+     {
+      "no": 4,
+      "hours": "11.25 hours across 15 steps is plenty for a phone template and invoicing about 13 jobs a week.",
+      "unshown": "Does not show weekly savings transfers continuing.",
+      "before": "New: 2-day phone invoicing template and sending every invoice on time.",
+      "breaks": "Drops the weekly savings transfer check right after month 3 starts it."
+     },
+     {
+      "no": 5,
+      "hours": "12 hours across 16 steps fits sending due reminders and keeping up 2-day invoicing.",
+      "unshown": "Does not show weekly savings transfers continuing.",
+      "before": "Already proved 2-day invoicing in month 4; new is sending 9 of 12 reminders on the day due.",
+      "breaks": "Drops the weekly savings transfer check during a month focused on reminders."
+     },
+     {
+      "no": 6,
+      "hours": "11.25 hours across 15 steps fits messaging 8 regulars and handling pushback replies.",
+      "unshown": "Does not show your savings balance grew since the end of Q1.",
+      "before": "Already proved 2-day invoicing and reminders; new is moving 8 regulars to the new rate.",
+      "breaks": "Closes Q2 with no savings check to prove the balance is moving toward $6,000."
+     },
+     {
+      "no": 7,
+      "hours": "11.25 hours across 15 steps easily fits quiet July with fewer jobs and 5 pensioner chats.",
+      "unshown": "",
+      "before": "Already proved 2-day invoicing, reminders, and first 8 regulars; new is speaking to the 5 pensioners.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "12 hours across 16 steps fits messaging the remaining non-pensioners and holding firm.",
+      "unshown": "Leaves out confirming travel fees for the 4 far drives and checking the savings balance.",
+      "before": "Already proved moving 8 regulars and 5 pensioners; new is the Hendersons, the dentist, and the rest.",
+      "breaks": "Skips checking the savings balance before September's full-rate check."
+     },
+     {
+      "no": 9,
+      "hours": "11.25 hours across 15 steps fits moving the final regulars and checking all 26 on the log.",
+      "unshown": "",
+      "before": "Already proved telling the groups separately; new is all 26 billed at new rates with travel fees.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "12 hours across 16 steps fits busy spring invoicing, reminders, and weekly transfers.",
+      "unshown": "",
+      "before": "Already proved each habit separately; new is holding all three together in busy spring weeks.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "11.25 hours across 15 steps fits a dry run of the December invoice and savings check.",
+      "unshown": "",
+      "before": "Already proved all three habits in October; new is running the full December check and noting the gap.",
+      "breaks": ""
+     },
+     {
+      "no": 12,
+      "hours": "12 hours across 16 steps fits final December invoicing, reminders, and checking the $6,000 balance.",
+      "unshown": "",
+      "before": "Already proved the dry run in November; new is hitting $6,000 and completing the year's proof.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "Savings are checked in M3, M7, M9, M11, and M12, leaving M4, M5, M6, and M8 with no proof that money is still going into the separate account.",
+     "The plan never tells you to work out a weekly savings amount from your own new rate and rent so the $6,000 goal stays on track."
+    ],
+    "changes": [
+     {
+      "what": "M4",
+      "result": "You have a simple phone invoice template, send invoices within 2 days, and keep transferring savings every week.",
+      "proof": "Show your phone invoice template, check the last 4 weeks of jobs were invoiced within 2 days, and show a weekly transfer in your separate savings account for each of the 4 weeks.",
+      "figure": null,
+      "because": "Without keeping weekly savings transfers going in April, your balance stalls while invoicing catches up.",
+      "title": "Send invoices within two days"
+     },
+     {
+      "what": "M5",
+      "result": "You send overdue reminders the day they are due, fix missed ones the same day, and keep weekly savings transfers going.",
+      "proof": "Count your last 12 due reminders: at least 9 sent on the day due with missed ones fixed the same day, and show weekly transfers in your separate savings account for all 4 weeks.",
+      "figure": null,
+      "because": "If you drop weekly transfers while chasing late bills, Q2 ends without real savings growth.",
+      "title": "Send reminders the day due"
+     },
+     {
+      "what": "Q2",
+      "result": "You send every invoice within 2 days using your phone, have moved your first 8 non-pensioner regulars onto your new rate, and grew your savings balance.",
+      "proof": "Check your invoice log for the last 4 weeks: every invoice went out within 2 days, 8 named regulars are billed at your new rate, at least 9 of the last 12 texts held firm, and your savings balance is higher than at the end of Q1.",
+      "figure": null,
+      "because": "Without a higher savings balance and 8 regulars moved, quiet July leaves too much to make up before December.",
+      "title": "Send fast invoices and raise rates"
+     },
+     {
+      "what": "M6",
+      "result": "Your first 8 non-pensioner regulars are billed at your new rate, you held firm on pushback, and your savings balance grew since Q1.",
+      "proof": "Check your invoice log for the last 4 weeks: every invoice went out within 2 days, 8 named regulars are billed at your new rate, at least 9 of the last 12 texts held firm, and your savings balance is higher than at the end of Q1.",
+      "figure": null,
+      "because": "Without holding firm on your first 8 regulars and growing savings, quiet winter will tempt you back to $45.",
+      "title": "Move first 8 regulars to new rate"
+     },
+     {
+      "what": "M8",
+      "result": "You have told the Hendersons, the dentist, and your other non-pensioner regulars their new rate without backing down, and your savings balance grew.",
+      "proof": "Show sent messages to all remaining non-pensioner regulars stating the new rate clearly, check at least 9 of the last 12 follow-ups held firm without apologising, and show your savings balance is higher than at the end of July.",
+      "figure": null,
+      "because": "Leaving people you like on $45 or skipping August transfers blocks September's full-rate check.",
+      "title": "Tell remaining non-pensioners new rate"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 61895,
+   "usd": 0.029634,
+   "tokensIn": 3141,
+   "tokensOut": 3323,
+   "error": "month result is too long (202 characters, at most 190)",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You write the reminder text for an overdue bill, feel like you are begging, and delete it instead of pressing send—especially for Michelle or customers you like, like the Hendersons and the dentist.",
+    "method": "Open a separate savings account and move your cash out of the working account. Write one firm rate sheet with your new hourly price, travel fee, and pensioner rule. Use one plain text template for overdue bills: amount, dates, and bank details, with no apology. Send in small batches and wait silently after pressing send.",
+    "parts": [
+     "Send overdue reminders without deleting or apologising",
+     "Move your $1,100 and start weekly transfers",
+     "Write your new hourly rate and travel fee",
+     "Follow up with Michelle for the $1,460"
+    ],
+    "result": "Your $1,100 sits in a separate savings account with weekly transfers running, your new hourly rate and travel fee are written down, and overdue reminders have gone to all 9 customers including Michelle.",
+    "proof": "Open your separate savings account showing $1,100 plus your first weekly transfers, show your written new hourly rate and travel fee, and show sent overdue reminders to all 9 customers including Michelle for $1,460.",
+    "figure": 1100,
+    "because": "Without this month, the $1,100 stays mixed with bills, new rates stay unchosen, and all 9 overdue bills stay unchased.",
+    "title": "Separate savings, set rates, chase bills",
+    "measure": "How many of the 9 overdue reminders are sent?",
+    "topics": [
+     {
+      "name": "Overdue reminder rules",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Facts only",
+        "fact": "State the work, amount owed, due date, and bank details."
+       },
+       {
+        "name": "No apology",
+        "fact": "Skip sorry, just checking, and hope you are well."
+       },
+       {
+        "name": "Single ask",
+        "fact": "Ask for one clear payment date, not a vague reply."
+       },
+       {
+        "name": "Silence rule",
+        "fact": "When a customer goes quiet, wait and repeat the due date."
+       },
+       {
+        "name": "Friendly customers",
+        "fact": "Use the exact same template for people you like."
+       }
+      ]
+     },
+     {
+      "name": "Rate and money rules",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Separate account",
+        "fact": "Keep savings out of the everyday business spending account."
+       },
+       {
+        "name": "Travel fee",
+        "fact": "Charge extra for the 4 drives past 25 minutes."
+       },
+       {
+        "name": "Pensioner rule",
+        "fact": "Keep a clear, separate rule for the 5 cash regulars."
+       },
+       {
+        "name": "Market gap",
+        "fact": "Your $45 rate sits $20 below Craig at $65."
+       },
+       {
+        "name": "Late bill drift",
+        "fact": "Waiting weeks to invoice trains customers to pay late."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Sending one plain text breaks the habit of writing a reminder, feeling guilty, and deleting it.",
+     "do": "Pick the smallest overdue bill from your 9 customers. Open your phone texts, write: Hi [name], your bill of $[amount] for [job date] is overdue. Please pay to [bank details] by [date]. Do not reread it or add sorry. Press send before 7pm.",
+     "rightWhen": "The text shows as sent with no apology, no softening, and one clear payment date.",
+     "tip": "If you feel like begging, cut the message down to just numbers and dates.",
+     "title": "Send one plain overdue reminder today"
+    }
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 53526,
+   "usd": 0.01122,
+   "tokensIn": 3175,
+   "tokensOut": 861,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You draft the overdue reminder text, feel like you are begging when you think about Michelle or the Hendersons, and delete it before hitting send.",
+    "method": "Move the $1,100 into a separate savings account first so you stop mixing it with bills. Write your new rate and travel fee on paper before talking to anyone. Use one short, polite text template for every overdue bill, and send it without adding apologies or waiting for a good mood.",
+    "parts": [
+     "Send overdue reminders without apologising",
+     "Move your $1,100 to separate savings",
+     "Write down your new rate and travel fee",
+     "Send your first weekly savings transfer"
+    ],
+    "result": "Your $1,100 is in separate savings with your first weekly transfer, your new rate and travel fee are written down, and all 9 overdue reminders are sent.",
+    "proof": "Open your separate savings account showing $1,100 plus your first weekly transfers, show your written new hourly rate and travel fee, and show sent overdue reminders to all 9 customers including Michelle for $1,460.",
+    "figure": 1100,
+    "because": "Without this month, the $4,300 stays unpaid, the $1,100 stays mixed with bills, and you still have no new rate.",
+    "title": "Collect overdue money and split savings",
+    "measure": "How many of the 9 overdue reminders are sent?",
+    "topics": [
+     {
+      "name": "Overdue reminder texts",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Keep it short",
+        "fact": "State the job date, the amount owed, and how to pay."
+       },
+       {
+        "name": "Leave out sorry",
+        "fact": "Never apologise or explain why you are asking for money you earned."
+       },
+       {
+        "name": "One template",
+        "fact": "Use the exact same words for friends, agents, and strangers."
+       },
+       {
+        "name": "Send then close",
+        "fact": "Hit send and put the phone down instead of waiting for replies."
+       }
+      ]
+     },
+     {
+      "name": "Separating business and savings",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Emergency pot",
+        "fact": "A separate account holding your $1,100 that you never spend on daily bills."
+       },
+       {
+        "name": "Weekly transfer",
+        "fact": "A fixed amount moved from business money to savings every week."
+       },
+       {
+        "name": "New hourly rate",
+        "fact": "The higher price per hour you charge going forward, written on paper."
+       },
+       {
+        "name": "Travel fee",
+        "fact": "A set charge for the 4 customers over 25 minutes away."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Sending one short reminder breaks the freeze that keeps all $4,300 unpaid.",
+     "do": "Open your phone messages. Type one short overdue reminder for the smallest unpaid bill: '[Name], just following up on invoice [date] for $[amount]. Please pay to [account]. Thanks.' Hit send, then put your phone face down for 5 minutes.",
+     "rightWhen": "The message shows as sent in your phone with no apology inside it.",
+     "tip": "If you feel like begging, read the date you did the work.",
+     "title": "Send the smallest overdue reminder today"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 45091,
+   "usd": 0.003696,
+   "tokensIn": 744,
+   "tokensOut": 344,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 70133,
+   "usd": 0.05229,
+   "tokensIn": 3080,
+   "tokensOut": 6356,
+   "error": "step 1 uses \"New hourly rate and travel fee\", which isn't chosen yet",
+   "notes": [],
+   "raw": {
+    "attack": "You write the reminder, picture begging, and delete it before hitting send, leaving $4,300 out while your $1,100 sits mixed with bills. First you test the whole job cold to see where you stall. Then you send all 9 reminders in three waves, easiest to hardest. Last, you separate the $1,100 and start moving money aside.",
+    "steps": [
+     {
+      "because": "Without trying it cold, you guess where you freeze instead of seeing the exact moment you back out.",
+      "do": "Open your bank app, your paper diary, and your texts. Try sending one overdue reminder to the smallest of the 9, in your own words. Write a line on paper for a new hourly rate and travel fee. Look for the option in the bank app to open a separate savings account. Note every spot you stall, delete, or skip.",
+      "rightWhen": "You have a sent mark or not, a rate note, and written spots where you stopped.",
+      "tip": "Do this before 7pm while you still have energy; tired hands hit delete far faster.",
+      "title": "Test your reminders, rate, and savings"
+     },
+     {
+      "because": "If you keep drafting warm, apologetic texts, you will delete them again and leave $4,300 sitting in other people's accounts.",
+      "do": "Pick three of the 9 excluding Michelle, the Hendersons, and the dentist. Fill this from your Word invoices: Hi [Name], invoice [number] for $[amount] is overdue. Please pay to [account details] this week. Thanks, [Your name]. Add no sorry or reason. Hit send on all three now. If you already sent one in the last step, pick the next smallest.",
+      "rightWhen": "Three sent texts sit in your phone with zero sorry words and a sent mark.",
+      "tip": "Read the text out loud once before sending; if it sounds like begging, cut every word after the amount.",
+      "title": "Send reminders to three easiest customers"
+     },
+     {
+      "because": "Liking the Hendersons and the dentist makes you soften the bill until it sounds optional, and they keep paying late.",
+      "do": "Open texts for the Hendersons, the dentist, and anyone left of the 9 except Michelle. Use the exact line from the last step: Hi [Name], invoice [number] for $[amount] is overdue. Please pay to [account details] this week. Thanks, [Your name]. Add nothing friendly or apologetic. Send them all back to back. If you paused on one, send it before standing up.",
+      "rightWhen": "Eight of the 9 overdue reminders show as sent on your phone, leaving only Michelle.",
+      "tip": "",
+      "title": "Send reminders to customers you like"
+     },
+     {
+      "because": "If you keep putting off the $1,460 bill, the biggest debt stays unpaid and proves to you that chasing money fails.",
+      "do": "Open Michelle's text with your Word invoices beside you. Write: Hi Michelle, your overdue invoices for [house 1] and [house 2] total $1,460, with the oldest from July. Please pay to [account details] within 7 days. Thanks, [Your name]. Send it now. If anyone from the last steps pushes back or asks for a discount, reply only: Please confirm the payment date.",
+      "rightWhen": "All 9 of the 9 overdue reminders show as sent, including Michelle's $1,460 text.",
+      "tip": "When someone goes quiet, wait 7 days and resend the exact same line rather than explaining yourself.",
+      "title": "Send the final overdue reminder"
+     },
+     {
+      "because": "While your $1,100 sits with everyday business money, rent and ute bills swallow it before you ever see it grow.",
+      "do": "Open your bank app on your phone. Start a new separate savings account in your name and label it Emergency. Read the account fees and access rules off the screen before tapping confirm. If the app blocks it, call the bank number inside the app and open it on that call. Check that both accounts now appear separately on your home screen.",
+      "rightWhen": "Your bank app home screen shows two separate accounts, with the new one open and named.",
+      "tip": "Turn off any card link to the new savings account so you cannot tap it for fuel or groceries by habit.",
+      "title": "Open a separate savings account"
+     },
+     {
+      "because": "An empty savings account does not pay for the next ute repair; only moving the $1,100 separates it from spending.",
+      "do": "In your bank app, move $1,100 from your main account into the separate Emergency account from the last step. If it is not open yet, open it first. Next, set a repeating weekly transfer of $[your weekly amount] into Emergency after reading any transfer fees off the screen. Before closing the app, check which of the 9 customers have paid into your main account.",
+      "rightWhen": "Your separate Emergency account shows $1,100, and one repeating weekly transfer sits scheduled on the screen.",
+      "tip": "",
+      "title": "Transfer $1,100 and set weekly moves"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 26810,
+   "usd": 0.0260025,
+   "tokensIn": 3115,
+   "tokensOut": 2844,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You stall right before pressing send on overdue texts, afraid of sounding like you are begging, while your $1,100 sits mixed with everyday bills. These six sittings test where you freeze, send all nine reminders in order from easiest to hardest, and move your $1,100 into separate savings.",
+    "steps": [
+     {
+      "because": "Until you try sending one real reminder, you never see whether the text, the feeling, or the wait stops you.",
+      "do": "Open your phone messages and your list of the nine people who owe you $4,300. Pick the easiest one and write one short reminder with the invoice date and amount owed. Stop before you apologise or soften it. Note the exact moment you hesitate, edit, or delete it, and send it if you can. If you cannot send it, write down the line where you stopped.",
+      "rightWhen": "You have either one sent reminder or the exact line where you stopped written down.",
+      "tip": "Do it before dinner while you still have energy. Stuffed at 7pm makes every text feel heavier.",
+      "title": "Try sending one overdue reminder right now"
+     },
+     {
+      "because": "If you wait to feel ready or add 'sorry to bother you', the nine bills stay unpaid and you keep funding them.",
+      "do": "Use this exact text: 'Hi [name], just a quick reminder that invoice [number] for $[amount] is overdue. Could you please pay it into my account by [day]? Thanks.' Send it to three of the nine people who owe you money, skipping Michelle for now. Do not add 'no rush' or 'sorry'. After pressing send, put the phone face down for five minutes.",
+      "rightWhen": "Three sent texts sit in your messages with zero apologies or softening words.",
+      "tip": "Copy and paste the same wording for every person. Writing from scratch invites apologising.",
+      "title": "Send three overdue reminders with no apology"
+     },
+     {
+      "because": "Liking a customer makes you drop your standards, and those bills stay open while your own rent comes out.",
+      "do": "Open your messages to the Hendersons and the dentist. Paste the same reminder wording from the last step with their invoice number, amount owed, and a payment day. Send both texts without adding any chat about the garden or family. If you catch yourself explaining why you need the money, delete that sentence and send only the bill details.",
+      "rightWhen": "Both texts are sent, with only the invoice, amount, and payment day.",
+      "tip": "",
+      "title": "Send reminders to the customers you like"
+     },
+     {
+      "because": "Leaving the $1,460 rental agent bill for last means the biggest hole in your savings stays open.",
+      "do": "Send the same reminder wording to Michelle for $1,460, listing the oldest invoice date from July. Then send it to anyone left from the nine who still has not had a reminder. If Michelle replies with an excuse or pushback, do not agree to wait; reply only with: 'Please pay $[amount] by [day] so we can stay up to date.'",
+      "rightWhen": "All nine overdue customers have a sent reminder showing in your phone messages.",
+      "tip": "",
+      "title": "Send the final overdue reminders including the biggest"
+     },
+     {
+      "because": "While your $1,100 sits with everyday bills, you cannot see what is actually saved and it gets spent without noticing.",
+      "do": "Open your bank app on your phone before you get tired tonight. Follow the app menu to open a separate savings account with no monthly fee if your bank offers one, or pick an existing empty savings account if you have one. Name it 'Emergency' so you never confuse it with business money. Leave the $1,100 where it is until the new account number appears.",
+      "rightWhen": "A separate savings account named Emergency appears inside your bank app.",
+      "tip": "",
+      "title": "Open a separate savings account on your phone"
+     },
+     {
+      "because": "An empty savings account does not protect you when the ute breaks down; the cash has to leave your everyday balance.",
+      "do": "Open your bank app and transfer $1,100 from your main business account into the Emergency savings account you set up in the last step. Check that the main balance drops by $1,100 and the Emergency account shows $1,100. Set a weekly automatic transfer for an amount you can spare without touching your $390 rent, and stop if the app shows a fee.",
+      "rightWhen": "The Emergency savings account shows $1,100 and your first weekly transfer is set.",
+      "tip": "Pick a transfer day right after your regular cash jobs come in, not right before rent is due.",
+      "title": "Move your $1,100 into the separate account"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 13092,
+   "usd": 0.040773,
+   "tokensIn": 2792,
+   "tokensOut": 4878,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You already know you stop when drafting feels like begging, and this step gives you permission not to send the text.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "show sent overdue reminders to all 9 customers",
+      "mine": "Stop before you apologise or soften it and note where you hesitate.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Steps 1 and 2 never tell you to skip the Hendersons or the dentist, so you may message them here before Step 3 asks you to.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "show sent overdue reminders to all 9 customers",
+      "mine": "Do not add 'no rush' or 'sorry'; put the phone face down.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You may already have texted the Hendersons or the dentist in Step 1 or Step 2, so doing this as written sends them a duplicate reminder.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "show sent overdue reminders to all 9 customers",
+      "mine": "Delete any sentence explaining why you need the money.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The reason given warns against leaving the $1,460 bill for last, yet this step puts Michelle last after three other steps.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "show sent overdue reminders to all 9 customers including Michelle for $1,460",
+      "mine": "Do not agree to wait if Michelle pushes back.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to open the account tonight without checking if tonight is one of your four allowed days.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Open your separate savings account",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The tip times an automatic bank transfer to your regular cash jobs, but physical cash from pensioners does not put money into the account.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "showing $1,100 plus your first weekly transfers",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 17989,
+   "usd": 0.0323445,
+   "tokensIn": 3588,
+   "tokensOut": 3595,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break when you see cash looking tight while $4,300 is unpaid, so you leave the $1,100 mixed in one account and keep putting off real separation. The first sitting forces the $1,100 out of the pile against that fear; the second locks in your weekly transfer without waiting for Michelle to pay.",
+    "steps": [
+     {
+      "because": "If the $1,100 stays mixed with bills, you cannot show separate emergency savings and you hide how tight cash really is.",
+      "do": "Open your bank app on your phone before you get tired. Open a no-fee savings account named Emergency, or pick an empty one. Check that your main balance minus $1,100 still covers your $390 rent. Transfer $1,100 into Emergency. If you hesitate because $4,300 is unpaid, do not lower the amount; tap confirm unless your main balance would drop below $390.",
+      "rightWhen": "Your bank app shows Emergency holding $1,100 and your main balance clearly separated from it.",
+      "tip": "Hide the Emergency account from your main screen in the app if offered, so you stop treating it as spending money.",
+      "title": "Move the $1,100 into separate savings"
+     },
+     {
+      "because": "Without the first weekly transfer already in Emergency, the proof lacks regular transfers and your balance stops at $1,100.",
+      "do": "Open your bank app. If the $1,100 is not in Emergency from the last step, move it first. Check any payments that arrived from your reminders and transfer [an amount you can spare after your $390 rent] into Emergency now. Set a weekly automatic transfer for that same amount. If you want to skip it until Michelle pays $1,460, set it anyway.",
+      "rightWhen": "Emergency shows $1,100 plus your first weekly transfer, and your bank app lists a scheduled weekly transfer.",
+      "tip": "Set the weekly transfer for a fixed low amount you can keep during quiet July weeks, then add extra when overdue bills land.",
+      "title": "Send your first weekly emergency transfer"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 14836,
+   "usd": 0.0295455,
+   "tokensIn": 2637,
+   "tokensOut": 3412,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Checking only that $390 is left for rent leaves out food, fuel, and other weekly bills, so moving the full $1,100 could leave you short until unpaid invoices arrive.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Open your separate savings account showing $1,100",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "This tells you to set your ongoing weekly automatic transfer to whatever you can spare right after overdue payments land, which could easily be far more than you can afford in a normal or quiet July week and contradicts the tip.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "plus your first weekly transfers",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 18414,
+   "usd": 0.0358935,
+   "tokensIn": 3889,
+   "tokensOut": 4008,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break when your savings sit mixed with business money, or you wait for Michelle's $1,460 before protecting yourself. Exhaustion after 7pm also stops you acting. The first sitting separates your $1,100 safely after covering real weekly bills. The second sets a quiet-week automatic transfer so Emergency grows even when July slows down.",
+    "steps": [
+     {
+      "because": "If the $1,100 stays mixed with business money, you spend it on weekly bills and never protect yourself from another ute bill.",
+      "do": "Open your bank app before 7pm. Open a no-fee separate savings account named Emergency, or pick an empty one. Read your main balance and subtract your $390 rent, food, fuel, and any bills due this week. Move $1,100 into Emergency if what stays covers those bills; if not, move [the safe leftover amount] now. Stop if the app charges a fee.",
+      "rightWhen": "Your Emergency account balance shows $1,100, or the safe leftover amount you moved.",
+      "tip": "Hide or unlink your Emergency account from your everyday debit card so you cannot accidentally tap into it at the servo.",
+      "title": "Separate your savings from business money"
+     },
+     {
+      "because": "Wait for overdue payments to settle before starting weekly transfers, and your quiet July weeks leave Emergency stuck at $1,100.",
+      "do": "Open your bank app before 7pm. If Emergency is still under $1,100 from the last step, top it up only after covering $390 rent, food, fuel, and bills due. Set one weekly automatic transfer to Emergency for [a small amount you can spare even in a quiet July week]. Never base it on overdue payments landing. Do not pause it waiting for unpaid bills.",
+      "rightWhen": "Your bank app lists an active weekly automatic transfer into Emergency for your quiet-week amount.",
+      "tip": "Start the weekly transfer small enough that you forget it happens; you can always raise it later after your rates go up.",
+      "title": "Set your weekly Emergency bank transfer"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 9296,
+   "usd": 0.022152,
+   "tokensIn": 2593,
+   "tokensOut": 2435,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "It tells you to move money after subtracting only this week's bills, without checking next week's expenses or saying to do this on one of your four chosen days.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Open your separate savings account showing $1,100",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to pick a small quiet-week transfer amount without checking the maths needed to get from $1,100 to your $6,000 goal by 31 December.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "plus your first weekly transfers",
+      "mine": "",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "stop being the cheap gardener who never chases her money. put my prices up with every customer, get paid on time, and have 6 grand put away by xmas",
+  "reason": "ute died in june and i had to borrow off my daughter while people owed me more than the repair. never again",
+  "level": "been on my own 7 yrs. 26 regulars. same price since 2021. i do the invoices when i get round to it",
+  "limits": "stuffed by 7pm. hate talking about money. winter is quieter. some of them are pensioners and i wont be awful to them",
+  "hoursPerWeek": 3,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   3,
+   5,
+   7
+  ],
+  "answers": [
+   {
+    "q": "How much do you have put away right now for emergencies?",
+    "a": "I'm 56, a gardener in Ballarat, divorced, renting, and my daughter Tess is 27 and lives in Melbourne. I have 26 regular customers, most of them every fortnight, and I get about 22 paid hours a week, fewer in July. I charge $45 an hour and have since 2021. A bloke I swap jobs with, Craig, charges $65. I write my hours in a paper diary in the ute, and then make invoices on the laptop from a Word file, every three or four weeks, on a Sunday night. They say 14 days on the bottom and nobody takes any notice. Tonight nine people owe me $4,300 altogether. The worst is a rental agent, Michelle, with two houses, who owes $1,460, some of it from July. Two others are the Hendersons and a dentist, and I like them, which makes it harder. I've never sent a reminder. I write the text, feel like I'm begging, and leave it. I did tell one customer, Val, last year that it was going up to $50, she went quiet, and I said don't worry about it. Five of my regulars are on the pension and pay cash on the day. Four others take me more than 25 minutes to drive to, and I don't charge for it. I have $1,100 in savings in the same bank account as the business money. My rent is $390 a week. The bank app is on my phone."
+   },
+   {
+    "q": "How much do you want to put your prices up by for most customers?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "When do you want customers to pay you once a job is done?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "LIFE",
+  "theme": "Money",
+  "name": "Prices and Savings",
+  "activity": "",
+  "result": "By 31 December, every regular is on your new rate, invoices go out weekly with reminders sent, and $6,000 sits in a separate savings account.",
+  "because": "When the ute breaks down or work slows in July, you pay for it yourself without borrowing from Tess.",
+  "proof": "Open your separate savings account showing at least $6,000, and check your invoice log: every regular billed at the new rate, every invoice sent within 2 days of the job, and overdue reminders sent on schedule for the last 4 weeks.",
+  "unit": "dollars saved",
+  "startFigure": 1100,
+  "yearFigure": 6000,
+  "hardPart": "Backing down the moment a customer goes quiet or pushes back on money, and putting off awkward texts until the bill is weeks old.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Separate savings account",
+    "known": true
+   },
+   {
+    "name": "The 26 regular customers (including 5 pensioners and 4 far drives)",
+    "known": true
+   },
+   {
+    "name": "Overdue invoices ($4,300 owed by 9 customers, led by Michelle)",
+    "known": true
+   },
+   {
+    "name": "Phone invoice and reminder template",
+    "known": true
+   },
+   {
+    "name": "New hourly rate and travel fee",
+    "known": false
+   }
+  ],
+  "watch": [
+   "Customers who drop off when the price goes up",
+   "Michelle and other late payers settling their old debts"
+  ],
+  "limits": [
+   "Stuffed by 7pm",
+   "Hate talking about money",
+   "Winter (July) is quieter",
+   "Won't be harsh with the 5 pensioner regulars who pay cash",
+   "3 hours a week across Monday, Wednesday, Friday, and Sunday only"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Separate savings, set rates, chase arrears",
+    "result": "Your $1,100 sits in a separate savings account, your new hourly rate and travel fee are written down, and overdue reminders went to all 9 customers.",
+    "proof": "Open your separate savings account showing $1,100 plus your first weekly transfers, show your written new hourly rate and travel fee, and show sent overdue reminders to all 9 customers including Michelle for $1,460.",
+    "because": "Without choosing your new rate and chasing the $4,300 owed, next quarter's billing still leaves money uncollected.",
+    "figure": null
+   },
+   {
+    "quarter": 2,
+    "title": "Send fast invoices and raise rates",
+    "result": "You send every invoice within 2 days using your phone, have moved your first 8 non-pensioner regulars onto your new rate, and grew your savings balance.",
+    "proof": "Check your invoice log for the last 4 weeks: every invoice went out within 2 days, 8 named regulars are billed at your new rate, at least 9 of the last 12 texts held firm, and your savings balance is higher than at the end of Q1.",
+    "because": "Without a higher savings balance and 8 regulars moved, quiet July leaves too much to make up before December.",
+    "figure": null
+   },
+   {
+    "quarter": 3,
+    "title": "Move every regular to new rates",
+    "result": "All 26 regular customers are on their new rates, including your 5 pensioner regulars and 4 far drives, and your savings balance is checked.",
+    "proof": "Check your invoice log and bank app this month: all 26 regulars billed at their new rate within 2 days, travel fees added for the 4 far drives, and savings balance higher than at the end of Q2.",
+    "because": "If any regular stays on $45 past September, your final quarter cannot reach $6,000 in savings.",
+    "figure": null
+   },
+   {
+    "quarter": 4,
+    "title": "Reach $6,000 and hold every habit",
+    "result": "By 31 December, every regular is on your new rate, invoices go out weekly with reminders sent, and $6,000 sits in a separate savings account.",
+    "proof": "Open your separate savings account showing at least $6,000, and check your invoice log: every regular billed at the new rate, every invoice sent within 2 days of the job, and overdue reminders sent on schedule for the last 4 weeks.",
+    "because": "Missing either the $6,000 balance or the 4 weeks of on-schedule invoicing and reminders fails your year's proof.",
+    "figure": 6000
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Separate savings, set rates, chase arrears",
+    "result": "Your $1,100 sits in a separate savings account, your new hourly rate and travel fee are written down, and overdue reminders went to all 9 customers.",
+    "proof": "Open your separate savings account showing $1,100 plus your first weekly transfers, show your written new hourly rate and travel fee, and show sent overdue reminders to all 9 customers including Michelle for $1,460.",
+    "because": "Without your new rate written down and the $4,300 chased, you start next month with the same cash squeeze.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Send invoices within two days",
+    "result": "You have a simple phone invoice template, send invoices within 2 days, and keep transferring savings every week.",
+    "proof": "Show your phone invoice template, check the last 4 weeks of jobs were invoiced within 2 days, and show a weekly transfer in your separate savings account for each of the 4 weeks.",
+    "because": "Without keeping weekly savings transfers going in April, your balance stalls while invoicing catches up.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Send reminders the day due",
+    "result": "You send overdue reminders the day they are due, fix missed ones the same day, and keep weekly savings transfers going.",
+    "proof": "Count your last 12 due reminders: at least 9 sent on the day due with missed ones fixed the same day, and show weekly transfers in your separate savings account for all 4 weeks.",
+    "because": "If you drop weekly transfers while chasing late bills, Q2 ends without real savings growth.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Move first 8 regulars to new rate",
+    "result": "Your first 8 non-pensioner regulars are billed at your new rate, you held firm on pushback, and your savings balance grew since Q1.",
+    "proof": "Check your invoice log for the last 4 weeks: every invoice went out within 2 days, 8 named regulars are billed at your new rate, at least 9 of the last 12 texts held firm, and your savings balance is higher than at the end of Q1.",
+    "because": "Without holding firm on your first 8 regulars and growing savings, quiet winter will tempt you back to $45.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Keep billing sharp and move pensioners",
+    "result": "Your 5 pensioner regulars know their new arrangement for quiet July while 2-day invoicing, reminders, and weekly transfers keep running.",
+    "proof": "Check your July log and bank app: every July job invoiced within 2 days, reminders sent on schedule, all 5 pensioners spoken to clearly, and your savings balance higher than at the start of July.",
+    "because": "If you put off the 5 pensioners through July, September gets jammed with every remaining customer at once.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Tell remaining non-pensioners new rate",
+    "result": "You have told the Hendersons, the dentist, and your other non-pensioner regulars their new rate without backing down, and your savings balance grew.",
+    "proof": "Show sent messages to all remaining non-pensioner regulars stating the new rate clearly, check at least 9 of the last 12 follow-ups held firm without apologising, and show your savings balance is higher than at the end of July.",
+    "because": "Leaving people you like on $45 or skipping August transfers blocks September's full-rate check.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Move every regular to new rates",
+    "result": "All 26 regular customers are on their new rates, including your 5 pensioner regulars and 4 far drives, and your savings balance is checked.",
+    "proof": "Check your invoice log and bank app this month: all 26 regulars billed at their new rate within 2 days, travel fees added for the 4 far drives, and savings balance higher than at the end of Q2.",
+    "because": "Without all 26 regulars moved and your balance checked by September, your final quarter cannot hit $6,000.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Hold all three habits in spring",
+    "result": "You hold 2-day invoicing, on-schedule reminders, and weekly savings transfers at the same time during busy spring weeks.",
+    "proof": "Check your October log: every job invoiced within 2 days, every reminder sent on schedule, and savings transferred every single week of the month.",
+    "because": "If busy spring weeks push you back to Sunday-night batching, your November dry run will fail on the 2-day rule.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Run a full dry run check",
+    "result": "You complete a full dry run of the December check, including checking how close your separate savings account is to $6,000.",
+    "proof": "Open your separate savings account and November invoice log: note your balance against $6,000, confirm all 26 regulars billed at the new rate within 2 days, and reminders sent on schedule for all 4 weeks.",
+    "because": "Without checking your savings gap in November, you risk coming up short on 31 December.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Reach $6,000 and hold every habit",
+    "result": "By 31 December, every regular is on your new rate, invoices go out weekly with reminders sent, and $6,000 sits in a separate savings account.",
+    "proof": "Open your separate savings account showing at least $6,000, and check your invoice log: every regular billed at the new rate, every invoice sent within 2 days of the job, and overdue reminders sent on schedule for the last 4 weeks.",
+    "because": "Missing either the $6,000 balance or the 4 weeks of on-schedule invoicing and reminders fails your year's proof.",
+    "figure": 6000
+   }
+  ]
+ },
+ "month": {
+  "title": "Collect overdue money and split savings",
+  "result": "Your $1,100 is in separate savings with your first weekly transfer, your new rate and travel fee are written down, and all 9 overdue reminders are sent.",
+  "proof": "Open your separate savings account showing $1,100 plus your first weekly transfers, show your written new hourly rate and travel fee, and show sent overdue reminders to all 9 customers including Michelle for $1,460.",
+  "because": "Without this month, the $4,300 stays unpaid, the $1,100 stays mixed with bills, and you still have no new rate.",
+  "figure": null,
+  "bottleneck": "You draft the overdue reminder text, feel like you are begging when you think about Michelle or the Hendersons, and delete it before hitting send.",
+  "method": "Move the $1,100 into a separate savings account first so you stop mixing it with bills. Write your new rate and travel fee on paper before talking to anyone. Use one short, polite text template for every overdue bill, and send it without adding apologies or waiting for a good mood.",
+  "parts": [
+   "Send overdue reminders without apologising",
+   "Move your $1,100 to separate savings",
+   "Write down your new rate and travel fee",
+   "Send your first weekly savings transfer"
+  ],
+  "measure": "How many of the 9 overdue reminders are sent?",
+  "topics": [
+   {
+    "name": "Overdue reminder texts",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Keep it short",
+      "fact": "State the job date, the amount owed, and how to pay."
+     },
+     {
+      "name": "Leave out sorry",
+      "fact": "Never apologise or explain why you are asking for money you earned."
+     },
+     {
+      "name": "One template",
+      "fact": "Use the exact same words for friends, agents, and strangers."
+     },
+     {
+      "name": "Send then close",
+      "fact": "Hit send and put the phone down instead of waiting for replies."
+     }
+    ]
+   },
+   {
+    "name": "Separating business and savings",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Emergency pot",
+      "fact": "A separate account holding your $1,100 that you never spend on daily bills."
+     },
+     {
+      "name": "Weekly transfer",
+      "fact": "A fixed amount moved from business money to savings every week."
+     },
+     {
+      "name": "New hourly rate",
+      "fact": "The higher price per hour you charge going forward, written on paper."
+     },
+     {
+      "name": "Travel fee",
+      "fact": "A set charge for the 4 customers over 25 minutes away."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Send the smallest overdue reminder today",
+   "do": "Open your phone messages. Type one short overdue reminder for the smallest unpaid bill: '[Name], just following up on invoice [date] for $[amount]. Please pay to [account]. Thanks.' Hit send, then put your phone face down for 5 minutes.",
+   "rightWhen": "The message shows as sent in your phone with no apology inside it.",
+   "because": "Sending one short reminder breaks the freeze that keeps all $4,300 unpaid.",
+   "tip": "If you feel like begging, read the date you did the work."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 45,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 45,
+   "part": "Send overdue reminders without apologising"
+  },
+  {
+   "day": "Fri 5 Mar",
+   "minutes": 45,
+   "part": "Send overdue reminders without apologising"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 45,
+   "part": "Send overdue reminders without apologising"
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 45,
+   "part": "Move your $1,100 to separate savings"
+  },
+  {
+   "day": "Wed 10 Mar",
+   "minutes": 45,
+   "part": "Move your $1,100 to separate savings"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Open a separate savings account on your phone",
+   "do": "Open your bank app on your phone before you get tired tonight. Follow the app menu to open a separate savings account with no monthly fee if your bank offers one, or pick an existing empty savings account if you have one. Name it 'Emergency' so you never confuse it with business money. Leave the $1,100 where it is until the new account number appears.",
+   "rightWhen": "A separate savings account named Emergency appears inside your bank app.",
+   "because": "While your $1,100 sits with everyday bills, you cannot see what is actually saved and it gets spent without noticing.",
+   "tip": "",
+   "part": "Move your $1,100 to separate savings",
+   "load": null
+  },
+  {
+   "title": "Move your $1,100 into the separate account",
+   "do": "Open your bank app and transfer $1,100 from your main business account into the Emergency savings account you set up in the last step. Check that the main balance drops by $1,100 and the Emergency account shows $1,100. Set a weekly automatic transfer for an amount you can spare without touching your $390 rent, and stop if the app shows a fee.",
+   "rightWhen": "The Emergency savings account shows $1,100 and your first weekly transfer is set.",
+   "because": "An empty savings account does not protect you when the ute breaks down; the cash has to leave your everyday balance.",
+   "tip": "Pick a transfer day right after your regular cash jobs come in, not right before rent is due.",
+   "part": "Move your $1,100 to separate savings",
+   "load": null
+  },
+  {
+   "title": "Move the $1,100 into separate savings",
+   "do": "Open your bank app on your phone before you get tired. Open a no-fee savings account named Emergency, or pick an empty one. Check that your main balance minus $1,100 still covers your $390 rent. Transfer $1,100 into Emergency. If you hesitate because $4,300 is unpaid, do not lower the amount; tap confirm unless your main balance would drop below $390.",
+   "rightWhen": "Your bank app shows Emergency holding $1,100 and your main balance clearly separated from it.",
+   "because": "If the $1,100 stays mixed with bills, you cannot show separate emergency savings and you hide how tight cash really is.",
+   "tip": "Hide the Emergency account from your main screen in the app if offered, so you stop treating it as spending money.",
+   "part": "Move your $1,100 to separate savings",
+   "load": null
+  },
+  {
+   "title": "Send your first weekly emergency transfer",
+   "do": "Open your bank app. If the $1,100 is not in Emergency from the last step, move it first. Check any payments that arrived from your reminders and transfer [an amount you can spare after your $390 rent] into Emergency now. Set a weekly automatic transfer for that same amount. If you want to skip it until Michelle pays $1,460, set it anyway.",
+   "rightWhen": "Emergency shows $1,100 plus your first weekly transfer, and your bank app lists a scheduled weekly transfer.",
+   "because": "Without the first weekly transfer already in Emergency, the proof lacks regular transfers and your balance stops at $1,100.",
+   "tip": "Set the weekly transfer for a fixed low amount you can keep during quiet July weeks, then add extra when overdue bills land.",
+   "part": "Move your $1,100 to separate savings",
+   "load": null
+  },
+  {
+   "title": "Separate your savings from business money",
+   "do": "Open your bank app before 7pm. Open a no-fee separate savings account named Emergency, or pick an empty one. Read your main balance and subtract your $390 rent, food, fuel, and any bills due this week. Move $1,100 into Emergency if what stays covers those bills; if not, move [the safe leftover amount] now. Stop if the app charges a fee.",
+   "rightWhen": "Your Emergency account balance shows $1,100, or the safe leftover amount you moved.",
+   "because": "If the $1,100 stays mixed with business money, you spend it on weekly bills and never protect yourself from another ute bill.",
+   "tip": "Hide or unlink your Emergency account from your everyday debit card so you cannot accidentally tap into it at the servo.",
+   "part": "Move your $1,100 to separate savings",
+   "load": null
+  },
+  {
+   "title": "Set your weekly Emergency bank transfer",
+   "do": "Open your bank app before 7pm. If Emergency is still under $1,100 from the last step, top it up only after covering $390 rent, food, fuel, and bills due. Set one weekly automatic transfer to Emergency for [a small amount you can spare even in a quiet July week]. Never base it on overdue payments landing. Do not pause it waiting for unpaid bills.",
+   "rightWhen": "Your bank app lists an active weekly automatic transfer into Emergency for your quiet-week amount.",
+   "because": "Wait for overdue payments to settle before starting weekly transfers, and your quiet July weeks leave Emergency stuck at $1,100.",
+   "tip": "",
+   "part": "Move your $1,100 to separate savings",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Collect overdue money and split savings",
+   "result": "Your $1,100 is in separate savings with your first weekly transfer, your new rate and travel fee are written down, and all 9 overdue reminders are sent.",
+   "proof": "Open your separate savings account showing $1,100 plus your first weekly transfers, show your written new hourly rate and travel fee, and show sent overdue reminders to all 9 customers including Michelle for $1,460.",
+   "because": "Without this month, the $4,300 stays unpaid, the $1,100 stays mixed with bills, and you still have no new rate.",
+   "figure": null,
+   "bottleneck": "You draft the overdue reminder text, feel like you are begging when you think about Michelle or the Hendersons, and delete it before hitting send.",
+   "method": "Move the $1,100 into a separate savings account first so you stop mixing it with bills. Write your new rate and travel fee on paper before talking to anyone. Use one short, polite text template for every overdue bill, and send it without adding apologies or waiting for a good mood.",
+   "parts": [
+    "Send overdue reminders without apologising",
+    "Move your $1,100 to separate savings",
+    "Write down your new rate and travel fee",
+    "Send your first weekly savings transfer"
+   ],
+   "measure": "How many of the 9 overdue reminders are sent?",
+   "topics": [
+    {
+     "name": "Overdue reminder texts",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Keep it short",
+       "fact": "State the job date, the amount owed, and how to pay."
+      },
+      {
+       "name": "Leave out sorry",
+       "fact": "Never apologise or explain why you are asking for money you earned."
+      },
+      {
+       "name": "One template",
+       "fact": "Use the exact same words for friends, agents, and strangers."
+      },
+      {
+       "name": "Send then close",
+       "fact": "Hit send and put the phone down instead of waiting for replies."
+      }
+     ]
+    },
+    {
+     "name": "Separating business and savings",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Emergency pot",
+       "fact": "A separate account holding your $1,100 that you never spend on daily bills."
+      },
+      {
+       "name": "Weekly transfer",
+       "fact": "A fixed amount moved from business money to savings every week."
+      },
+      {
+       "name": "New hourly rate",
+       "fact": "The higher price per hour you charge going forward, written on paper."
+      },
+      {
+       "name": "Travel fee",
+       "fact": "A set charge for the 4 customers over 25 minutes away."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Send the smallest overdue reminder today",
+    "do": "Open your phone messages. Type one short overdue reminder for the smallest unpaid bill: '[Name], just following up on invoice [date] for $[amount]. Please pay to [account]. Thanks.' Hit send, then put your phone face down for 5 minutes.",
+    "rightWhen": "The message shows as sent in your phone with no apology inside it.",
+    "because": "Sending one short reminder breaks the freeze that keeps all $4,300 unpaid.",
+    "tip": "If you feel like begging, read the date you did the work."
+   }
+  },
+  "aim": "Open your separate savings account showing $1,100 plus your first weekly transfers, show your written new hourly rate and travel fee, and show sent overdue reminders to all 9 customers including Michelle for $1,460.",
+  "daysToProof": 16,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 45,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 45,
+    "part": "Send overdue reminders without apologising"
+   },
+   {
+    "day": "Fri 5 Mar",
+    "minutes": 45,
+    "part": "Send overdue reminders without apologising"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 45,
+    "part": "Send overdue reminders without apologising"
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 45,
+    "part": "Move your $1,100 to separate savings"
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 45,
+    "part": "Move your $1,100 to separate savings"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "anyone with this goal could be given it: make the work itself about what would make me fail",
+   "dropTip": false
+  },
+  {
+   "redo": "anyone with this goal could be given it: make the work itself about what would make me fail",
+   "dropTip": true
+  },
+  {
+   "redo": "not true or not safe: Checking only that $390 is left for rent leaves out food, fuel, and other weekly bills, so moving the full $1,100 could leave you short until unpaid invoices arrive.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: This tells you to set your ongoing weekly automatic transfer to whatever you can spare right after overdue payments land, which could easily be far more than you can afford in a normal or quiet July week and contradicts the tip.",
+   "dropTip": false
+  },
+  {
+   "redo": "anyone with this goal could be given it: make the work itself about what would make me fail",
+   "dropTip": false
+  },
+  {
+   "redo": "anyone with this goal could be given it: make the work itself about what would make me fail",
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Try sending one overdue reminder right now",
+   "do": "Open your phone messages and your list of the nine people who owe you $4,300. Pick the easiest one and write one short reminder with the invoice date and amount owed. Stop before you apologise or soften it. Note the exact moment you hesitate, edit, or delete it, and send it if you can. If you cannot send it, write down the line where you stopped.",
+   "rightWhen": "You have either one sent reminder or the exact line where you stopped written down.",
+   "because": "Until you try sending one real reminder, you never see whether the text, the feeling, or the wait stops you.",
+   "tip": "Do it before dinner while you still have energy. Stuffed at 7pm makes every text feel heavier.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Send three overdue reminders with no apology",
+   "do": "Use this exact text: 'Hi [name], just a quick reminder that invoice [number] for $[amount] is overdue. Could you please pay it into my account by [day]? Thanks.' Send it to three of the nine people who owe you money, skipping Michelle for now. Do not add 'no rush' or 'sorry'. After pressing send, put the phone face down for five minutes.",
+   "rightWhen": "Three sent texts sit in your messages with zero apologies or softening words.",
+   "because": "If you wait to feel ready or add 'sorry to bother you', the nine bills stay unpaid and you keep funding them.",
+   "tip": "Copy and paste the same wording for every person. Writing from scratch invites apologising.",
+   "part": "Send overdue reminders without apologising",
+   "load": null
+  },
+  {
+   "title": "Send reminders to the customers you like",
+   "do": "Open your messages to the Hendersons and the dentist. Paste the same reminder wording from the last step with their invoice number, amount owed, and a payment day. Send both texts without adding any chat about the garden or family. If you catch yourself explaining why you need the money, delete that sentence and send only the bill details.",
+   "rightWhen": "Both texts are sent, with only the invoice, amount, and payment day.",
+   "because": "Liking a customer makes you drop your standards, and those bills stay open while your own rent comes out.",
+   "tip": "",
+   "part": "Send overdue reminders without apologising",
+   "load": null
+  },
+  {
+   "title": "Send the final overdue reminders including the biggest",
+   "do": "Send the same reminder wording to Michelle for $1,460, listing the oldest invoice date from July. Then send it to anyone left from the nine who still has not had a reminder. If Michelle replies with an excuse or pushback, do not agree to wait; reply only with: 'Please pay $[amount] by [day] so we can stay up to date.'",
+   "rightWhen": "All nine overdue customers have a sent reminder showing in your phone messages.",
+   "because": "Leaving the $1,460 rental agent bill for last means the biggest hole in your savings stays open.",
+   "tip": "",
+   "part": "Send overdue reminders without apologising",
+   "load": null
+  }
+ ]
+}

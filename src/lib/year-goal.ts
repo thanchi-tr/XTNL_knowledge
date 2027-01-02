@@ -298,16 +298,26 @@ const SHARE: Record<Effort, number> = { LONG: 1, HARD: 0.8, EASY: 0.6 };
  * longer than the proof ahead asks, also when that is less than the best ever done (`aim`; null for a figure to bring down).
  * The writer fills them in.
  */
+/** No faster or harder session in a body's first weeks of a goal: what fails then is never that it can't suffer, and it is how beginners get hurt. */
+const CALM_DAYS = 28;
+/**
+ * The next step for a day. One that can only be done on its own weekday (the Sunday call, the week's long ride) waits for
+ * it, and another goes first; a weekday the person no longer has binds nothing. Null: all that is left waits for another day.
+ */
+export const onItsDay = <T>(line: readonly T[], day: DayKey, onOf: (s: T) => number | null | undefined, days: readonly number[]): T | null =>
+  line.find((s) => { const on = onOf(s); return !on || !days.includes(on) || on === weekdayOf(day); }) ?? null;
+
 export function sessionsFor(days: readonly DayKey[], own: readonly Load[], others: readonly Load[], unit: LoadUnit, start: number | null, perWeek: number, practice: readonly DayKey[], aim: number | null, hurt: boolean): Omit<Load, "day">[] {
   const planned: Load[] = [];
   for (const day of days) {
     const had = [...own, ...planned];
     const l = bodyLimit(had, [...had, ...others], day, unit, start, perWeek, hurt);
     const week = practice.filter((d) => weekStartKeyOf(d) === weekStartKeyOf(day));
+    const calm = !isSet(unit) && daysBetween([...own.map((o) => o.day), days[0]].sort()[0], day) < CALM_DAYS;
     const wants = (d: DayKey): Effort => {
       const k = week.indexOf(d);
       if (week.length >= 2 && k === week.length - 1) return isSet(unit) ? "HARD" : "LONG";
-      return week.length >= 3 && k === Math.floor((week.length - 1) / 2) ? "HARD" : "EASY";
+      return week.length >= 3 && k === Math.floor((week.length - 1) / 2) && !calm ? "HARD" : "EASY";
     };
     const nearHard = others.some((o) => o.effort !== "EASY" && Math.abs(daysBetween(o.day, day)) === 1);
     const effort: Effort = l.most === null || !l.hard || nearHard || hurt ? "EASY" : wants(day);

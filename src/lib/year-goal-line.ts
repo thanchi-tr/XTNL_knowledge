@@ -158,7 +158,7 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
   const own = body ? bodyLoads(goal, months, steps) : [];
   const hurt = goal.hurtAt !== null;
   const line = steps.filter((s) => s.monthNo === cur.no && (s.state === "OPEN" || s.state === "WAITING") && !s.extra && stepOf(s));
-  const first = line[0] ?? null;
+  const first = Y.onItsDay(line, today, (s) => stepOf(s)?.on, p.days);
   const session = Y.sessionUnit(frame);
   const unit = (first && stepOf(first)?.load?.unit) ?? session.unit;
   const limit = body ? Y.bodyLimit(own, [...own, ...f.others], today, unit, unit === session.unit ? session.start : null, p.days.length, hurt) : null;
