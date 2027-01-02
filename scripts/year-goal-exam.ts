@@ -14,7 +14,7 @@ import * as Y from "../src/lib/year-goal";
 import { spentUsd, SPEND_CAP_USD } from "./_year-spend";
 import { fakeModel } from "./_year-fake";
 import { FROZEN, promptHash } from "./_year-prompts";
-import { file, frameAndYear, lab, monthAndSteps, one, pacedOf, periodsOf, save, type LabRun } from "./year-goal-lab";
+import { file, frameAndYear, lab, monthAndSteps, one, secondReader, pacedOf, periodsOf, save, type LabRun } from "./year-goal-lab";
 import type { LabGoal } from "./_year-goals-visible";
 
 interface Sealed { id: string; role: string; words: string; reason: string; level: string; hoursPerWeek: number; days: number[]; limits: string; person: unknown }
@@ -46,7 +46,7 @@ async function april(run: LabRun, g: LabGoal): Promise<void> {
   const own: Y.Load[] = frame.kind === "BODY" ? Y.sessionsFor(march, [], [], session.unit, session.start, g.days.length, march, session.down ? null : month.figure, false).map((l, i) => ({ ...l, day: march[i] })) : [];
   const periods = periodsOf(months, p).filter((x) => x.no >= months[at].no);
   next.months = months.slice(at);
-  next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await one(next, P.REQUEST.quarter(c, year, periods, minutes), (raw) => P.readYear(raw, frame, periods, run.input)) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
+  next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await secondReader(next, c, await one(next, P.REQUEST.quarter(c, year, periods, minutes), (raw) => P.readYear(raw, frame, periods, run.input)), periods, minutes) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
   save(next);
   await monthAndSteps(next, g, { c, own, had: month.topics.map((t) => t.name) });
   save(next);

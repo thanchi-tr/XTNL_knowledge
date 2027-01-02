@@ -268,6 +268,10 @@ eq("no file reads the older goals without being known to", readers.filter((f) =>
   const aim = (n: number, more: object = {}) => ({ title: `Say part ${n}`, result: `You can say part ${n} aloud to anyone.`, proof: `Record part ${n} once with at most ${n} stops.`, because: `Without part ${n} the speech stops halfway.`, figure: null, ...more });
   const periods: P.PeriodRow[] = [{ no: 11, quarter: 4, from: "2027-11-01", to: "2027-11-30", closes: "MONTH", steps: 9 }, { no: 12, quarter: 4, from: "2027-12-01", to: "2027-12-31", closes: "YEAR", steps: 9 }];
   const year = (more: object) => { const r = P.readYear({ quarters: [aim(1)], months: [aim(2, more), aim(3)] }, f, periods, input); return r.ok ? "ok" : r.error; };
+  {
+    const said = (mine: string, more: object = {}, last = false) => { const r = P.readFrame({ ...raw, proof: "Give the whole speech once with no notes.", ...more }, true, last, mine); return r.ok ? "ok" : r.error; };
+    eq("a day the person named can't vanish from the goal without a word", [/I named a day/.test(said("sing at the concert on 11 September")), said("sing at the concert on 11 September", { result: "You sang at the concert on 11 September and can still do it." }), said("sing at the concert on 11 Sept", { changed: "The September concert is a step on the way." }), said("sing at the concert on 11 September", {}, true), said("I may sing well")], [true, "ok", "ok", "ok", "ok"]);
+  }
   eq("a month whose result is its own test again is sent back", [year({}), /its proof again/.test(year({ result: "Record part 2 once with at most 2 stops." }))], ["ok", true]);
   {
     // From 17 km once done to 18, by way of 6: a month of 10 before a quarter of 14 is on the way, one of 15 is past it.
@@ -275,6 +279,15 @@ eq("no file reads the older goals without being known to", readers.filter((f) =>
     const rows: P.PeriodRow[] = [{ no: 5, quarter: 2, from: "2027-05-01", to: "2027-05-31", closes: "MONTH", steps: 9 }, { no: 6, quarter: 2, from: "2027-06-01", to: "2027-06-30", closes: "QUARTER", steps: 9 }, { no: 12, quarter: 4, from: "2027-12-01", to: "2027-12-31", closes: "YEAR", steps: 9 }];
     const plan = (x: number, g = km) => { const r = P.readYear({ quarters: [aim(1, { figure: 14 }), aim(4, { figure: 18 })], months: [aim(5, { figure: x }), aim(6, { figure: 14 }), aim(12, { figure: 18 })] }, g, rows, input); return r.ok ? "ok" : r.error; };
     eq("who begins again below their best isn't taken for going down", [plan(10), /past its quarter's 14/.test(plan(15)), /past its quarter's 14/.test(plan(10, { ...km, startFigure: 30, yearFigure: 12 }))], ["ok", true, true]);
+    // The second reader: what it writes again is taken in, held to the same rules, and never costs the plan that stood.
+    const first = P.readYear({ quarters: [aim(1, { figure: 14 }), aim(4, { figure: 18 })], months: [aim(5, { figure: 10 }), aim(6, { figure: 14 }), aim(12, { figure: 18 })] }, km, rows, input);
+    if (!first.ok) throw new Error(first.error);
+    const second = (changes: unknown, last = false) => P.readPlan({ walk: "", breaks: ["M5 comes too early"], changes }, first.value, km, rows, input, last);
+    const mended = second([{ what: "M5", ...aim(7, { figure: 12 }) }]);
+    eq("a month written again is taken in and the rest stands", mended.ok && mended.value.months.map((m) => m.title), ["Say part 7", "Say part 1", "Say part 12"].map((x, k) => (k === 1 ? first.value.months[1].title : x)));
+    eq("…a change that breaks the rules is sent back, and the second time the plan stays as it was", [second([{ what: "M5", ...aim(7, { figure: 17 }) }]).ok, (() => { const r = second([{ what: "M5", ...aim(7, { figure: 17 }) }], true); return r.ok && r.value === first.value; })()], [false, true]);
+    eq("…as is one of a month there isn't, and no list at all", [second([{ what: "M8", ...aim(7) }]).ok, second(undefined).ok, second([]).ok], [false, false, true]);
+    eq("…the year's own proof can't be changed by it", (() => { const r = second([{ what: "Q4", ...aim(9, { figure: 18 }) }]); return r.ok && [r.value.quarters[1].proof, r.value.months[2].proof]; })(), [km.proof, km.proof]);
     const peak = (x: number) => { const r = P.readYear({ quarters: [aim(1, { figure: 14 }), aim(3, { figure: 12 }), aim(4, { figure: 18 })], months: [aim(6, { figure: 14 }), aim(7, { figure: x }), aim(9, { figure: 12 }), aim(12, { figure: 18 })] }, km, [rows[1], { ...rows[0], no: 7, quarter: 3 }, { ...rows[1], no: 9, quarter: 3 }, rows[2]], input); return r.ok ? "ok" : r.error; };
     eq("a trip in the middle of the year may ask for more than the quarter's end after it, never for more than the year", [peak(16), /past its year's 18/.test(peak(19))], ["ok", true]);
   }

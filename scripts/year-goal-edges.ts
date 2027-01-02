@@ -277,11 +277,45 @@ async function main() {
       ok("the run waits for it", cards === 0 || over > 0, [cards, over]);
     },
 
+    // ── The plan's second reader: talks nonsense, writes a month again, or never answers ──
+    async reader() {
+      const order = (w: ReturnType<typeof world>) => w.fake.calls.map((c) => c.call).filter((c, i, all) => c !== all[i - 1]).join(" ");
+      const fine = world();
+      const id = await fine.begin(0);
+      await fine.run(id);
+      ok("the plan is read a second time before its first month is planned, and once", /YEAR PLAN MONTH/.test(order(fine)) && fine.fake.calls.filter((c) => c.call === "PLAN").length === 1, order(fine));
+
+      const odd = world();
+      const two = await odd.begin(0);
+      odd.fake.next.push({ call: "PLAN", give: "GARBAGE" }, { call: "PLAN", give: "CUT" });
+      for (let i = 0; i < 4; i++) { await odd.run(two); odd.clock = new Date(odd.clock.getTime() + 30 * 60_000); }
+      ok("a reader that talks nonsense twice doesn't hold the year up: it goes on as first planned", (await prisma.yearStep.count({ where: { goalId: two, state: "WAITING" } })) > 0 && odd.fake.calls.filter((c) => c.call === "PLAN").length === 2, order(odd));
+
+      const mend = world();
+      const three = await mend.begin(0);
+      const ask = mend.fake.ask;
+      mend.deps.ask = async (r, note, seed) => {
+        const a = await ask(r, note, seed);
+        return r.call === "PLAN" ? { ...a, raw: { walk: "", breaks: ["M5 needs June's work"], changes: [{ what: "M5", title: "Do the early thing first", result: "You can do the early thing alone.", proof: "Do the early thing once, start to end, with nobody near.", because: "Without the early thing June's test stops at its first minute.", figure: null }] } } : a;
+      };
+      await mend.run(three);
+      const months = await prisma.yearMonth.findMany({ where: { goalId: three }, orderBy: { no: "asc" } });
+      eq("what it writes again is the plan, and nothing else changes", months.map((m) => (m.draft as { title: string }).title === "Do the early thing first").map((x, i) => (x ? months[i].no : 0)).filter(Boolean), [5]);
+
+      const gone = world();
+      const four = await gone.begin(0);
+      gone.fake.next.push(...Array.from({ length: 3 }, () => ({ call: "PLAN", give: "THROW" as const })));
+      await gone.run(four);
+      ok("Google not there: no month is planned on a plan nobody read", !gone.fake.calls.some((c) => c.call === "MONTH"), order(gone));
+      for (let i = 0; i < 6; i++) { gone.clock = new Date(gone.clock.getTime() + 4 * 3_600_000); await gone.run(four); }
+      ok("…and when it is back everything comes", (await prisma.yearStep.count({ where: { goalId: four, state: "WAITING" } })) > 0, order(gone));
+    },
+
     // ── Two at once on the steps: a step of code's own moved the number on ──
     async writing() {
       const w = world();
       const id = await w.begin(0);
-      await w.run(id, { max: 3 });
+      await w.run(id, { max: 4 });
       const calls = () => w.fake.calls.filter((c) => c.call === "STEPS").length;
       const had = calls();
       w.fake.during = async (call) => {

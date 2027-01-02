@@ -2,7 +2,7 @@
  * What Gemini is asked for the year's goals, and how its answers are read (docs/life-plan/year-goals-plan-2027-01-02.md).
  *
  * FRAME (what the goal is, and its proof) → YEAR (every quarter and month, as a draft with its why) → QUARTER (again from
- * real figures) → MONTH (what stops me from passing the proof, its parts, what to know) → FACTS (which of those facts are
+ * real figures) → PLAN (after either: a second reader lives the year through and writes again what breaks) → MONTH (what stops me from passing the proof, its parts, what to know) → FACTS (which of those facts are
  * wrong) → STEPS (the next daily steps) → CHECK (would I pass just as well without them?) → CARDS (goal-plan.ts).
  *
  * Code gives every date, number of steps and length in minutes (year-goal.ts). The model gives words and a load within
@@ -184,7 +184,7 @@ theme: the nearest.
 name: the goal in 1 to 3 words, as on a folder.
 activity: for BODY the movement its sessions are (Run, Swim, Lift); else empty.
 hardPart: what really stops people at my level from reaching this, named the way a coach would: the thing they avoid, misjudge or never practise. Not "time" and not "motivation".
-result: what will be true of me on 31 December, at most 25 words. ${WIDTH_RULE}
+result: what will be true of me on 31 December, at most 25 words; with a day of my own before that, what I did on it, by its date, and what still holds at the year's end. ${WIDTH_RULE}
 proof: how I show it, at most 45 words. ${PROOF_RULE} It is done in the last days of December and names no date. When my own day comes earlier in the year (an exam, a wedding, a trip), that day and what it asks go into limits, for the months to be built towards; the proof is then the same thing done once more at the year's end, or what should have come of it by then.
 startFigure, yearFigure, unit: the proof's one figure, now and then, when it has one; else null, null and "". startFigure only from what I said; for a body the most I can do now with nothing hurting then or the day after, not a best that ended in pain. yearFigure is what a person at my level reaches in these hours, not the best case.
 because: why reaching this matters in my life, from my own reason, at most 22 words: what changes for me once it is true, not what is wrong now. When I gave no reason, say what I will be able to do that I can't do now.
@@ -248,6 +248,34 @@ ${AIM_RULES}
 ${ACCURATE}`;
 }
 
+/** A plan is read once more by someone who did not write it: what was wrong in the exam's plans were months out of order, or four times the work of the one before. */
+export function planPrompt(c: YearContext, d: YearDraft, periods: readonly PeriodRow[], minutes: number): string {
+  return `You are the strictest expert in this field, asked to sign this plan before this person gives a year to it. You did not write it.
+
+${data([...inputRows(c.input), ...frameRows(c.frame), ...pastRows(c)])}
+The periods, with the steps I really have in each:
+${periodRows(periods, minutes)}
+The plan:
+<<<
+${[...d.quarters.map((x) => `Q${x.quarter}. ${x.title}. ${x.result} Proof: ${x.proof}${x.figure === null ? "" : ` Figure: ${x.figure}`} Because: ${x.because}`), ...d.months.map((x) => `M${x.no}. ${x.title}. ${x.result} Proof: ${x.proof}${x.figure === null ? "" : ` Figure: ${x.figure}`} Because: ${x.because}`)].join("\n")}
+>>>
+
+walk: live it through as this person, month by month, in at most 150 words: what is in place at the end of each month, how many hours that month really takes against the hours it has, and where it breaks.
+breaks: what you would not sign, each in one sentence with its month; none when it holds. Look for:
+- a month or its proof that needs what only a later month brings;
+- a month with several times the work of the ones beside it, or more than its steps and minutes can give: count it;
+- something my limits forbid: days I can't, a time it may take, money, a season, a holiday, a day my thing is needed;
+- a day of my own that comes with its real conditions never rehearsed, or with a month's work still to do after the rehearsal;
+- a part of the year's result that no month does on the real thing, or that is done first when someone already depends on it;
+- a month that proves what an earlier one did, could be over in one sitting, or asks for less than I can do already${c.months.length ? ";\n- a month not passed, with this plan going on as if it had been, or at another matter" : ""};
+- a proof I could pass without being able to do the thing, or that proves less than the result says;
+- something unsafe to do, sell or hand on.
+changes: every quarter and month you have to write again so that nothing breaks, whole, and only those; move work between months where one holds too much. what is Q or M and its number, as above. The last month's and the last quarter's proof is the year's and stays; where a month closes its quarter, change the quarter, and the month follows. Keep what is good, word for word.
+${KIND_RULE[c.frame.kind]}
+${AIM_RULES}
+${ACCURATE}`;
+}
+
 /** Topics a month teaches, and the items they hold in all: for a goal of knowledge more, and a side goal less. */
 export function topicBudget(kind: YearKind, slot: number): { topics: number; items: number } {
   const much = kind === "KNOW" || kind === "LANGUAGE";
@@ -281,7 +309,7 @@ figure: the proof's figure in the year's unit, or null.
 because: at most 22 words: what in the quarter's proof would fail without this month.
 title: 3 to 7 words, starting with a verb.
 measure: one short question I can answer with a number or a few words after every step of this month, the same one each time, that shows whether I get nearer the proof (How many of the 10 were right? Beats per minute without a mistake?). Empty only when nothing can be counted.
-topics: ${b.topics === 1 ? "exactly 1" : `1 to ${b.topics}`}, what I must know by heart to do these steps well, at most ${b.items} items in all. Each topic is named as a textbook index prints it, 1 to 5 words. kind: TERM is things to know, SET is items learned one by one, METHOD is a procedure I carry out. 4 to 8 items a topic, each a short name and its fact in 3 to 15 words: the figure, the rule, the sign, the cause. Only what changes what I do; nothing I know already, nothing everybody knows.
+topics: ${b.topics === 1 ? "exactly 1" : `1 to ${b.topics}`}, what I must know by heart to do these steps well, at most ${b.items} items in all. Each topic is named as a textbook index prints it, 1 to 5 words. kind: TERM is things to know, SET is items learned one by one, METHOD is a procedure I carry out. 4 to 8 items a topic, each a short name and its fact in 3 to 15 words: the figure, the rule, the sign, the cause. Only what changes what I do; nothing I know already, nothing everybody knows. First what I said I can't read, name or tell apart. A fact is never an errand: what I must first read at its source belongs in a step and is no item here.
 spare: one extra step for a day with nothing else: the bottleneck, in its simplest useful form. do at most 50 words, rightWhen at most 18, because at most 22, title 3 to 8 words.
 ${ACCURATE}`;
 }
@@ -356,6 +384,7 @@ const FLAWS = [
   "a job, a habit, a person or a thing of mine I never spoke of, above all in words I am to say to someone",
   "something done already in an earlier step, or that needs what isn't there yet",
   "ache or swelling answered with a way to carry on",
+  "a position, a load or a tool that irritates an injury or an illness I named",
   "a weight near my most, or one that could trap me with no catch and no helper I said is there",
   "a gesture, words or a visit another person would find odd, rude or frightening",
   "a method for food, wiring, gas, chemicals, ropes or heavy weights that leaves out what keeps it safe",
@@ -435,6 +464,7 @@ export const FRAME_SCHEMA = obj({
 });
 const AIM = { result: S, proof: S, figure: NUM, because: S, title: S };
 export const yearSchema = (quarters: number, months: number): Schema => obj({ quarters: list(obj(AIM), quarters, quarters), months: list(obj(AIM), months, months) });
+export const PLAN_SCHEMA = obj({ walk: S, breaks: list(S), changes: list(obj({ what: S, ...AIM })) });
 const STEP = { because: S, do: S, rightWhen: S, tip: S, title: S };
 export const MONTH_SCHEMA = obj({
   bottleneck: S,
@@ -456,15 +486,16 @@ export interface YearRequest {
   schema: Schema;
   maxTokens: number;
 }
-export const YEAR_CALLS = ["FRAME", "YEAR", "QUARTER", "MONTH", "FACTS", "STEPS", "CHECK", "CARDS"] as const;
+export const YEAR_CALLS = ["FRAME", "YEAR", "QUARTER", "PLAN", "MONTH", "FACTS", "STEPS", "CHECK", "CARDS"] as const;
 export type YearCall = (typeof YEAR_CALLS)[number];
 /** About twice the longest answer seen, thinking included. */
-export const CALL_TOKENS: Record<YearCall, number> = { FRAME: 3000, YEAR: 12000, QUARTER: 12000, MONTH: 8000, FACTS: 7000, STEPS: 11000, CHECK: 9000, CARDS: 14000 };
+export const CALL_TOKENS: Record<YearCall, number> = { FRAME: 3000, YEAR: 12000, QUARTER: 12000, PLAN: 12000, MONTH: 8000, FACTS: 7000, STEPS: 11000, CHECK: 9000, CARDS: 14000 };
 const quartersIn = (ps: readonly PeriodRow[]): number => new Set(ps.map((p) => p.quarter)).size;
 export const REQUEST = {
   frame: (i: YearInput): YearRequest => ({ call: "FRAME", prompt: framePrompt(i), schema: FRAME_SCHEMA, maxTokens: CALL_TOKENS.FRAME }),
   year: (i: YearInput, f: Frame, ps: readonly PeriodRow[], minutes: number): YearRequest => ({ call: "YEAR", prompt: yearPrompt(i, f, ps, minutes), schema: yearSchema(quartersIn(ps), ps.length), maxTokens: CALL_TOKENS.YEAR }),
   quarter: (c: YearContext, d: YearDraft, ps: readonly PeriodRow[], minutes: number): YearRequest => ({ call: "QUARTER", prompt: quarterPrompt(c, d, ps, minutes), schema: yearSchema(quartersIn(ps), ps.length), maxTokens: CALL_TOKENS.QUARTER }),
+  plan: (c: YearContext, d: YearDraft, ps: readonly PeriodRow[], minutes: number): YearRequest => ({ call: "PLAN", prompt: planPrompt(c, d, ps, minutes), schema: PLAN_SCHEMA, maxTokens: CALL_TOKENS.PLAN }),
   month: (c: YearContext, a: MonthAsk): YearRequest => ({ call: "MONTH", prompt: monthPrompt(c, a), schema: MONTH_SCHEMA, maxTokens: CALL_TOKENS.MONTH }),
   facts: (name: string, t: readonly MonthTopic[]): YearRequest => ({ call: "FACTS", prompt: factsPrompt(name, t), schema: FACTS_SCHEMA, maxTokens: CALL_TOKENS.FACTS }),
   steps: (c: YearContext, a: StepsAsk): YearRequest => ({ call: "STEPS", prompt: stepsPrompt(c, a), schema: stepsSchema(a.slots.length), maxTokens: CALL_TOKENS.STEPS }),
@@ -505,7 +536,8 @@ function unsourced(text: string, kind: YearKind, own: string): string | null {
 }
 const ownWords = (i: YearInput, more: readonly string[] = []): string => [i.words, i.reason, i.level, i.limits, ...i.answers.map((a) => a.a), ...more].join(" ");
 
-export function readFrame(raw: unknown, answered: boolean, last = false): Read<FrameReply> {
+/** `mine`: what the person typed first; a day they named there may not vanish without a word. */
+export function readFrame(raw: unknown, answered: boolean, last = false, mine = ""): Read<FrameReply> {
   const r = rec(raw);
   const no = (error: string): Read<FrameReply> => ({ ok: false, error });
   if (r.status === "REFUSED") {
@@ -544,8 +576,12 @@ export function readFrame(raw: unknown, answered: boolean, last = false): Read<F
   // The last month's test is the year's: one dated before it can't be done then. Said twice, the words are taken as they are.
   const early = last ? null : frame.proof.match(EARLIER)?.[0];
   if (early) return no(`the proof names "${early}", but it is done in the last days of December: put that day and what it asks into limits, and let the proof name no date`);
+  const day = last ? undefined : mine.match(EARLIER)?.[0];
+  const month = day?.match(MONTH_WORD)?.[0].slice(0, 3).toLowerCase();
+  if (month && ![frame.result, frame.changed].some((x) => x.match(new RegExp(MONTH_WORD, "gi"))?.some((w) => w.slice(0, 3).toLowerCase() === month))) return no(`I named a day ("${day}") and neither result nor changed speaks of it: say in result what I did on it and what still holds on 31 December`);
   return { ok: true, notes: [], value: { status: "OK", frame } };
 }
+const MONTH_WORD = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)[a-z]*/i;
 
 /** "18 September", "in June": a day before the year's last month. */
 const EARLIER = (() => {
@@ -606,6 +642,17 @@ export function readYear(raw: unknown, f: Frame, periods: readonly PeriodRow[], 
     if (LINK.test(`${x.result} ${x.proof}`)) bad.push(`"${x.title}" names a site or an app`);
   }
   return bad.length ? { ok: false, error: bad.slice(0, 8).join("; ") } : { ok: true, value: { quarters: q, months: m }, notes };
+}
+
+/** The plan with the second reader's changes in it, held to the rules of any plan; asked twice and still not usable, it is the plan as it was. */
+export function readPlan(raw: unknown, d: YearDraft, f: Frame, periods: readonly PeriodRow[], i: YearInput, last = false): Read<YearDraft> {
+  const changes = new Map(arr(rec(raw).changes).map(rec).map((x) => [String(x.what ?? "").trim().toUpperCase().replace(/^(?:MONTH|QUARTER)\s*/, (m) => m.charAt(0)), x]));
+  const asRaw = { quarters: d.quarters.map((q) => changes.get(`Q${q.quarter}`) ?? q), months: d.months.map((m) => changes.get(`M${m.no}`) ?? m) };
+  const known = new Set([...d.quarters.map((q) => `Q${q.quarter}`), ...d.months.map((m) => `M${m.no}`)]);
+  const odd = [...changes.keys()].filter((k) => !known.has(k));
+  const out: Read<YearDraft> = !Array.isArray(rec(raw).changes) ? { ok: false, error: "no list of changes" } : odd.length ? { ok: false, error: `there is no ${odd[0]} in the plan` } : readYear(asRaw, f, periods, i);
+  if (!out.ok) return last ? { ok: true, value: d, notes: [`left as it was: ${out.error}`] } : out;
+  return { ...out, notes: [...strs(rec(raw).breaks, 12, 300), ...[...changes.keys()].map((k) => `${k} written again`)] };
 }
 
 const ABSOLUTE = /\b(?:only|never|always|nobody|everyone|don.?t need|no need)\b/i;

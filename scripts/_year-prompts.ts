@@ -26,7 +26,7 @@ export function promptHash(): string {
     for (const c of [fresh, past]) {
       const ask: P.MonthAsk = { draft: r.year.months[1], quarter: r.year.quarters[0], period: rows[1], minutes: 40, had: ["Chords"], reach: 7.5 };
       const reqs = [
-        P.REQUEST.frame(r.input), P.REQUEST.frame({ ...r.input, answers: [{ q: "Which songs?", a: "Two" }] }), P.REQUEST.year(r.input, r.frame, rows, 40), P.REQUEST.quarter(c, r.year, rows.slice(3), 40),
+        P.REQUEST.frame(r.input), P.REQUEST.frame({ ...r.input, answers: [{ q: "Which songs?", a: "Two" }] }), P.REQUEST.year(r.input, r.frame, rows, 40), P.REQUEST.quarter(c, r.year, rows.slice(3), 40), P.REQUEST.plan(c, r.year, rows, 40),
         P.REQUEST.month(c, ask), P.REQUEST.facts(r.frame.name, r.month.topics), P.REQUEST.steps(c, r.ask), P.REQUEST.steps(c, { ...r.ask, rehearse: true }), P.REQUEST.check(c, r.ask, r.steps), P.REQUEST.cards(c, r.month),
       ];
       for (const q of reqs) h.update(JSON.stringify(q));

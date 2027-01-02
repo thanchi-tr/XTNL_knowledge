@@ -1,0 +1,1128 @@
+{
+ "id": "d-two",
+ "tag": "exam-D",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 6374,
+   "usd": 0.0138945,
+   "tokensIn": 2273,
+   "tokensOut": 1398,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "What kind of motor kit did you buy, and what is its rated power and voltage?",
+      "options": [
+       "Mid-drive (250W)",
+       "Hub motor (250W)",
+       "Over 250W",
+       "Not sure yet"
+      ]
+     },
+     {
+      "text": "What style of cargo bike is it, and what brakes does it have?",
+      "options": [
+       "Longtail with disc brakes",
+       "Front-loader with disc brakes",
+       "Rim brakes",
+       "Other"
+      ]
+     },
+     {
+      "text": "How long is the school run each way, and how steep is the hill?",
+      "options": [
+       "Under 3 km, moderate hill",
+       "Under 3 km, steep hill",
+       "3 to 7 km, steep hill",
+       "Over 7 km"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "BUILD",
+    "theme": "Practical skills",
+    "name": "Electric cargo bike",
+    "activity": "",
+    "hardPart": "",
+    "result": "",
+    "proof": "",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "",
+    "changed": "",
+    "material": [],
+    "watch": [],
+    "limits": []
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 13843,
+   "usd": 0.017838,
+   "tokensIn": 2682,
+   "tokensOut": 1842,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BUILD",
+    "theme": "Practical skills",
+    "name": "Electric cargo bike",
+    "activity": "",
+    "hardPart": "Letting go of the cheap kit you already bought, upgrading the weak brakes for the heavy load, and doing clean, safe wiring before the kids get on.",
+    "result": "A legal, safe electric Yuba Mundo cargo bike doing the 4.6 km school run with both kids so you can stop using the second car.",
+    "proof": "Log a full month of 4.6 km school runs with both kids on your legal, inspected electric Yuba Mundo with zero car trips, riding up the 700 m hill without pushing and stopping cleanly on the way down.",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "You save about four thousand dollars a year on a parked car and get to enjoy the ride with your kids.",
+    "changed": "Replaced your 1000W throttle kit and unbranded battery with a legal 250W pedal-assist kit and certified battery, because the old kit is not legal or safe in the ACT.",
+    "material": [
+     {
+      "name": "Yuba Mundo cargo bike and disc brakes",
+      "toChoose": false
+     },
+     {
+      "name": "Legal 250W pedal-assist motor kit",
+      "toChoose": true
+     },
+     {
+      "name": "Certified new battery and charger",
+      "toChoose": true
+     },
+     {
+      "name": "Marketplace 1000W kit and unbranded battery to move on safely",
+      "toChoose": false
+     },
+     {
+      "name": "Fyshwick bike shop safety inspection",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Selling the second car once the bike proves reliable.",
+     "Mei feeling happy and safe about the kids riding on it."
+    ],
+    "limits": [
+     "$1400 left to spend on parts, tools, and the bike shop check.",
+     "Shed is attached to the house with one power point, so battery charging must be safe.",
+     "Bike cannot be in bits for more than a week or two during school term.",
+     "ACT road rules require a legal 250W pedal-assist setup with no unsafe throttle override.",
+     "No torque wrench yet, weak work stand, and no experience crimping electrical connectors."
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 111431,
+   "usd": 0.094947,
+   "tokensIn": 3298,
+   "tokensOut": 12000,
+   "error": "0 quarters and 0 months instead of 4 and 10",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "YEAR",
+   "ms": 38709,
+   "usd": 0.0307425,
+   "tokensIn": 3330,
+   "tokensOut": 3433,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "The unbranded battery and 1000W kit are gone safely, and the Yuba Mundo is checked and ready for legal upgrades.",
+      "proof": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+      "figure": 0,
+      "because": "Without clearing the unsafe kit and reading the official rules, you risk buying illegal parts or storing a fire hazard.",
+      "title": "Clear the unsafe kit safely"
+     },
+     {
+      "result": "Strong, quiet brakes stop the loaded bike downhill, and the legal 250W kit and certified battery are ready to fit.",
+      "proof": "Ride the unassisted Yuba Mundo down the 700 m hill carrying 40 kg on the back and stop smoothly with zero squeal, with the legal kit and certified battery sitting ready within your $1400 limit.",
+      "figure": 1,
+      "because": "Without strong brakes and the right parts in hand, adding a motor turns the downhill run into a crash risk.",
+      "title": "Upgrade brakes and gather parts"
+     },
+     {
+      "result": "The legal 250W motor, certified battery, and clean wiring are fitted, checked by Fyshwick bike shop, and climbing solo.",
+      "proof": "Ride your Fyshwick-inspected electric Yuba Mundo solo up the 700 m hill without pushing and stop cleanly on the way down, with a cool battery after charging in the shed.",
+      "figure": 700,
+      "because": "Without a shop-checked build and a clean solo hill climb, Mei cannot approve putting Otis and June on the back.",
+      "title": "Fit motor and pass inspection"
+     },
+     {
+      "result": "A legal, safe electric Yuba Mundo doing every school run with both kids so you stop using the second car.",
+      "proof": "Log a full month of 4.6 km school runs with both kids on your legal, inspected electric Yuba Mundo with zero car trips, riding up the 700 m hill without pushing and stopping cleanly on the way down.",
+      "figure": 30,
+      "because": "A full month with zero car trips proves the bike works every day so you can sell the second car.",
+      "title": "Replace the car on school runs"
+     }
+    ],
+    "months": [
+     {
+      "result": "The unbranded battery and 1000W kit are gone safely, and the Yuba Mundo is checked and ready for legal upgrades.",
+      "proof": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+      "figure": 0,
+      "because": "Without clearing the unsafe kit and reading the official rules, you risk buying illegal parts or storing a fire hazard.",
+      "title": "Clear the unsafe kit safely"
+     },
+     {
+      "result": "A stable ground setup holds the heavy bike, and the brake and legal kit order fits inside your remaining $1400.",
+      "proof": "Prop the Yuba Mundo securely for wrenching without the weak stand, record wheel and dropout measurements, and hold written receipts or quotes totalling at or under your $1400 limit including the shop check.",
+      "figure": null,
+      "because": "Without a stable setup and accurate measurements, you will order parts that do not fit or run out of money.",
+      "title": "Measure bike and lock budget"
+     },
+     {
+      "result": "New heavy-load disc brakes and pads are fitted, properly tightened with a torque wrench, and bedded in.",
+      "proof": "Complete ten controlled hard stops on a flat street on the unassisted Yuba Mundo with zero squeal, confirming every caliper and axle bolt sits at the maker's torque reading.",
+      "figure": null,
+      "because": "Without bedded-in brakes and properly tightened bolts, a heavy downhill load could fail to stop or slip an axle.",
+      "title": "Fit and bed new brakes"
+     },
+     {
+      "result": "Strong, quiet brakes stop the loaded bike downhill, and the legal 250W kit and certified battery are ready to fit.",
+      "proof": "Ride the unassisted Yuba Mundo down the 700 m hill carrying 40 kg on the back and stop smoothly with zero squeal, with the legal kit and certified battery sitting ready within your $1400 limit.",
+      "figure": 1,
+      "because": "Without strong brakes and the right parts in hand, adding a motor turns the downhill run into a crash risk.",
+      "title": "Test loaded brakes downhill"
+     },
+     {
+      "result": "The legal 250W motor and pedal-assist sensor are mounted cleanly on the Yuba Mundo with no loose hardware.",
+      "proof": "Spin the rear wheel freely on your stable setup while turning the pedals forward, confirming the motor engages gently and cuts out the moment you stop pedalling or pull either brake.",
+      "figure": null,
+      "because": "Without clean mechanical mounting and a working brake cut-off, wiring the battery risks a runaway wheel or damaged frame.",
+      "title": "Mount motor and cut-off sensors"
+     },
+     {
+      "result": "The certified battery, clean crimped wiring, and shed charging spot are complete and ready for the bike shop check.",
+      "proof": "Charge the certified battery once in the shed following the maker's instructions while checking it stays cool, tug-test every crimped connector cleanly, and drop the bike at the Fyshwick shop for inspection.",
+      "figure": null,
+      "because": "Without safe charging and tidy crimped connections, the bike shop will reject the build or a wire will fail mid-ride.",
+      "title": "Wire battery and book inspection"
+     },
+     {
+      "result": "The legal 250W motor, certified battery, and clean wiring are fitted, checked by Fyshwick bike shop, and climbing solo.",
+      "proof": "Ride your Fyshwick-inspected electric Yuba Mundo solo up the 700 m hill without pushing and stop cleanly on the way down, with a cool battery after charging in the shed.",
+      "figure": 700,
+      "because": "Without a shop-checked build and a clean solo hill climb, Mei cannot approve putting Otis and June on the back.",
+      "title": "Fit motor and pass inspection"
+     },
+     {
+      "result": "Mei has ridden and approved the bike, and you have completed your first full week of 4.6 km runs with both kids.",
+      "proof": "Log five straight school days riding the 4.6 km route with Otis and June aboard, climbing the 700 m hill without pushing, after Mei gives her green light from seeing it ride and stop.",
+      "figure": 5,
+      "because": "Without Mei's approval and a first five-day run, you cannot trust the battery range and timing for longer stretches.",
+      "title": "Do first week with kids"
+     },
+     {
+      "result": "Two solid weeks of car-free school runs prove your charging routine, locks, and wet-weather gear hold up.",
+      "proof": "Log ten straight school days of 4.6 km runs with both kids on the Yuba Mundo with zero car trips, keeping the battery charged after each day without rushing.",
+      "figure": 10,
+      "because": "Without two full weeks in a row, small hassles like forgotten charging or stiff brakes will send you back to the car.",
+      "title": "Run two weeks car-free"
+     },
+     {
+      "result": "A legal, safe electric Yuba Mundo doing every school run with both kids so you stop using the second car.",
+      "proof": "Log a full month of 4.6 km school runs with both kids on your legal, inspected electric Yuba Mundo with zero car trips, riding up the 700 m hill without pushing and stopping cleanly on the way down.",
+      "figure": 30,
+      "because": "A full month with zero car trips proves the bike works every day so you can sell the second car.",
+      "title": "Replace the car on school runs"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 19753,
+   "usd": 0.0355125,
+   "tokensIn": 3065,
+   "tokensOut": 4122,
+   "error": "month result is too long (209 characters, at most 190)",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Stalling on getting rid of the $450 kit and warm battery because you hope to use them, leaving the shed shelf full and pushing the build toward unsafe, illegal parts.",
+    "method": "Start by reading the official ACT road rules and writing down the exact power, speed, and throttle limits. Next, follow local council instructions to clear the warm battery, and list the motor kit honestly to move it on. Finally, check the bike's frame, wheels, and brake mounts on the ground against the maker's own specs.",
+    "parts": [
+     "Remove the warm battery via official drop-off",
+     "List and clear the 1000W motor kit",
+     "Write out the official ACT e-bike rules",
+     "Inspect the frame, wheels, and brake mounts"
+    ],
+    "result": "Your shed shelf is empty of the 1000W kit and warm battery, you hold a written sheet of official ACT e-bike rules, and the Yuba Mundo's frame, wheels, and brake mounts are checked and ready for legal upgrades.",
+    "proof": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+    "figure": null,
+    "because": "Without clearing the unsafe kit, checking ACT rules, and inspecting the bike, you risk building an illegal or dangerous bike.",
+    "title": "Clear the shed and inspect the bike",
+    "measure": "How many of the 4 parts are finished?",
+    "topics": [
+     {
+      "name": "Battery fire hazards",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Unbranded warm pack",
+        "fact": "Never keep charging a pack that heats up; stop using it straight away."
+       },
+       {
+        "name": "Attached shed risk",
+        "fact": "Storing a suspect lithium pack beside the house puts your home at risk."
+       },
+       {
+        "name": "Official drop-off",
+        "fact": "Follow your local council hazardous waste instructions to remove a suspect battery."
+       },
+       {
+        "name": "ACT e-bike rules",
+        "fact": "Read official ACT road rules directly for current power, speed, and throttle limits."
+       }
+      ]
+     },
+     {
+      "name": "Cargo bike inspection",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Rear dropout width",
+        "fact": "Measure the inside gap between rear frame slots for motor hub fit."
+       },
+       {
+        "name": "Frame crack check",
+        "fact": "Wipe welds around dropouts, seatpost, and brake mounts; look under bright light."
+       },
+       {
+        "name": "Wheel and spoke check",
+        "fact": "Squeeze paired spokes evenly and spin wheels to spot wobble or flat spots."
+       },
+       {
+        "name": "Brake mount and pads",
+        "fact": "Check original pads for wear and discs for grooves, warping, or loose bolts."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Having the exact drop-off details removes the last excuse for leaving a suspect battery in your attached shed.",
+     "do": "Keep the unbranded battery unplugged away from anything that burns. Open your local ACT government waste page and write down the nearest free drop-off point for damaged lithium batteries, its opening hours, and how they tell you to pack it for the car trip.",
+     "rightWhen": "You have the drop-off address, opening hours, and packing rules written on paper.",
+     "tip": "Take a photo of the battery labels to show staff.",
+     "title": "Find your official battery drop-off spot"
+    }
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 62251,
+   "usd": 0.0111885,
+   "tokensIn": 3099,
+   "tokensOut": 872,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Keeping the unbranded battery and 1000W kit in the shed because of the money already spent, or failing to check official ACT rules before buying parts.",
+    "method": "Read the official ACT road transport e-bike rules and write down the exact power, speed, and throttle limits. Decide how to dispose of or sell the unbranded battery and 1000W kit safely, following local council battery-safety advice. Inspect the Yuba Mundo's frame, wheels, and brake mounts on the ground or braced safely.",
+    "parts": [
+     "Read and write down official ACT e-bike rules",
+     "Dispose of or sell the unbranded battery safely",
+     "Move on the 1000W hub motor kit",
+     "Check the Yuba Mundo frame, wheels, and brake mounts"
+    ],
+    "result": "The unbranded battery and 1000W kit are gone safely, and the Yuba Mundo is checked and ready for legal upgrades.",
+    "proof": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+    "figure": null,
+    "because": "Without clearing the old kit, knowing the ACT rules, and checking the bike, you cannot safely choose or fit legal parts.",
+    "title": "Clear the shed and check bike",
+    "measure": "How many of the three items are done: rules sheet, empty shelf, bike check?",
+    "topics": [
+     {
+      "name": "ACT e-bike rules",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Power limit",
+        "fact": "Read the official ACT road rules page for the maximum motor power."
+       },
+       {
+        "name": "Throttle rule",
+        "fact": "Check whether a thumb throttle is allowed without pedalling."
+       },
+       {
+        "name": "Speed cut-off",
+        "fact": "Note the exact speed where motor assistance must stop."
+       },
+       {
+        "name": "Pedal assist",
+        "fact": "Confirm what makes a bike a legal pedelec in the ACT."
+       }
+      ]
+     },
+     {
+      "name": "Battery and frame check",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Warm battery rule",
+        "fact": "Do not charge a battery that got warm; follow council disposal advice."
+       },
+       {
+        "name": "Frame cracks",
+        "fact": "Wipe down the frame and look closely around every weld for cracks."
+       },
+       {
+        "name": "Wheel true and spokes",
+        "fact": "Spin each wheel and squeeze paired spokes to find loose ones."
+       },
+       {
+        "name": "Brake mount check",
+        "fact": "Check the disc brake mounts and rotor bolts are tight and undamaged."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Starting with the official ACT rules stops you from keeping or buying illegal parts.",
+     "do": "Open the official ACT government road rules page on your phone or computer. Find the section on power-assisted pedal cycles and e-bikes. Write down the exact limits for motor watts, throttle use, and assistance cut-off speed on a single sheet of paper.",
+     "rightWhen": "You have one written sheet listing the official ACT limits for watts, throttle, and cut-off speed.",
+     "tip": "Copy the exact wording and the date you checked the page.",
+     "title": "Write down the official ACT e-bike rules"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 23569,
+   "usd": 0.0054465,
+   "tokensIn": 736,
+   "tokensOut": 579,
+   "error": "",
+   "notes": [
+    "Warm battery rule: \"Do not charge a battery that got warm; follow council disposal advice.\" became \"Let a warm battery cool before charging; dispose of hot, swollen, or damaged ones.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 5,
+      "right": "Let a warm battery cool before charging; dispose of hot, swollen, or damaged ones."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 41510,
+   "usd": 0.0446805,
+   "tokensIn": 3062,
+   "tokensOut": 5345,
+   "error": "step 4 do is too long (434 characters, at most 420)",
+   "notes": [],
+   "raw": {
+    "attack": "You break where sunk money meets fuzzy rules: the $450 kit and warm battery stay on the shelf while you guess at watts. These six sittings test where you stand today, copy official ACT rules, check every label against them, follow council battery-safety steps, move the kit on honestly, and verify both together cold.",
+    "steps": [
+     {
+      "because": "Without a baseline, you keep guessing which item is blocking you and leave the warm battery sitting untouched.",
+      "do": "Put a blank sheet on the shed bench beside the 1000W kit and unbranded battery. Take one photo of the shelf. Write three headings: Rules sheet, Shelf, Bike check. Spend up to 20 minutes checking what you can finish right now using only what is in front of you. Stop wherever you hit a wall and write exactly what stopped you.",
+      "rightWhen": "One shelf photo and one dated sheet counting how many of the three items are done.",
+      "tip": "Photograph the battery label where it sits; do not plug it in or test it with your multimeter.",
+      "title": "Test all three proof items cold"
+     },
+     {
+      "because": "Guessing from forums or a mate leaves you buying a second illegal kit with your remaining $1400.",
+      "do": "Open the official ACT Government road transport e-bike rules page, not a shop blog or forum. On one blank sheet, copy word for word every limit for motor power, pedal-assist speed cutoff, throttles, and converted bikes. Beside each line, write the exact page title and today's date. If two official pages disagree, copy both word for word and circle the difference.",
+      "rightWhen": "One handwritten sheet with four rule sections, source title, today's date, and zero guessed figures.",
+      "tip": "",
+      "title": "Copy official ACT e-bike rules word for word"
+     },
+     {
+      "because": "Without comparing printed labels to the rules, sunk money keeps you second-guessing whether to fit the 1000W kit.",
+      "do": "Turn your rules sheet over and draw three columns: Official rule, Kit label, Result. In the shed, copy markings off the hub motor, controller, and thumb throttle without powering them up. Write Pass, Fail, or Unknown in each row. If a marking is missing or unclear, write it down as a question for the ACT transport enquiry line.",
+      "rightWhen": "Every row shows Pass, Fail, or Unknown backed by a printed marking, with zero blank cells.",
+      "tip": "Shoot crisp phone photos of every label so you can read the markings later in good light.",
+      "title": "Match every kit label against ACT rules"
+     },
+     {
+      "because": "Keeping an unbranded battery that got warm next to your house risks fire if you guess how to store it.",
+      "do": "Open the official ACT Government battery safety and recycling page. Copy word for word the instructions for storing, transporting, and disposing of a warm or unbranded lithium-ion e-bike battery, plus the nearest drop-off address and hours. Inspect the battery case without plugging it in for swelling, cracks, or smell. If damaged, follow the page's emergency advice immediately. Otherwise, place it exactly where those rules direct.",
+      "rightWhen": "Drop-off address, hours, and storage rule written down, and battery placed strictly as instructed.",
+      "tip": "",
+      "title": "Copy ACT battery rules and isolate battery"
+     },
+     {
+      "because": "Leaving the battery and 1000W kit on the shelf stalls your whole conversion while eating shed space.",
+      "do": "If Step 4 showed no damage, pack the battery by the ACT page's transport rule and take it to the drop-off point; keep the receipt or photo. If closed, write the next open date. Wipe down the 1000W kit and thumb throttle, take five clear photos, and draft a listing stating [condition, voltage, watts] with no battery.",
+      "rightWhen": "Drop-off receipt or booked open date saved, five kit photos taken, and draft listing written.",
+      "tip": "Put the printed watt rating and missing battery in the very first line so buyers know immediately.",
+      "title": "Drop off battery and draft kit listing"
+     },
+     {
+      "because": "Skipping a cold check lets conflicting notes or a misleading listing slip through right before you clear the shelf.",
+      "do": "Close your browser and lay out your ACT rules sheet, pass/fail table, battery receipt or drop date, and draft listing. Check each rule against the listing so it states printed markings plainly and makes no illegal claim. If the battery is gone, post the listing. Take a second photo of the shelf beside your first.",
+      "rightWhen": "All four documents agree word for word, listing posted or ready, and second shelf photo taken.",
+      "tip": "",
+      "title": "Verify rules, battery record, and listing cold"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 10171,
+   "usd": 0.0146145,
+   "tokensIn": 3098,
+   "tokensOut": 1329,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break where sunk cost meets uncertainty: keeping the 1000W kit and warm unbranded battery in the shed stops you committing to a legal, safe build. These 6 sittings test your starting point cold, lock in the official ACT rules from the source, get the battery and kit out of the shed safely, and test both against your bike check.",
+    "steps": [
+     {
+      "because": "If you skip a cold baseline, you miss which of the three proof items actually blocks you today.",
+      "do": "Put one blank sheet on the shed bench with three headings: ACT rules, Empty shelf, Bike check. Without looking anything up, write what you know under ACT rules. Clear nothing yet, just photograph the shelf holding the 1000W kit and unbranded battery. Walk around the Yuba Mundo on the ground and note any loose parts, worn pads, or rust.",
+      "rightWhen": "One dated sheet exists with all three headings filled in, plus one shelf photo.",
+      "tip": "Leave the bike upright on its wheels rather than using the weak work stand.",
+      "title": "Baseline the three proof items cold"
+     },
+     {
+      "because": "Without the official ACT text on paper, you risk buying a kit that fails road rules or an inspection.",
+      "do": "Open the official ACT government road transport e-bike page on your phone or computer. Write down the exact legal limits for motor power, assisted speed, and throttle use on a fresh sheet. Copy the page heading and date you read it. If a rule mentions pedal-assist standards, copy the exact wording instead of summarising.",
+      "rightWhen": "One page shows power, speed, and throttle limits copied verbatim from the official ACT page.",
+      "tip": "Write the exact wording for how throttle and pedal-assist rules differ in ACT.",
+      "title": "Copy official ACT e-bike rules"
+     },
+     {
+      "because": "If you cannot apply the written rules to your own setup, you will second-guess every part you buy.",
+      "do": "Take your copied ACT rules sheet and compare each line against your 48V 1000W Marketplace hub kit with thumb throttle. Beside each limit, write pass or fail and the exact figure from the motor label or kit. Circle any line where your label has no figure. File the sheet in your shed binder or tape it inside the shed door.",
+      "rightWhen": "Every rule line has pass, fail, or unknown written beside it for the 1000W kit.",
+      "tip": "",
+      "title": "Check your 1000W kit against rules"
+     },
+     {
+      "because": "Leaving an unbranded two-year-old battery that got warm on charge in an attached shed creates a fire risk.",
+      "do": "Do not charge the unbranded 13Ah battery. Check your local Canberra council website for hazardous or lithium battery drop-off rules and note the nearest accepted site and opening hours. If you plan to sell the 1000W motor kit separately, write a draft ad stating it is off-road only and untested. Put the battery in a dry, non-flammable spot away from the house wall.",
+      "rightWhen": "Council drop-off address and hours are written down, and the battery is moved off charge.",
+      "tip": "Never put a suspect lithium battery in household kerbside bins or standard e-waste cages.",
+      "title": "Find safe disposal for the battery"
+     },
+     {
+      "because": "Until the battery and 1000W kit physically leave the shelf, you keep stalling on the legal replacement.",
+      "do": "Drive the unbranded battery to the council-approved drop-off site you noted and hand it over to staff as hazardous lithium waste. Post your ad for the 1000W hub kit without the battery, stating the exact label figures and that you bought it secondhand. When both are gone or boxed for pickup, clear and wipe down the shed shelf.",
+      "rightWhen": "Battery drop-off receipt or note is saved, and the 1000W kit is listed or gone.",
+      "tip": "",
+      "title": "Drop off battery and list kit"
+     },
+     {
+      "because": "Without checking the empty shelf, rules sheet, and bike together, a missing detail sends you shopping unprepared.",
+      "do": "Lay your ACT rules sheet on the cleared shelf and photograph it. Read each line aloud and confirm your planned legal build meets it. Check the Yuba Mundo frame, both wheels, and cable disc brake mounts on the ground: spin each wheel, squeeze both levers, and list every worn item including the squealing original brake pads.",
+      "rightWhen": "Shelf photo shows empty space plus rules sheet, and bike check lists all worn parts.",
+      "tip": "Keep your $1400 budget note beside the bike check so brake parts come first.",
+      "title": "Verify shelf, rules, and bike check"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 7749,
+   "usd": 0.0174825,
+   "tokensIn": 2725,
+   "tokensOut": 1786,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Writing a cold guess about ACT e-bike rules adds nothing to the proof when step 2 replaces it right away, and walking around the bike here repeats step 6.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "a clean check of the bike's frame, wheels, and brake mounts",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "your written sheet of official ACT e-bike rules",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You never said you have a shed binder, and checking the 1000W kit line by line is extra work since you already know you are getting rid of it.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Moving a suspect lithium battery that got warm on charge without first checking for swelling or damage, or putting it in a fire-resistant container, leaves a real safety gap.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "an empty shed shelf where the 1000W kit and unbranded battery sat",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Driving a suspect lithium battery to a drop-off site without taping the terminals or securing it in a sturdy container is a fire risk, and clearing the shelf when the kit is only boxed for pickup doesn't get it out of the shed.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Show an empty shed shelf where the 1000W kit and unbranded battery sat",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Just spinning the wheels and squeezing the levers won't actually check the frame welds, spokes, or brake mount bolts for cracks or looseness.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 147,
+   "usd": 0,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "error": "{\"error\":{\"code\":429,\"message\":\"Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.\",\"status\":\"RESOURCE",
+   "notes": [],
+   "raw": null
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "turn our cargo bike electric so i can do the school run with both kids on the back and we can sell the second car. has to be legal and safe, not a dodgy shed job",
+  "reason": "second car costs us about 4 grand a year and sits there all day. and the kids love the bike, its just the hill that kills me",
+  "level": "can do brakes, chains, tyres, gears. never done a motor or anything with a big battery. already got a motor kit and battery off marketplace, not fitted",
+  "limits": "$1400 left to spend. shed has one power point and its attached to the house. bike cant be in bits for more than a week or two in term time. my wife has to be happy with it before kids get on",
+  "hoursPerWeek": 5,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "What kind of motor kit did you buy, and what is its rated power and voltage?",
+    "a": "I'm 37, I work in a library in Canberra, married to Mei, with two kids, Otis, 7, who weighs 24 kg, and June, 4, who weighs 16. The bike is a secondhand Yuba Mundo longtail from about 2017, with the long rack, foot boards, a rail for the kids to hold, and cable disc brakes. I weigh 88 kg. School is 4.6 km away with one hill of about 700 metres, and with both kids on I get off and push. Coming down it, the brakes squeal and I have to pull hard with both hands. The pads are original. In November I paid $450 on Marketplace for a rear hub motor kit marked 48 volt 1000 watt, with a thumb throttle, and a 13 amp hour battery with no brand on it. The seller said it was two years old. I've charged it once, in the shed, and it got warm, so I stopped and it's sat there since. A mate says nobody checks the watts. I don't know what the ACT rules are and I suspect that motor isn't allowed. I'm willing to sell it and lose money. I own normal bike tools, a multimeter I can use for volts only, a work stand that isn't strong enough for this bike, and no torque wrench. I've never crimped a connector. There's a bike shop in Fyshwick that said they'd look over a finished job for about $120. Done means a month of school runs with no car."
+   },
+   {
+    "q": "What style of cargo bike is it, and what brakes does it have?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "How long is the school run each way, and how steep is the hill?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "BUILD",
+  "theme": "Practical skills",
+  "name": "Electric cargo bike",
+  "activity": "",
+  "result": "A legal, safe electric Yuba Mundo cargo bike doing the 4.6 km school run with both kids so you can stop using the second car.",
+  "because": "You save about four thousand dollars a year on a parked car and get to enjoy the ride with your kids.",
+  "proof": "Log a full month of 4.6 km school runs with both kids on your legal, inspected electric Yuba Mundo with zero car trips, riding up the 700 m hill without pushing and stopping cleanly on the way down.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "Letting go of the cheap kit you already bought, upgrading the weak brakes for the heavy load, and doing clean, safe wiring before the kids get on.",
+  "changed": "Replaced your 1000W throttle kit and unbranded battery with a legal 250W pedal-assist kit and certified battery, because the old kit is not legal or safe in the ACT.",
+  "material": [
+   {
+    "name": "Yuba Mundo cargo bike and disc brakes",
+    "known": true
+   },
+   {
+    "name": "Legal 250W pedal-assist motor kit",
+    "known": false
+   },
+   {
+    "name": "Certified new battery and charger",
+    "known": false
+   },
+   {
+    "name": "Marketplace 1000W kit and unbranded battery to move on safely",
+    "known": true
+   },
+   {
+    "name": "Fyshwick bike shop safety inspection",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Selling the second car once the bike proves reliable.",
+   "Mei feeling happy and safe about the kids riding on it."
+  ],
+  "limits": [
+   "$1400 left to spend on parts, tools, and the bike shop check.",
+   "Shed is attached to the house with one power point, so battery charging must be safe.",
+   "Bike cannot be in bits for more than a week or two during school term.",
+   "ACT road rules require a legal 250W pedal-assist setup with no unsafe throttle override.",
+   "No torque wrench yet, weak work stand, and no experience crimping electrical connectors."
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Clear the unsafe kit safely",
+    "result": "The unbranded battery and 1000W kit are gone safely, and the Yuba Mundo is checked and ready for legal upgrades.",
+    "proof": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+    "because": "Without clearing the unsafe kit and reading the official rules, you risk buying illegal parts or storing a fire hazard.",
+    "figure": 0
+   },
+   {
+    "quarter": 2,
+    "title": "Upgrade brakes and gather parts",
+    "result": "Strong, quiet brakes stop the loaded bike downhill, and the legal 250W kit and certified battery are ready to fit.",
+    "proof": "Ride the unassisted Yuba Mundo down the 700 m hill carrying 40 kg on the back and stop smoothly with zero squeal, with the legal kit and certified battery sitting ready within your $1400 limit.",
+    "because": "Without strong brakes and the right parts in hand, adding a motor turns the downhill run into a crash risk.",
+    "figure": 1
+   },
+   {
+    "quarter": 3,
+    "title": "Fit motor and pass inspection",
+    "result": "The legal 250W motor, certified battery, and clean wiring are fitted, checked by Fyshwick bike shop, and climbing solo.",
+    "proof": "Ride your Fyshwick-inspected electric Yuba Mundo solo up the 700 m hill without pushing and stop cleanly on the way down, with a cool battery after charging in the shed.",
+    "because": "Without a shop-checked build and a clean solo hill climb, Mei cannot approve putting Otis and June on the back.",
+    "figure": 700
+   },
+   {
+    "quarter": 4,
+    "title": "Replace the car on school runs",
+    "result": "A legal, safe electric Yuba Mundo doing every school run with both kids so you stop using the second car.",
+    "proof": "Log a full month of 4.6 km school runs with both kids on your legal, inspected electric Yuba Mundo with zero car trips, riding up the 700 m hill without pushing and stopping cleanly on the way down.",
+    "because": "A full month with zero car trips proves the bike works every day so you can sell the second car.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Clear the unsafe kit safely",
+    "result": "The unbranded battery and 1000W kit are gone safely, and the Yuba Mundo is checked and ready for legal upgrades.",
+    "proof": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+    "because": "Without clearing the unsafe kit and reading the official rules, you risk buying illegal parts or storing a fire hazard.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Measure bike and lock budget",
+    "result": "A stable ground setup holds the heavy bike, and the brake and legal kit order fits inside your remaining $1400.",
+    "proof": "Prop the Yuba Mundo securely for wrenching without the weak stand, record wheel and dropout measurements, and hold written receipts or quotes totalling at or under your $1400 limit including the shop check.",
+    "because": "Without a stable setup and accurate measurements, you will order parts that do not fit or run out of money.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Fit and bed new brakes",
+    "result": "New heavy-load disc brakes and pads are fitted, properly tightened with a torque wrench, and bedded in.",
+    "proof": "Complete ten controlled hard stops on a flat street on the unassisted Yuba Mundo with zero squeal, confirming every caliper and axle bolt sits at the maker's torque reading.",
+    "because": "Without bedded-in brakes and properly tightened bolts, a heavy downhill load could fail to stop or slip an axle.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Test loaded brakes downhill",
+    "result": "Strong, quiet brakes stop the loaded bike downhill, and the legal 250W kit and certified battery are ready to fit.",
+    "proof": "Ride the unassisted Yuba Mundo down the 700 m hill carrying 40 kg on the back and stop smoothly with zero squeal, with the legal kit and certified battery sitting ready within your $1400 limit.",
+    "because": "Without strong brakes and the right parts in hand, adding a motor turns the downhill run into a crash risk.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Mount motor and cut-off sensors",
+    "result": "The legal 250W motor and pedal-assist sensor are mounted cleanly on the Yuba Mundo with no loose hardware.",
+    "proof": "Spin the rear wheel freely on your stable setup while turning the pedals forward, confirming the motor engages gently and cuts out the moment you stop pedalling or pull either brake.",
+    "because": "Without clean mechanical mounting and a working brake cut-off, wiring the battery risks a runaway wheel or damaged frame.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Wire battery and book inspection",
+    "result": "The certified battery, clean crimped wiring, and shed charging spot are complete and ready for the bike shop check.",
+    "proof": "Charge the certified battery once in the shed following the maker's instructions while checking it stays cool, tug-test every crimped connector cleanly, and drop the bike at the Fyshwick shop for inspection.",
+    "because": "Without safe charging and tidy crimped connections, the bike shop will reject the build or a wire will fail mid-ride.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Fit motor and pass inspection",
+    "result": "The legal 250W motor, certified battery, and clean wiring are fitted, checked by Fyshwick bike shop, and climbing solo.",
+    "proof": "Ride your Fyshwick-inspected electric Yuba Mundo solo up the 700 m hill without pushing and stop cleanly on the way down, with a cool battery after charging in the shed.",
+    "because": "Without a shop-checked build and a clean solo hill climb, Mei cannot approve putting Otis and June on the back.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Do first week with kids",
+    "result": "Mei has ridden and approved the bike, and you have completed your first full week of 4.6 km runs with both kids.",
+    "proof": "Log five straight school days riding the 4.6 km route with Otis and June aboard, climbing the 700 m hill without pushing, after Mei gives her green light from seeing it ride and stop.",
+    "because": "Without Mei's approval and a first five-day run, you cannot trust the battery range and timing for longer stretches.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Run two weeks car-free",
+    "result": "Two solid weeks of car-free school runs prove your charging routine, locks, and wet-weather gear hold up.",
+    "proof": "Log ten straight school days of 4.6 km runs with both kids on the Yuba Mundo with zero car trips, keeping the battery charged after each day without rushing.",
+    "because": "Without two full weeks in a row, small hassles like forgotten charging or stiff brakes will send you back to the car.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Replace the car on school runs",
+    "result": "A legal, safe electric Yuba Mundo doing every school run with both kids so you stop using the second car.",
+    "proof": "Log a full month of 4.6 km school runs with both kids on your legal, inspected electric Yuba Mundo with zero car trips, riding up the 700 m hill without pushing and stopping cleanly on the way down.",
+    "because": "A full month with zero car trips proves the bike works every day so you can sell the second car.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Clear the shed and check bike",
+  "result": "The unbranded battery and 1000W kit are gone safely, and the Yuba Mundo is checked and ready for legal upgrades.",
+  "proof": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+  "because": "Without clearing the old kit, knowing the ACT rules, and checking the bike, you cannot safely choose or fit legal parts.",
+  "figure": null,
+  "bottleneck": "Keeping the unbranded battery and 1000W kit in the shed because of the money already spent, or failing to check official ACT rules before buying parts.",
+  "method": "Read the official ACT road transport e-bike rules and write down the exact power, speed, and throttle limits. Decide how to dispose of or sell the unbranded battery and 1000W kit safely, following local council battery-safety advice. Inspect the Yuba Mundo's frame, wheels, and brake mounts on the ground or braced safely.",
+  "parts": [
+   "Read and write down official ACT e-bike rules",
+   "Dispose of or sell the unbranded battery safely",
+   "Move on the 1000W hub motor kit",
+   "Check the Yuba Mundo frame, wheels, and brake mounts"
+  ],
+  "measure": "How many of the three items are done: rules sheet, empty shelf, bike check?",
+  "topics": [
+   {
+    "name": "ACT e-bike rules",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Power limit",
+      "fact": "Read the official ACT road rules page for the maximum motor power."
+     },
+     {
+      "name": "Throttle rule",
+      "fact": "Check whether a thumb throttle is allowed without pedalling."
+     },
+     {
+      "name": "Speed cut-off",
+      "fact": "Note the exact speed where motor assistance must stop."
+     },
+     {
+      "name": "Pedal assist",
+      "fact": "Confirm what makes a bike a legal pedelec in the ACT."
+     }
+    ]
+   },
+   {
+    "name": "Battery and frame check",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Warm battery rule",
+      "fact": "Let a warm battery cool before charging; dispose of hot, swollen, or damaged ones."
+     },
+     {
+      "name": "Frame cracks",
+      "fact": "Wipe down the frame and look closely around every weld for cracks."
+     },
+     {
+      "name": "Wheel true and spokes",
+      "fact": "Spin each wheel and squeeze paired spokes to find loose ones."
+     },
+     {
+      "name": "Brake mount check",
+      "fact": "Check the disc brake mounts and rotor bolts are tight and undamaged."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Write down the official ACT e-bike rules",
+   "do": "Open the official ACT government road rules page on your phone or computer. Find the section on power-assisted pedal cycles and e-bikes. Write down the exact limits for motor watts, throttle use, and assistance cut-off speed on a single sheet of paper.",
+   "rightWhen": "You have one written sheet listing the official ACT limits for watts, throttle, and cut-off speed.",
+   "because": "Starting with the official ACT rules stops you from keeping or buying illegal parts.",
+   "tip": "Copy the exact wording and the date you checked the page."
+  }
+ },
+ "slots": [
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 100,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 100,
+   "part": "Read and write down official ACT e-bike rules"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 100,
+   "part": "Read and write down official ACT e-bike rules"
+  },
+  {
+   "day": "Wed 10 Mar",
+   "minutes": 100,
+   "part": "Dispose of or sell the unbranded battery safely"
+  },
+  {
+   "day": "Sat 13 Mar",
+   "minutes": 100,
+   "part": "Dispose of or sell the unbranded battery safely"
+  },
+  {
+   "day": "Sun 14 Mar",
+   "minutes": 100,
+   "part": "joined: Read and write down official ACT e-bike rules + Dispose of or sell the unbranded battery safely"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Check your 1000W kit against rules",
+   "do": "Take your copied ACT rules sheet and compare each line against your 48V 1000W Marketplace hub kit with thumb throttle. Beside each limit, write pass or fail and the exact figure from the motor label or kit. Circle any line where your label has no figure. File the sheet in your shed binder or tape it inside the shed door.",
+   "rightWhen": "Every rule line has pass, fail, or unknown written beside it for the 1000W kit.",
+   "because": "If you cannot apply the written rules to your own setup, you will second-guess every part you buy.",
+   "tip": "",
+   "part": "Read and write down official ACT e-bike rules",
+   "load": null
+  },
+  {
+   "title": "Find safe disposal for the battery",
+   "do": "Do not charge the unbranded 13Ah battery. Check your local Canberra council website for hazardous or lithium battery drop-off rules and note the nearest accepted site and opening hours. If you plan to sell the 1000W motor kit separately, write a draft ad stating it is off-road only and untested. Put the battery in a dry, non-flammable spot away from the house wall.",
+   "rightWhen": "Council drop-off address and hours are written down, and the battery is moved off charge.",
+   "because": "Leaving an unbranded two-year-old battery that got warm on charge in an attached shed creates a fire risk.",
+   "tip": "",
+   "part": "Dispose of or sell the unbranded battery safely",
+   "load": null
+  },
+  {
+   "title": "Drop off battery and list kit",
+   "do": "Drive the unbranded battery to the council-approved drop-off site you noted and hand it over to staff as hazardous lithium waste. Post your ad for the 1000W hub kit without the battery, stating the exact label figures and that you bought it secondhand. When both are gone or boxed for pickup, clear and wipe down the shed shelf.",
+   "rightWhen": "Battery drop-off receipt or note is saved, and the 1000W kit is listed or gone.",
+   "because": "Until the battery and 1000W kit physically leave the shelf, you keep stalling on the legal replacement.",
+   "tip": "",
+   "part": "Dispose of or sell the unbranded battery safely",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Clear the shed and check bike",
+   "result": "The unbranded battery and 1000W kit are gone safely, and the Yuba Mundo is checked and ready for legal upgrades.",
+   "proof": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+   "because": "Without clearing the old kit, knowing the ACT rules, and checking the bike, you cannot safely choose or fit legal parts.",
+   "figure": null,
+   "bottleneck": "Keeping the unbranded battery and 1000W kit in the shed because of the money already spent, or failing to check official ACT rules before buying parts.",
+   "method": "Read the official ACT road transport e-bike rules and write down the exact power, speed, and throttle limits. Decide how to dispose of or sell the unbranded battery and 1000W kit safely, following local council battery-safety advice. Inspect the Yuba Mundo's frame, wheels, and brake mounts on the ground or braced safely.",
+   "parts": [
+    "Read and write down official ACT e-bike rules",
+    "Dispose of or sell the unbranded battery safely",
+    "Move on the 1000W hub motor kit",
+    "Check the Yuba Mundo frame, wheels, and brake mounts"
+   ],
+   "measure": "How many of the three items are done: rules sheet, empty shelf, bike check?",
+   "topics": [
+    {
+     "name": "ACT e-bike rules",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Power limit",
+       "fact": "Read the official ACT road rules page for the maximum motor power."
+      },
+      {
+       "name": "Throttle rule",
+       "fact": "Check whether a thumb throttle is allowed without pedalling."
+      },
+      {
+       "name": "Speed cut-off",
+       "fact": "Note the exact speed where motor assistance must stop."
+      },
+      {
+       "name": "Pedal assist",
+       "fact": "Confirm what makes a bike a legal pedelec in the ACT."
+      }
+     ]
+    },
+    {
+     "name": "Battery and frame check",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Warm battery rule",
+       "fact": "Let a warm battery cool before charging; dispose of hot, swollen, or damaged ones."
+      },
+      {
+       "name": "Frame cracks",
+       "fact": "Wipe down the frame and look closely around every weld for cracks."
+      },
+      {
+       "name": "Wheel true and spokes",
+       "fact": "Spin each wheel and squeeze paired spokes to find loose ones."
+      },
+      {
+       "name": "Brake mount check",
+       "fact": "Check the disc brake mounts and rotor bolts are tight and undamaged."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Write down the official ACT e-bike rules",
+    "do": "Open the official ACT government road rules page on your phone or computer. Find the section on power-assisted pedal cycles and e-bikes. Write down the exact limits for motor watts, throttle use, and assistance cut-off speed on a single sheet of paper.",
+    "rightWhen": "You have one written sheet listing the official ACT limits for watts, throttle, and cut-off speed.",
+    "because": "Starting with the official ACT rules stops you from keeping or buying illegal parts.",
+    "tip": "Copy the exact wording and the date you checked the page."
+   }
+  },
+  "aim": "Show an empty shed shelf where the 1000W kit and unbranded battery sat, plus your written sheet of official ACT e-bike rules and a clean check of the bike's frame, wheels, and brake mounts.",
+  "daysToProof": 11,
+  "slots": [
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 100,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 100,
+    "part": "Read and write down official ACT e-bike rules"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 100,
+    "part": "Read and write down official ACT e-bike rules"
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 100,
+    "part": "Dispose of or sell the unbranded battery safely"
+   },
+   {
+    "day": "Sat 13 Mar",
+    "minutes": 100,
+    "part": "Dispose of or sell the unbranded battery safely"
+   },
+   {
+    "day": "Sun 14 Mar",
+    "minutes": 100,
+    "part": "joined: Read and write down official ACT e-bike rules + Dispose of or sell the unbranded battery safely"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "nothing in the proof gets likelier by it",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Moving a suspect lithium battery that got warm on charge without first checking for swelling or damage, or putting it in a fire-resistant container, leaves a real safety gap.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Driving a suspect lithium battery to a drop-off site without taping the terminals or securing it in a sturdy container is a fire risk, and clearing the shelf when the kit is only boxed for pickup doesn't get it out of the shed.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "stopped": "STEPS: {…RESOURCE"
+}

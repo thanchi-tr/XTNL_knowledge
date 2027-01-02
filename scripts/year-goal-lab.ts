@@ -85,11 +85,11 @@ export const periodsOf = (months: readonly Y.MonthSpan[], p: Y.Paced, from = 0):
 export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): Promise<void> {
   if (run.year) return;
   const input = run.input;
-  let f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, input.answers.length > 0, last));
+  let f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, input.answers.length > 0, last, input.words));
   if (f.status === "ASK") {
     // The tester answers with what this person knows.
     input.answers = f.questions.map((q, i) => ({ q: q.text, a: i === 0 ? g.says : "See the first answer." }));
-    f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, true, last));
+    f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, true, last, input.words));
   }
   if (f.status !== "OK") {
     run.stopped = JSON.stringify(f);
@@ -100,8 +100,12 @@ export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): 
   const p = pacedOf(g, f.frame.kind);
   run.months = Y.makeMonths(2027, run.start, p);
   const periods = periodsOf(run.months, p);
-  run.year = await one(run, P.REQUEST.year(input, f.frame, periods, Y.minutesOf(input.hoursPerWeek, g.days.length)), (raw) => P.readYear(raw, f.frame, periods, input));
+  const minutes = Y.minutesOf(input.hoursPerWeek, g.days.length);
+  const first = await one(run, P.REQUEST.year(input, f.frame, periods, minutes), (raw) => P.readYear(raw, f.frame, periods, input));
+  run.year = await secondReader(run, { input, frame: f.frame, months: [], steps: [] }, first, periods, minutes);
 }
+/** PLAN, after YEAR and after QUARTER. */
+export const secondReader = (run: LabRun, c: P.YearContext, d: P.YearDraft, periods: P.PeriodRow[], minutes: number): Promise<P.YearDraft> => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last));
 
 /** What the months before left: what was said of their steps, the sessions a body did, the topics it has cards for. */
 export interface Before { c: P.YearContext; own: Y.Load[]; had: string[] }

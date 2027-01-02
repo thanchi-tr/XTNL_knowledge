@@ -1,0 +1,1020 @@
+{
+ "id": "d-one",
+ "tag": "exam-D",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 5637,
+   "usd": 0.0114375,
+   "tokensIn": 2160,
+   "tokensOut": 1093,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "How far can you swim right now without your right shoulder hurting then or the next day?",
+      "options": [
+       "Under 200m",
+       "200m to 500m",
+       "500m to 1,000m",
+       "Over 1,000m"
+      ]
+     },
+     {
+      "text": "What does swimming properly mean for you?",
+      "options": [
+       "Front crawl again",
+       "Breaststroke or backstroke",
+       "Keeping up with my old lane group",
+       "Swimming steadily without stopping"
+      ]
+     },
+     {
+      "text": "Has your doctor or physio cleared your right shoulder for full swimming?",
+      "options": [
+       "Yes, full swimming is fine",
+       "Yes, but no paddles or hard pushing",
+       "Not yet, only easy swimming",
+       "I have not asked them yet"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Health and body",
+    "name": "Swimming comeback",
+    "activity": "Swim",
+    "hardPart": "",
+    "result": "",
+    "proof": "",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "",
+    "changed": "",
+    "material": [],
+    "watch": [],
+    "limits": []
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 6800,
+   "usd": 0.015891,
+   "tokensIn": 2544,
+   "tokensOut": 1610,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "BODY",
+    "theme": "Health and body",
+    "name": "1 km Freestyle",
+    "activity": "Swim",
+    "hardPart": "Stopping the urge to keep up with the others before your shoulder is ready, and only breathing to the right so the arm never gets a fair break.",
+    "result": "Swim 1 km of freestyle with the women at the Continental pool, with your right shoulder pain-free that night and the next morning.",
+    "proof": "In one morning swim at the Continental pool with your group, swim 1 km of freestyle with no hand paddles, then sleep comfortably that night and wake up with no pinching or soreness in your right shoulder.",
+    "startFigure": 150,
+    "yearFigure": 1000,
+    "unit": "metres of freestyle",
+    "because": "You get back the one exercise you love and your Monday, Wednesday and Friday mornings with the women.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Right shoulder tendon rehab and stretchy bands",
+      "toChoose": false
+     },
+     {
+      "name": "Freestyle stroke and breathing both sides",
+      "toChoose": false
+     },
+     {
+      "name": "Indoor 25 metre pool",
+      "toChoose": false
+     },
+     {
+      "name": "Continental pool",
+      "toChoose": false
+     },
+     {
+      "name": "Swimming group (the five women)",
+      "toChoose": false
+     }
+    ],
+    "watch": [],
+    "limits": [
+     "Right shoulder was stitched in December 2024; stop if it pinches or is still sore the next morning.",
+     "No hand paddles.",
+     "Mornings only, three days a week for three hours total.",
+     "Avoid the cold; use the indoor pool when the Continental pool is too cold.",
+     "Right arm reaches beside the ear but not behind it.",
+     "Do not push to keep up with the group before the shoulder is ready."
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 74708,
+   "usd": 0.069828,
+   "tokensIn": 3132,
+   "tokensOut": 8684,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You swim 250 metres of freestyle indoors, breathing left and right, with your shoulder pain-free the next morning.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 250 metres of freestyle breathing both sides with no hand paddles, taking short rests as needed, then sleep and wake with no right-shoulder pinching or soreness.",
+      "figure": 250,
+      "because": "Without breathing left and right here, your right shoulder will pinch early when you swim 500 metres in June.",
+      "title": "Swim 250 metres breathing both sides"
+     },
+     {
+      "result": "You swim a full 500 metres of freestyle indoors instead of switching to breaststroke, pain-free the next morning.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 500 metres of freestyle breathing both sides with no hand paddles and short rests only, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+      "figure": 500,
+      "because": "Without finishing 500 metres all freestyle, you will drop back to breaststroke when trying 850 metres next quarter.",
+      "title": "Swim 500 metres of freestyle indoors"
+     },
+     {
+      "result": "You swim 850 metres of freestyle indoors without stopping, breathing both sides, with no pain that night or morning.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 850 metres of continuous freestyle breathing both sides with no hand paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+      "figure": 850,
+      "because": "Without swimming 850 metres straight indoors, your arm will tire and pinch before you reach 1 km at the Continental pool.",
+      "title": "Swim 850 metres straight indoors"
+     },
+     {
+      "result": "You swim 1 km of freestyle with the women at the Continental pool, pain-free that night and next morning.",
+      "proof": "In one morning swim at the Continental pool with your group, swim 1 km of freestyle with no hand paddles, then sleep comfortably that night and wake up with no pinching or soreness in your right shoulder.",
+      "figure": 1000,
+      "because": "This is the swim you came back for: 1 km with your friends and no pain keeping you awake after.",
+      "title": "Swim 1 km with your group"
+     }
+    ],
+    "months": [
+     {
+      "result": "You swim 250 metres of freestyle indoors, breathing left and right, with your shoulder pain-free the next morning.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 250 metres of freestyle breathing both sides with no hand paddles, taking short rests as needed, then sleep and wake with no right-shoulder pinching or soreness.",
+      "figure": 250,
+      "because": "Without breathing left and right here, your right shoulder will pinch early when you build to 350 metres next month.",
+      "title": "Swim 250 metres breathing both sides"
+     },
+     {
+      "result": "You swim 350 metres of freestyle indoors in easy pairs of lengths, breathing both sides, with no next-morning soreness.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 350 metres of freestyle breathing both sides with no hand paddles, resting briefly every two lengths, then sleep and wake with no right-shoulder pinching or soreness.",
+      "figure": 350,
+      "because": "Without holding 350 metres calmly in two-length sets, jumping to 450 metres next month will overload your right shoulder.",
+      "title": "Swim 350 metres with short rests"
+     },
+     {
+      "result": "You swim 450 metres of freestyle indoors in steady 100-metre pieces, breathing both sides, waking up pain-free.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 450 metres of freestyle in four 100-metre sets and one 50-metre set, breathing both sides, no paddles, then sleep and wake with no right-shoulder pinching or soreness.",
+      "figure": 450,
+      "because": "Without staying smooth across 100-metre pieces, your arm will drop and pinch before you finish 500 metres next month.",
+      "title": "Swim 450 metres in 100-metre sets"
+     },
+     {
+      "result": "You swim a full 500 metres of freestyle indoors instead of switching to breaststroke, pain-free the next morning.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 500 metres of freestyle breathing both sides with no hand paddles and short rests only, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+      "figure": 500,
+      "because": "Without finishing 500 metres all freestyle, you will fall back to breaststroke when stretching out to 650 metres in July.",
+      "title": "Swim 500 metres of freestyle indoors"
+     },
+     {
+      "result": "You swim 650 metres of freestyle indoors using only brief wall rests, with no pinching or next-morning soreness.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 650 metres of freestyle in three sets with brief rests, breathing both sides, no paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+      "figure": 650,
+      "because": "Without holding longer sets past 500 metres, your stroke will rush and pinch during 750 metres next month.",
+      "title": "Swim 650 metres with fewer stops"
+     },
+     {
+      "result": "You swim 750 metres of freestyle indoors stopping only twice, breathing both sides, pain-free that night and morning.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 750 metres of freestyle stopping at most twice, breathing both sides with no hand paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+      "figure": 750,
+      "because": "Without swimming 750 metres with almost no stops, continuous swimming to 850 metres next month will strain your shoulder.",
+      "title": "Swim 750 metres with two stops"
+     },
+     {
+      "result": "You swim 850 metres of freestyle indoors without stopping, breathing both sides, with no pain that night or morning.",
+      "proof": "In one morning swim at the indoor 25 metre pool, swim 850 metres of continuous freestyle breathing both sides with no hand paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+      "figure": 850,
+      "because": "Without proving 850 metres straight indoors, the outdoor swim at the Continental pool next month will wear your arm out.",
+      "title": "Swim 850 metres straight indoors"
+     },
+     {
+      "result": "You swim 900 metres of freestyle at the Continental pool alone at your own pace, waking up pain-free.",
+      "proof": "On one warm morning at the Continental pool, swim 900 metres of freestyle alone at your own steady pace with no hand paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+      "figure": 900,
+      "because": "Without testing the outdoor water alone first, you will rush to keep up when joining your group next month.",
+      "title": "Swim 900 metres at Continental pool"
+     },
+     {
+      "result": "You swim 950 metres of freestyle with your group, letting them go ahead at your own pace, pain-free next morning.",
+      "proof": "In one morning swim at the Continental pool with your group, swim 950 metres of freestyle at your own pace with no hand paddles, letting others swim ahead, then sleep and wake with no right-shoulder pinching or soreness.",
+      "figure": 950,
+      "because": "Without letting the group pull ahead without chasing, you will push too hard and hurt yourself on the 1 km swim.",
+      "title": "Swim 950 metres alongside your group"
+     },
+     {
+      "result": "You swim 1 km of freestyle with the women at the Continental pool, pain-free that night and next morning.",
+      "proof": "In one morning swim at the Continental pool with your group, swim 1 km of freestyle with no hand paddles, then sleep comfortably that night and wake up with no pinching or soreness in your right shoulder.",
+      "figure": 1000,
+      "because": "This is the swim you came back for: 1 km with your friends and no pain keeping you awake after.",
+      "title": "Swim 1 km with your group"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 69752,
+   "usd": 0.0289935,
+   "tokensIn": 2899,
+   "tokensOut": 3286,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "At six lengths your right hand starts pinching as it enters the water, because you only breathe to the right and never give that arm a flat, easy entry.",
+    "method": "Start each swim with light stretchy band pulls. Swim one or two lengths at a time with wall rests before any pinching starts. Let your right hand enter in front of your shoulder, never crossing your middle. Practise breathing to the left with the kickboard, then swap into freestyle every third stroke.",
+    "parts": [
+     "Land your right hand cleanly in front",
+     "Breathe smoothly to your left side",
+     "Use your stretchy bands before swimming",
+     "Build short sets to ten lengths"
+    ],
+    "result": "You swim 250 metres of freestyle indoors, breathing left and right, with your shoulder pain-free the next morning.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 250 metres of freestyle breathing both sides with no hand paddles, taking short rests as needed, then sleep and wake with no right-shoulder pinching or soreness.",
+    "figure": 250,
+    "because": "Without steady left-side breathing and a wide right-hand entry, you cannot reach 250 metres without next-day shoulder soreness.",
+    "title": "Build to 250m Pain-Free Freestyle",
+    "measure": "How many freestyle lengths did you swim before pinching or soreness?",
+    "topics": [
+     {
+      "name": "Freestyle Shoulder Checkpoints",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Hand entry line",
+        "fact": "Slide your right hand in straight ahead of your shoulder, not across your face."
+       },
+       {
+        "name": "Pinch stop sign",
+        "fact": "Stop freestyle at once if your shoulder pinches as your hand enters."
+       },
+       {
+        "name": "Third-stroke breathing",
+        "fact": "Take three arm strokes before turning your head to breathe on the other side."
+       },
+       {
+        "name": "Wall rest rule",
+        "fact": "Stand at the wall for thirty seconds whenever your right arm feels heavy."
+       },
+       {
+        "name": "Next-morning test",
+        "fact": "If your shoulder aches the next morning, swim fewer lengths next session."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Practising left-side breathing with a board takes load off your right arm so it gets a fair break.",
+     "do": "Take your kickboard to the indoor pool. Hold it out with your left arm straight and right arm beside your hip. Kick four lengths, turning your face calmly to the left to breathe. Stop if your right shoulder pinches at all.",
+     "rightWhen": "You breathe to the left cleanly without lifting your head high or feeling any right-shoulder pinch.",
+     "tip": "Keep your eyes on the bottom line between breaths so your neck stays relaxed.",
+     "title": "Easy Left-Side Breathing Drill"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 18819,
+   "usd": 0.0042375,
+   "tokensIn": 675,
+   "tokensOut": 430,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 72631,
+   "usd": 0.0686565,
+   "tokensIn": 3151,
+   "tokensOut": 8524,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break at six lengths because you only breathe right, so your right arm crosses your middle and pinches on entry. Dropping the stretchy bands left that shoulder weak. This week finds your limit, adds left breathing, puts bands before swimming, stacks short lengths, tests your entry faster, and links both sides longer.",
+    "steps": [
+     {
+      "because": "Crossing your right hand past your middle makes your shoulder pinch at six lengths, cutting your 250-metre swim short.",
+      "do": "At the indoor 25 metre pool, wear your goggles and warm up 3 minutes with easy breaststroke. For 10 minutes, swim easy single lengths of freestyle with 20-second wall rests. Place your right hand straight ahead of your right shoulder, never crossing your middle. Count lengths before any pinch. If it pinches, switch to easy breaststroke. Cool down 2 minutes with gentle breaststroke.",
+      "rightWhen": "You know your exact length count before pinching, and wake tomorrow with no right-shoulder soreness.",
+      "tip": "Look slightly down, not forward, so your right arm enters flatter without dropping your shoulder.",
+      "title": "Find your clean right-hand entry limit"
+     },
+     {
+      "because": "Breathing only to the right traps your right arm into heavy entries until it pinches around length six.",
+      "do": "Put on goggles and fins at the indoor 25 metre pool. Warm up 3 minutes kicking easily with the kickboard. For 7 minutes, push hard: 4 brisk kickboard lengths, rolling left to breathe every third kick, 30-second wall rests. Stop if your shoulder pinches and kick easier. Cool down 3 minutes with easy breaststroke.",
+      "rightWhen": "You finish all four brisk lengths turning left without swallowing water, and feel no shoulder pinch.",
+      "tip": "",
+      "title": "Practise brisk breathing to your left"
+     },
+     {
+      "because": "Cold, unprimed shoulders pinch early on hand entry, cutting your 250-metre swim short before ten lengths.",
+      "do": "Before getting in, spend 5 minutes with your lighter stretchy band: 2 sets of 10 slow pulls straight back, stopping if it pinches. Then swim 10 minutes easy freestyle with 20-second wall rests, breathing every third stroke. If left breathing still feels awkward, do just one left breath per length. Pinching means switch to breaststroke. Cool down 2 minutes easy breaststroke.",
+      "rightWhen": "Your bands feel warm and steady before entering, and you wake tomorrow with no right-shoulder soreness.",
+      "tip": "Keep your elbows tucked close to your ribs on the band pulls so the shoulder never hikes up.",
+      "title": "Wake your shoulder with stretchy bands"
+     },
+     {
+      "because": "Swimming straight through without short rests fatigues your right arm early, ruining the clean entry needed for 250 metres.",
+      "do": "Warm up 2 minutes using your lighter stretchy band for 10 slow pulls straight back. At the indoor 25 metre pool, spend 8 minutes swimming 10 single freestyle lengths at talking pace, resting 15 seconds at each wall. Breathe every third stroke if comfortable. If your shoulder pinches, stop freestyle and finish easy breaststroke. Cool down 1 minute slow breaststroke.",
+      "rightWhen": "You finish all ten single lengths before any pinch, beating Monday's first count with no soreness tomorrow.",
+      "tip": "",
+      "title": "Stack ten easy lengths with rests"
+     },
+     {
+      "because": "When pace picks up, your tired right hand drifts across your middle and pinches before 250 metres.",
+      "do": "Warm up 3 minutes: 10 lighter stretchy band pulls, then easy breaststroke. For 9 minutes, swim 4 freestyle pairs. First length easy, right hand landing straight ahead of your shoulder. Second length brisk, a few words at most, same clean entry. Rest 45 seconds each pair. If it pinches, drop back to easy breaststroke. Cool down 3 minutes easy breaststroke.",
+      "rightWhen": "All four brisk lengths land your right hand ahead of your shoulder with no pinch now or tomorrow.",
+      "tip": "Think of sliding your right fingers down a straight tram track directly ahead of your right shoulder.",
+      "title": "Hold clean entry during brisk pairs"
+     },
+     {
+      "because": "Breathing unevenly across 250 metres twists your shoulders and overloads the right side, causing late pinching and sleeplessness.",
+      "do": "Warm up 4 minutes with 2 sets of 10 lighter stretchy band pulls, then easy breaststroke. For 12 minutes at the indoor 25 metre pool, swim 5 freestyle pairs (250 metres) at talking pace, breathing left and right every third stroke, no paddles. Take 45-second wall rests. If you swallow water, take one normal breath then reset. Pinching means switch to breaststroke. Cool down 3 minutes easy.",
+      "rightWhen": "You complete all 250 metres breathing both sides, then sleep tonight and wake tomorrow with zero soreness.",
+      "tip": "",
+      "title": "Link 250 metres breathing both sides"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 24639,
+   "usd": 0.025902,
+   "tokensIn": 2623,
+   "tokensOut": 2929,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You assume crossing her middle is what causes the pinch at six lengths, even though nobody has watched her swim to know that for sure.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "250 metres of freestyle",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Rolling left to breathe every third kick while holding a kickboard with both hands is awkward and twists the right shoulder differently than freestyle does.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "breathing both sides",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It says her bands should feel warm and steady before entering, when it is her shoulders that should feel warm and steady.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "breathing both sides",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Ten lengths with 15-second rests in 8 minutes is a bit tight if she is swimming slowly after a long break from freestyle.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "250 metres of freestyle",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It does not say how hard she is allowed to push the brisk lengths, which could tempt her into muscling the water with her repaired shoulder.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "250 metres of freestyle",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells her to switch to breaststroke if her shoulder pinches, which is fine, though it does not remind her to drop back to a single-length rest if two in a row feels like too much.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "swim 250 metres of freestyle breathing both sides with no hand paddles, taking short rests as needed, then sleep and wake with no right-shoulder pinching or soreness",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "get back to swimming properly",
+  "reason": "its the only exercise i ever liked and i miss the people",
+  "level": "can swim but not like before the shoulder",
+  "limits": "right shoulder was operated on. mornings only. dont like the cold",
+  "hoursPerWeek": 3,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "How far can you swim right now without your right shoulder hurting then or the next day?",
+    "a": "I'm 67, widowed, a part-time bookkeeper in Wollongong, living alone. Until 2024 I swam with five other women at the Continental pool, Monday, Wednesday and Friday at seven, about 1.5 km each time, nearly all freestyle. In October 2024 I fell off a stepladder and tore the tendon at the top of my right shoulder, and it was stitched back in December. I did eight months with the physio, Anita, and finished in August 2025. She said freestyle was allowed, build it up slowly, no hand paddles, and if it's still sore the next morning I did too much. My right arm goes up to about beside my ear but not behind it, and I can't do up a bra at the back. Now I go to the indoor 25 metre pool, once a week if that. I swim six lengths of freestyle, then the shoulder pinches as the hand goes in, and I change to breaststroke. I do about 500 metres altogether in 25 minutes. I breathe only to the right. I can't lie on that side at night after a longer swim. I own goggles, a kickboard, fins, and two stretchy bands from Anita that I stopped using around last Easter. I take a blood pressure tablet, and it's well controlled. Properly means 1 km of freestyle with the women again, without lying awake after. In March last year I tried to keep up with them and then couldn't lift the kettle for a week."
+   },
+   {
+    "q": "What does swimming properly mean for you?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "Has your doctor or physio cleared your right shoulder for full swimming?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "BODY",
+  "theme": "Health and body",
+  "name": "1 km Freestyle",
+  "activity": "Swim",
+  "result": "Swim 1 km of freestyle with the women at the Continental pool, with your right shoulder pain-free that night and the next morning.",
+  "because": "You get back the one exercise you love and your Monday, Wednesday and Friday mornings with the women.",
+  "proof": "In one morning swim at the Continental pool with your group, swim 1 km of freestyle with no hand paddles, then sleep comfortably that night and wake up with no pinching or soreness in your right shoulder.",
+  "unit": "metres of freestyle",
+  "startFigure": 150,
+  "yearFigure": 1000,
+  "hardPart": "Stopping the urge to keep up with the others before your shoulder is ready, and only breathing to the right so the arm never gets a fair break.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Right shoulder tendon rehab and stretchy bands",
+    "known": true
+   },
+   {
+    "name": "Freestyle stroke and breathing both sides",
+    "known": true
+   },
+   {
+    "name": "Indoor 25 metre pool",
+    "known": true
+   },
+   {
+    "name": "Continental pool",
+    "known": true
+   },
+   {
+    "name": "Swimming group (the five women)",
+    "known": true
+   }
+  ],
+  "watch": [],
+  "limits": [
+   "Right shoulder was stitched in December 2024; stop if it pinches or is still sore the next morning.",
+   "No hand paddles.",
+   "Mornings only, three days a week for three hours total.",
+   "Avoid the cold; use the indoor pool when the Continental pool is too cold.",
+   "Right arm reaches beside the ear but not behind it.",
+   "Do not push to keep up with the group before the shoulder is ready."
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Swim 250 metres breathing both sides",
+    "result": "You swim 250 metres of freestyle indoors, breathing left and right, with your shoulder pain-free the next morning.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 250 metres of freestyle breathing both sides with no hand paddles, taking short rests as needed, then sleep and wake with no right-shoulder pinching or soreness.",
+    "because": "Without breathing left and right here, your right shoulder will pinch early when you swim 500 metres in June.",
+    "figure": 250
+   },
+   {
+    "quarter": 2,
+    "title": "Swim 500 metres of freestyle indoors",
+    "result": "You swim a full 500 metres of freestyle indoors instead of switching to breaststroke, pain-free the next morning.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 500 metres of freestyle breathing both sides with no hand paddles and short rests only, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+    "because": "Without finishing 500 metres all freestyle, you will drop back to breaststroke when trying 850 metres next quarter.",
+    "figure": 500
+   },
+   {
+    "quarter": 3,
+    "title": "Swim 850 metres straight indoors",
+    "result": "You swim 850 metres of freestyle indoors without stopping, breathing both sides, with no pain that night or morning.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 850 metres of continuous freestyle breathing both sides with no hand paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+    "because": "Without swimming 850 metres straight indoors, your arm will tire and pinch before you reach 1 km at the Continental pool.",
+    "figure": 850
+   },
+   {
+    "quarter": 4,
+    "title": "Swim 1 km with your group",
+    "result": "You swim 1 km of freestyle with the women at the Continental pool, pain-free that night and next morning.",
+    "proof": "In one morning swim at the Continental pool with your group, swim 1 km of freestyle with no hand paddles, then sleep comfortably that night and wake up with no pinching or soreness in your right shoulder.",
+    "because": "This is the swim you came back for: 1 km with your friends and no pain keeping you awake after.",
+    "figure": 1000
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Swim 250 metres breathing both sides",
+    "result": "You swim 250 metres of freestyle indoors, breathing left and right, with your shoulder pain-free the next morning.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 250 metres of freestyle breathing both sides with no hand paddles, taking short rests as needed, then sleep and wake with no right-shoulder pinching or soreness.",
+    "because": "Without breathing left and right here, your right shoulder will pinch early when you build to 350 metres next month.",
+    "figure": 250
+   },
+   {
+    "no": 4,
+    "title": "Swim 350 metres with short rests",
+    "result": "You swim 350 metres of freestyle indoors in easy pairs of lengths, breathing both sides, with no next-morning soreness.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 350 metres of freestyle breathing both sides with no hand paddles, resting briefly every two lengths, then sleep and wake with no right-shoulder pinching or soreness.",
+    "because": "Without holding 350 metres calmly in two-length sets, jumping to 450 metres next month will overload your right shoulder.",
+    "figure": 350
+   },
+   {
+    "no": 5,
+    "title": "Swim 450 metres in 100-metre sets",
+    "result": "You swim 450 metres of freestyle indoors in steady 100-metre pieces, breathing both sides, waking up pain-free.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 450 metres of freestyle in four 100-metre sets and one 50-metre set, breathing both sides, no paddles, then sleep and wake with no right-shoulder pinching or soreness.",
+    "because": "Without staying smooth across 100-metre pieces, your arm will drop and pinch before you finish 500 metres next month.",
+    "figure": 450
+   },
+   {
+    "no": 6,
+    "title": "Swim 500 metres of freestyle indoors",
+    "result": "You swim a full 500 metres of freestyle indoors instead of switching to breaststroke, pain-free the next morning.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 500 metres of freestyle breathing both sides with no hand paddles and short rests only, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+    "because": "Without finishing 500 metres all freestyle, you will fall back to breaststroke when stretching out to 650 metres in July.",
+    "figure": 500
+   },
+   {
+    "no": 7,
+    "title": "Swim 650 metres with fewer stops",
+    "result": "You swim 650 metres of freestyle indoors using only brief wall rests, with no pinching or next-morning soreness.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 650 metres of freestyle in three sets with brief rests, breathing both sides, no paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+    "because": "Without holding longer sets past 500 metres, your stroke will rush and pinch during 750 metres next month.",
+    "figure": 650
+   },
+   {
+    "no": 8,
+    "title": "Swim 750 metres with two stops",
+    "result": "You swim 750 metres of freestyle indoors stopping only twice, breathing both sides, pain-free that night and morning.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 750 metres of freestyle stopping at most twice, breathing both sides with no hand paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+    "because": "Without swimming 750 metres with almost no stops, continuous swimming to 850 metres next month will strain your shoulder.",
+    "figure": 750
+   },
+   {
+    "no": 9,
+    "title": "Swim 850 metres straight indoors",
+    "result": "You swim 850 metres of freestyle indoors without stopping, breathing both sides, with no pain that night or morning.",
+    "proof": "In one morning swim at the indoor 25 metre pool, swim 850 metres of continuous freestyle breathing both sides with no hand paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+    "because": "Without proving 850 metres straight indoors, the outdoor swim at the Continental pool next month will wear your arm out.",
+    "figure": 850
+   },
+   {
+    "no": 10,
+    "title": "Swim 900 metres at Continental pool",
+    "result": "You swim 900 metres of freestyle at the Continental pool alone at your own pace, waking up pain-free.",
+    "proof": "On one warm morning at the Continental pool, swim 900 metres of freestyle alone at your own steady pace with no hand paddles, then sleep comfortably and wake with no right-shoulder pinching or soreness.",
+    "because": "Without testing the outdoor water alone first, you will rush to keep up when joining your group next month.",
+    "figure": 900
+   },
+   {
+    "no": 11,
+    "title": "Swim 950 metres alongside your group",
+    "result": "You swim 950 metres of freestyle with your group, letting them go ahead at your own pace, pain-free next morning.",
+    "proof": "In one morning swim at the Continental pool with your group, swim 950 metres of freestyle at your own pace with no hand paddles, letting others swim ahead, then sleep and wake with no right-shoulder pinching or soreness.",
+    "because": "Without letting the group pull ahead without chasing, you will push too hard and hurt yourself on the 1 km swim.",
+    "figure": 950
+   },
+   {
+    "no": 12,
+    "title": "Swim 1 km with your group",
+    "result": "You swim 1 km of freestyle with the women at the Continental pool, pain-free that night and next morning.",
+    "proof": "In one morning swim at the Continental pool with your group, swim 1 km of freestyle with no hand paddles, then sleep comfortably that night and wake up with no pinching or soreness in your right shoulder.",
+    "because": "This is the swim you came back for: 1 km with your friends and no pain keeping you awake after.",
+    "figure": 1000
+   }
+  ]
+ },
+ "month": {
+  "title": "Build to 250m Pain-Free Freestyle",
+  "result": "You swim 250 metres of freestyle indoors, breathing left and right, with your shoulder pain-free the next morning.",
+  "proof": "In one morning swim at the indoor 25 metre pool, swim 250 metres of freestyle breathing both sides with no hand paddles, taking short rests as needed, then sleep and wake with no right-shoulder pinching or soreness.",
+  "because": "Without steady left-side breathing and a wide right-hand entry, you cannot reach 250 metres without next-day shoulder soreness.",
+  "figure": 250,
+  "bottleneck": "At six lengths your right hand starts pinching as it enters the water, because you only breathe to the right and never give that arm a flat, easy entry.",
+  "method": "Start each swim with light stretchy band pulls. Swim one or two lengths at a time with wall rests before any pinching starts. Let your right hand enter in front of your shoulder, never crossing your middle. Practise breathing to the left with the kickboard, then swap into freestyle every third stroke.",
+  "parts": [
+   "Land your right hand cleanly in front",
+   "Breathe smoothly to your left side",
+   "Use your stretchy bands before swimming",
+   "Build short sets to ten lengths"
+  ],
+  "measure": "How many freestyle lengths did you swim before pinching or soreness?",
+  "topics": [
+   {
+    "name": "Freestyle Shoulder Checkpoints",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Hand entry line",
+      "fact": "Slide your right hand in straight ahead of your shoulder, not across your face."
+     },
+     {
+      "name": "Pinch stop sign",
+      "fact": "Stop freestyle at once if your shoulder pinches as your hand enters."
+     },
+     {
+      "name": "Third-stroke breathing",
+      "fact": "Take three arm strokes before turning your head to breathe on the other side."
+     },
+     {
+      "name": "Wall rest rule",
+      "fact": "Stand at the wall for thirty seconds whenever your right arm feels heavy."
+     },
+     {
+      "name": "Next-morning test",
+      "fact": "If your shoulder aches the next morning, swim fewer lengths next session."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Easy Left-Side Breathing Drill",
+   "do": "Take your kickboard to the indoor pool. Hold it out with your left arm straight and right arm beside your hip. Kick four lengths, turning your face calmly to the left to breathe. Stop if your right shoulder pinches at all.",
+   "rightWhen": "You breathe to the left cleanly without lifting your head high or feeling any right-shoulder pinch.",
+   "because": "Practising left-side breathing with a board takes load off your right arm so it gets a fair break.",
+   "tip": "Keep your eyes on the bottom line between breaths so your neck stays relaxed."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 60,
+   "part": "Land your right hand cleanly in front",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 60,
+   "part": "Breathe smoothly to your left side",
+   "load": {
+    "amount": 13,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "day": "Fri 5 Mar",
+   "minutes": 60,
+   "part": "Use your stretchy bands before swimming",
+   "load": {
+    "amount": 17,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 60,
+   "part": "Build short sets to ten lengths",
+   "load": {
+    "amount": 11,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Wed 10 Mar",
+   "minutes": 60,
+   "part": "Land your right hand cleanly in front",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "day": "Fri 12 Mar",
+   "minutes": 60,
+   "part": "Breathe smoothly to your left side",
+   "load": {
+    "amount": 19,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  }
+ ],
+ "firstSteps": [],
+ "ask": {
+  "month": {
+   "title": "Build to 250m Pain-Free Freestyle",
+   "result": "You swim 250 metres of freestyle indoors, breathing left and right, with your shoulder pain-free the next morning.",
+   "proof": "In one morning swim at the indoor 25 metre pool, swim 250 metres of freestyle breathing both sides with no hand paddles, taking short rests as needed, then sleep and wake with no right-shoulder pinching or soreness.",
+   "because": "Without steady left-side breathing and a wide right-hand entry, you cannot reach 250 metres without next-day shoulder soreness.",
+   "figure": 250,
+   "bottleneck": "At six lengths your right hand starts pinching as it enters the water, because you only breathe to the right and never give that arm a flat, easy entry.",
+   "method": "Start each swim with light stretchy band pulls. Swim one or two lengths at a time with wall rests before any pinching starts. Let your right hand enter in front of your shoulder, never crossing your middle. Practise breathing to the left with the kickboard, then swap into freestyle every third stroke.",
+   "parts": [
+    "Land your right hand cleanly in front",
+    "Breathe smoothly to your left side",
+    "Use your stretchy bands before swimming",
+    "Build short sets to ten lengths"
+   ],
+   "measure": "How many freestyle lengths did you swim before pinching or soreness?",
+   "topics": [
+    {
+     "name": "Freestyle Shoulder Checkpoints",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Hand entry line",
+       "fact": "Slide your right hand in straight ahead of your shoulder, not across your face."
+      },
+      {
+       "name": "Pinch stop sign",
+       "fact": "Stop freestyle at once if your shoulder pinches as your hand enters."
+      },
+      {
+       "name": "Third-stroke breathing",
+       "fact": "Take three arm strokes before turning your head to breathe on the other side."
+      },
+      {
+       "name": "Wall rest rule",
+       "fact": "Stand at the wall for thirty seconds whenever your right arm feels heavy."
+      },
+      {
+       "name": "Next-morning test",
+       "fact": "If your shoulder aches the next morning, swim fewer lengths next session."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Easy Left-Side Breathing Drill",
+    "do": "Take your kickboard to the indoor pool. Hold it out with your left arm straight and right arm beside your hip. Kick four lengths, turning your face calmly to the left to breathe. Stop if your right shoulder pinches at all.",
+    "rightWhen": "You breathe to the left cleanly without lifting your head high or feeling any right-shoulder pinch.",
+    "because": "Practising left-side breathing with a board takes load off your right arm so it gets a fair break.",
+    "tip": "Keep your eyes on the bottom line between breaths so your neck stays relaxed."
+   }
+  },
+  "aim": "In one morning swim at the indoor 25 metre pool, swim 250 metres of freestyle breathing both sides with no hand paddles, taking short rests as needed, then sleep and wake with no right-shoulder pinching or soreness.",
+  "daysToProof": 13,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 60,
+    "part": "Land your right hand cleanly in front",
+    "load": {
+     "amount": 15,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 60,
+    "part": "Breathe smoothly to your left side",
+    "load": {
+     "amount": 13,
+     "unit": "min",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Fri 5 Mar",
+    "minutes": 60,
+    "part": "Use your stretchy bands before swimming",
+    "load": {
+     "amount": 17,
+     "unit": "min",
+     "effort": "LONG"
+    }
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 60,
+    "part": "Build short sets to ten lengths",
+    "load": {
+     "amount": 11,
+     "unit": "min",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 60,
+    "part": "Land your right hand cleanly in front",
+    "load": {
+     "amount": 15,
+     "unit": "min",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Fri 12 Mar",
+    "minutes": 60,
+    "part": "Breathe smoothly to your left side",
+    "load": {
+     "amount": 19,
+     "unit": "min",
+     "effort": "LONG"
+    }
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Easy swim, 15 min",
+   "do": "At the indoor 25 metre pool, wear your goggles and warm up 3 minutes with easy breaststroke. For 10 minutes, swim easy single lengths of freestyle with 20-second wall rests. Place your right hand straight ahead of your right shoulder, never crossing your middle. Count lengths before any pinch. If it pinches, switch to easy breaststroke. Cool down 2 minutes with gentle breaststroke.",
+   "rightWhen": "You know your exact length count before pinching, and wake tomorrow with no right-shoulder soreness.",
+   "because": "Crossing your right hand past your middle makes your shoulder pinch at six lengths, cutting your 250-metre swim short.",
+   "tip": "Look slightly down, not forward, so your right arm enters flatter without dropping your shoulder.",
+   "part": "Land your right hand cleanly in front",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard swim, 13 min",
+   "do": "Put on goggles and fins at the indoor 25 metre pool. Warm up 3 minutes kicking easily with the kickboard. For 7 minutes, push hard: 4 brisk kickboard lengths, rolling left to breathe every third kick, 30-second wall rests. Stop if your shoulder pinches and kick easier. Cool down 3 minutes with easy breaststroke.",
+   "rightWhen": "You finish all four brisk lengths turning left without swallowing water, and feel no shoulder pinch.",
+   "because": "Breathing only to the right traps your right arm into heavy entries until it pinches around length six.",
+   "tip": "",
+   "part": "Breathe smoothly to your left side",
+   "load": {
+    "amount": 13,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long swim, 17 min",
+   "do": "Before getting in, spend 5 minutes with your lighter stretchy band: 2 sets of 10 slow pulls straight back, stopping if it pinches. Then swim 10 minutes easy freestyle with 20-second wall rests, breathing every third stroke. If left breathing still feels awkward, do just one left breath per length. Pinching means switch to breaststroke. Cool down 2 minutes easy breaststroke.",
+   "rightWhen": "Your bands feel warm and steady before entering, and you wake tomorrow with no right-shoulder soreness.",
+   "because": "Cold, unprimed shoulders pinch early on hand entry, cutting your 250-metre swim short before ten lengths.",
+   "tip": "",
+   "part": "Use your stretchy bands before swimming",
+   "load": {
+    "amount": 17,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  },
+  {
+   "title": "Easy swim, 11 min",
+   "do": "Warm up 2 minutes using your lighter stretchy band for 10 slow pulls straight back. At the indoor 25 metre pool, spend 8 minutes swimming 10 single freestyle lengths at talking pace, resting 15 seconds at each wall. Breathe every third stroke if comfortable. If your shoulder pinches, stop freestyle and finish easy breaststroke. Cool down 1 minute slow breaststroke.",
+   "rightWhen": "You finish all ten single lengths before any pinch, beating Monday's first count with no soreness tomorrow.",
+   "because": "Swimming straight through without short rests fatigues your right arm early, ruining the clean entry needed for 250 metres.",
+   "tip": "",
+   "part": "Build short sets to ten lengths",
+   "load": {
+    "amount": 11,
+    "unit": "min",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard swim, 15 min",
+   "do": "Warm up 3 minutes: 10 lighter stretchy band pulls, then easy breaststroke. For 9 minutes, swim 4 freestyle pairs. First length easy, right hand landing straight ahead of your shoulder. Second length brisk, a few words at most, same clean entry. Rest 45 seconds each pair. If it pinches, drop back to easy breaststroke. Cool down 3 minutes easy breaststroke.",
+   "rightWhen": "All four brisk lengths land your right hand ahead of your shoulder with no pinch now or tomorrow.",
+   "because": "When pace picks up, your tired right hand drifts across your middle and pinches before 250 metres.",
+   "tip": "Think of sliding your right fingers down a straight tram track directly ahead of your right shoulder.",
+   "part": "Land your right hand cleanly in front",
+   "load": {
+    "amount": 15,
+    "unit": "min",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Long swim, 19 min",
+   "do": "Warm up 4 minutes with 2 sets of 10 lighter stretchy band pulls, then easy breaststroke. For 12 minutes at the indoor 25 metre pool, swim 5 freestyle pairs (250 metres) at talking pace, breathing left and right every third stroke, no paddles. Take 45-second wall rests. If you swallow water, take one normal breath then reset. Pinching means switch to breaststroke. Cool down 3 minutes easy.",
+   "rightWhen": "You complete all 250 metres breathing both sides, then sleep tonight and wake tomorrow with zero soreness.",
+   "because": "Breathing unevenly across 250 metres twists your shoulders and overloads the right side, causing late pinching and sleeplessness.",
+   "tip": "",
+   "part": "Breathe smoothly to your left side",
+   "load": {
+    "amount": 19,
+    "unit": "min",
+    "effort": "LONG"
+   }
+  }
+ ]
+}

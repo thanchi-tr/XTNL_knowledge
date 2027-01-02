@@ -19,6 +19,7 @@ function callOf(s: Shape): YearRequest["call"] {
   if (p.status) return "FRAME";
   if (p.quarters) return "YEAR";
   if (p.bottleneck) return "MONTH";
+  if (p.walk) return "PLAN";
   if (p.wrong) return "FACTS";
   if (p.attack) return "STEPS";
   return p.steps ? "CHECK" : "CARDS";

@@ -1,0 +1,924 @@
+{
+ "id": "d-three",
+ "tag": "exam-D",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 8151,
+   "usd": 0.0165135,
+   "tokensIn": 2259,
+   "tokensOut": 1750,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Arts and music",
+    "name": "Fauré Requiem tenor",
+    "activity": "",
+    "hardPart": "People who fake it in choir keep leaning on the recording or the bloke next to them. They never make themselves sing a bar cold, count the rests out loud, or find their first note from a chord.",
+    "result": "You read the tenor part of the Fauré Requiem off the page, come in on time, and hold your line alone by 31 December.",
+    "proof": "Open your score to any full movement of the Fauré Requiem, play only the opening chord, and record yourself singing the tenor line straight through with a metronome. Listen back: you hit every entry on time and hold every note without drifting off pitch.",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "You stop faking it in choir and can hold your tenor line whether Graham is standing next to you or not.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Fauré Requiem tenor score",
+      "toChoose": false
+     },
+     {
+      "name": "Opening note and interval pitching",
+      "toChoose": false
+     },
+     {
+      "name": "Rhythm and rest counting",
+      "toChoose": false
+     },
+     {
+      "name": "Sight-reading short tenor phrases",
+      "toChoose": false
+     },
+     {
+      "name": "Metronome or pitch source",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "The conductor noticing you are reading and singing it properly"
+    ],
+    "limits": [
+     "Concert is 11 September: you must sing the tenor part in the Fauré Requiem that night",
+     "Choir is Monday nights 7:30-9:30, outside your 2.5 hours a week",
+     "Thin walls so no singing after 8pm",
+     "You drive a lot for work",
+     "Cannot afford weekly lessons"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 44546,
+   "usd": 0.0680775,
+   "tokensIn": 2855,
+   "tokensOut": 8506,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You find your first note from a chord, count rests out loud, and sing one opening tenor page without a recording.",
+      "proof": "Open one movement, play only its opening chord, set a slow metronome, and record yourself counting rests and singing the first tenor page straight through. Listen back: you hit your first note and stay in time.",
+      "figure": null,
+      "because": "Without finding your first note and counting rests alone, you will guess entries and wait for Graham in the next proof.",
+      "title": "Read and sing one opening entry cold"
+     },
+     {
+      "result": "You sing one full movement of the Fauré Requiem straight through from its opening chord at real speed, alone and in time.",
+      "proof": "Open your score to one movement, play only the opening chord, and record yourself singing the tenor line straight through at real speed with a metronome. Listen back: you hit every entry on time and hold the pitch.",
+      "figure": null,
+      "because": "Without holding one full movement straight through alone, you will drift and lean on the choir across the whole concert.",
+      "title": "Sing one full movement straight through alone"
+     },
+     {
+      "result": "You have sung the tenor part of the Fauré Requiem live on 11 September, reading off your score and holding your line.",
+      "proof": "On 11 September, sing the tenor part live in the Fauré Requiem concert reading from your score without leaning on your neighbour. Afterwards, note honestly from memory: you entered on time and held your line throughout.",
+      "figure": null,
+      "because": "Without proving your line live in the concert, you cannot know which parts still wobble when singing straight through alone.",
+      "title": "Sing the concert without leaning on anyone"
+     },
+     {
+      "result": "You read the tenor part of the Fauré Requiem off the page, come in on time, and hold your line alone by 31 December.",
+      "proof": "Open your score to any full movement of the Fauré Requiem, play only the opening chord, and record yourself singing the tenor line straight through with a metronome. Listen back: you hit every entry on time and hold every note without drifting off pitch.",
+      "figure": null,
+      "because": "Failing this means you still cannot sing any movement of the work cleanly on your own without leaning on someone else.",
+      "title": "Sing any full movement cold and alone"
+     }
+    ],
+    "months": [
+     {
+      "result": "You find your first note from a chord, count rests out loud, and sing one opening tenor page without a recording.",
+      "proof": "Open one movement, play only its opening chord, set a slow metronome, and record yourself counting rests and singing the first tenor page straight through. Listen back: you hit your first note and stay in time.",
+      "figure": null,
+      "because": "Without finding your first note and counting rests alone, you will guess entries and wait for Graham in the next proof.",
+      "title": "Read and sing one opening entry cold"
+     },
+     {
+      "result": "You sing every tenor phrase in one movement from its starting chord, counting rests out loud so you never guess an entry.",
+      "proof": "Open one movement, play only the opening chord before each entry, and record yourself singing every tenor phrase with a metronome. Listen back: you hit every entry on pitch without leaning on a recording.",
+      "figure": null,
+      "because": "If you need a recording to find mid-movement entries, you will lose your place during a full run-through.",
+      "title": "Pitch every entry inside one movement"
+     },
+     {
+      "result": "You count every rest out loud and sing one full movement at real speed with a metronome without rushing or dragging.",
+      "proof": "Set a metronome to one movement's real speed and record yourself speaking every rest beat and singing every tenor bar straight through. Listen back: you land every entry on the beat without losing count.",
+      "figure": null,
+      "because": "If your beat slips during long rests, you will come in early or late when singing straight through without stopping.",
+      "title": "Hold steady rhythm through one full movement"
+     },
+     {
+      "result": "You sing one full movement of the Fauré Requiem straight through from its opening chord at real speed, alone and in time.",
+      "proof": "Open your score to one movement, play only the opening chord, and record yourself singing the tenor line straight through at real speed with a metronome. Listen back: you hit every entry on time and hold the pitch.",
+      "figure": null,
+      "because": "Without holding one full movement straight through alone, you will drift and lean on the choir across the whole concert.",
+      "title": "Sing one full movement straight through alone"
+     },
+     {
+      "result": "You sing every remaining movement from the page, counting rests out loud and finding each entry from the chord alone.",
+      "proof": "Take the movements not yet sung solo, play only each opening chord, and record yourself singing every tenor phrase with a metronome. Listen back: you find every entry without a backing track.",
+      "figure": null,
+      "because": "Leaving any movement to guesswork means you will still go quiet and wait for Graham during those bars on concert night.",
+      "title": "Learn every remaining movement without guessing"
+     },
+     {
+      "result": "You sing the entire Fauré Requiem tenor line straight through in one sitting at real speed, finding every entry off the page.",
+      "proof": "In one sitting, stand and sing the whole Fauré Requiem straight through with a metronome, playing only each movement's opening chord. Record it and listen back: you stay on time and hit every entry without stopping.",
+      "figure": null,
+      "because": "If you have never sung the full work without stopping, fatigue and long rests will cause missed entries on 11 September.",
+      "title": "Run the full work without stopping once"
+     },
+     {
+      "result": "You have sung the tenor part of the Fauré Requiem live on 11 September, reading off your score and holding your line.",
+      "proof": "On 11 September, sing the tenor part live in the Fauré Requiem concert reading from your score without leaning on your neighbour. Afterwards, note honestly from memory: you entered on time and held your line throughout.",
+      "figure": null,
+      "because": "Without proving your line live in the concert, you cannot know which parts still wobble when singing straight through alone.",
+      "title": "Sing the concert without leaning on anyone"
+     },
+     {
+      "result": "You sing the hardest passages and biggest jumps across the whole score on pitch and on time without a warm-up pass.",
+      "proof": "Pick the hardest passages across your score, play only the preceding chord, and record yourself singing each cold with a metronome. Listen back: you land every note on pitch and every entry on the beat.",
+      "figure": null,
+      "because": "Any shaky jump or rushed rest left unfixed will cause you to drift off pitch during a cold full-movement recording.",
+      "title": "Fix every weak bar and shaky jump"
+     },
+     {
+      "result": "You pick any movement cold and sing its tenor line straight through alone without drifting off pitch by the final bar.",
+      "proof": "Pick a movement not practised today, play only its opening chord, and record yourself singing straight through with a metronome. Check your ending note against the chord: you finish on pitch with every entry on time.",
+      "figure": null,
+      "because": "If your pitch still drifts by the final bar, you will fail the year's proof when listening back to your recording.",
+      "title": "Hold true pitch through any chosen movement"
+     },
+     {
+      "result": "You read the tenor part of the Fauré Requiem off the page, come in on time, and hold your line alone by 31 December.",
+      "proof": "Open your score to any full movement of the Fauré Requiem, play only the opening chord, and record yourself singing the tenor line straight through with a metronome. Listen back: you hit every entry on time and hold every note without drifting off pitch.",
+      "figure": null,
+      "because": "Failing this means you still cannot sing any movement of the work cleanly on your own without leaning on someone else.",
+      "title": "Sing any full movement cold and alone"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 91621,
+   "usd": 0.0300195,
+   "tokensIn": 2608,
+   "tokensOut": 3481,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "At bar one, you hear the opening chord, cannot pick your starting note out of it, and guess both the pitch and your beat to enter after the rests.",
+    "method": "First, hum the opening chord's bottom note and climb up to lock in your starting tenor pitch. Second, count every rest bar and speak your rhythm out loud over a slow metronome before adding pitch. Third, sing short phrases cold off the page, then check single notes with a pitch source.",
+    "parts": [
+     "Pull your starting note from the opening chord",
+     "Speak rhythms and rests aloud with a metronome",
+     "Sing short tenor phrases cold off the page",
+     "Sing the opening page straight through and record"
+    ],
+    "result": "You pull your first tenor note from the opening chord, hold your beat through every rest, and sing the first tenor page straight through alone.",
+    "proof": "Open one movement, play only its opening chord, set a slow metronome, and record yourself counting rests and singing the first tenor page straight through. Listen back: you hit your first note and stay in time.",
+    "figure": null,
+    "because": "Without finding your starting pitch and keeping the beat through rests, you guess your entry and drift straight away.",
+    "title": "Find your first note and beat",
+    "measure": "How many bars on page one stayed in time and on pitch without stopping?",
+    "topics": [
+     {
+      "name": "Pitching from an opening chord",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Bottom note",
+        "fact": "Listen for the lowest pitch in the chord; that is usually the root."
+       },
+       {
+        "name": "Scale climb",
+        "fact": "Hum the root, then step up the scale until you reach your written note."
+       },
+       {
+        "name": "Bar count",
+        "fact": "Say the bar number on beat one of every rest: one-two-three-four, two-two-three-four."
+       },
+       {
+        "name": "Pulse first",
+        "fact": "Clap the written note lengths over the metronome before singing any pitch."
+       },
+       {
+        "name": "Cold check",
+        "fact": "Sing your phrase alone first, then play the note to check your pitch."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "On a short day, finding your starting note from a chord keeps the hardest gap from staying cold.",
+     "do": "Open the first page of one movement. Play only the opening chord, hum its lowest note, and climb up step by step to your written starting note. Record yourself holding it four beats. Stop the recording, play your written note once to check, and try again twice.",
+     "rightWhen": "When you play your written note to check, it matches the pitch you sang on the recording.",
+     "tip": "Do this before 8pm because of thin walls, or hum quietly in the car.",
+     "title": "Pull your first note from one chord"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 28589,
+   "usd": 0.003537,
+   "tokensIn": 693,
+   "tokensOut": 333,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 37466,
+   "usd": 0.045048,
+   "tokensIn": 2562,
+   "tokensOut": 5494,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "At bar one, you hear the chord, lose your tenor note inside it, and guess both pitch and beat. Then you spend the page chasing another voice. First you record page one cold. Next you climb from the chord root, drop the ladder, hold silence across movements, join the rests, and speak the bare rhythm.",
+    "steps": [
+     {
+      "because": "Without a cold recording, you keep guessing which bars fail and end up practicing the easy parts of page one.",
+      "do": "Before 8pm, open your Fauré Requiem score to page one of the first movement. Start your phone recorder. Set a metronome to 60 beats a minute. Play the opening chord once. Count the rests aloud and sing the tenor line to the bottom of page one without stopping. Play it back and circle every bar where pitch or beat slipped.",
+      "rightWhen": "You have one full recording and a circled count of bars on page one that stayed clean.",
+      "tip": "Do not restart when you miss a note. Keeping going shows where you actually recover and where you stay lost.",
+      "title": "Record page one cold before choir"
+     },
+     {
+      "because": "At the first entry, you guess wildly in mid-air because you cannot hear where your tenor note sits inside the chord.",
+      "do": "Before 8pm, play the first movement's opening chord once on your pitch source. Hum the lowest note you hear in that chord, then climb slowly up the scale one step at a time until you reach your written first tenor note. Check that final note against the single key. If you miss, restart from the lowest note. Stop after three clean hits in a row.",
+      "rightWhen": "You land on your exact starting tenor note three times in a row after climbing from the bottom.",
+      "tip": "Match the chord's lowest note firmly first. A wobbly bottom note pulls every step above it off pitch.",
+      "title": "Climb from the chord root to tenor"
+     },
+     {
+      "because": "If you always climb the scale out loud, you run out of rest bars and come in late at the entry.",
+      "do": "Before 8pm, play the opening chord of page one once. Do not sing the scale aloud. Wait two slow beats, hear the climb inside your head, then sing your first tenor note straight out. Check it on your pitch source right after. When you miss, climb out loud once, then try straight out again. Stop after three clean straight-out hits in a row.",
+      "rightWhen": "Three times in a row, your first sound out loud matches your pitch source with no hummed ladder.",
+      "tip": "",
+      "title": "Pull the tenor note straight from chord"
+     },
+     {
+      "because": "If you only memorize one chord's feel, the next movement's opening chord will throw you straight back into guessing.",
+      "do": "Before 8pm, open your score to two movements you are learning. Play the first movement's opening chord, sit in complete silence for five seconds, then sing your tenor note and check it. Do the same on the second movement's opening chord, then switch back. Do not hum between chords. If you miss one, repeat that chord after five seconds of silence until it holds.",
+      "rightWhen": "You alternate chords and hit each movement's opening tenor note cleanly after five seconds of silence.",
+      "tip": "",
+      "title": "Find starting notes across two different chords"
+     },
+     {
+      "because": "At the real entry, you have to hold your note across empty bars before singing, not jump straight off the chord.",
+      "do": "Before 8pm, open page one of your first movement and start recording. Play the opening chord once. Set your metronome to 60. Stay silent through the opening rests while nodding the beat, then sing your first note and opening phrase. Check pitch only after stopping. Repeat until two takes in a row match the pitch source.",
+      "rightWhen": "Two recorded takes in a row enter on the right beat and match the pitch source.",
+      "tip": "",
+      "title": "Sing the opening phrase after silent rests"
+     },
+     {
+      "because": "Even with the right starting note, guessing your rests and note lengths pushes your line off the beat by bar four.",
+      "do": "Before 8pm, set your metronome to 60 beats a minute and open page one of your first movement. With no pitch, whisper beat numbers in every rest and speak ta on every tenor note to the bottom. When a bar slips off the click, drop to 50 and repeat that single bar until three runs stay clean.",
+      "rightWhen": "You speak every note and whisper every rest on page one without losing the click once.",
+      "tip": "Whispering rests out loud keeps the pulse steady when the score looks empty.",
+      "title": "Speak page one rhythms over a metronome"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 49778,
+   "usd": 0.0183585,
+   "tokensIn": 2289,
+   "tokensOut": 1990,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "If you cannot reliably tell when your pitch slips, circling every bad bar on playback will miss mistakes.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "record yourself counting rests and singing the first tenor page straight through",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Climbing up the scale one step at a time does not tell you which notes are whole steps and which are half steps.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "you hit your first note",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Two slow beats may not be enough time to hear the whole climb inside your head when you are just starting out.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "you hit your first note",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The proof only asks for one movement, so adding a second movement's chord is extra work you do not need yet.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "play only its opening chord",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "This step tells you to stay silent and nod during the rests, whereas the proof asks you to count the rests aloud.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "record yourself counting rests",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Because rhythm is a guess for you right now, you may not notice when a bar slips off the click without recording yourself.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "stay in time",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 32323,
+   "usd": 0.0319875,
+   "tokensIn": 2980,
+   "tokensOut": 3669,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You lose the beat when rests end because you guess your entry instead of counting through the silence. On page one, plain ta sounds stay easy, while real words tangle your tongue and push you off the click. This sitting puts the real words onto those beat-counted rhythms at your hardest bars, before you add pitch.",
+    "steps": [
+     {
+      "because": "When real words replace ta after a rest, your mouth slows down and you enter late on your proof recording.",
+      "do": "Before 8pm, open your Fauré Requiem score to page one. Set your metronome to 60. Take each circled bar, plus one bar before and after. Speak beat numbers aloud in every rest and the printed words flat on each note. When a syllable misses the click, drop to 50 for three clean runs, then return to 60.",
+      "rightWhen": "Each circled bar runs three times in a row at 60 with no word missing the click.",
+      "tip": "Tap one finger on the page for every beat so your hand keeps the steady pulse while your mouth deals with consonants.",
+      "title": "Speak circled bars with words and metronome"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 29270,
+   "usd": 0.0100185,
+   "tokensIn": 2009,
+   "tokensOut": 934,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Saying 'when a syllable misses the click' ignores that off-beat syllables and subdivisions fall between clicks rather than on them, which can confuse someone whose rhythm is still a guess.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "counting rests and singing the first tenor page straight through. Listen back: you hit your first note and stay in time.",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "sing the tenor part in the faure requiem on 11 sept without leaning on the bloke next to me. ie actually read my line off the page, come in on time, hold it",
+  "reason": "been faking it in the choir for 3 years. if Graham is away im lost and i think the conductor knows",
+  "level": "ok voice, can hold a tune if i hear it first. can name notes slowly. rhythm is a guess. cant get a note from nothing",
+  "limits": "choir is monday nights 7.30-9.30, thats not in my hours. thin walls so no singing after 8pm. i drive a lot for work. cant afford weekly lessons",
+  "hoursPerWeek": 2.5,
+  "daysPerWeek": 5,
+  "answers": []
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "Fauré Requiem tenor",
+  "activity": "",
+  "result": "You read the tenor part of the Fauré Requiem off the page, come in on time, and hold your line alone by 31 December.",
+  "because": "You stop faking it in choir and can hold your tenor line whether Graham is standing next to you or not.",
+  "proof": "Open your score to any full movement of the Fauré Requiem, play only the opening chord, and record yourself singing the tenor line straight through with a metronome. Listen back: you hit every entry on time and hold every note without drifting off pitch.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "People who fake it in choir keep leaning on the recording or the bloke next to them. They never make themselves sing a bar cold, count the rests out loud, or find their first note from a chord.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Fauré Requiem tenor score",
+    "known": true
+   },
+   {
+    "name": "Opening note and interval pitching",
+    "known": true
+   },
+   {
+    "name": "Rhythm and rest counting",
+    "known": true
+   },
+   {
+    "name": "Sight-reading short tenor phrases",
+    "known": true
+   },
+   {
+    "name": "Metronome or pitch source",
+    "known": true
+   }
+  ],
+  "watch": [
+   "The conductor noticing you are reading and singing it properly"
+  ],
+  "limits": [
+   "Concert is 11 September: you must sing the tenor part in the Fauré Requiem that night",
+   "Choir is Monday nights 7:30-9:30, outside your 2.5 hours a week",
+   "Thin walls so no singing after 8pm",
+   "You drive a lot for work",
+   "Cannot afford weekly lessons"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Read and sing one opening entry cold",
+    "result": "You find your first note from a chord, count rests out loud, and sing one opening tenor page without a recording.",
+    "proof": "Open one movement, play only its opening chord, set a slow metronome, and record yourself counting rests and singing the first tenor page straight through. Listen back: you hit your first note and stay in time.",
+    "because": "Without finding your first note and counting rests alone, you will guess entries and wait for Graham in the next proof.",
+    "figure": null
+   },
+   {
+    "quarter": 2,
+    "title": "Sing one full movement straight through alone",
+    "result": "You sing one full movement of the Fauré Requiem straight through from its opening chord at real speed, alone and in time.",
+    "proof": "Open your score to one movement, play only the opening chord, and record yourself singing the tenor line straight through at real speed with a metronome. Listen back: you hit every entry on time and hold the pitch.",
+    "because": "Without holding one full movement straight through alone, you will drift and lean on the choir across the whole concert.",
+    "figure": null
+   },
+   {
+    "quarter": 3,
+    "title": "Sing the concert without leaning on anyone",
+    "result": "You have sung the tenor part of the Fauré Requiem live on 11 September, reading off your score and holding your line.",
+    "proof": "On 11 September, sing the tenor part live in the Fauré Requiem concert reading from your score without leaning on your neighbour. Afterwards, note honestly from memory: you entered on time and held your line throughout.",
+    "because": "Without proving your line live in the concert, you cannot know which parts still wobble when singing straight through alone.",
+    "figure": null
+   },
+   {
+    "quarter": 4,
+    "title": "Sing any full movement cold and alone",
+    "result": "You read the tenor part of the Fauré Requiem off the page, come in on time, and hold your line alone by 31 December.",
+    "proof": "Open your score to any full movement of the Fauré Requiem, play only the opening chord, and record yourself singing the tenor line straight through with a metronome. Listen back: you hit every entry on time and hold every note without drifting off pitch.",
+    "because": "Failing this means you still cannot sing any movement of the work cleanly on your own without leaning on someone else.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Read and sing one opening entry cold",
+    "result": "You find your first note from a chord, count rests out loud, and sing one opening tenor page without a recording.",
+    "proof": "Open one movement, play only its opening chord, set a slow metronome, and record yourself counting rests and singing the first tenor page straight through. Listen back: you hit your first note and stay in time.",
+    "because": "Without finding your first note and counting rests alone, you will guess entries and wait for Graham in the next proof.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Pitch every entry inside one movement",
+    "result": "You sing every tenor phrase in one movement from its starting chord, counting rests out loud so you never guess an entry.",
+    "proof": "Open one movement, play only the opening chord before each entry, and record yourself singing every tenor phrase with a metronome. Listen back: you hit every entry on pitch without leaning on a recording.",
+    "because": "If you need a recording to find mid-movement entries, you will lose your place during a full run-through.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Hold steady rhythm through one full movement",
+    "result": "You count every rest out loud and sing one full movement at real speed with a metronome without rushing or dragging.",
+    "proof": "Set a metronome to one movement's real speed and record yourself speaking every rest beat and singing every tenor bar straight through. Listen back: you land every entry on the beat without losing count.",
+    "because": "If your beat slips during long rests, you will come in early or late when singing straight through without stopping.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Sing one full movement straight through alone",
+    "result": "You sing one full movement of the Fauré Requiem straight through from its opening chord at real speed, alone and in time.",
+    "proof": "Open your score to one movement, play only the opening chord, and record yourself singing the tenor line straight through at real speed with a metronome. Listen back: you hit every entry on time and hold the pitch.",
+    "because": "Without holding one full movement straight through alone, you will drift and lean on the choir across the whole concert.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Learn every remaining movement without guessing",
+    "result": "You sing every remaining movement from the page, counting rests out loud and finding each entry from the chord alone.",
+    "proof": "Take the movements not yet sung solo, play only each opening chord, and record yourself singing every tenor phrase with a metronome. Listen back: you find every entry without a backing track.",
+    "because": "Leaving any movement to guesswork means you will still go quiet and wait for Graham during those bars on concert night.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Run the full work without stopping once",
+    "result": "You sing the entire Fauré Requiem tenor line straight through in one sitting at real speed, finding every entry off the page.",
+    "proof": "In one sitting, stand and sing the whole Fauré Requiem straight through with a metronome, playing only each movement's opening chord. Record it and listen back: you stay on time and hit every entry without stopping.",
+    "because": "If you have never sung the full work without stopping, fatigue and long rests will cause missed entries on 11 September.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Sing the concert without leaning on anyone",
+    "result": "You have sung the tenor part of the Fauré Requiem live on 11 September, reading off your score and holding your line.",
+    "proof": "On 11 September, sing the tenor part live in the Fauré Requiem concert reading from your score without leaning on your neighbour. Afterwards, note honestly from memory: you entered on time and held your line throughout.",
+    "because": "Without proving your line live in the concert, you cannot know which parts still wobble when singing straight through alone.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Fix every weak bar and shaky jump",
+    "result": "You sing the hardest passages and biggest jumps across the whole score on pitch and on time without a warm-up pass.",
+    "proof": "Pick the hardest passages across your score, play only the preceding chord, and record yourself singing each cold with a metronome. Listen back: you land every note on pitch and every entry on the beat.",
+    "because": "Any shaky jump or rushed rest left unfixed will cause you to drift off pitch during a cold full-movement recording.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Hold true pitch through any chosen movement",
+    "result": "You pick any movement cold and sing its tenor line straight through alone without drifting off pitch by the final bar.",
+    "proof": "Pick a movement not practised today, play only its opening chord, and record yourself singing straight through with a metronome. Check your ending note against the chord: you finish on pitch with every entry on time.",
+    "because": "If your pitch still drifts by the final bar, you will fail the year's proof when listening back to your recording.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Sing any full movement cold and alone",
+    "result": "You read the tenor part of the Fauré Requiem off the page, come in on time, and hold your line alone by 31 December.",
+    "proof": "Open your score to any full movement of the Fauré Requiem, play only the opening chord, and record yourself singing the tenor line straight through with a metronome. Listen back: you hit every entry on time and hold every note without drifting off pitch.",
+    "because": "Failing this means you still cannot sing any movement of the work cleanly on your own without leaning on someone else.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Find your first note and beat",
+  "result": "You pull your first tenor note from the opening chord, hold your beat through every rest, and sing the first tenor page straight through alone.",
+  "proof": "Open one movement, play only its opening chord, set a slow metronome, and record yourself counting rests and singing the first tenor page straight through. Listen back: you hit your first note and stay in time.",
+  "because": "Without finding your starting pitch and keeping the beat through rests, you guess your entry and drift straight away.",
+  "figure": null,
+  "bottleneck": "At bar one, you hear the opening chord, cannot pick your starting note out of it, and guess both the pitch and your beat to enter after the rests.",
+  "method": "First, hum the opening chord's bottom note and climb up to lock in your starting tenor pitch. Second, count every rest bar and speak your rhythm out loud over a slow metronome before adding pitch. Third, sing short phrases cold off the page, then check single notes with a pitch source.",
+  "parts": [
+   "Pull your starting note from the opening chord",
+   "Speak rhythms and rests aloud with a metronome",
+   "Sing short tenor phrases cold off the page",
+   "Sing the opening page straight through and record"
+  ],
+  "measure": "How many bars on page one stayed in time and on pitch without stopping?",
+  "topics": [
+   {
+    "name": "Pitching from an opening chord",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Bottom note",
+      "fact": "Listen for the lowest pitch in the chord; that is usually the root."
+     },
+     {
+      "name": "Scale climb",
+      "fact": "Hum the root, then step up the scale until you reach your written note."
+     },
+     {
+      "name": "Bar count",
+      "fact": "Say the bar number on beat one of every rest: one-two-three-four, two-two-three-four."
+     },
+     {
+      "name": "Pulse first",
+      "fact": "Clap the written note lengths over the metronome before singing any pitch."
+     },
+     {
+      "name": "Cold check",
+      "fact": "Sing your phrase alone first, then play the note to check your pitch."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Pull your first note from one chord",
+   "do": "Open the first page of one movement. Play only the opening chord, hum its lowest note, and climb up step by step to your written starting note. Record yourself holding it four beats. Stop the recording, play your written note once to check, and try again twice.",
+   "rightWhen": "When you play your written note to check, it matches the pitch you sang on the recording.",
+   "because": "On a short day, finding your starting note from a chord keeps the hardest gap from staying cold.",
+   "tip": "Do this before 8pm because of thin walls, or hum quietly in the car."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 30,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 30,
+   "part": "Pull your starting note from the opening chord"
+  },
+  {
+   "day": "Thu 4 Mar",
+   "minutes": 30,
+   "part": "Pull your starting note from the opening chord"
+  },
+  {
+   "day": "Sat 6 Mar",
+   "minutes": 30,
+   "part": "Pull your starting note from the opening chord"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 30,
+   "part": "Pull your starting note from the opening chord"
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 30,
+   "part": "Speak rhythms and rests aloud with a metronome"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Find starting notes across two different chords",
+   "do": "Before 8pm, open your score to two movements you are learning. Play the first movement's opening chord, sit in complete silence for five seconds, then sing your tenor note and check it. Do the same on the second movement's opening chord, then switch back. Do not hum between chords. If you miss one, repeat that chord after five seconds of silence until it holds.",
+   "rightWhen": "You alternate chords and hit each movement's opening tenor note cleanly after five seconds of silence.",
+   "because": "If you only memorize one chord's feel, the next movement's opening chord will throw you straight back into guessing.",
+   "tip": "",
+   "part": "Pull your starting note from the opening chord",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Find your first note and beat",
+   "result": "You pull your first tenor note from the opening chord, hold your beat through every rest, and sing the first tenor page straight through alone.",
+   "proof": "Open one movement, play only its opening chord, set a slow metronome, and record yourself counting rests and singing the first tenor page straight through. Listen back: you hit your first note and stay in time.",
+   "because": "Without finding your starting pitch and keeping the beat through rests, you guess your entry and drift straight away.",
+   "figure": null,
+   "bottleneck": "At bar one, you hear the opening chord, cannot pick your starting note out of it, and guess both the pitch and your beat to enter after the rests.",
+   "method": "First, hum the opening chord's bottom note and climb up to lock in your starting tenor pitch. Second, count every rest bar and speak your rhythm out loud over a slow metronome before adding pitch. Third, sing short phrases cold off the page, then check single notes with a pitch source.",
+   "parts": [
+    "Pull your starting note from the opening chord",
+    "Speak rhythms and rests aloud with a metronome",
+    "Sing short tenor phrases cold off the page",
+    "Sing the opening page straight through and record"
+   ],
+   "measure": "How many bars on page one stayed in time and on pitch without stopping?",
+   "topics": [
+    {
+     "name": "Pitching from an opening chord",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Bottom note",
+       "fact": "Listen for the lowest pitch in the chord; that is usually the root."
+      },
+      {
+       "name": "Scale climb",
+       "fact": "Hum the root, then step up the scale until you reach your written note."
+      },
+      {
+       "name": "Bar count",
+       "fact": "Say the bar number on beat one of every rest: one-two-three-four, two-two-three-four."
+      },
+      {
+       "name": "Pulse first",
+       "fact": "Clap the written note lengths over the metronome before singing any pitch."
+      },
+      {
+       "name": "Cold check",
+       "fact": "Sing your phrase alone first, then play the note to check your pitch."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Pull your first note from one chord",
+    "do": "Open the first page of one movement. Play only the opening chord, hum its lowest note, and climb up step by step to your written starting note. Record yourself holding it four beats. Stop the recording, play your written note once to check, and try again twice.",
+    "rightWhen": "When you play your written note to check, it matches the pitch you sang on the recording.",
+    "because": "On a short day, finding your starting note from a chord keeps the hardest gap from staying cold.",
+    "tip": "Do this before 8pm because of thin walls, or hum quietly in the car."
+   }
+  },
+  "aim": "Open one movement, play only its opening chord, set a slow metronome, and record yourself counting rests and singing the first tenor page straight through. Listen back: you hit your first note and stay in time.",
+  "daysToProof": 21,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 30,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 30,
+    "part": "Pull your starting note from the opening chord"
+   },
+   {
+    "day": "Thu 4 Mar",
+    "minutes": 30,
+    "part": "Pull your starting note from the opening chord"
+   },
+   {
+    "day": "Sat 6 Mar",
+    "minutes": 30,
+    "part": "Pull your starting note from the opening chord"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 30,
+    "part": "Pull your starting note from the opening chord"
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 30,
+    "part": "Speak rhythms and rests aloud with a metronome"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Record page one cold before choir",
+   "do": "Before 8pm, open your Fauré Requiem score to page one of the first movement. Start your phone recorder. Set a metronome to 60 beats a minute. Play the opening chord once. Count the rests aloud and sing the tenor line to the bottom of page one without stopping. Play it back and circle every bar where pitch or beat slipped.",
+   "rightWhen": "You have one full recording and a circled count of bars on page one that stayed clean.",
+   "because": "Without a cold recording, you keep guessing which bars fail and end up practicing the easy parts of page one.",
+   "tip": "Do not restart when you miss a note. Keeping going shows where you actually recover and where you stay lost.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Climb from the chord root to tenor",
+   "do": "Before 8pm, play the first movement's opening chord once on your pitch source. Hum the lowest note you hear in that chord, then climb slowly up the scale one step at a time until you reach your written first tenor note. Check that final note against the single key. If you miss, restart from the lowest note. Stop after three clean hits in a row.",
+   "rightWhen": "You land on your exact starting tenor note three times in a row after climbing from the bottom.",
+   "because": "At the first entry, you guess wildly in mid-air because you cannot hear where your tenor note sits inside the chord.",
+   "tip": "Match the chord's lowest note firmly first. A wobbly bottom note pulls every step above it off pitch.",
+   "part": "Pull your starting note from the opening chord",
+   "load": null
+  },
+  {
+   "title": "Pull the tenor note straight from chord",
+   "do": "Before 8pm, play the opening chord of page one once. Do not sing the scale aloud. Wait two slow beats, hear the climb inside your head, then sing your first tenor note straight out. Check it on your pitch source right after. When you miss, climb out loud once, then try straight out again. Stop after three clean straight-out hits in a row.",
+   "rightWhen": "Three times in a row, your first sound out loud matches your pitch source with no hummed ladder.",
+   "because": "If you always climb the scale out loud, you run out of rest bars and come in late at the entry.",
+   "tip": "",
+   "part": "Pull your starting note from the opening chord",
+   "load": null
+  },
+  {
+   "title": "Sing the opening phrase after silent rests",
+   "do": "Before 8pm, open page one of your first movement and start recording. Play the opening chord once. Set your metronome to 60. Stay silent through the opening rests while nodding the beat, then sing your first note and opening phrase. Check pitch only after stopping. Repeat until two takes in a row match the pitch source.",
+   "rightWhen": "Two recorded takes in a row enter on the right beat and match the pitch source.",
+   "because": "At the real entry, you have to hold your note across empty bars before singing, not jump straight off the chord.",
+   "tip": "",
+   "part": "Pull your starting note from the opening chord",
+   "load": null
+  },
+  {
+   "title": "Speak page one rhythms over a metronome",
+   "do": "Before 8pm, set your metronome to 60 beats a minute and open page one of your first movement. With no pitch, whisper beat numbers in every rest and speak ta on every tenor note to the bottom. When a bar slips off the click, drop to 50 and repeat that single bar until three runs stay clean.",
+   "rightWhen": "You speak every note and whisper every rest on page one without losing the click once.",
+   "because": "Even with the right starting note, guessing your rests and note lengths pushes your line off the beat by bar four.",
+   "tip": "Whispering rests out loud keeps the pulse steady when the score looks empty.",
+   "part": "Speak rhythms and rests aloud with a metronome",
+   "load": null
+  },
+  {
+   "title": "Speak circled bars with words and metronome",
+   "do": "Before 8pm, open your Fauré Requiem score to page one. Set your metronome to 60. Take each circled bar, plus one bar before and after. Speak beat numbers aloud in every rest and the printed words flat on each note. When a syllable misses the click, drop to 50 for three clean runs, then return to 60.",
+   "rightWhen": "Each circled bar runs three times in a row at 60 with no word missing the click.",
+   "because": "When real words replace ta after a rest, your mouth slows down and you enter late on your proof recording.",
+   "tip": "Tap one finger on the page for every beat so your hand keeps the steady pulse while your mouth deals with consonants.",
+   "part": "Speak rhythms and rests aloud with a metronome",
+   "load": null
+  }
+ ]
+}

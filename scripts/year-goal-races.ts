@@ -79,7 +79,7 @@ async function main() {
         const r = await S.changeYearGoal(w.user, id, { result: "You do another thing altogether" }, w.clock);
         if (!r.ok) throw new Error(r.error);
       };
-      await W.advanceGoal(w.user, id, { until: new Date(w.clock.getTime() + 1_800_000), max: 4 }, w.deps);
+      await W.advanceGoal(w.user, id, { until: new Date(w.clock.getTime() + 1_800_000), max: 5 }, w.deps);
       const g = await prisma.yearGoal.findUniqueOrThrow({ where: { id } });
       const old = await prisma.yearStep.findMany({ where: { goalId: id, extra: null, rev: 1 } });
       eq("steps written for the goal as it was are not saved", [g.rev, old.filter((s) => s.state !== "DROPPED").length], [2, 0]);

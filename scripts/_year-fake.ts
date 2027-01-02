@@ -13,7 +13,7 @@ export interface Fake {
   delay: () => number;
   during: null | ((call: string) => Promise<void>);
 }
-const OUT: Record<string, number> = { FRAME: 560, YEAR: 7600, QUARTER: 6000, MONTH: 1950, FACTS: 700, STEPS: 4800, CHECK: 500, CARDS: 6000 };
+const OUT: Record<string, number> = { FRAME: 560, YEAR: 7600, QUARTER: 6000, PLAN: 2500, MONTH: 1950, FACTS: 700, STEPS: 4800, CHECK: 500, CARDS: 6000 };
 const count = (schema: unknown, key: string): number => Number((schema as { properties: Record<string, { minItems?: unknown }> }).properties[key]?.minItems ?? 0);
 const WORDS = ["amber", "birch", "cedar", "delta", "ember", "fjord", "grove", "heath", "inlet", "jetty", "knoll", "lagoon", "marsh", "north", "orchard", "prairie", "quarry", "ridge", "summit", "tundra", "upland", "valley", "willow", "yonder", "zephyr", "anchor", "beacon", "copper", "drift", "echo"];
 /** Words of its own for every number, so nothing is taken for the same work. */
@@ -47,6 +47,7 @@ export function fakeModel(o: { kind: string; unit?: string; start?: number; end?
         const x = own(++n);
         return { ...a, figure: within(r.prompt), bottleneck: `You stop at the ${x} because your eyes leave it too early.`, method: `Slow work on the ${x}, then whole runs, then cold runs with someone watching.`, parts: [`Hold the ${x.split(" ")[0]} start`, `Cross the ${x.split(" ")[1]} middle`, `Close the ${x.split(" ")[2]} end`], measure: "How many came out whole?", topics: [{ name: `The ${x}`, kind: "TERM", items: [0, 1, 2, 3].map((i) => ({ name: `Part ${i + 1} of ${x.split(" ")[i]}`, fact: `It comes right after the ${x.split(" ")[(i + 1) % 5]}.` })) }], spare: step() };
       }
+      case "PLAN": return { walk: "It holds.", breaks: [], changes: [] };
       case "FACTS": return { wrong: [] };
       case "STEPS": return { attack: "x", steps: Array.from({ length: count(r.schema, "steps") }, step) };
       case "CHECK": return { steps: Array.from({ length: count(r.schema, "steps") }, () => ({ objection: "", serious: false, falseIn: "NONE", proofWords: "from start to end", canStill: false, already: 0 })) };

@@ -152,6 +152,15 @@ export function nextWork(f: YearFacts, now: Date): Work | "WAIT" | null {
   if (g.state === "DRAFT") return g.phase === "FRAME" ? (take({ call: "FRAME", period: `F${answersOf(g).length}` }) ?? end()) : null;
   if (g.state !== "LIVE" || !g.toDay || today > g.toDay || f.months.length === 0) return null;
   if (quartersOf(g).length === 0) return take({ call: "YEAR", period: "Y" }) ?? end();
+  // Nothing is built on a plan before its second reader is through, or has failed twice. Google not answering holds the month up as well.
+  const unread = (period: string, month?: number): Work | "WAIT" | null => {
+    const s = at("PLAN", period);
+    return s.status === "DONE" || s.tries >= GIVE_WAY - 1 ? null : (take({ call: "PLAN", period, ...(month ? { month } : {}) }) ?? "WAIT");
+  };
+  if (at("YEAR", "Y").status === "DONE" && !f.months.some((m) => fullOf(m))) {
+    const w = unread("Y");
+    if (w) return w;
+  }
 
   const i = Math.max(0, f.months.findIndex((m) => m.toDay >= today));
   const cur = f.months[i];
@@ -166,6 +175,11 @@ export function nextWork(f: YearFacts, now: Date): Work | "WAIT" | null {
       const w = take({ call: "QUARTER", period: `Q${m.quarter}`, month: m.no });
       if (w) return w;
       if (q.tries < GIVE_WAY) continue;
+    }
+    if (opens && !fullOf(m) && q.status === "DONE") {
+      const w = unread(`Q${m.quarter}`, m.no);
+      if (w === "WAIT") continue;
+      if (w) return w;
     }
     const full = fullOf(m);
     if (!full) {
@@ -279,7 +293,7 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
     const asked = answersOf(g).length > 0;
     return job<P.FrameReply>({
       req: P.REQUEST.frame(input),
-      read: (raw, last) => P.readFrame(raw, asked, last),
+      read: (raw, last) => P.readFrame(raw, asked, last, g.words),
       save: (v) => async (tx) => {
         const data: Prisma.YearGoalUpdateInput =
           v.status === "OK" ? { phase: "CONFIRM", frame: json(v.frame), questions: Prisma.DbNull, fieldName: v.frame.name }
@@ -296,17 +310,24 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
   const periods = f.months.map((m) => periodRow(spanOf(m), p, f.share));
   const c = contextOf(f, frame);
   const row = f.months.find((m) => m.no === w.month);
-  if (w.call === "YEAR" || w.call === "QUARTER") {
+  if (w.call === "YEAR" || w.call === "QUARTER" || w.call === "PLAN") {
     // Asked again after a change, a year starts where it is now.
-    const left = w.call === "YEAR" ? periods.filter((x) => x.to >= todayKey(at)) : periods.filter((x) => x.no >= (w.month ?? 1));
+    const left = w.period === "Y" ? periods.filter((x) => x.to >= todayKey(at)) : periods.filter((x) => x.no >= (w.month ?? 1));
+    const save = (v: P.YearDraft): Save => async (tx) => {
+      const kept = quartersOf(g).filter((q) => !v.quarters.some((x) => x.quarter === q.quarter));
+      await tx.yearGoal.update({ where: { id: g.id }, data: { quarters: json([...kept, ...v.quarters].sort((a, b) => a.quarter - b.quarter)) } });
+      for (const m of v.months) await tx.yearMonth.updateMany({ where: { goalId: g.id, no: m.no }, data: { draft: json(m) } });
+    };
+    if (w.call === "PLAN") {
+      const all = draftsOf(g, f.months);
+      const d: P.YearDraft = { quarters: all.quarters.filter((q) => left.some((x) => x.quarter === q.quarter)), months: all.months.filter((m) => left.some((x) => x.no === m.no)) };
+      if (d.months.length !== left.length) return null;
+      return job<P.YearDraft>({ req: P.REQUEST.plan(c, d, left, minutes), read: (raw, last) => P.readPlan(raw, d, frame, left, input, last), save });
+    }
     return job<P.YearDraft>({
       req: w.call === "YEAR" ? P.REQUEST.year(input, frame, left, minutes) : P.REQUEST.quarter(c, draftsOf(g, f.months), left, minutes),
       read: (raw) => P.readYear(raw, frame, left, input),
-      save: (v) => async (tx) => {
-        const kept = quartersOf(g).filter((q) => !v.quarters.some((x) => x.quarter === q.quarter));
-        await tx.yearGoal.update({ where: { id: g.id }, data: { quarters: json([...kept, ...v.quarters].sort((a, b) => a.quarter - b.quarter)) } });
-        for (const m of v.months) await tx.yearMonth.updateMany({ where: { goalId: g.id, no: m.no }, data: { draft: json(m) } });
-      },
+      save,
     });
   }
   if (!row) return null;
