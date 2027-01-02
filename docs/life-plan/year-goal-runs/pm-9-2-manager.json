@@ -1,0 +1,930 @@
+{
+ "id": "manager",
+ "tag": "pm-9-2",
+ "start": "2027-09-13",
+ "calls": [
+  {
+   "call": "STEPS",
+   "ms": 30365,
+   "usd": 0.0614955,
+   "tokensIn": 6407,
+   "tokensOut": 6918,
+   "error": "step 3 names a site or an app",
+   "notes": [],
+   "raw": {
+    "attack": "You freeze when a cash line flips sign or a company hides a detail in a note, and you rush into valuation before locking the peers. This week clears the unexplained cash-bridge line and drills cash-effect predictions cold first, builds two electronics peers on one sheet, joins everything in a long audit sitting, then values JB Hi-Fi from peer bounds.",
+    "steps": [
+     {
+      "because": "You guess payables backwards and leave an unexplained bridge line, so the proof's cash-tie check breaks under time pressure.",
+      "do": "Open JB Hi-Fi's workbook and latest free ASX report. For 30 minutes, chase the unexplained Bridge line and two missing working-capital lines in the notes; link or cite 'not found'. Rest 5 minutes. PDFs closed, 40 minutes: predict profit, cash, and balance hits aloud for each audit matter, test balanced pairs, then undo. Spend 15 minutes checking error flags.",
+      "rightWhen": "Check stays 0, Bridge shows zero unexplained lines or cited notes, and you predict 8 of 9 hits.",
+      "tip": "When a payable goes up, you kept cash instead of paying it, so operating cash rises while profit stays flat.",
+      "title": "Clear bridge gap and drill cash effects",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Without real peer numbers beside JB Hi-Fi, your proof's competitor comparison and forecast guesses stay unanchored.",
+      "do": "Download Harvey Norman's latest free ASX annual report. On a new Peers tab in JB Hi-Fi's workbook, spend 35 minutes entering revenue, prior revenue, cost of sales, EBIT, receivables, inventory, payables, and lease liabilities in JB Hi-Fi's units with Page/Note refs. Rest 5 minutes. Spend 35 minutes adding depreciation, capex, cash, and bank debt. Final 15 minutes: tie subtotals and gross profit to the PDF.",
+      "rightWhen": "Every Harvey Norman line has a page reference, units match JB Hi-Fi, and subtotals match the PDF.",
+      "tip": "",
+      "title": "Pull Harvey Norman figures onto Peers",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "One peer hides outliers; missing the second peer leaves your proof short and skews JB Hi-Fi's margins.",
+      "do": "Download Kogan.com's latest free ASX annual report. Beside Harvey Norman on Peers, spend 35 minutes entering the same income and working-capital lines in JB Hi-Fi's units with Page/Note refs. Rest 5 minutes. Spend 30 minutes adding depreciation, capex, leases, cash, and debt; flag any year-end mismatch. Mark missing lines 'not found'. Final 20 minutes: verify every subtotal against the PDF.",
+      "rightWhen": "Both peers sit beside JB Hi-Fi in matching units, zero unflagged mismatches, and all subtotals tie.",
+      "tip": "",
+      "title": "Pull Kogan figures and check differences",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Leaving JB Hi-Fi's statements, audit tests, and peer ratios separate causes missed breaks during the timed proof.",
+      "do": "Half 1 (90 min, 5 min rest): open JB Hi-Fi and Woolworths' Summary; add five business-quality comparison lines beyond margins, check all citations, trip Check once per audit matter, and undo. Rest 20 min off screen. Half 2 (85 min, 5 min rest): compute growth, EBIT margin, capex %, working-capital days, and FCF margin for all three peers; say aloud who leads and why.",
+      "rightWhen": "Check returns to 0 after every test, five Woolworths lines sit cited, and all three peer ratios match.",
+      "tip": "Keep JB Hi-Fi's forecast cells blank until your peer ratios line up; ratios expose missing lease or debt lines fast.",
+      "title": "Audit JB Hi-Fi and build peer ratios",
+      "on": "",
+      "minutes": 210
+     },
+     {
+      "because": "Each retailer counts leases differently; skipping a clean snapshot leaves your rough valuation built on mixed-up debt numbers.",
+      "do": "Open Peers in JB Hi-Fi's workbook. For 35 minutes, align net debt and lease liabilities under one formula across all three retailers on a new Peer Snapshot tab, citing pages. Rest 5 minutes. PDFs closed, 30 minutes: name the strongest business aloud and set peer-backed ranges for growth, EBIT margin, and capex %. Final 20 minutes: enter those ranges and scan errors.",
+      "rightWhen": "Peer Snapshot aligns all three retailers on one debt basis, shows zero errors, and lists three cited ranges.",
+      "tip": "",
+      "title": "Build Peer Snapshot and anchor drivers",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Without a rough share value linked to peer ranges, you stall in notes and fail the proof's value check.",
+      "do": "Add a Valuation tab to JB Hi-Fi's workbook. Spend 30 minutes recording a free share price, diluted shares, and the latest 10-year bond yield with citations. Rest 5 minutes. For 40 minutes, project five years of cash flow from your last step's base ranges, add terminal value, subtract debt and leases, add cash, and divide by shares. Spend 15 minutes scanning errors and comparing to price.",
+      "rightWhen": "Valuation outputs one share value versus price, cites every input, shows zero errors, and keeps Balance Check 0.",
+      "tip": "",
+      "title": "Build JB Hi-Fi rough share value",
+      "on": "",
+      "minutes": 90
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 9368,
+   "usd": 0.024837,
+   "tokensIn": 6433,
+   "tokensOut": 2025,
+   "error": "step 6 do is too long (434 characters, at most 420)",
+   "notes": [],
+   "raw": {
+    "attack": "You stall when turning raw reports into cash predictions and peer-backed guesses. Your last step showed Check at zero, yet you only predicted five of nine cash effects and left JB Hi-Fi without peers. This week fixes cash direction first, pulls two retail peers, joins everything under one roof, and builds a rough share value from those peers.",
+    "steps": [
+     {
+      "because": "In the proof, a wrong cash sign breaks your profit-to-cash bridge and hides which audit matter actually moves cash.",
+      "do": "Open JB Hi-Fi's workbook, PDFs closed. For 25m, say aloud whether a rise in inventory, receivables, payables, and provisions lifts or cuts cash, then check on Bridge and fix the 1 unexplained line if a note covers it. Rest 5m. For 45m, run a 10% change on each of the three Audit Check matters, writing cash effect first. Final 15m: undo, verify Check is 0, scan errors.",
+      "rightWhen": "All three matters tested, 9 of 9 cash and profit directions match, and Check stays 0.",
+      "tip": "Say 'cash out' or 'cash in' for every asset and liability move before touching any formula.",
+      "title": "Fix cash predictions on audit matters",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Without a first peer's numbers on the same sheet, your JB Hi-Fi margin and growth guesses hang in thin air.",
+      "do": "Pick one Australian electronics or retail competitor to JB Hi-Fi you have not modelled yet. Download its latest free ASX annual report. Start a Peers tab in JB Hi-Fi's workbook. For 40m, enter revenue, prior revenue, cost of sales, EBIT, depreciation, capex, and two years of receivables, inventory, and payables with Page and Note refs. Rest 5m. For 45m, check every line and unit against the PDF.",
+      "rightWhen": "Every peer line is entered in JB Hi-Fi's units with Page/Note refs and zero subtotal errors.",
+      "tip": "Note the peer's financial year-end at the top of the column before typing a single figure.",
+      "title": "Pull first retail peer figures",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "One peer can be an outlier, leaving your JB Hi-Fi forecast guesses skewed toward a single odd business.",
+      "do": "If any line from the last step is still blank, finish it from that report first (15m). Pick a second non-bank retail peer you have not modelled and download its latest free ASX annual report. For 35m, enter the same lines as peer one on Peers with Page and Note refs and year-end notes. Rest 5m. For 35m, re-check every figure and gross profit subtotal against both PDFs.",
+      "rightWhen": "Both peers sit side by side on Peers with Page/Note refs and verified subtotals.",
+      "tip": "Mark any line the report splits differently as 'combined' or 'not found' instead of guessing.",
+      "title": "Pull second retail peer figures",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "In the proof, you must read statements, audit matters, and peers together without losing Check equal to zero.",
+      "do": "Half 1 (90m, 5m rest): on Peers, add net debt, lease liabilities, growth, EBIT margin, depreciation/capex %, and working capital days for JB Hi-Fi and both peers using formulas. Rest 20m off screen. Half 2 (90m, 5m rest): PDFs closed 15m, say aloud which business leads on margin, cash, and debt. Next 55m, link JB Hi-Fi's three statements and Audit Check summary cleanly. Final 20m: trip Check once, undo, scan errors.",
+      "rightWhen": "Peer ratios compute for all three companies, Check is 0, and zero formula errors appear.",
+      "tip": "",
+      "title": "Build peer ratios and full link check",
+      "on": "",
+      "minutes": 210
+     },
+     {
+      "because": "Without written peer ranges, your JB Hi-Fi forecast guesses drift back to copying last year blindly.",
+      "do": "Open JB Hi-Fi's workbook, PDFs closed for 25m. Speak aloud where JB Hi-Fi leads or trails both peers on growth, EBIT margin, capex %, and working capital days. Rest 5m. For 45m, build a compact Peer Snapshot block beside your ratios, noting each company's year-end difference and lease definition, plus a rough min-to-max range per driver. Final 15m: confirm zero error flags and zero typed-in ratio cells.",
+      "rightWhen": "Peer Snapshot shows min-to-max ranges for all drivers with year-end and lease notes.",
+      "tip": "Check how each company defines net debt before comparing leverage, because leases can flip the ranking.",
+      "title": "Finish peer snapshot and driver ranges",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Stopping at peer ratios leaves JB Hi-Fi without a share value, failing the proof's rough valuation requirement.",
+      "do": "On JB Hi-Fi's workbook, start a Rough Value tab (15m). Copy in JB Hi-Fi's revenue, EBIT margin, D&A, capex, working capital days, cash, debt, leases, and diluted shares from Summary and Inputs with links. Rest 5m. For 45m, enter one peer-backed guess each for sales growth and EBIT margin, run a 5-year FCF sum plus terminal value minus net debt and leases, divided by shares. Final 25m: check against a free price quote, scan errors.",
+      "rightWhen": "Rough Value shows a cited share value next to a free price quote with zero errors.",
+      "tip": "",
+      "title": "Build rough peer-backed JB Hi-Fi value",
+      "on": "",
+      "minutes": 90
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a stock portfolio manager. I want to be able to pick good companies, build a portfolio that holds up against the ASX 200, and one day get paid to run other people's money.",
+  "reason": "I have done payroll for nine years and I am good at it, but the part of my week I look forward to is reading about why one company does well and another falls over. I want work where that is the job, and I want to stop feeling that investing is a thing other people understand.",
+  "level": "True beginner. I have never bought a single share; all I have is my super in the default balanced option. I use Excel every day at work (SUMIFS, lookups, pivot tables) but have never built a model of a company. I opened the Woolworths annual report once, followed the income statement roughly, and got lost at the cash flow statement: I could not see why profit and cash were different numbers. I know a P/E is price divided by earnings but not whether 15 is cheap or dear. I tried a paper portfolio last year, picked six companies because I knew their names, wrote down no reasons, and stopped looking after five weeks. I get stuck at going from reading about a company to deciding what it is worth.",
+  "limits": "One four-year-old home laptop with Excel and one ordinary screen; no Bloomberg or paid data, so free sources only (ASX announcements, company annual reports, free price sites). Up to A$300 in total for books or courses over the six months, so no CFA enrolment or degree yet. We have a four-year-old: weeknights only start after 8 pm, and Saturday is the one long block, while my wife has him. I work full time and the end of each month and June are heavy in payroll. No real savings may be put at risk while I am learning: paper portfolio only, no borrowing, no trading account with money in it.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   2,
+   4,
+   6
+  ],
+  "times": {
+   "1": 90,
+   "2": 90,
+   "4": 90,
+   "6": 210
+  },
+  "answers": [],
+  "from": "2027-07-01",
+  "year": 2027,
+  "road": {
+   "size": {
+    "parts": [
+     {
+      "name": "Reading three financial statements",
+      "hours": {
+       "low": 80,
+       "high": 150
+      }
+     },
+     {
+      "name": "Finding accounting traps in reports",
+      "hours": {
+       "low": 70,
+       "high": 130
+      }
+     },
+     {
+      "name": "Judging business quality and competitors",
+      "hours": {
+       "low": 120,
+       "high": 220
+      }
+     },
+     {
+      "name": "Building valuation models in Excel",
+      "hours": {
+       "low": 200,
+       "high": 360
+      }
+     },
+     {
+      "name": "Writing clear buy and sell memos",
+      "hours": {
+       "low": 100,
+       "high": 180
+      }
+     },
+     {
+      "name": "Australian market rules and franking",
+      "hours": {
+       "low": 50,
+       "high": 90
+      }
+     },
+     {
+      "name": "Sizing positions and managing risk",
+      "hours": {
+       "low": 120,
+       "high": 220
+      }
+     },
+     {
+      "name": "Tracking returns against ASX 200",
+      "hours": {
+       "low": 70,
+       "high": 130
+      }
+     },
+     {
+      "name": "Pitching stocks to a decision-maker",
+      "hours": {
+       "low": 100,
+       "high": 190
+      }
+     },
+     {
+      "name": "Formal credentials and getting hired",
+      "hours": {
+       "low": 400,
+       "high": 800
+      }
+     }
+    ],
+    "total": {
+     "low": 1500,
+     "high": 3000
+    },
+    "by": "OTHERS",
+    "weeks": {
+     "low": 156,
+     "high": 260
+    },
+    "limit": "You have up to A$300 for six months and zero real savings to risk, so licences and a live track record wait.",
+    "day": null,
+    "stages": [
+     {
+      "result": "A written breakdown of one ASX company linking its profit, cash flow, and balance sheet, with one clear conclusion on what it looks worth.",
+      "uses": "pick good companies",
+      "hours": {
+       "low": 35,
+       "high": 60
+      },
+      "weeks": {
+       "low": 0,
+       "high": 0
+      },
+      "parts": [
+       1
+      ]
+     },
+     {
+      "result": "A full Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX announcements and annual reports.",
+      "uses": "deciding what it is worth",
+      "hours": {
+       "low": 100,
+       "high": 180
+      },
+      "weeks": {
+       "low": 0,
+       "high": 0
+      },
+      "parts": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     {
+      "result": "A paper portfolio of researched ASX companies, each with a written reason, tracked regularly against the ASX 200.",
+      "uses": "holds up against the ASX 200",
+      "hours": {
+       "low": 260,
+       "high": 480
+      },
+      "weeks": {
+       "low": 26,
+       "high": 52
+      },
+      "parts": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     {
+      "result": "A one-year documented paper track record versus the ASX 200 and two polished stock pitches ready to show a hiring manager.",
+      "uses": "get paid to run other people's money",
+      "hours": {
+       "low": 600,
+       "high": 1100
+      },
+      "weeks": {
+       "low": 52,
+       "high": 104
+      },
+      "parts": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    ],
+    "end": "Pick companies, manage a portfolio that holds up against the ASX 200, and get paid to run other people's money."
+   },
+   "part": {
+    "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+    "uses": "deciding what it is worth",
+    "hours": {
+     "low": 100,
+     "high": 180
+    },
+    "weeks": {
+     "low": 0,
+     "high": 0
+    },
+    "parts": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "all": false
+  }
+ },
+ "frame": {
+  "kind": "KNOW",
+  "theme": "Money",
+  "name": "ASX Stock Valuation",
+  "activity": "",
+  "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+  "because": "You can judge a company's worth yourself and start moving from payroll toward work built around understanding businesses.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "unit": "models and memos",
+  "startFigure": 0,
+  "yearFigure": 3,
+  "hardPart": "People like you stall at the jump from reading facts to putting a number on the future. You stay busy gathering notes, avoid making a firm guess about growth or margins, and never test whether a business is worth less than its price.",
+  "changed": "",
+  "material": [
+   {
+    "name": "First ASX company to value",
+    "known": false
+   },
+   {
+    "name": "Second ASX company to value",
+    "known": false
+   },
+   {
+    "name": "Third ASX company to value",
+    "known": false
+   },
+   {
+    "name": "Free ASX annual reports and announcements",
+    "known": true
+   },
+   {
+    "name": "Excel valuation model workbook",
+    "known": true
+   },
+   {
+    "name": "Buy-or-pass memo",
+    "known": true
+   }
+  ],
+  "watch": [],
+  "limits": [
+   "Four-year-old home laptop with Excel and one screen only",
+   "Free sources only: ASX announcements, annual reports, and free price sites",
+   "Up to A$300 budget for the six months",
+   "No real savings at risk; paper only and no borrowing",
+   "Weeknights only start after 8 pm; Saturday is the one long block",
+   "Heavy payroll weeks at month-end and in June"
+  ],
+  "needs": [
+   {
+    "name": "Reading three financial statements",
+    "weight": 20,
+    "have": "PART",
+    "out": "",
+    "from": [
+     1
+    ]
+   },
+   {
+    "name": "Building valuation models in Excel",
+    "weight": 20,
+    "have": "NO",
+    "out": "",
+    "from": [
+     4
+    ]
+   },
+   {
+    "name": "Finding accounting traps in reports",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     2
+    ]
+   },
+   {
+    "name": "Judging business quality and competitors",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     3
+    ]
+   },
+   {
+    "name": "Stress-testing key model assumptions",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing a buy-or-pass memo",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Pulling free ASX report data",
+    "weight": 5,
+    "have": "PART",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Everyday Excel formulas and layout",
+    "weight": 5,
+    "have": "YES",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing clear buy and sell memos",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     5
+    ]
+   },
+   {
+    "name": "Australian market rules and franking",
+    "weight": 3,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     6
+    ]
+   },
+   {
+    "name": "Sizing positions and managing risk",
+    "weight": 8,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     7
+    ]
+   },
+   {
+    "name": "Tracking returns against ASX 200",
+    "weight": 5,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     8
+    ]
+   },
+   {
+    "name": "Pitching stocks to a decision-maker",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     9
+    ]
+   },
+   {
+    "name": "Formal credentials and getting hired",
+    "weight": 29,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     10
+    ]
+   }
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 3,
+    "title": "Finish one company and start two",
+    "result": "You have one finished Excel model and memo, plus company two's linked statements, trap checks, competitor table, and rough share-value guess from free ASX reports.",
+    "proof": "In one 90-minute Saturday sitting, open company two's workbook and company one's summary. Confirm non-bank choice, free ASX citations, balanced sheet, cash tied to profit, zero errors, three notes checked against Key Audit Matters, two competitors, and rough value.",
+    "because": "Without company two linked with a rough value by September, months ten through twelve cannot finish companies two and three.",
+    "figure": 1
+   },
+   {
+    "quarter": 4,
+    "title": "Complete and verify three ASX valuations",
+    "result": "You have three working Excel valuation models and buy-or-pass memos for ASX companies, built only from free ASX reports.",
+    "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+    "because": "Skipping the full check leaves hidden formula errors, uncited figures, or untested verdicts that break the year's proof.",
+    "figure": 3
+   }
+  ],
+  "months": [
+   {
+    "no": 9,
+    "title": "Link, check, and roughly value two",
+    "result": "You have a non-bank company two's linked statements, three notes checked against Key Audit Matters, two compared competitors, and a rough share-value guess.",
+    "proof": "In one 90-minute Saturday sitting, open company two's workbook and company one's summary. Confirm non-bank choice, free ASX citations, balanced sheet, cash tied to profit, zero errors, three notes checked against Key Audit Matters, two competitors, and rough value.",
+    "because": "Without company two linked with a rough value by September, months ten through twelve cannot finish companies two and three.",
+    "figure": 1,
+    "covers": [
+     {
+      "need": 1,
+      "share": 30
+     },
+     {
+      "need": 3,
+      "share": 30
+     },
+     {
+      "need": 4,
+      "share": 25
+     },
+     {
+      "need": 7,
+      "share": 15
+     }
+    ]
+   },
+   {
+    "no": 10,
+    "title": "Value and write up company two",
+    "result": "You have two working Excel valuation models and buy-or-pass memos from free ASX reports, with company two's checked notes carried into memo risks.",
+    "proof": "In one 90-minute Saturday sitting, open both models and memos. Confirm zero errors and balanced sheets in both, plus company two's free ASX citations, risks from checked notes, verdict, and price comparison. Change one assumption; record balance and verdict.",
+    "because": "Without company two verified alongside company one before November, company three crowds December and breaks the final three-company check.",
+    "figure": 2,
+    "covers": [
+     {
+      "need": 2,
+      "share": 35
+     },
+     {
+      "need": 3,
+      "share": 15
+     },
+     {
+      "need": 5,
+      "share": 20
+     },
+     {
+      "need": 6,
+      "share": 30
+     }
+    ]
+   },
+   {
+    "no": 11,
+    "title": "Model and check company three",
+    "result": "You have company three's linked statements, three checked accounting notes, two compared competitors, and a first-draft valuation tab with a share-price comparison from free reports.",
+    "proof": "In one 90-minute Saturday sitting, open company three's workbook. Confirm free ASX citations, balanced sheet, cash tied to profit, zero errors, three checked notes, two compared competitors, and a draft share value compared to the current price.",
+    "because": "Without company three's statements and draft valuation built in November, December lacks hours to finish the memo and test all three.",
+    "figure": 2,
+    "covers": [
+     {
+      "need": 1,
+      "share": 25
+     },
+     {
+      "need": 2,
+      "share": 25
+     },
+     {
+      "need": 3,
+      "share": 25
+     },
+     {
+      "need": 4,
+      "share": 25
+     }
+    ]
+   },
+   {
+    "no": 12,
+    "title": "Complete company three and check all",
+    "result": "You have three working Excel valuation models and buy-or-pass memos for ASX companies, built only from free ASX reports.",
+    "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+    "because": "Skipping the full check leaves hidden formula errors, uncited figures, or untested verdicts that break the year's proof.",
+    "figure": 3,
+    "covers": [
+     {
+      "need": 2,
+      "share": 40
+     },
+     {
+      "need": 5,
+      "share": 25
+     },
+     {
+      "need": 6,
+      "share": 25
+     },
+     {
+      "need": 7,
+      "share": 10
+     }
+    ]
+   }
+  ]
+ },
+ "month": {
+  "title": "Build and check company two's model",
+  "result": "You have non-bank company two's linked statements, three notes checked against Key Audit Matters, two compared competitors, and a rough share value, all cited from free ASX reports.",
+  "proof": "In one 90-minute Saturday sitting, open company two's workbook and company one's summary. Confirm non-bank choice, free ASX citations, balanced sheet, cash tied to profit, zero errors, three notes checked against Key Audit Matters, two competitors, and rough value.",
+  "because": "Without a balanced, cited second company and peer table, you cannot start company two's full valuation next month.",
+  "figure": 1,
+  "bottleneck": "You rush into building a new model before confirming restated figures, lease rules, and Key Audit Matter links, leaving gaps and out-of-balance forecast years.",
+  "method": "Pick a non-bank ASX company you have not modelled yet. Pull two annual reports first, noting any restated prior year and matching every line to its page. Test each Key Audit Matter with a balanced pair of entries until Check stays zero. Pull two peers on one sheet before picking any forecast guess or rough share value.",
+  "parts": [
+   "Pull and link company two's three statements",
+   "Test three Key Audit Matters with balanced pairs",
+   "Compare two competitors side by side",
+   "Value company two with rough peer-backed guesses"
+  ],
+  "measure": "How many cells in today's check are cited and showing zero error flags?",
+  "topics": [
+   {
+    "name": "Restatements and Lease Rules",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Restated comparative",
+      "fact": "Use the newer annual report's prior-year column when figures differ."
+     },
+     {
+      "name": "Lease depreciation check",
+      "fact": "Setting additions equal to depreciation holds right-of-use assets flat, not lease liabilities."
+     },
+     {
+      "name": "Balanced pair test",
+      "fact": "Move profit and its cash or balance offset together so Check stays zero."
+     },
+     {
+      "name": "Non-cash add-back",
+      "fact": "Higher non-cash expense lowers profit but leaves cash unchanged once added back."
+     },
+     {
+      "name": "Net debt with leases",
+      "fact": "Match lease liabilities in both debt and the earnings line you compare."
+     }
+    ]
+   },
+   {
+    "name": "Peer Comparison Checks",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Year-end mismatch",
+      "fact": "Flag when a peer's financial year ends in a different month."
+     },
+     {
+      "name": "Working capital days",
+      "fact": "Use revenue for receivable days; use cost of goods sold for inventory and payables."
+     },
+     {
+      "name": "Common units",
+      "fact": "Convert millions and thousands into your main company's exact unit first."
+     },
+     {
+      "name": "Renamed lines",
+      "fact": "Read the note breakdown before mapping a differently named peer line."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Spot restated figures across two reports",
+   "do": "Open your chosen company's two newest free ASX annual reports. Put last year's revenue, EBIT, and net cash from both reports side by side. Mark any number that changed and write the newer page number beside it.",
+   "rightWhen": "Every differing prior-year figure is flagged with both page numbers and the newer figure selected.",
+   "because": "Catching a restated line early stops your balance sheet from drifting later.",
+   "tip": ""
+  },
+  "covers": [
+   {
+    "need": 1,
+    "share": 30
+   },
+   {
+    "need": 3,
+    "share": 30
+   },
+   {
+    "need": 4,
+    "share": 25
+   },
+   {
+    "need": 7,
+    "share": 15
+   }
+  ]
+ },
+ "slots": [
+  {
+   "day": "Mon 13 Sep",
+   "minutes": 90,
+   "part": "joined: Pull and link company two's three statements + Test three Key Audit Matters with balanced pairs"
+  },
+  {
+   "day": "Tue 14 Sep",
+   "minutes": 90,
+   "part": "Compare two competitors side by side"
+  },
+  {
+   "day": "Thu 16 Sep",
+   "minutes": 90,
+   "part": "Compare two competitors side by side"
+  },
+  {
+   "day": "Sat 18 Sep",
+   "minutes": 210,
+   "part": "joined: Pull and link company two's three statements + Test three Key Audit Matters with balanced pairs + Compare two competitors side by side"
+  },
+  {
+   "day": "Mon 20 Sep",
+   "minutes": 90,
+   "part": "Compare two competitors side by side"
+  },
+  {
+   "day": "Tue 21 Sep",
+   "minutes": 90,
+   "part": "Value company two with rough peer-backed guesses"
+  }
+ ],
+ "firstSteps": [],
+ "ask": {
+  "month": {
+   "title": "Build and check company two's model",
+   "result": "You have non-bank company two's linked statements, three notes checked against Key Audit Matters, two compared competitors, and a rough share value, all cited from free ASX reports.",
+   "proof": "In one 90-minute Saturday sitting, open company two's workbook and company one's summary. Confirm non-bank choice, free ASX citations, balanced sheet, cash tied to profit, zero errors, three notes checked against Key Audit Matters, two competitors, and rough value.",
+   "because": "Without a balanced, cited second company and peer table, you cannot start company two's full valuation next month.",
+   "figure": 1,
+   "bottleneck": "You rush into building a new model before confirming restated figures, lease rules, and Key Audit Matter links, leaving gaps and out-of-balance forecast years.",
+   "method": "Pick a non-bank ASX company you have not modelled yet. Pull two annual reports first, noting any restated prior year and matching every line to its page. Test each Key Audit Matter with a balanced pair of entries until Check stays zero. Pull two peers on one sheet before picking any forecast guess or rough share value.",
+   "parts": [
+    "Pull and link company two's three statements",
+    "Test three Key Audit Matters with balanced pairs",
+    "Compare two competitors side by side",
+    "Value company two with rough peer-backed guesses"
+   ],
+   "measure": "How many cells in today's check are cited and showing zero error flags?",
+   "topics": [
+    {
+     "name": "Restatements and Lease Rules",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Restated comparative",
+       "fact": "Use the newer annual report's prior-year column when figures differ."
+      },
+      {
+       "name": "Lease depreciation check",
+       "fact": "Setting additions equal to depreciation holds right-of-use assets flat, not lease liabilities."
+      },
+      {
+       "name": "Balanced pair test",
+       "fact": "Move profit and its cash or balance offset together so Check stays zero."
+      },
+      {
+       "name": "Non-cash add-back",
+       "fact": "Higher non-cash expense lowers profit but leaves cash unchanged once added back."
+      },
+      {
+       "name": "Net debt with leases",
+       "fact": "Match lease liabilities in both debt and the earnings line you compare."
+      }
+     ]
+    },
+    {
+     "name": "Peer Comparison Checks",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Year-end mismatch",
+       "fact": "Flag when a peer's financial year ends in a different month."
+      },
+      {
+       "name": "Working capital days",
+       "fact": "Use revenue for receivable days; use cost of goods sold for inventory and payables."
+      },
+      {
+       "name": "Common units",
+       "fact": "Convert millions and thousands into your main company's exact unit first."
+      },
+      {
+       "name": "Renamed lines",
+       "fact": "Read the note breakdown before mapping a differently named peer line."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Spot restated figures across two reports",
+    "do": "Open your chosen company's two newest free ASX annual reports. Put last year's revenue, EBIT, and net cash from both reports side by side. Mark any number that changed and write the newer page number beside it.",
+    "rightWhen": "Every differing prior-year figure is flagged with both page numbers and the newer figure selected.",
+    "because": "Catching a restated line early stops your balance sheet from drifting later.",
+    "tip": ""
+   },
+   "covers": [
+    {
+     "need": 1,
+     "share": 30
+    },
+    {
+     "need": 3,
+     "share": 30
+    },
+    {
+     "need": 4,
+     "share": 25
+    },
+    {
+     "need": 7,
+     "share": 15
+    }
+   ]
+  },
+  "aim": "In one 90-minute Saturday sitting, open company two's workbook and company one's summary. Confirm non-bank choice, free ASX citations, balanced sheet, cash tied to profit, zero errors, three notes checked against Key Audit Matters, two competitors, and rough value.",
+  "daysToProof": 9,
+  "slots": [
+   {
+    "day": "Mon 13 Sep",
+    "minutes": 90,
+    "part": "joined: Pull and link company two's three statements + Test three Key Audit Matters with balanced pairs"
+   },
+   {
+    "day": "Tue 14 Sep",
+    "minutes": 90,
+    "part": "Compare two competitors side by side"
+   },
+   {
+    "day": "Thu 16 Sep",
+    "minutes": 90,
+    "part": "Compare two competitors side by side"
+   },
+   {
+    "day": "Sat 18 Sep",
+    "minutes": 210,
+    "part": "joined: Pull and link company two's three statements + Test three Key Audit Matters with balanced pairs + Compare two competitors side by side"
+   },
+   {
+    "day": "Mon 20 Sep",
+    "minutes": 90,
+    "part": "Compare two competitors side by side"
+   },
+   {
+    "day": "Tue 21 Sep",
+    "minutes": 90,
+    "part": "Value company two with rough peer-backed guesses"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ }
+}

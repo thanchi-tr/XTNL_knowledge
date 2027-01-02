@@ -1,0 +1,48 @@
+{
+ "passed": true,
+ "figure": "2nd try: Check 0, 0 errors, 3 notes, 2 peers, rough value",
+ "steps": [
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "JB Hi-Fi; both years in, balance sheet half checked",
+   "note": "Picking took 15 minutes nobody had counted. 40 minutes is short for two statements. Subtotals left for Saturday.",
+   "day": "2027-09-02"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "Cash flow in; 1 restated line flagged, 2 notes missing",
+   "note": "Finished Thursday's subtotals first. Tying is quicker than with Woolworths. Two working capital figures marked 'not found'.",
+   "day": "2027-09-04"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Summary linked, 0 errors; Bridge half built",
+   "note": "Finding lease additions in the notes ate the time. Balance check was out on the prior year when I stopped.",
+   "day": "2027-09-06"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Check 0 both years; Bridge ties with 1 'unexplained'",
+   "note": "It was a sign on one provisions line. Out loud I still mixed up which way payables go, then corrected it.",
+   "day": "2027-09-07"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "2 audit matters found, 1 tested, Check 0",
+   "note": "The auditor lists only two matters, not three, so I took leases from the notes as the third. Pair test worked second go.",
+   "day": "2027-09-09"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "3 notes tested, Check 0; predicted 5 of 9 effects",
+   "note": "Links work and the one-sided test trips it. Predicting cash was the weak spot. Woolworths lines are only margins and days.",
+   "day": "2027-09-11"
+  }
+ ]
+}

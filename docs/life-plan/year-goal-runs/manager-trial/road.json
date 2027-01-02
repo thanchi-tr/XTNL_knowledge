@@ -1,0 +1,172 @@
+{
+ "road": {
+  "size": {
+   "parts": [
+    {
+     "name": "Reading three financial statements",
+     "hours": {
+      "low": 80,
+      "high": 150
+     }
+    },
+    {
+     "name": "Finding accounting traps in reports",
+     "hours": {
+      "low": 70,
+      "high": 130
+     }
+    },
+    {
+     "name": "Judging business quality and competitors",
+     "hours": {
+      "low": 120,
+      "high": 220
+     }
+    },
+    {
+     "name": "Building valuation models in Excel",
+     "hours": {
+      "low": 200,
+      "high": 360
+     }
+    },
+    {
+     "name": "Writing clear buy and sell memos",
+     "hours": {
+      "low": 100,
+      "high": 180
+     }
+    },
+    {
+     "name": "Australian market rules and franking",
+     "hours": {
+      "low": 50,
+      "high": 90
+     }
+    },
+    {
+     "name": "Sizing positions and managing risk",
+     "hours": {
+      "low": 120,
+      "high": 220
+     }
+    },
+    {
+     "name": "Tracking returns against ASX 200",
+     "hours": {
+      "low": 70,
+      "high": 130
+     }
+    },
+    {
+     "name": "Pitching stocks to a decision-maker",
+     "hours": {
+      "low": 100,
+      "high": 190
+     }
+    },
+    {
+     "name": "Formal credentials and getting hired",
+     "hours": {
+      "low": 400,
+      "high": 800
+     }
+    }
+   ],
+   "total": {
+    "low": 1500,
+    "high": 3000
+   },
+   "by": "OTHERS",
+   "weeks": {
+    "low": 156,
+    "high": 260
+   },
+   "limit": "You have up to A$300 for six months and zero real savings to risk, so licences and a live track record wait.",
+   "day": null,
+   "stages": [
+    {
+     "result": "A written breakdown of one ASX company linking its profit, cash flow, and balance sheet, with one clear conclusion on what it looks worth.",
+     "uses": "pick good companies",
+     "hours": {
+      "low": 35,
+      "high": 60
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1
+     ]
+    },
+    {
+     "result": "A full Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX announcements and annual reports.",
+     "uses": "deciding what it is worth",
+     "hours": {
+      "low": 100,
+      "high": 180
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "result": "A paper portfolio of researched ASX companies, each with a written reason, tracked regularly against the ASX 200.",
+     "uses": "holds up against the ASX 200",
+     "hours": {
+      "low": 260,
+      "high": 480
+     },
+     "weeks": {
+      "low": 26,
+      "high": 52
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "result": "A one-year documented paper track record versus the ASX 200 and two polished stock pitches ready to show a hiring manager.",
+     "uses": "get paid to run other people's money",
+     "hours": {
+      "low": 600,
+      "high": 1100
+     },
+     "weeks": {
+      "low": 52,
+      "high": 104
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    }
+   ],
+   "end": "Pick companies, manage a portfolio that holds up against the ASX 200, and get paid to run other people's money."
+  },
+  "choice": "PART",
+  "part": 1,
+  "year": 2027
+ },
+ "uncounted": false
+}

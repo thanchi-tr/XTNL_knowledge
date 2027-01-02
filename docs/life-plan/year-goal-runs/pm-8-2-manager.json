@@ -1,0 +1,1400 @@
+{
+ "id": "manager",
+ "tag": "pm-8-2",
+ "start": "2027-08-12",
+ "calls": [
+  {
+   "call": "STEPS",
+   "ms": 27579,
+   "usd": 0.065241,
+   "tokensIn": 6169,
+   "tokensOut": 7465,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You stall turning facts into future numbers, leaving blank average notes, an unbalanced forecast in years three to five, and a copied WACC you cannot explain. These six sittings lock the remaining drivers against peers, finish the balance sheet and discount rate in plain math, stress-test the verdict under pressure, and draft the full memo cold.",
+    "steps": [
+     {
+      "because": "In the proof, your check row fails in years three to five and two drivers lack a cited basis.",
+      "do": "Open Woolworths' workbook. Spend 25 min completing the 2 Drivers rows missing peer or report notes; say aloud each choice versus Coles and Metcash. Rest 5 min. For 45 min, replace the two typed-in forecast cells, finish PP&E roll, and set forecast lease additions equal to lease depreciation until Check=0 in years 1–5. Spend 15 min checking errors and links.",
+      "rightWhen": "Check row reads 0 across five forecast years; all 10 Drivers rows cite a source.",
+      "tip": "Holding lease liabilities flat while depreciating right-of-use assets leaves cash too low; match forecast lease additions to lease depreciation first.",
+      "title": "Close driver gaps and balance years three-five",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Without quality and debt side by side, your proof verdict leans on margins alone and misses balance-sheet risk.",
+      "do": "Half 1 (85m, 5m rest): on Peers, add net debt, lease liabilities, free cash flow margin, and payout ratio for Woolworths, Coles, and Metcash from free ASX reports, with Page/Note refs. Rest 20m off screen. Half 2 (95m, 5m rest): PDFs closed 20m, name the strongest business aloud. Next 55m, build a Peer Snapshot tab. Final 15m, check errors and Metcash year-end notes.",
+      "rightWhen": "Peer Snapshot shows all three companies, zero blanks, zero errors, and every figure carries a report citation.",
+      "tip": "",
+      "title": "Build full quality comparison for two peers",
+      "on": "",
+      "minutes": 210
+     },
+     {
+      "because": "At the proof, a copied WACC you cannot explain breaks down the moment you change an assumption.",
+      "do": "On Valuation, spend 35 min pulling the current share price, share count, and a free government bond yield; enter each WACC line with its source and explain it aloud. Rest 5 min. For 35 min, rebuild WACC in plain formulas, linking 5-year FCF, terminal value, and net bank debt to implied share value. Spend 15 min raising WACC 1% to watch value drop.",
+      "rightWhen": "Implied share value uses your own formulas, cites every market input, and drops when WACC rises 1%.",
+      "tip": "Read the government bond yield and share price fresh from free official sources; never type a rate from memory.",
+      "title": "Rebuild WACC and value Woolworths from scratch",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "In the proof, changing two assumptions blinds you if you have never tested which one breaks the value.",
+      "do": "Create Sensitivity. Spend 30 min setting up tests for sales growth (±1%, ±2%), cash opex % (±1%, ±2%), WACC (±1%), and terminal growth (±0.5%) versus share price. Rest 5 min. For 40 min, run each shock on Drivers, logging implied value and Check row; mark flips across the share price. Spend 15 min restoring base case and naming the biggest lever aloud.",
+      "rightWhen": "Grid logs four drivers, marks any flip across share price, and Check reads 0 on every run.",
+      "tip": "If you change one line in Drivers and Check leaves zero, fix the forecast link before recording any valuation.",
+      "title": "Stress-test four key drivers against share price",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Without peer-anchored stress cases, your proof verdict rests on one hopeful path with no downside tested.",
+      "do": "PDFs closed, 25 min: pick two Drivers assumptions for bear and bull cases anchored to Peer Snapshot bounds; explain each aloud. Rest 5 min. For 45 min, run Bear in Drivers, confirm Check=0, log value vs price; repeat for Bull; build a Base/Bear/Bull summary block. Final 15 min: restore Base, scan for formula errors, and clear any hardcoded output cells.",
+      "rightWhen": "Base, Bear, and Bull show three cited values, Check stays 0 throughout, and each states buy or pass.",
+      "tip": "",
+      "title": "Run peer-anchored bear and bull cases cold",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "At the proof, loose notes leave you with no clear buy-or-pass verdict tied to cited numbers and price.",
+      "do": "Half 1 (85m, 5m rest): write a memo under Business, Competitors, Value vs Price, Risks (3 Key Audit Matters and top lever), and one Buy or Pass call. Cite a page or tab per figure. Rest 20m off screen. Half 2 (95m, 5m rest): verify figures (35m), answer a 150-word counter-case (35m), then change two assumptions and log if the verdict flips (25m).",
+      "rightWhen": "Five-heading memo cites every figure, states one clear call, and records whether two shocked assumptions flip it.",
+      "tip": "",
+      "title": "Draft and audit the Woolworths buy-or-pass memo",
+      "on": "",
+      "minutes": 210
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 25382,
+   "usd": 0.0639105,
+   "tokensIn": 6017,
+   "tokensOut": 7318,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "The tip gets lease accounting backwards: depreciating right-of-use assets is non-cash and raises cash via tax savings rather than leaving cash too low.",
+      "serious": true,
+      "falseIn": "TIP",
+      "mend": "",
+      "mendRight": "",
+      "mendWhy": "",
+      "proofWords": "balanced sheet",
+      "mine": "Closes your two missing driver notes and years 3-5 check gap.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Twenty minutes talking aloud with PDFs closed is long for naming one winner from three companies.",
+      "serious": false,
+      "falseIn": "NONE",
+      "mend": "",
+      "mendRight": "",
+      "mendWhy": "",
+      "proofWords": "two competitors",
+      "mine": "Adds side-by-side peer quality you have not compared yet.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to rebuild WACC from scratch, but only has you pull the bond yield and leaves out beta, equity risk premium, cost of debt, market weights, and matching lease treatment to FCF.",
+      "serious": true,
+      "falseIn": "STEP",
+      "mend": "On Valuation, spend 35 min pulling the share price, share count, and 10-year bond yield, and noting beta, equity risk premium, and cost of debt with sources. Rest 5 min. For 35 min, build WACC with market weights, discount 5-year FCF and terminal value, subtract net debt (matching lease treatment), and divide by shares. Test WACC +1% for 15 min.",
+      "mendRight": "Every WACC input is cited, formulas are yours, leases match FCF, and WACC +1% lowers value.",
+      "mendWhy": "At the proof, a copied or incomplete WACC breaks down the moment you change an assumption.",
+      "proofWords": "memo verdict versus share price",
+      "mine": "Rebuilds the copied WACC you said you did not understand.",
+      "needs": 1,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It says to run all four shocks on Drivers, even though WACC and terminal growth live on Valuation.",
+      "serious": false,
+      "falseIn": "NONE",
+      "mend": "",
+      "mendRight": "",
+      "mendWhy": "",
+      "proofWords": "Change two assumptions; confirm balance holds",
+      "mine": "Tests key assumptions you have not yet stress-tested.",
+      "needs": 3,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It asks you to anchor Bear and Bull to Peer Snapshot bounds, though Step 2 only explicitly listed debt, FCF margin, and payout for that tab rather than growth or opex.",
+      "serious": false,
+      "falseIn": "NONE",
+      "mend": "",
+      "mendRight": "",
+      "mendWhy": "",
+      "proofWords": "Stress-testing key model assumptions",
+      "mine": "Anchors future bear and bull guesses to peer numbers.",
+      "needs": 2,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Writing the full five-part memo with a page or tab citation per figure in 85 minutes will feel tight while 35 minutes for 150 words is generous.",
+      "serious": false,
+      "falseIn": "NONE",
+      "mend": "",
+      "mendRight": "",
+      "mendWhy": "",
+      "proofWords": "memo verdict versus share price",
+      "mine": "Forces one clear buy-or-pass verdict tied to share price.",
+      "needs": 5,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 19910,
+   "usd": 0.054624,
+   "tokensIn": 6876,
+   "tokensOut": 5908,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You copied a valuation layout without owning its formulas, so changing an assumption leaves you unsure whether value moved for a real reason or a broken link. Sitting one rebuilds every WACC and lease-matched line from scratch. Sitting two pushes four levers one at a time to find what flips your verdict.",
+    "steps": [
+     {
+      "because": "In the proof, your share value snaps or drifts nonsense when you change assumptions because lease treatment and WACC parts mismatch.",
+      "do": "On Valuation, spend 35 min entering free-source share price, diluted shares, beta, 10-year government bond yield, cited equity risk premium, debt-note cost of debt, and Drivers tax rate. Rest 5 min. Spend 40 min building market weights (debt plus leases), WACC, pre-lease FCF less lease additions, terminal value, and equity value less debt and leases. Spend 10 min clearing errors and explaining aloud.",
+      "rightWhen": "Every WACC line has a source, formulas show zero errors, and you can explain leases aloud.",
+      "tip": "Keep leases on the same side everywhere: subtract lease liabilities from enterprise value only when cash flows exclude lease repayments.",
+      "title": "Rebuild WACC and lease-matched share value",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "In the proof, you change two assumptions and freeze, unable to tell whether the balance broke or your verdict actually flipped.",
+      "do": "Finish any missing Valuation line from the last step first. Create Sensitivity testing sales growth (±1%, ±2%), cash opex % (±1%, ±2%), WACC (±1%), and terminal growth (±0.5%) versus share price (25 min). Rest 5 min. Run each shock alone, logging implied value, Summary Check row, and flips across share price (45 min). Restore base; name the biggest lever aloud (15 min).",
+      "rightWhen": "All 12 shocked values logged with Check=0, base case restored, and one biggest lever named.",
+      "tip": "Always restore base before testing the next lever; stacked shocks hide which assumption actually moved your valuation.",
+      "title": "Stress-test four key drivers against price",
+      "on": "",
+      "minutes": 90
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 20233,
+   "usd": 0.0474285,
+   "tokensIn": 5804,
+   "tokensOut": 5163,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "It leaves out cash and dividing by diluted shares, and says 'equity value less debt and leases' when you actually subtract net debt and leases from enterprise value to get equity value.",
+      "serious": true,
+      "falseIn": "STEP",
+      "mend": "On Valuation, spend 35 min entering share price, diluted shares, beta, 10-year bond yield, cited ERP, note cost of debt, and tax rate. Rest 5 min. Spend 40 min building debt-plus-lease weights, WACC with after-tax debt, pre-lease FCF minus lease additions, terminal value, and enterprise value minus net debt and leases divided by diluted shares. Spend 10 min checking errors aloud.",
+      "mendRight": "Every WACC line has a source, share value matches enterprise value bridge, zero errors, leases explained aloud.",
+      "mendWhy": "In the proof, your share value snaps or drifts when you change assumptions because lease treatment and WACC parts mismatch.",
+      "proofWords": "Building valuation models in Excel",
+      "mine": "Compares the model value against a free-source share price.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Restoring the base case and naming one lever aloud takes two minutes, not fifteen, leaving a long empty stretch with no written takeaway.",
+      "serious": false,
+      "falseIn": "NONE",
+      "mend": "",
+      "mendRight": "",
+      "mendWhy": "",
+      "proofWords": "Stress-testing key model assumptions",
+      "mine": "Tests assumptions against share price to see if verdicts flip.",
+      "needs": 1,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 19771,
+   "usd": 0.0514515,
+   "tokensIn": 7166,
+   "tokensOut": 5427,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You copy valuation layouts you cannot explain, so you avoid testing what breaks the share value. First sitting rebuilds WACC, lease-matched free cash flow, and cash-adjusted equity value from free inputs until you can explain every line aloud. Second sitting shocks four drivers alone against share price to see which one actually flips the verdict.",
+    "steps": [
+     {
+      "because": "Without matching WACC, lease treatment, and cash-adjusted equity value, changing two assumptions in the proof produces a broken verdict.",
+      "do": "On Valuation, cite price, beta, 10-year bond yield, equity risk premium, debt-note rate, diluted shares, cash, debt, leases, and tax rate (35m). Rest 5m. Build WACC (debt+lease weights), 5-year FCF (EBIT×(1-tax) + all D&A − capex − working-capital change), terminal value, and (EV − debt − leases + cash) ÷ diluted shares (40m). If stuck, verify signs. Check errors aloud (10m).",
+      "rightWhen": "Zero formula errors, every input cited, WACC formulas explained aloud, and implied share value printed beside price.",
+      "tip": "Keep leases consistent: if you subtract lease liabilities from enterprise value, add lease depreciation back to free cash flow.",
+      "title": "Rebuild WACC and lease-matched share value",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "If you never shock single drivers, the proof's two-assumption test will blindside you on which input actually moves the verdict.",
+      "do": "Finish any blank Valuation line from the last step (15m). On Sensitivity, list sales growth (±1%, ±2%), cash opex % (±1%, ±2%), WACC (±1%), and terminal growth (±0.5%) (15m). Rest 5m. Run each shock alone; log value, Check row, and share-price flips. If Check breaks, undo and inspect links (40m). Restore base; name the biggest lever aloud (15m).",
+      "rightWhen": "12 shock rows logged, Check row reads zero on each, base restored, and biggest lever named aloud.",
+      "tip": "Change one input at a time and copy-paste values immediately into Sensitivity, otherwise the next shock overwrites your last result.",
+      "title": "Stress-test four key drivers against share price",
+      "on": "",
+      "minutes": 90
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 16404,
+   "usd": 0.040842,
+   "tokensIn": 5893,
+   "tokensOut": 4267,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Adding back all D&A (including lease depreciation) without subtracting lease additions inflates Woolworths' free cash flow while you still deduct lease liabilities from enterprise value.",
+      "serious": true,
+      "falseIn": "STEP",
+      "mend": "On Valuation, cite price, beta, 10-year bond yield, equity risk premium, after-tax debt/lease rate, diluted shares, cash, debt, leases, and tax rate (35m). Rest 5m. Build WACC (debt+lease weights), 5-year FCF (EBIT×(1-tax) + all D&A − capex − lease additions − Δworking capital), terminal value, and (EV − debt − leases + cash) ÷ diluted shares (40m). Check errors aloud (10m).",
+      "mendRight": "Zero formula errors, every input cited, WACC and lease-adjusted FCF explained aloud, implied share value beside price.",
+      "mendWhy": "Adding lease depreciation without subtracting lease additions inflates Woolworths' cash flow and breaks your share price verdict.",
+      "proofWords": "memo verdict versus share price",
+      "mine": "",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Comparing a ±2% cash opex shift against a ±0.5% terminal growth shift mixes different shock sizes when you name the biggest lever.",
+      "serious": false,
+      "falseIn": "NONE",
+      "mend": "",
+      "mendRight": "",
+      "mendWhy": "",
+      "proofWords": "Change two assumptions; confirm balance holds",
+      "mine": "Runs shocks to test what flips the share-price verdict",
+      "needs": 1,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a stock portfolio manager. I want to be able to pick good companies, build a portfolio that holds up against the ASX 200, and one day get paid to run other people's money.",
+  "reason": "I have done payroll for nine years and I am good at it, but the part of my week I look forward to is reading about why one company does well and another falls over. I want work where that is the job, and I want to stop feeling that investing is a thing other people understand.",
+  "level": "True beginner. I have never bought a single share; all I have is my super in the default balanced option. I use Excel every day at work (SUMIFS, lookups, pivot tables) but have never built a model of a company. I opened the Woolworths annual report once, followed the income statement roughly, and got lost at the cash flow statement: I could not see why profit and cash were different numbers. I know a P/E is price divided by earnings but not whether 15 is cheap or dear. I tried a paper portfolio last year, picked six companies because I knew their names, wrote down no reasons, and stopped looking after five weeks. I get stuck at going from reading about a company to deciding what it is worth.",
+  "limits": "One four-year-old home laptop with Excel and one ordinary screen; no Bloomberg or paid data, so free sources only (ASX announcements, company annual reports, free price sites). Up to A$300 in total for books or courses over the six months, so no CFA enrolment or degree yet. We have a four-year-old: weeknights only start after 8 pm, and Saturday is the one long block, while my wife has him. I work full time and the end of each month and June are heavy in payroll. No real savings may be put at risk while I am learning: paper portfolio only, no borrowing, no trading account with money in it.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   2,
+   4,
+   6
+  ],
+  "times": {
+   "1": 90,
+   "2": 90,
+   "4": 90,
+   "6": 210
+  },
+  "answers": [],
+  "from": "2027-07-01",
+  "year": 2027,
+  "road": {
+   "size": {
+    "parts": [
+     {
+      "name": "Reading three financial statements",
+      "hours": {
+       "low": 80,
+       "high": 150
+      }
+     },
+     {
+      "name": "Finding accounting traps in reports",
+      "hours": {
+       "low": 70,
+       "high": 130
+      }
+     },
+     {
+      "name": "Judging business quality and competitors",
+      "hours": {
+       "low": 120,
+       "high": 220
+      }
+     },
+     {
+      "name": "Building valuation models in Excel",
+      "hours": {
+       "low": 200,
+       "high": 360
+      }
+     },
+     {
+      "name": "Writing clear buy and sell memos",
+      "hours": {
+       "low": 100,
+       "high": 180
+      }
+     },
+     {
+      "name": "Australian market rules and franking",
+      "hours": {
+       "low": 50,
+       "high": 90
+      }
+     },
+     {
+      "name": "Sizing positions and managing risk",
+      "hours": {
+       "low": 120,
+       "high": 220
+      }
+     },
+     {
+      "name": "Tracking returns against ASX 200",
+      "hours": {
+       "low": 70,
+       "high": 130
+      }
+     },
+     {
+      "name": "Pitching stocks to a decision-maker",
+      "hours": {
+       "low": 100,
+       "high": 190
+      }
+     },
+     {
+      "name": "Formal credentials and getting hired",
+      "hours": {
+       "low": 400,
+       "high": 800
+      }
+     }
+    ],
+    "total": {
+     "low": 1500,
+     "high": 3000
+    },
+    "by": "OTHERS",
+    "weeks": {
+     "low": 156,
+     "high": 260
+    },
+    "limit": "You have up to A$300 for six months and zero real savings to risk, so licences and a live track record wait.",
+    "day": null,
+    "stages": [
+     {
+      "result": "A written breakdown of one ASX company linking its profit, cash flow, and balance sheet, with one clear conclusion on what it looks worth.",
+      "uses": "pick good companies",
+      "hours": {
+       "low": 35,
+       "high": 60
+      },
+      "weeks": {
+       "low": 0,
+       "high": 0
+      },
+      "parts": [
+       1
+      ]
+     },
+     {
+      "result": "A full Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX announcements and annual reports.",
+      "uses": "deciding what it is worth",
+      "hours": {
+       "low": 100,
+       "high": 180
+      },
+      "weeks": {
+       "low": 0,
+       "high": 0
+      },
+      "parts": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     {
+      "result": "A paper portfolio of researched ASX companies, each with a written reason, tracked regularly against the ASX 200.",
+      "uses": "holds up against the ASX 200",
+      "hours": {
+       "low": 260,
+       "high": 480
+      },
+      "weeks": {
+       "low": 26,
+       "high": 52
+      },
+      "parts": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     {
+      "result": "A one-year documented paper track record versus the ASX 200 and two polished stock pitches ready to show a hiring manager.",
+      "uses": "get paid to run other people's money",
+      "hours": {
+       "low": 600,
+       "high": 1100
+      },
+      "weeks": {
+       "low": 52,
+       "high": 104
+      },
+      "parts": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    ],
+    "end": "Pick companies, manage a portfolio that holds up against the ASX 200, and get paid to run other people's money."
+   },
+   "part": {
+    "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+    "uses": "deciding what it is worth",
+    "hours": {
+     "low": 100,
+     "high": 180
+    },
+    "weeks": {
+     "low": 0,
+     "high": 0
+    },
+    "parts": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "all": false
+  }
+ },
+ "frame": {
+  "kind": "KNOW",
+  "theme": "Money",
+  "name": "ASX Stock Valuation",
+  "activity": "",
+  "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+  "because": "You can judge a company's worth yourself and start moving from payroll toward work built around understanding businesses.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "unit": "models and memos",
+  "startFigure": 0,
+  "yearFigure": 3,
+  "hardPart": "People like you stall at the jump from reading facts to putting a number on the future. You stay busy gathering notes, avoid making a firm guess about growth or margins, and never test whether a business is worth less than its price.",
+  "changed": "",
+  "material": [
+   {
+    "name": "First ASX company to value",
+    "known": false
+   },
+   {
+    "name": "Second ASX company to value",
+    "known": false
+   },
+   {
+    "name": "Third ASX company to value",
+    "known": false
+   },
+   {
+    "name": "Free ASX annual reports and announcements",
+    "known": true
+   },
+   {
+    "name": "Excel valuation model workbook",
+    "known": true
+   },
+   {
+    "name": "Buy-or-pass memo",
+    "known": true
+   }
+  ],
+  "watch": [],
+  "limits": [
+   "Four-year-old home laptop with Excel and one screen only",
+   "Free sources only: ASX announcements, annual reports, and free price sites",
+   "Up to A$300 budget for the six months",
+   "No real savings at risk; paper only and no borrowing",
+   "Weeknights only start after 8 pm; Saturday is the one long block",
+   "Heavy payroll weeks at month-end and in June"
+  ],
+  "needs": [
+   {
+    "name": "Reading three financial statements",
+    "weight": 20,
+    "have": "PART",
+    "out": "",
+    "from": [
+     1
+    ]
+   },
+   {
+    "name": "Building valuation models in Excel",
+    "weight": 20,
+    "have": "NO",
+    "out": "",
+    "from": [
+     4
+    ]
+   },
+   {
+    "name": "Finding accounting traps in reports",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     2
+    ]
+   },
+   {
+    "name": "Judging business quality and competitors",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     3
+    ]
+   },
+   {
+    "name": "Stress-testing key model assumptions",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing a buy-or-pass memo",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Pulling free ASX report data",
+    "weight": 5,
+    "have": "PART",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Everyday Excel formulas and layout",
+    "weight": 5,
+    "have": "YES",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing clear buy and sell memos",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     5
+    ]
+   },
+   {
+    "name": "Australian market rules and franking",
+    "weight": 3,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     6
+    ]
+   },
+   {
+    "name": "Sizing positions and managing risk",
+    "weight": 8,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     7
+    ]
+   },
+   {
+    "name": "Tracking returns against ASX 200",
+    "weight": 5,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     8
+    ]
+   },
+   {
+    "name": "Pitching stocks to a decision-maker",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     9
+    ]
+   },
+   {
+    "name": "Formal credentials and getting hired",
+    "weight": 29,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     10
+    ]
+   }
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 3,
+    "title": "Finish one company and start two",
+    "result": "You have one finished Excel model and memo, plus company two's linked statements, trap checks, competitor table, and rough share-value guess from free ASX reports.",
+    "proof": "In one 90-minute Saturday sitting, open company two's workbook and company one's summary. Confirm non-bank choice, free ASX citations, balanced sheet, cash tied to profit, zero errors, three notes checked against Key Audit Matters, two competitors, and rough value.",
+    "because": "Without company two linked with a rough value by September, months ten through twelve cannot finish companies two and three.",
+    "figure": 1
+   },
+   {
+    "quarter": 4,
+    "title": "Complete and verify three ASX valuations",
+    "result": "You have three working Excel valuation models and buy-or-pass memos for ASX companies, built only from free ASX reports.",
+    "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+    "because": "Skipping the full check leaves hidden formula errors, uncited figures, or untested verdicts that break the year's proof.",
+    "figure": 3
+   }
+  ],
+  "months": [
+   {
+    "no": 8,
+    "title": "Finish company one model and memo",
+    "result": "You have one working Excel valuation model, competitor table, tested assumptions, and buy-or-pass memo for your first ASX company, built from free ASX reports.",
+    "proof": "In one 90-minute Saturday sitting, open company one's model and memo. Confirm free ASX citations, zero errors, balanced sheet, two competitors, and memo verdict versus share price. Change two assumptions; confirm balance holds and write whether the verdict flips or stays.",
+    "because": "Without testing whether assumptions move the verdict, your first model proves Excel linking rather than valuation judgment.",
+    "figure": 1,
+    "covers": [
+     {
+      "need": 2,
+      "share": 30
+     },
+     {
+      "need": 4,
+      "share": 20
+     },
+     {
+      "need": 5,
+      "share": 20
+     },
+     {
+      "need": 6,
+      "share": 30
+     }
+    ]
+   },
+   {
+    "no": 9,
+    "title": "Link, check, and roughly value two",
+    "result": "You have a non-bank company two's linked statements, three notes checked against Key Audit Matters, two compared competitors, and a rough share-value guess.",
+    "proof": "In one 90-minute Saturday sitting, open company two's workbook and company one's summary. Confirm non-bank choice, free ASX citations, balanced sheet, cash tied to profit, zero errors, three notes checked against Key Audit Matters, two competitors, and rough value.",
+    "because": "Without company two linked with a rough value by September, months ten through twelve cannot finish companies two and three.",
+    "figure": 1,
+    "covers": [
+     {
+      "need": 1,
+      "share": 30
+     },
+     {
+      "need": 3,
+      "share": 30
+     },
+     {
+      "need": 4,
+      "share": 25
+     },
+     {
+      "need": 7,
+      "share": 15
+     }
+    ]
+   },
+   {
+    "no": 10,
+    "title": "Value and write up company two",
+    "result": "You have two working Excel valuation models and buy-or-pass memos from free ASX reports, with company two's checked notes carried into memo risks.",
+    "proof": "In one 90-minute Saturday sitting, open both models and memos. Confirm zero errors and balanced sheets in both, plus company two's free ASX citations, risks from checked notes, verdict, and price comparison. Change one assumption; record balance and verdict.",
+    "because": "Without company two verified alongside company one before November, company three crowds December and breaks the final three-company check.",
+    "figure": 2,
+    "covers": [
+     {
+      "need": 2,
+      "share": 35
+     },
+     {
+      "need": 3,
+      "share": 15
+     },
+     {
+      "need": 5,
+      "share": 20
+     },
+     {
+      "need": 6,
+      "share": 30
+     }
+    ]
+   },
+   {
+    "no": 11,
+    "title": "Model and check company three",
+    "result": "You have company three's linked statements, three checked accounting notes, two compared competitors, and a first-draft valuation tab with a share-price comparison from free reports.",
+    "proof": "In one 90-minute Saturday sitting, open company three's workbook. Confirm free ASX citations, balanced sheet, cash tied to profit, zero errors, three checked notes, two compared competitors, and a draft share value compared to the current price.",
+    "because": "Without company three's statements and draft valuation built in November, December lacks hours to finish the memo and test all three.",
+    "figure": 2,
+    "covers": [
+     {
+      "need": 1,
+      "share": 25
+     },
+     {
+      "need": 2,
+      "share": 25
+     },
+     {
+      "need": 3,
+      "share": 25
+     },
+     {
+      "need": 4,
+      "share": 25
+     }
+    ]
+   },
+   {
+    "no": 12,
+    "title": "Complete company three and check all",
+    "result": "You have three working Excel valuation models and buy-or-pass memos for ASX companies, built only from free ASX reports.",
+    "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+    "because": "Skipping the full check leaves hidden formula errors, uncited figures, or untested verdicts that break the year's proof.",
+    "figure": 3,
+    "covers": [
+     {
+      "need": 2,
+      "share": 40
+     },
+     {
+      "need": 5,
+      "share": 25
+     },
+     {
+      "need": 6,
+      "share": 25
+     },
+     {
+      "need": 7,
+      "share": 10
+     }
+    ]
+   }
+  ]
+ },
+ "month": {
+  "title": "Value and judge your first company",
+  "result": "You have one working Excel valuation model, competitor table, tested assumptions, and buy-or-pass memo for your first ASX company, built from free ASX reports.",
+  "proof": "In one 90-minute Saturday sitting, open company one's model and memo. Confirm free ASX citations, zero errors, balanced sheet, two competitors, and memo verdict versus share price. Change two assumptions; confirm balance holds and write whether the verdict flips or stays.",
+  "because": "Without company one's finished model and memo, the quarter's proof has no completed example to show beside company two.",
+  "figure": 1,
+  "bottleneck": "You stall turning facts into future numbers. Your growth guess had no reason, and you have not yet compared competitors, tested assumptions, or written a clear buy-or-pass verdict against the share price.",
+  "method": "Build a simple five-year cash flow model using past margins and two competitors as anchors, never guesses from nowhere. Test each key input one at a time in a table to see what breaks the value. Write the memo in one fixed frame: business, competitors, value versus price, risks, and one clear buy or pass call.",
+  "parts": [
+   "Build five-year forecast drivers from past reports",
+   "Compare two ASX competitors on key numbers",
+   "Test cash flow value under changed assumptions",
+   "Write the buy-or-pass memo and verdict"
+  ],
+  "measure": "How many assumptions or memo claims have a cited report line or competitor check?",
+  "topics": [
+   {
+    "name": "Discounted Cash Flow",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Free cash flow",
+      "fact": "Cash from operations minus all capital spending, including growth and replacement assets."
+     },
+     {
+      "name": "Explicit forecast window",
+      "fact": "Project five years of cash flows before using one steady growth rate."
+     },
+     {
+      "name": "Terminal value",
+      "fact": "Value of all cash flows after year five using steady long-term growth."
+     },
+     {
+      "name": "Discount rate",
+      "fact": "Yearly return you demand to make waiting and risk worth it."
+     },
+     {
+      "name": "Enterprise to equity",
+      "fact": "Subtract debt and leases and add cash for equity value; divide by shares."
+     }
+    ]
+   },
+   {
+    "name": "Comparing Competitors",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Gross margin",
+      "fact": "Share of each sales dollar left after direct cost of goods sold."
+     },
+     {
+      "name": "Operating margin",
+      "fact": "Profit from the core business before interest and tax, divided by sales."
+     },
+     {
+      "name": "Return on capital",
+      "fact": "Operating profit after tax divided by money tied up in the business."
+     },
+     {
+      "name": "Sales growth gap",
+      "fact": "Difference in yearly revenue growth between your company and a direct rival."
+     },
+     {
+      "name": "Price to earnings",
+      "fact": "Share price divided by profit per share; compare alongside growth, risk, and quality."
+     }
+    ]
+   },
+   {
+    "name": "Assumption Stress Tests",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "One-way test",
+      "fact": "Change one assumption alone while holding all others still to see impact."
+     },
+     {
+      "name": "Two-way grid",
+      "fact": "Excel table pairing two inputs, like growth and margin, to show values."
+     },
+     {
+      "name": "Base bear bull",
+      "fact": "Three full cases: likely middle, bad surprise, and good surprise."
+     },
+     {
+      "name": "Flip threshold",
+      "fact": "The smallest change in one assumption that turns buy into pass."
+     },
+     {
+      "name": "Model balance check",
+      "fact": "Confirm assets minus liabilities minus equity stays zero after every change."
+     }
+    ]
+   },
+   {
+    "name": "Buy or Pass Memo",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Verdict line",
+      "fact": "State buy or pass, your value per share, and today's price first."
+     },
+     {
+      "name": "Key drivers",
+      "fact": "The two or three business facts that control most of your value."
+     },
+     {
+      "name": "Margin of safety",
+      "fact": "Gap between your estimated value and today's price to absorb mistakes."
+     },
+     {
+      "name": "Bear case trigger",
+      "fact": "One named event or number that proves your buy idea wrong."
+     },
+     {
+      "name": "What the price assumes",
+      "fact": "The growth and margin already baked into today's share price."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Write reasons for three forecast guesses",
+   "do": "Open Woolworths' forecast tab and today's free ASX share price. For sales growth, operating margin, and capital spend, write one plain sentence giving a past-year number or rival fact behind each guess. Change one guess slightly and note the new share value.",
+   "rightWhen": "All three guesses cite a past figure or rival, and the share value updates cleanly.",
+   "because": "Turns bare guesses into cited numbers so you stop stalling between reading reports and pricing the shares.",
+   "tip": "If you write 'seems fair' or leave a reason blank, replace it with the exact past-year figure you used."
+  },
+  "covers": [
+   {
+    "need": 2,
+    "share": 30
+   },
+   {
+    "need": 4,
+    "share": 20
+   },
+   {
+    "need": 5,
+    "share": 20
+   },
+   {
+    "need": 6,
+    "share": 30
+   }
+  ]
+ },
+ "slots": [
+  {
+   "day": "Thu 12 Aug",
+   "minutes": 90,
+   "part": "joined: Build five-year forecast drivers from past reports + Compare two ASX competitors on key numbers"
+  },
+  {
+   "day": "Sat 14 Aug",
+   "minutes": 210,
+   "part": "Compare two ASX competitors on key numbers"
+  },
+  {
+   "day": "Mon 16 Aug",
+   "minutes": 90,
+   "part": "Test cash flow value under changed assumptions"
+  },
+  {
+   "day": "Tue 17 Aug",
+   "minutes": 90,
+   "part": "Test cash flow value under changed assumptions"
+  },
+  {
+   "day": "Thu 19 Aug",
+   "minutes": 90,
+   "part": "joined: Build five-year forecast drivers from past reports + Compare two ASX competitors on key numbers + Test cash flow value under changed assumptions"
+  },
+  {
+   "day": "Sat 21 Aug",
+   "minutes": 210,
+   "part": "Write the buy-or-pass memo and verdict"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Rebuild WACC and value Woolworths from scratch",
+   "do": "On Valuation, spend 35 min pulling the current share price, share count, and a free government bond yield; enter each WACC line with its source and explain it aloud. Rest 5 min. For 35 min, rebuild WACC in plain formulas, linking 5-year FCF, terminal value, and net bank debt to implied share value. Spend 15 min raising WACC 1% to watch value drop.",
+   "rightWhen": "Implied share value uses your own formulas, cites every market input, and drops when WACC rises 1%.",
+   "because": "At the proof, a copied WACC you cannot explain breaks down the moment you change an assumption.",
+   "tip": "",
+   "part": "Test cash flow value under changed assumptions",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Stress-test four key drivers against share price",
+   "do": "Create Sensitivity. Spend 30 min setting up tests for sales growth (±1%, ±2%), cash opex % (±1%, ±2%), WACC (±1%), and terminal growth (±0.5%) versus share price. Rest 5 min. For 40 min, run each shock on Drivers, logging implied value and Check row; mark flips across the share price. Spend 15 min restoring base case and naming the biggest lever aloud.",
+   "rightWhen": "Grid logs four drivers, marks any flip across share price, and Check reads 0 on every run.",
+   "because": "In the proof, changing two assumptions blinds you if you have never tested which one breaks the value.",
+   "tip": "If you change one line in Drivers and Check leaves zero, fix the forecast link before recording any valuation.",
+   "part": "Test cash flow value under changed assumptions",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Rebuild WACC and lease-matched share value",
+   "do": "On Valuation, spend 35 min entering free-source share price, diluted shares, beta, 10-year government bond yield, cited equity risk premium, debt-note cost of debt, and Drivers tax rate. Rest 5 min. Spend 40 min building market weights (debt plus leases), WACC, pre-lease FCF less lease additions, terminal value, and equity value less debt and leases. Spend 10 min clearing errors and explaining aloud.",
+   "rightWhen": "Every WACC line has a source, formulas show zero errors, and you can explain leases aloud.",
+   "because": "In the proof, your share value snaps or drifts nonsense when you change assumptions because lease treatment and WACC parts mismatch.",
+   "tip": "",
+   "part": "Test cash flow value under changed assumptions",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Stress-test four key drivers against price",
+   "do": "Finish any missing Valuation line from the last step first. Create Sensitivity testing sales growth (±1%, ±2%), cash opex % (±1%, ±2%), WACC (±1%), and terminal growth (±0.5%) versus share price (25 min). Rest 5 min. Run each shock alone, logging implied value, Summary Check row, and flips across share price (45 min). Restore base; name the biggest lever aloud (15 min).",
+   "rightWhen": "All 12 shocked values logged with Check=0, base case restored, and one biggest lever named.",
+   "because": "In the proof, you change two assumptions and freeze, unable to tell whether the balance broke or your verdict actually flipped.",
+   "tip": "",
+   "part": "Test cash flow value under changed assumptions",
+   "load": null,
+   "minutes": 90
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Value and judge your first company",
+   "result": "You have one working Excel valuation model, competitor table, tested assumptions, and buy-or-pass memo for your first ASX company, built from free ASX reports.",
+   "proof": "In one 90-minute Saturday sitting, open company one's model and memo. Confirm free ASX citations, zero errors, balanced sheet, two competitors, and memo verdict versus share price. Change two assumptions; confirm balance holds and write whether the verdict flips or stays.",
+   "because": "Without company one's finished model and memo, the quarter's proof has no completed example to show beside company two.",
+   "figure": 1,
+   "bottleneck": "You stall turning facts into future numbers. Your growth guess had no reason, and you have not yet compared competitors, tested assumptions, or written a clear buy-or-pass verdict against the share price.",
+   "method": "Build a simple five-year cash flow model using past margins and two competitors as anchors, never guesses from nowhere. Test each key input one at a time in a table to see what breaks the value. Write the memo in one fixed frame: business, competitors, value versus price, risks, and one clear buy or pass call.",
+   "parts": [
+    "Build five-year forecast drivers from past reports",
+    "Compare two ASX competitors on key numbers",
+    "Test cash flow value under changed assumptions",
+    "Write the buy-or-pass memo and verdict"
+   ],
+   "measure": "How many assumptions or memo claims have a cited report line or competitor check?",
+   "topics": [
+    {
+     "name": "Discounted Cash Flow",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Free cash flow",
+       "fact": "Cash from operations minus all capital spending, including growth and replacement assets."
+      },
+      {
+       "name": "Explicit forecast window",
+       "fact": "Project five years of cash flows before using one steady growth rate."
+      },
+      {
+       "name": "Terminal value",
+       "fact": "Value of all cash flows after year five using steady long-term growth."
+      },
+      {
+       "name": "Discount rate",
+       "fact": "Yearly return you demand to make waiting and risk worth it."
+      },
+      {
+       "name": "Enterprise to equity",
+       "fact": "Subtract debt and leases and add cash for equity value; divide by shares."
+      }
+     ]
+    },
+    {
+     "name": "Comparing Competitors",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Gross margin",
+       "fact": "Share of each sales dollar left after direct cost of goods sold."
+      },
+      {
+       "name": "Operating margin",
+       "fact": "Profit from the core business before interest and tax, divided by sales."
+      },
+      {
+       "name": "Return on capital",
+       "fact": "Operating profit after tax divided by money tied up in the business."
+      },
+      {
+       "name": "Sales growth gap",
+       "fact": "Difference in yearly revenue growth between your company and a direct rival."
+      },
+      {
+       "name": "Price to earnings",
+       "fact": "Share price divided by profit per share; compare alongside growth, risk, and quality."
+      }
+     ]
+    },
+    {
+     "name": "Assumption Stress Tests",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "One-way test",
+       "fact": "Change one assumption alone while holding all others still to see impact."
+      },
+      {
+       "name": "Two-way grid",
+       "fact": "Excel table pairing two inputs, like growth and margin, to show values."
+      },
+      {
+       "name": "Base bear bull",
+       "fact": "Three full cases: likely middle, bad surprise, and good surprise."
+      },
+      {
+       "name": "Flip threshold",
+       "fact": "The smallest change in one assumption that turns buy into pass."
+      },
+      {
+       "name": "Model balance check",
+       "fact": "Confirm assets minus liabilities minus equity stays zero after every change."
+      }
+     ]
+    },
+    {
+     "name": "Buy or Pass Memo",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Verdict line",
+       "fact": "State buy or pass, your value per share, and today's price first."
+      },
+      {
+       "name": "Key drivers",
+       "fact": "The two or three business facts that control most of your value."
+      },
+      {
+       "name": "Margin of safety",
+       "fact": "Gap between your estimated value and today's price to absorb mistakes."
+      },
+      {
+       "name": "Bear case trigger",
+       "fact": "One named event or number that proves your buy idea wrong."
+      },
+      {
+       "name": "What the price assumes",
+       "fact": "The growth and margin already baked into today's share price."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Write reasons for three forecast guesses",
+    "do": "Open Woolworths' forecast tab and today's free ASX share price. For sales growth, operating margin, and capital spend, write one plain sentence giving a past-year number or rival fact behind each guess. Change one guess slightly and note the new share value.",
+    "rightWhen": "All three guesses cite a past figure or rival, and the share value updates cleanly.",
+    "because": "Turns bare guesses into cited numbers so you stop stalling between reading reports and pricing the shares.",
+    "tip": "If you write 'seems fair' or leave a reason blank, replace it with the exact past-year figure you used."
+   },
+   "covers": [
+    {
+     "need": 2,
+     "share": 30
+    },
+    {
+     "need": 4,
+     "share": 20
+    },
+    {
+     "need": 5,
+     "share": 20
+    },
+    {
+     "need": 6,
+     "share": 30
+    }
+   ]
+  },
+  "aim": "In one 90-minute Saturday sitting, open company one's model and memo. Confirm free ASX citations, zero errors, balanced sheet, two competitors, and memo verdict versus share price. Change two assumptions; confirm balance holds and write whether the verdict flips or stays.",
+  "daysToProof": 10,
+  "slots": [
+   {
+    "day": "Thu 12 Aug",
+    "minutes": 90,
+    "part": "joined: Build five-year forecast drivers from past reports + Compare two ASX competitors on key numbers"
+   },
+   {
+    "day": "Sat 14 Aug",
+    "minutes": 210,
+    "part": "Compare two ASX competitors on key numbers"
+   },
+   {
+    "day": "Mon 16 Aug",
+    "minutes": 90,
+    "part": "Test cash flow value under changed assumptions"
+   },
+   {
+    "day": "Tue 17 Aug",
+    "minutes": 90,
+    "part": "Test cash flow value under changed assumptions"
+   },
+   {
+    "day": "Thu 19 Aug",
+    "minutes": 90,
+    "part": "joined: Build five-year forecast drivers from past reports + Compare two ASX competitors on key numbers + Test cash flow value under changed assumptions"
+   },
+   {
+    "day": "Sat 21 Aug",
+    "minutes": 210,
+    "part": "Write the buy-or-pass memo and verdict"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: It tells you to rebuild WACC from scratch, but only has you pull the bond yield and leaves out beta, equity risk premium, cost of debt, market weights, and matching lease treatment to FCF.",
+   "dropTip": false
+  },
+  {
+   "redo": "it uses what \"step 3\" was to make, and that one was sent back: write it so that it stands by itself",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: It leaves out cash and dividing by diluted shares, and says 'equity value less debt and leases' when you actually subtract net debt and leases from enterprise value to get equity value.",
+   "dropTip": false
+  },
+  {
+   "redo": "it uses what \"step 1\" was to make, and that one was sent back: write it so that it stands by itself",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true,
+   "mend": {
+    "do": "On Valuation, cite price, beta, 10-year bond yield, equity risk premium, after-tax debt/lease rate, diluted shares, cash, debt, leases, and tax rate (35m). Rest 5m. Build WACC (debt+lease weights), 5-year FCF (EBIT×(1-tax) + all D&A − capex − lease additions − Δworking capital), terminal value, and (EV − debt − leases + cash) ÷ diluted shares (40m). Check errors aloud (10m).",
+    "rightWhen": "Zero formula errors, every input cited, WACC and lease-adjusted FCF explained aloud, implied share value beside price.",
+    "because": "Adding lease depreciation without subtracting lease additions inflates Woolworths' cash flow and breaks your share price verdict."
+   }
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "servedOn": [
+  "2027-08-12",
+  "2027-08-14",
+  "2027-08-16",
+  "2027-08-17",
+  "2027-08-19",
+  "2027-08-21"
+ ],
+ "steps": [
+  {
+   "title": "Close driver gaps and balance years three-five",
+   "do": "Open Woolworths' workbook. Spend 25 min completing the 2 Drivers rows missing peer or report notes; say aloud each choice versus Coles and Metcash. Rest 5 min. For 45 min, replace the two typed-in forecast cells, finish PP&E roll, and set forecast lease additions equal to lease depreciation until Check=0 in years 1–5. Spend 15 min checking errors and links.",
+   "rightWhen": "Check row reads 0 across five forecast years; all 10 Drivers rows cite a source.",
+   "because": "In the proof, your check row fails in years three to five and two drivers lack a cited basis.",
+   "tip": "",
+   "part": "joined: Build five-year forecast drivers from past reports + Compare two ASX competitors on key numbers",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Build full quality comparison for two peers",
+   "do": "Half 1 (85m, 5m rest): on Peers, add net debt, lease liabilities, free cash flow margin, and payout ratio for Woolworths, Coles, and Metcash from free ASX reports, with Page/Note refs. Rest 20m off screen. Half 2 (95m, 5m rest): PDFs closed 20m, name the strongest business aloud. Next 55m, build a Peer Snapshot tab. Final 15m, check errors and Metcash year-end notes.",
+   "rightWhen": "Peer Snapshot shows all three companies, zero blanks, zero errors, and every figure carries a report citation.",
+   "because": "Without quality and debt side by side, your proof verdict leans on margins alone and misses balance-sheet risk.",
+   "tip": "",
+   "part": "Compare two ASX competitors on key numbers",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Rebuild WACC and lease-matched share value",
+   "do": "On Valuation, cite price, beta, 10-year bond yield, equity risk premium, after-tax debt/lease rate, diluted shares, cash, debt, leases, and tax rate (35m). Rest 5m. Build WACC (debt+lease weights), 5-year FCF (EBIT×(1-tax) + all D&A − capex − lease additions − Δworking capital), terminal value, and (EV − debt − leases + cash) ÷ diluted shares (40m). Check errors aloud (10m).",
+   "rightWhen": "Zero formula errors, every input cited, WACC and lease-adjusted FCF explained aloud, implied share value beside price.",
+   "because": "Adding lease depreciation without subtracting lease additions inflates Woolworths' cash flow and breaks your share price verdict.",
+   "tip": "",
+   "part": "Test cash flow value under changed assumptions",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Stress-test four key drivers against share price",
+   "do": "Finish any blank Valuation line from the last step (15m). On Sensitivity, list sales growth (±1%, ±2%), cash opex % (±1%, ±2%), WACC (±1%), and terminal growth (±0.5%) (15m). Rest 5m. Run each shock alone; log value, Check row, and share-price flips. If Check breaks, undo and inspect links (40m). Restore base; name the biggest lever aloud (15m).",
+   "rightWhen": "12 shock rows logged, Check row reads zero on each, base restored, and biggest lever named aloud.",
+   "because": "If you never shock single drivers, the proof's two-assumption test will blindside you on which input actually moves the verdict.",
+   "tip": "Change one input at a time and copy-paste values immediately into Sensitivity, otherwise the next shock overwrites your last result.",
+   "part": "Test cash flow value under changed assumptions",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Run peer-anchored bear and bull cases cold",
+   "do": "PDFs closed, 25 min: pick two Drivers assumptions for bear and bull cases anchored to Peer Snapshot bounds; explain each aloud. Rest 5 min. For 45 min, run Bear in Drivers, confirm Check=0, log value vs price; repeat for Bull; build a Base/Bear/Bull summary block. Final 15 min: restore Base, scan for formula errors, and clear any hardcoded output cells.",
+   "rightWhen": "Base, Bear, and Bull show three cited values, Check stays 0 throughout, and each states buy or pass.",
+   "because": "Without peer-anchored stress cases, your proof verdict rests on one hopeful path with no downside tested.",
+   "tip": "",
+   "part": "joined: Build five-year forecast drivers from past reports + Compare two ASX competitors on key numbers + Test cash flow value under changed assumptions",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Draft and audit the Woolworths buy-or-pass memo",
+   "do": "Half 1 (85m, 5m rest): write a memo under Business, Competitors, Value vs Price, Risks (3 Key Audit Matters and top lever), and one Buy or Pass call. Cite a page or tab per figure. Rest 20m off screen. Half 2 (95m, 5m rest): verify figures (35m), answer a 150-word counter-case (35m), then change two assumptions and log if the verdict flips (25m).",
+   "rightWhen": "Five-heading memo cites every figure, states one clear call, and records whether two shocked assumptions flip it.",
+   "because": "At the proof, loose notes leave you with no clear buy-or-pass verdict tied to cited numbers and price.",
+   "tip": "",
+   "part": "Write the buy-or-pass memo and verdict",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  }
+ ]
+}

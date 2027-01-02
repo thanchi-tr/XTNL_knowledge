@@ -1,0 +1,48 @@
+{
+ "passed": false,
+ "figure": "Check 0, 6 of 9 calls on try 2; 1 bridge gap unexplained",
+ "steps": [
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "8 of 9 right, Check 0 after each undo",
+   "note": "Lease addition and repayment are clear now. Missed that the repayment does not touch operating cash.",
+   "day": "2027-11-01"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "5 of 9 matched, Check 0, no errors",
+   "note": "Forgot one of the three matters and had to look. I guessed a 10% rise but tested 50, so sizes did not compare.",
+   "day": "2027-11-02"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "6 of 9 first go, Check 0, no broken links",
+   "note": "Direction of profit is fine. The misses were all on cash, where a write-down moves profit but no money.",
+   "day": "2027-11-04"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "3 matters, 5 of 9 calls; income ties, 3 lease lines",
+   "note": "Picking took 35 minutes, not 15. The notes do not say what a 10% rise does, so I marked my own calls unsurely.",
+   "day": "2027-11-06"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Both years typed; latest 0, prior year out",
+   "note": "45 minutes is too short for two balance sheets. Ran out of time hunting the prior year. Both lease calls right.",
+   "day": "2027-11-08"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Both balance; cash flow ties; bridge 1 unexplained",
+   "note": "It was a sign on provisions again. Bridge half rushed. One payables gap has no cause in the notes that I can find.",
+   "day": "2027-11-09"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "passed": true,
+ "figure": "2nd try: 0 errors, Check 0, Pass call holds on 2 changes",
+ "steps": [
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Year 3 in full; year 4 has 4 blank cells",
+   "note": "35 minutes a report is too short. An older year was restated in the next report and I did not know which to use.",
+   "day": "2027-08-02"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "10 rows filled, 7 with a real basis note",
+   "note": "Working out the history was easy Excel. Choosing low, average or high was not. Three notes just say 'average'.",
+   "day": "2027-08-03"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Profit lines link, 0 errors; PP&E roll unfinished",
+   "note": "Profit side went well. Ran out of time on PP&E, and two typed-in numbers are still there.",
+   "day": "2027-08-05"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Check 0 in years 1-2, out in 3-5; no usable value",
+   "note": "Lease depreciation with leases held flat threw it out. Copied a WACC layout at the end and do not get it.",
+   "day": "2027-08-07"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "Coles all in; Metcash missing payables prior year",
+   "note": "Typing and tying is my kind of work. Metcash took longer: April year end, and its lines have other names.",
+   "day": "2027-08-09"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "Ratios match for 3; peer notes on 8 of 10 rows",
+   "note": "Seeing the margins side by side helped. Cut my margin guess a little. Check is still not 0 in years 3 to 5.",
+   "day": "2027-08-10"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Check 0 in all 5 years; 10 rows cited, 2 thinly",
+   "note": "Setting lease additions equal to lease depreciation fixed it. Ran 15 minutes over. Two basis notes are still weak.",
+   "day": "2027-08-12"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "Snapshot done for 3; named the strongest from memory",
+   "note": "Long but clear work. Net debt took three goes because each company counts leases differently in its own summary.",
+   "day": "2027-08-14"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Inputs cited, WACC built; share value not finished",
+   "note": "Twelve inputs in 35 minutes is too many. Beta and the risk premium are not in any ASX report, so I cited websites.",
+   "day": "2027-08-16"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Value finished; 8 of 12 shocks logged, Check 0 on all",
+   "note": "Finishing the value took 35 minutes, not 15. Cash costs move it most. My value is well under the price.",
+   "day": "2027-08-17"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "3 cases logged, Check 0; reasons for bounds thin",
+   "note": "Bear and bull both say pass. I could say what I changed but not really why the bull case would happen.",
+   "day": "2027-08-19"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Memo drafted, call is Pass; 5 figures had no citation",
+   "note": "The value part reads like a list of numbers. Counter-case was hardest: 90 words, not 150. No flip.",
+   "day": "2027-08-21"
+  }
+ ]
+}

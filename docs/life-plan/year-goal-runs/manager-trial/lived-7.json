@@ -1,0 +1,83 @@
+{
+ "passed": true,
+ "figure": "Balances, cited, 0 errors, 3 matters; rough value, 2nd try",
+ "steps": [
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "4 lines tied, stalled at profit to operating cash",
+   "note": "Typed the income lines fine. Found the audit matters late, copied headings only. Growth guess 3%, no reason. Tired.",
+   "day": "2027-07-01"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Bridge ties; 2 of 4 working capital gaps explained",
+   "note": "Depreciation finally makes sense. Two gaps I could not find a cause for in the notes, so I wrote 'not found'.",
+   "day": "2027-07-03"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Operating cash tied; closing cash tied after 1 peek",
+   "note": "Had payables the wrong way round and had to unhide the Bridge to see it. Lease repayments in financing surprised me.",
+   "day": "2027-07-05"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "Both years in, 3 page refs blank at the end",
+   "note": "This is like work, I am good at it. Lots of lines for 75 minutes. Lease lines are split current and non-current.",
+   "day": "2027-07-06"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "All subtotals match, 2 sign errors fixed",
+   "note": "SUMs are easy. Not sure what the reserves in equity are, but they are in with a page number.",
+   "day": "2027-07-08"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Check row zero both years, after 40 min hunting",
+   "note": "Was out by one provisions line left off. It balances, but mostly because I linked the reported lines across.",
+   "day": "2027-07-10"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "+100 test holds; equity needed 2 extra lines",
+   "note": "Retained earnings did not close with profit minus dividends. Profit to minority owners and a transfer got in the way.",
+   "day": "2027-07-12"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "+50 payables test holds; reported gap kept as a line",
+   "note": "Cash flow changes do not land on the reported balances. I put the leftover on an 'other' line so it ties.",
+   "day": "2027-07-13"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "3 page refs filled; 1 gap cited, 1 still not found",
+   "note": "The second gap has no line in the notes that I can find. Left it labelled 'unexplained', not made up.",
+   "day": "2027-07-15"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "3 matters cited and linked; +50 test broke the check",
+   "note": "Changing one line alone put it out by 50. One matter has no single line to link to, so I linked the nearest.",
+   "day": "2027-07-17"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "3 tests at zero; predicted 2 of 3 correctly",
+   "note": "Changing them in pairs makes sense, like debits and credits. Now I see why Saturday's test went out.",
+   "day": "2027-07-19"
+  }
+ ]
+}

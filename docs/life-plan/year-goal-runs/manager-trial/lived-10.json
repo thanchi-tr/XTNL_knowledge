@@ -1,0 +1,48 @@
+{
+ "passed": true,
+ "figure": "2nd try: Check 0, 0 errors, all cited, 1 of 4 flips",
+ "steps": [
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Bridge ties to note; 1 of 2 gaps found; 5 cites in",
+   "note": "The reconciliation note ties it, but one gap has no cause given anywhere. One Drivers reason is still thin.",
+   "day": "2027-10-02"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "5 of 6 right first go; no typed cells, Check 0",
+   "note": "Said a new lease uses cash. It does not, only the repayment does. Payables came out right this time.",
+   "day": "2027-10-04"
+  },
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "Both pairs work, Check 0; 5 of 6 lines cited",
+   "note": "Pairs are easy now. Lease additions took most of the half hour, debt interest was left for Thursday.",
+   "day": "2027-10-05"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Ratios in, profit links 5 years; 3 drivers no reason",
+   "note": "Copying my Woolworths layout saved me. It never said how to pick the forecast numbers, so I mostly used averages.",
+   "day": "2027-10-07"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Check 0 in 5 years; WACC half in, FCF not started",
+   "note": "Balance sheet took all of the first half and 40 minutes of the second. Far too much for one Saturday.",
+   "day": "2027-10-09"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "FCF and WACC finished; share value not reached",
+   "note": "The 15 minute catch-up took an hour. Discounting moves to tomorrow. Still shaky on why leases come off at the end.",
+   "day": "2027-10-11"
+  }
+ ]
+}

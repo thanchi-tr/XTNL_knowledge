@@ -1,0 +1,523 @@
+{
+ "id": "manager",
+ "tag": "size-3-PM",
+ "start": "2027-07-01",
+ "calls": [
+  {
+   "call": "SIZE",
+   "ms": 21159,
+   "usd": 0.0328395,
+   "tokensIn": 3353,
+   "tokensOut": 3708,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "end": "You can pick good companies, run a portfolio that holds up against the ASX 200, and be hired to manage other people's money.",
+    "parts": [
+     {
+      "name": "Reading three financial statements",
+      "low": 60,
+      "high": 110
+     },
+     {
+      "name": "Business and industry analysis",
+      "low": 80,
+      "high": 150
+     },
+     {
+      "name": "Building Excel company models",
+      "low": 70,
+      "high": 130
+     },
+     {
+      "name": "Valuing companies and shares",
+      "low": 90,
+      "high": 160
+     },
+     {
+      "name": "Writing clear investment cases",
+      "low": 50,
+      "high": 100
+     },
+     {
+      "name": "Building and sizing a portfolio",
+      "low": 60,
+      "high": 110
+     },
+     {
+      "name": "Tracking returns against the index",
+      "low": 40,
+      "high": 80
+     },
+     {
+      "name": "Market cycles and ASX rules",
+      "low": 40,
+      "high": 80
+     },
+     {
+      "name": "Keeping a regular review routine",
+      "low": 40,
+      "high": 80
+     },
+     {
+      "name": "Industry qualifications and hiring bar",
+      "low": 100,
+      "high": 220
+     }
+    ],
+    "like": "TRADE",
+    "total": {
+     "low": 700,
+     "high": 1500
+    },
+    "by": "OTHERS",
+    "weeks": {
+     "low": 104,
+     "high": 260
+    },
+    "limit": "Your budget is A$300 over six months with no money at risk, so paid qualifications and hiring decisions wait beyond free learning.",
+    "soon": "",
+    "day": "",
+    "month": 0,
+    "date": 0,
+    "stages": [
+     {
+      "result": "You read one ASX company's annual report, tie profit to cash flow, and write a plain one-page note on how it makes money.",
+      "uses": "reading about why one company does well",
+      "low": 35,
+      "high": 55,
+      "weeks": {
+       "low": 0,
+       "high": 0
+      },
+      "parts": [
+       1,
+       2
+      ]
+     },
+     {
+      "result": "You build a working Excel model and valuation for two ASX companies and decide on paper whether each looks cheap or dear.",
+      "uses": "deciding what it is worth",
+      "low": 100,
+      "high": 160,
+      "weeks": {
+       "low": 0,
+       "high": 0
+      },
+      "parts": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     {
+      "result": "You run a documented paper portfolio for a full year, tracking every decision and comparing returns honestly against the ASX 200.",
+      "uses": "a portfolio that holds up against the ASX",
+      "low": 240,
+      "high": 420,
+      "weeks": {
+       "low": 52,
+       "high": 52
+      },
+      "parts": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       9
+      ]
+     },
+     {
+      "result": "You hold a multi-year paper track record and three polished stock pitches ready to hand to people who hire for funds.",
+      "uses": "get paid to run other people's money",
+      "low": 420,
+      "high": 800,
+      "weeks": {
+       "low": 104,
+       "high": 156
+      },
+      "parts": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a stock portfolio manager. I want to be able to pick good companies, build a portfolio that holds up against the ASX 200, and one day get paid to run other people's money.",
+  "reason": "I have done payroll for nine years and I am good at it, but the part of my week I look forward to is reading about why one company does well and another falls over. I want work where that is the job, and I want to stop feeling that investing is a thing other people understand.",
+  "level": "True beginner. I have never bought a single share; all I have is my super in the default balanced option. I use Excel every day at work (SUMIFS, lookups, pivot tables) but have never built a model of a company. I opened the Woolworths annual report once, followed the income statement roughly, and got lost at the cash flow statement: I could not see why profit and cash were different numbers. I know a P/E is price divided by earnings but not whether 15 is cheap or dear. I tried a paper portfolio last year, picked six companies because I knew their names, wrote down no reasons, and stopped looking after five weeks. I get stuck at going from reading about a company to deciding what it is worth.",
+  "limits": "One four-year-old home laptop with Excel and one ordinary screen; no Bloomberg or paid data, so free sources only (ASX announcements, company annual reports, free price sites). Up to A$300 in total for books or courses over the six months, so no CFA enrolment or degree yet. We have a four-year-old: weeknights only start after 8 pm, and Saturday is the one long block, while my wife has him. I work full time and the end of each month and June are heavy in payroll. No real savings may be put at risk while I am learning: paper portfolio only, no borrowing, no trading account with money in it.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   2,
+   4,
+   6
+  ],
+  "answers": [],
+  "times": null,
+  "from": "2027-07-01",
+  "year": 2027
+ },
+ "size": {
+  "parts": [
+   {
+    "name": "Reading three financial statements",
+    "hours": {
+     "low": 60,
+     "high": 110
+    }
+   },
+   {
+    "name": "Business and industry analysis",
+    "hours": {
+     "low": 80,
+     "high": 150
+    }
+   },
+   {
+    "name": "Building Excel company models",
+    "hours": {
+     "low": 70,
+     "high": 130
+    }
+   },
+   {
+    "name": "Valuing companies and shares",
+    "hours": {
+     "low": 90,
+     "high": 160
+    }
+   },
+   {
+    "name": "Writing clear investment cases",
+    "hours": {
+     "low": 50,
+     "high": 100
+    }
+   },
+   {
+    "name": "Building and sizing a portfolio",
+    "hours": {
+     "low": 60,
+     "high": 110
+    }
+   },
+   {
+    "name": "Tracking returns against the index",
+    "hours": {
+     "low": 40,
+     "high": 80
+    }
+   },
+   {
+    "name": "Market cycles and ASX rules",
+    "hours": {
+     "low": 40,
+     "high": 80
+    }
+   },
+   {
+    "name": "Keeping a regular review routine",
+    "hours": {
+     "low": 40,
+     "high": 80
+    }
+   },
+   {
+    "name": "Industry qualifications and hiring bar",
+    "hours": {
+     "low": 100,
+     "high": 220
+    }
+   }
+  ],
+  "total": {
+   "low": 700,
+   "high": 1500
+  },
+  "by": "OTHERS",
+  "weeks": {
+   "low": 104,
+   "high": 260
+  },
+  "limit": "Your budget is A$300 over six months with no money at risk, so paid qualifications and hiring decisions wait beyond free learning.",
+  "day": null,
+  "stages": [
+   {
+    "result": "You read one ASX company's annual report, tie profit to cash flow, and write a plain one-page note on how it makes money.",
+    "uses": "reading about why one company does well",
+    "hours": {
+     "low": 35,
+     "high": 55
+    },
+    "weeks": {
+     "low": 0,
+     "high": 0
+    },
+    "parts": [
+     1,
+     2
+    ]
+   },
+   {
+    "result": "You build a working Excel model and valuation for two ASX companies and decide on paper whether each looks cheap or dear.",
+    "uses": "deciding what it is worth",
+    "hours": {
+     "low": 100,
+     "high": 160
+    },
+    "weeks": {
+     "low": 0,
+     "high": 0
+    },
+    "parts": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "result": "You run a documented paper portfolio for a full year, tracking every decision and comparing returns honestly against the ASX 200.",
+    "uses": "a portfolio that holds up against the ASX",
+    "hours": {
+     "low": 240,
+     "high": 420
+    },
+    "weeks": {
+     "low": 52,
+     "high": 52
+    },
+    "parts": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     9
+    ]
+   },
+   {
+    "result": "You hold a multi-year paper track record and three polished stock pitches ready to hand to people who hire for funds.",
+    "uses": "get paid to run other people's money",
+    "hours": {
+     "low": 420,
+     "high": 800
+    },
+    "weeks": {
+     "low": 104,
+     "high": 156
+    },
+    "parts": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ]
+   }
+  ],
+  "end": "You can pick good companies, run a portfolio that holds up against the ASX 200, and be hired to manage other people's money."
+ },
+ "road": {
+  "size": {
+   "parts": [
+    {
+     "name": "Reading three financial statements",
+     "hours": {
+      "low": 60,
+      "high": 110
+     }
+    },
+    {
+     "name": "Business and industry analysis",
+     "hours": {
+      "low": 80,
+      "high": 150
+     }
+    },
+    {
+     "name": "Building Excel company models",
+     "hours": {
+      "low": 70,
+      "high": 130
+     }
+    },
+    {
+     "name": "Valuing companies and shares",
+     "hours": {
+      "low": 90,
+      "high": 160
+     }
+    },
+    {
+     "name": "Writing clear investment cases",
+     "hours": {
+      "low": 50,
+      "high": 100
+     }
+    },
+    {
+     "name": "Building and sizing a portfolio",
+     "hours": {
+      "low": 60,
+      "high": 110
+     }
+    },
+    {
+     "name": "Tracking returns against the index",
+     "hours": {
+      "low": 40,
+      "high": 80
+     }
+    },
+    {
+     "name": "Market cycles and ASX rules",
+     "hours": {
+      "low": 40,
+      "high": 80
+     }
+    },
+    {
+     "name": "Keeping a regular review routine",
+     "hours": {
+      "low": 40,
+      "high": 80
+     }
+    },
+    {
+     "name": "Industry qualifications and hiring bar",
+     "hours": {
+      "low": 100,
+      "high": 220
+     }
+    }
+   ],
+   "total": {
+    "low": 700,
+    "high": 1500
+   },
+   "by": "OTHERS",
+   "weeks": {
+    "low": 104,
+    "high": 260
+   },
+   "limit": "Your budget is A$300 over six months with no money at risk, so paid qualifications and hiring decisions wait beyond free learning.",
+   "day": null,
+   "stages": [
+    {
+     "result": "You read one ASX company's annual report, tie profit to cash flow, and write a plain one-page note on how it makes money.",
+     "uses": "reading about why one company does well",
+     "hours": {
+      "low": 35,
+      "high": 55
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1,
+      2
+     ]
+    },
+    {
+     "result": "You build a working Excel model and valuation for two ASX companies and decide on paper whether each looks cheap or dear.",
+     "uses": "deciding what it is worth",
+     "hours": {
+      "low": 100,
+      "high": 160
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "result": "You run a documented paper portfolio for a full year, tracking every decision and comparing returns honestly against the ASX 200.",
+     "uses": "a portfolio that holds up against the ASX",
+     "hours": {
+      "low": 240,
+      "high": 420
+     },
+     "weeks": {
+      "low": 52,
+      "high": 52
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9
+     ]
+    },
+    {
+     "result": "You hold a multi-year paper track record and three polished stock pitches ready to hand to people who hire for funds.",
+     "uses": "get paid to run other people's money",
+     "hours": {
+      "low": 420,
+      "high": 800
+     },
+     "weeks": {
+      "low": 104,
+      "high": 156
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
+    }
+   ],
+   "end": "You can pick good companies, run a portfolio that holds up against the ASX 200, and be hired to manage other people's money."
+  },
+  "choice": "PART",
+  "part": 1,
+  "year": 2027
+ }
+}

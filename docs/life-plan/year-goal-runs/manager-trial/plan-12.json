@@ -1,0 +1,579 @@
+{
+ "no": 12,
+ "days": 17,
+ "minutes": 120,
+ "hours": 33.5,
+ "slots": [
+  {
+   "day": "Thu 2 Dec",
+   "minutes": 90,
+   "part": "Clear company three's bridge and link drivers"
+  },
+  {
+   "day": "Sat 4 Dec",
+   "minutes": 210,
+   "part": "Clear company three's bridge and link drivers"
+  },
+  {
+   "day": "Mon 6 Dec",
+   "minutes": 90,
+   "part": "Clear company three's bridge and link drivers"
+  },
+  {
+   "day": "Tue 7 Dec",
+   "minutes": 90,
+   "part": "Value company three with DCF and lease debt"
+  },
+  {
+   "day": "Thu 9 Dec",
+   "minutes": 90,
+   "part": "Value company three with DCF and lease debt"
+  },
+  {
+   "day": "Sat 11 Dec",
+   "minutes": 210,
+   "part": "joined: Clear company three's bridge and link drivers + Value company three with DCF and lease debt"
+  }
+ ],
+ "road": {
+  "size": {
+   "parts": [
+    {
+     "name": "Reading three financial statements",
+     "hours": {
+      "low": 80,
+      "high": 150
+     }
+    },
+    {
+     "name": "Finding accounting traps in reports",
+     "hours": {
+      "low": 70,
+      "high": 130
+     }
+    },
+    {
+     "name": "Judging business quality and competitors",
+     "hours": {
+      "low": 120,
+      "high": 220
+     }
+    },
+    {
+     "name": "Building valuation models in Excel",
+     "hours": {
+      "low": 200,
+      "high": 360
+     }
+    },
+    {
+     "name": "Writing clear buy and sell memos",
+     "hours": {
+      "low": 100,
+      "high": 180
+     }
+    },
+    {
+     "name": "Australian market rules and franking",
+     "hours": {
+      "low": 50,
+      "high": 90
+     }
+    },
+    {
+     "name": "Sizing positions and managing risk",
+     "hours": {
+      "low": 120,
+      "high": 220
+     }
+    },
+    {
+     "name": "Tracking returns against ASX 200",
+     "hours": {
+      "low": 70,
+      "high": 130
+     }
+    },
+    {
+     "name": "Pitching stocks to a decision-maker",
+     "hours": {
+      "low": 100,
+      "high": 190
+     }
+    },
+    {
+     "name": "Formal credentials and getting hired",
+     "hours": {
+      "low": 400,
+      "high": 800
+     }
+    }
+   ],
+   "total": {
+    "low": 1500,
+    "high": 3000
+   },
+   "by": "OTHERS",
+   "weeks": {
+    "low": 156,
+    "high": 260
+   },
+   "limit": "You have up to A$300 for six months and zero real savings to risk, so licences and a live track record wait.",
+   "day": null,
+   "stages": [
+    {
+     "result": "A written breakdown of one ASX company linking its profit, cash flow, and balance sheet, with one clear conclusion on what it looks worth.",
+     "uses": "pick good companies",
+     "hours": {
+      "low": 35,
+      "high": 60
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1
+     ]
+    },
+    {
+     "result": "A full Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX announcements and annual reports.",
+     "uses": "deciding what it is worth",
+     "hours": {
+      "low": 100,
+      "high": 180
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "result": "A paper portfolio of researched ASX companies, each with a written reason, tracked regularly against the ASX 200.",
+     "uses": "holds up against the ASX 200",
+     "hours": {
+      "low": 260,
+      "high": 480
+     },
+     "weeks": {
+      "low": 26,
+      "high": 52
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "result": "A one-year documented paper track record versus the ASX 200 and two polished stock pitches ready to show a hiring manager.",
+     "uses": "get paid to run other people's money",
+     "hours": {
+      "low": 600,
+      "high": 1100
+     },
+     "weeks": {
+      "low": 52,
+      "high": 104
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    }
+   ],
+   "end": "Pick companies, manage a portfolio that holds up against the ASX 200, and get paid to run other people's money."
+  },
+  "choice": "PART",
+  "part": 1,
+  "year": 2027
+ },
+ "frame": {
+  "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "hardPart": "People like you stall at the jump from reading facts to putting a number on the future. You stay busy gathering notes, avoid making a firm guess about growth or margins, and never test whether a business is worth less than its price.",
+  "changed": "",
+  "needs": [
+   {
+    "name": "Reading three financial statements",
+    "weight": 20,
+    "have": "PART",
+    "out": "",
+    "from": [
+     1
+    ]
+   },
+   {
+    "name": "Building valuation models in Excel",
+    "weight": 20,
+    "have": "NO",
+    "out": "",
+    "from": [
+     4
+    ]
+   },
+   {
+    "name": "Finding accounting traps in reports",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     2
+    ]
+   },
+   {
+    "name": "Judging business quality and competitors",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     3
+    ]
+   },
+   {
+    "name": "Stress-testing key model assumptions",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing a buy-or-pass memo",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Pulling free ASX report data",
+    "weight": 5,
+    "have": "PART",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Everyday Excel formulas and layout",
+    "weight": 5,
+    "have": "YES",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing clear buy and sell memos",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     5
+    ]
+   },
+   {
+    "name": "Australian market rules and franking",
+    "weight": 3,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     6
+    ]
+   },
+   {
+    "name": "Sizing positions and managing risk",
+    "weight": 8,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     7
+    ]
+   },
+   {
+    "name": "Tracking returns against ASX 200",
+    "weight": 5,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     8
+    ]
+   },
+   {
+    "name": "Pitching stocks to a decision-maker",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     9
+    ]
+   },
+   {
+    "name": "Formal credentials and getting hired",
+    "weight": 29,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     10
+    ]
+   }
+  ]
+ },
+ "quarter": {
+  "quarter": 4,
+  "title": "Finish three ASX valuation models",
+  "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "because": "Without three audited, balanced models and memos citing only free ASX reports, your year-end proof fails.",
+  "figure": 3
+ },
+ "aim": {
+  "no": 12,
+  "title": "Complete and audit all three models",
+  "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "because": "Without finishing company three's memo and auditing all three workbooks for ASX-only citations, the year-end proof fails.",
+  "figure": 3,
+  "covers": [
+   {
+    "need": 2,
+    "share": 30
+   },
+   {
+    "need": 5,
+    "share": 25
+   },
+   {
+    "need": 6,
+    "share": 35
+   },
+   {
+    "need": 7,
+    "share": 10
+   }
+  ]
+ },
+ "month": {
+  "title": "Finish and stress-test all three models",
+  "result": "By 31 December 2027, you have three complete, error-free, cited Excel valuation models and buy-or-pass memos, each stress-tested for whether the verdict flips.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "because": "Without company three finished, cited, stress-tested, and written up, you cannot pass the final two-hour check on all three companies.",
+  "figure": 3,
+  "bottleneck": "Company three has no 5-year forecast, valuation, or memo yet, and one unexplained payables gap on the bridge. Without those finished and cited, you cannot check or stress-test all three models.",
+  "method": "Split heavy model builds into single-sheet sessions so nothing spills over. Copy your checked layout from company two to link drivers, forecasts, and valuation. Write a one-line reason beside every forecast driver instead of guessing averages. Stress-test each key driver one at a time, log whether the verdict flips, reset to base, then draft the memo from base and test results.",
+  "parts": [
+   "Clear company three's bridge and link drivers",
+   "Value company three with DCF and lease debt",
+   "Draft company three's cited buy-or-pass memo",
+   "Stress-test one key driver in all three models",
+   "Audit citations and finish all three final memos"
+  ],
+  "measure": "How many uncited figures or formula errors remain across the three workbooks?",
+  "topics": [
+   {
+    "name": "Forecast Driver Rules",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Revenue growth",
+      "fact": "Base forecast on stated volume, price, or store plans, not bare averages."
+     },
+     {
+      "name": "EBIT margin",
+      "fact": "Tie margin changes to cost lines, lease rules, or peer ranges."
+     },
+     {
+      "name": "Working capital days",
+      "fact": "Hold days flat unless a report shows a lasting shift."
+     },
+     {
+      "name": "Capex percentage",
+      "fact": "Match maintenance spending to depreciation; separate growth projects."
+     },
+     {
+      "name": "Driver reason",
+      "fact": "Write one cited sentence beside every forecast driver, not every forecast cell."
+     }
+    ]
+   },
+   {
+    "name": "Enterprise to Equity Bridge",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Enterprise value",
+      "fact": "Present value of forecast free cash flows plus discounted terminal value."
+     },
+     {
+      "name": "Lease liability",
+      "fact": "Subtracted from enterprise value because future lease payments are debt-like obligations."
+     },
+     {
+      "name": "Cash and deposits",
+      "fact": "Added back to enterprise value because cash belongs to shareholders."
+     },
+     {
+      "name": "Bank debt",
+      "fact": "Subtracted from enterprise value before dividing by share count."
+     },
+     {
+      "name": "Diluted shares",
+      "fact": "Use current diluted shares on issue, including in-the-money options and performance rights."
+     }
+    ]
+   },
+   {
+    "name": "Model Stress Testing",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Single-change rule",
+      "fact": "Move one key driver at a time so you see its exact effect."
+     },
+     {
+      "name": "Downside case",
+      "fact": "Test a realistic drop in growth or margin, not an extreme crash."
+     },
+     {
+      "name": "Verdict flip",
+      "fact": "Record whether the implied share value crosses the current market price."
+     },
+     {
+      "name": "Balance check",
+      "fact": "Confirm Check equals zero on every forecast year after every test."
+     },
+     {
+      "name": "Undo discipline",
+      "fact": "Reset the tested input to base case before starting the next test."
+     }
+    ]
+   },
+   {
+    "name": "Buy-or-Pass Memo Checklist",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Headline verdict",
+      "fact": "State buy or pass, implied value, and current free-site share price first."
+     },
+     {
+      "name": "Key drivers",
+      "fact": "Name the two or three assumptions that move value the most."
+     },
+     {
+      "name": "Counter-case",
+      "fact": "Write the strongest factual reason your verdict could be wrong."
+     },
+     {
+      "name": "Source citations",
+      "fact": "Tag every company figure with report name, year, page, or note number."
+     },
+     {
+      "name": "Price date",
+      "fact": "Record the exact date of the free-site share price you used."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Clear one unexplained payables gap",
+   "do": "Open company three's cash flow statement and working capital note side by side. Compare trade payables change against the profit-to-cash bridge line. Enter the missing note line with its page reference, or label it unexplained if absent. Confirm balance checks stay at zero.",
+   "rightWhen": "Every payables bridge line has a page reference or clear unexplained label, and Check stays zero.",
+   "because": "An open bridge gap blocks company three's forecast and fails the final sheet check.",
+   "tip": "Check whether provisions or GST sit inside the payables line in the annual report note."
+  },
+  "covers": [
+   {
+    "need": 2,
+    "share": 30
+   },
+   {
+    "need": 5,
+    "share": 25
+   },
+   {
+    "need": 6,
+    "share": 35
+   },
+   {
+    "need": 7,
+    "share": 10
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Clear payables gap and link Bridge",
+   "do": "Open company three's workbook and latest ASX annual report. For 35m, check working-capital and reconciliation notes for the unexplained payables line; cite Page/Note or mark not found. Rest 5m. For 35m, link every Bridge cell directly to Inputs with zero typed-in numbers. For 15m, confirm Check=0 and scan errors.",
+   "rightWhen": "Bridge ties profit to operating cash with zero typed-in cells and Check=0.",
+   "because": "At the proof, one unexplained bridge gap means you cannot confirm profit ties to cash in company three.",
+   "tip": "Check the cash-flow reconciliation note footnotes before hunting the main balance sheet.",
+   "part": "Clear company three's bridge and link drivers",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Build Drivers and 5-year income forecast",
+   "do": "Half 1 (40m, 5m rest, 45m): copy JB Hi-Fi's Drivers layout into company three; calculate historical growth, margins, D&A %, capex %, working-capital days, interest, and tax rate from Inputs; write a one-line basis beside each forecast driver. Rest 20m. Half 2 (45m, 5m rest, 40m): link a 5-year Income Statement to net profit using latest debt and leases, then scan errors.",
+   "rightWhen": "Drivers has one-line reasons and all five forecast profit years link with zero errors.",
+   "because": "At the proof, unreasoned forecast drivers leave your five-year income statement guesswork instead of defensible.",
+   "tip": "Write the driver reason before typing the number so you stop defaulting to plain averages.",
+   "part": "Clear company three's bridge and link drivers",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Roll company three's five-year balance sheet",
+   "do": "Open company three's workbook and fix any open Driver or Income Statement cell (10m). Copy JB Hi-Fi's five-year Balance Sheet layout; roll PP&E, right-of-use assets, leases, working capital, and retained earnings, holding debt, dividends, and shares flat (50m). Rest 5m. Check formulas hold zero typed numbers; leave Cash for the next step (15m). Explain lease rolls aloud, scan errors (10m).",
+   "rightWhen": "All five balance-sheet columns use formulas, Cash is flagged, and zero error flags show.",
+   "because": "Without five forecast balance-sheet years, cash flows cannot close, leaving company three unbalanced during your final proof check.",
+   "tip": "Link retained earnings to prior retained earnings plus net profit minus flat dividends before checking any other row.",
+   "part": "Clear company three's bridge and link drivers",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Link five-year cash flows and market inputs",
+   "do": "Open company three's workbook; fix any flagged balance-sheet row (10m). Copy JB Hi-Fi's five-year Cash Flow layout and link operating, investing, and financing rows to Cash (50m). Rest 5m. Confirm Check=0 across all five years; trip Check once single-sided, then undo (15m). Copy Valuation's header, pull free-site price and diluted shares with source labels, scan errors (10m).",
+   "rightWhen": "Check equals zero in every forecast year, one single-sided test trips it, and market inputs cite sources.",
+   "because": "If forecast cash flows never tie to Cash, balance sheets fail to balance and your valuation stays unusable.",
+   "tip": "",
+   "part": "Value company three with DCF and lease debt",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Build WACC, discount cash flows, call verdict",
+   "do": "Finish any missing market input from the last step (10m). Copy JB Hi-Fi's WACC and lease-matched five-year FCF block into company three's Valuation tab and link forecasts (25m). Rest 5m. Compute terminal value, discount all five FCFs and terminal value at 1/(1+WACC)^t, deduct debt and leases, add cash, divide by diluted shares (30m). Write a provisional verdict; explain lease deduction aloud (10m). Scan errors (10m).",
+   "rightWhen": "Company three shows a share value versus market price, a provisional verdict, and zero formula errors.",
+   "because": "Without a discounted share value and provisional verdict, you cannot test whether changing one assumption flips your call.",
+   "tip": "",
+   "part": "Value company three with DCF and lease debt",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Stress-test, draft memo, audit all three",
+   "do": "Half 1: flex WACC, terminal growth, EBIT margin separately; log flips, reset (40m). Rest 5m. Draft company three's memo: three risks, 150-word counter-case, verdict, citations (45m). Rest 20m. Half 2: PDFs closed, explain profit-cash gaps aloud (15m); open PDFs to check company three citations (30m). Rest 5m. Audit all three models: errors, Check=0, one flip each (50m).",
+   "rightWhen": "All three models show Check=0, zero errors, and logged flips; company three's memo cites ASX reports.",
+   "because": "Checking company three's citations with PDFs open and auditing all three models prevents surprises in the two-hour proof.",
+   "tip": "",
+   "part": "joined: Clear company three's bridge and link drivers + Value company three with DCF and lease debt",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  }
+ ]
+}

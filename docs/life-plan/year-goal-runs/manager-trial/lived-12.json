@@ -1,0 +1,48 @@
+{
+ "passed": true,
+ "figure": "2nd try: Check 0, 0 errors, 1 of 3 flips, memo 3 thin",
+ "steps": [
+  {
+   "state": "DONE",
+   "said": "RIGHT",
+   "recorded": "Gap marked 'not found'; Bridge all linked, Check 0",
+   "note": "Looked through both notes again and the cause is not there. Linking was easy, two typed cells replaced.",
+   "day": "2027-12-02"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Profit links 5 years, 0 errors; 3 of 10 reasons thin",
+   "note": "I only have two years typed, so growth is one number, not a history. Margin reason took longest. Interest left rough.",
+   "day": "2027-12-04"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "4 of 5 rolls done; working capital rows half linked",
+   "note": "Copying JB Hi-Fi helped, but the lease rows did not line up. Fixing the open driver took 20 minutes, not 10.",
+   "day": "2027-12-06"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Check 0 in years 1-3, out in 4-5; price noted",
+   "note": "Finished working capital first, so cash flow was late. Diluted shares not found yet. Did not get to the trip test.",
+   "day": "2027-12-07"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Check 0 all 5 years; WACC in, share value not reached",
+   "note": "A copied formula pointed at the wrong year. Beta and risk premium come from websites, no ASX report has them.",
+   "day": "2027-12-09"
+  },
+  {
+   "state": "DONE",
+   "said": "HARD",
+   "recorded": "Value done, call Pass; 3 flexes logged; memo half drafted",
+   "note": "Finishing the value took the first hour. Counter-case is 60 words. Only checked Woolworths, not all three models.",
+   "day": "2027-12-11"
+  }
+ ]
+}

@@ -52,6 +52,8 @@ export interface LabRun {
   verdicts?: P.StepVerdict[];
   firstSteps?: P.StepDraft[];
   cards?: CardDraft[];
+  /** The day each step was served on. */
+  servedOn?: string[];
   stopped?: string;
   /** Readers that gave nothing and were gone on without, as the app does. */
   without?: string[];
@@ -176,7 +178,9 @@ export async function secondReader(run: LabRun, c: P.YearContext, d: P.YearDraft
 
 /** What the months before left: what was said of their steps, the sessions a body did, the topics it has cards for. */
 export interface Before { c: P.YearContext; own: Y.Load[]; had: string[]; facts?: string[]; /** A body's last step hurt, and nobody said since that it is fine again. */ hurt?: boolean }
-export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Promise<void> {
+/** A later batch of the same month: the days nothing stands on yet, and what already stands after them. */
+export interface More { days: string[]; standing: { title: string; do: string; day: string }[] }
+export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before, more?: More): Promise<void> {
   const { frame, months, year, input } = run;
   if (!frame || !months || !year) return;
   const p = pacedOf(g, frame.kind);
@@ -195,11 +199,11 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
     Object.assign(month, await orElse(run, (misses) => one(run, P.REQUEST.facts(frame.name, had, month!.method, past?.facts), (raw) => P.readFacts(raw, had, month!.method), "", misses), { topics: had, method: month!.method }));
     run.month = month;
   }
-  const days = Y.daysToFill(months[0], p, [], run.start).slice(0, Y.BATCH_MOST);
+  const days = (more?.days as ReturnType<typeof Y.daysToFill> | undefined) ?? Y.daysToFill(months[0], p, [], run.start).slice(0, Y.BATCH_MOST);
   const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), session.down ? null : month.figure, past?.hurt ?? false) : [];
   const aches = frame.kind === "BODY" ? [] : P.achesIn(c.steps);
   const minutesFor = (d: string): number => P.sparedMinutes(Y.minutesOn({ hoursPerWeek: input.hoursPerWeek, days: g.days, times: input.times }, d), aches);
-  run.slots = days.map((d, i) => ({ day: dayWords(d), minutes: minutesFor(d), part: Y.partOn(months[0], p, month.parts, d, !past), ...(loads[i] ? { load: loads[i] } : {}) }));
+  run.slots = days.map((d, i) => ({ day: dayWords(d), minutes: minutesFor(d), part: Y.partOn(months[0], p, month.parts, d, !past && !more), ...(loads[i] ? { load: loads[i] } : {}) }));
   // As the app does it: what CHECK sends back is written again in its own place, twice at most; then it is put right or its day goes without.
   const all = run.slots;
   const practice = Y.practiceDays(months[0], p);
@@ -209,8 +213,9 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
   for (let batch = 0; batch <= P.SENT_BACK_MOST; batch++) {
     const at = place.flatMap((s, i) => (s ? [] : [i]));
     if (!at.length) break;
-    const standing = place.flatMap((s, i) => (s ? [{ title: s.title, do: s.do, day: all[i].day }] : []));
-    const gaps = standing.length > 0 && place.some((s, i) => s && i > at[0]);
+    const after = (more?.standing ?? []).filter((s) => s.day > days[at[0]]);
+    const standing = [...place.flatMap((s, i) => (s ? [{ title: s.title, do: s.do, day: all[i].day }] : [])), ...after.map((s) => ({ ...s, day: dayWords(s.day) }))];
+    const gaps = standing.length > 0 && (after.length > 0 || place.some((s, i) => s && i > at[0]));
     const sa: P.StepsAsk = { month, aim: month.proof, daysToProof: practice.filter((d) => d >= days[at[0]] && by !== null && d < by).length || practice.filter((d) => d >= days[at[0]]).length, slots: at.map((i) => all[i]), rehearse: frame.kind !== "BODY" && by !== null && practice[practice.indexOf(by) - 1] === days[at[at.length - 1]], standing, ...(batch > 0 ? { gaps: true } : {}) };
     run.ask ??= sa;
     const note = back.length ? P.sentBack(back.filter((b) => at.includes(b.at))) : "";
@@ -231,11 +236,13 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
   // On the days the app would serve them: one tied to its weekday waits for it.
   const line = [...kept];
   const served: { step: P.StepDraft; day: string; minutes: number }[] = [];
-  for (const d of Y.practiceDays(months[0], p).filter((x) => x >= run.start)) {
+  run.servedOn = [];
+  for (const d of more ? days : Y.practiceDays(months[0], p).filter((x) => x >= run.start)) {
     const step = Y.onItsDay(line, d, (s) => s.on, g.days);
     if (!step) continue;
     line.splice(line.indexOf(step), 1);
     served.push({ step, day: dayWords(d), minutes: minutesFor(d) });
+    run.servedOn.push(d);
   }
   run.slots = [...served.map((s) => ({ day: s.day, minutes: s.minutes, part: s.step.part, ...(s.step.load ? { load: s.step.load } : {}) })), ...all.slice(served.length)];
   run.steps = served.map((s) => s.step);

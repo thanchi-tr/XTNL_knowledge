@@ -1,0 +1,577 @@
+{
+ "no": 11,
+ "days": 18,
+ "minutes": 120,
+ "hours": 35,
+ "slots": [
+  {
+   "day": "Mon 1 Nov",
+   "minutes": 90,
+   "part": "Predict cash effects and test three audit notes"
+  },
+  {
+   "day": "Tue 2 Nov",
+   "minutes": 90,
+   "part": "Predict cash effects and test three audit notes"
+  },
+  {
+   "day": "Thu 4 Nov",
+   "minutes": 90,
+   "part": "Predict cash effects and test three audit notes"
+  },
+  {
+   "day": "Sat 6 Nov",
+   "minutes": 210,
+   "part": "Predict cash effects and test three audit notes"
+  },
+  {
+   "day": "Mon 8 Nov",
+   "minutes": 90,
+   "part": "Pull company three statements and clear cash bridge"
+  },
+  {
+   "day": "Tue 9 Nov",
+   "minutes": 90,
+   "part": "Pull company three statements and clear cash bridge"
+  }
+ ],
+ "road": {
+  "size": {
+   "parts": [
+    {
+     "name": "Reading three financial statements",
+     "hours": {
+      "low": 80,
+      "high": 150
+     }
+    },
+    {
+     "name": "Finding accounting traps in reports",
+     "hours": {
+      "low": 70,
+      "high": 130
+     }
+    },
+    {
+     "name": "Judging business quality and competitors",
+     "hours": {
+      "low": 120,
+      "high": 220
+     }
+    },
+    {
+     "name": "Building valuation models in Excel",
+     "hours": {
+      "low": 200,
+      "high": 360
+     }
+    },
+    {
+     "name": "Writing clear buy and sell memos",
+     "hours": {
+      "low": 100,
+      "high": 180
+     }
+    },
+    {
+     "name": "Australian market rules and franking",
+     "hours": {
+      "low": 50,
+      "high": 90
+     }
+    },
+    {
+     "name": "Sizing positions and managing risk",
+     "hours": {
+      "low": 120,
+      "high": 220
+     }
+    },
+    {
+     "name": "Tracking returns against ASX 200",
+     "hours": {
+      "low": 70,
+      "high": 130
+     }
+    },
+    {
+     "name": "Pitching stocks to a decision-maker",
+     "hours": {
+      "low": 100,
+      "high": 190
+     }
+    },
+    {
+     "name": "Formal credentials and getting hired",
+     "hours": {
+      "low": 400,
+      "high": 800
+     }
+    }
+   ],
+   "total": {
+    "low": 1500,
+    "high": 3000
+   },
+   "by": "OTHERS",
+   "weeks": {
+    "low": 156,
+    "high": 260
+   },
+   "limit": "You have up to A$300 for six months and zero real savings to risk, so licences and a live track record wait.",
+   "day": null,
+   "stages": [
+    {
+     "result": "A written breakdown of one ASX company linking its profit, cash flow, and balance sheet, with one clear conclusion on what it looks worth.",
+     "uses": "pick good companies",
+     "hours": {
+      "low": 35,
+      "high": 60
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1
+     ]
+    },
+    {
+     "result": "A full Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX announcements and annual reports.",
+     "uses": "deciding what it is worth",
+     "hours": {
+      "low": 100,
+      "high": 180
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "result": "A paper portfolio of researched ASX companies, each with a written reason, tracked regularly against the ASX 200.",
+     "uses": "holds up against the ASX 200",
+     "hours": {
+      "low": 260,
+      "high": 480
+     },
+     "weeks": {
+      "low": 26,
+      "high": 52
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "result": "A one-year documented paper track record versus the ASX 200 and two polished stock pitches ready to show a hiring manager.",
+     "uses": "get paid to run other people's money",
+     "hours": {
+      "low": 600,
+      "high": 1100
+     },
+     "weeks": {
+      "low": 52,
+      "high": 104
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    }
+   ],
+   "end": "Pick companies, manage a portfolio that holds up against the ASX 200, and get paid to run other people's money."
+  },
+  "choice": "PART",
+  "part": 1,
+  "year": 2027
+ },
+ "frame": {
+  "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "hardPart": "People like you stall at the jump from reading facts to putting a number on the future. You stay busy gathering notes, avoid making a firm guess about growth or margins, and never test whether a business is worth less than its price.",
+  "changed": "",
+  "needs": [
+   {
+    "name": "Reading three financial statements",
+    "weight": 20,
+    "have": "PART",
+    "out": "",
+    "from": [
+     1
+    ]
+   },
+   {
+    "name": "Building valuation models in Excel",
+    "weight": 20,
+    "have": "NO",
+    "out": "",
+    "from": [
+     4
+    ]
+   },
+   {
+    "name": "Finding accounting traps in reports",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     2
+    ]
+   },
+   {
+    "name": "Judging business quality and competitors",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     3
+    ]
+   },
+   {
+    "name": "Stress-testing key model assumptions",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing a buy-or-pass memo",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Pulling free ASX report data",
+    "weight": 5,
+    "have": "PART",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Everyday Excel formulas and layout",
+    "weight": 5,
+    "have": "YES",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing clear buy and sell memos",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     5
+    ]
+   },
+   {
+    "name": "Australian market rules and franking",
+    "weight": 3,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     6
+    ]
+   },
+   {
+    "name": "Sizing positions and managing risk",
+    "weight": 8,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     7
+    ]
+   },
+   {
+    "name": "Tracking returns against ASX 200",
+    "weight": 5,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     8
+    ]
+   },
+   {
+    "name": "Pitching stocks to a decision-maker",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     9
+    ]
+   },
+   {
+    "name": "Formal credentials and getting hired",
+    "weight": 29,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     10
+    ]
+   }
+  ]
+ },
+ "quarter": {
+  "quarter": 4,
+  "title": "Finish three ASX valuation models",
+  "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "because": "Without three audited, balanced models and memos citing only free ASX reports, your year-end proof fails.",
+  "figure": 3
+ },
+ "aim": {
+  "no": 11,
+  "title": "Build company three model and peers",
+  "result": "You have company three's balanced three-statement model, cleared bridge, three tested notes, two-peer snapshot, free-ASX citations and a rough balanced 5-year forecast.",
+  "proof": "In one 90-minute Saturday sitting, open company three's workbook. Confirm free-ASX citations, zero errors, balanced historical and 5-year forecast sheets, zero unexplained bridge lines, two-peer snapshot, and PDFs-closed prediction of 6 of 9 note effects checked by running balanced pairs.",
+  "because": "Without a cleared bridge, peer snapshot and rough 5-year forecast now, month 12 cannot finish company three's valuation and memo.",
+  "figure": null,
+  "covers": [
+   {
+    "need": 1,
+    "share": 25
+   },
+   {
+    "need": 2,
+    "share": 25
+   },
+   {
+    "need": 3,
+    "share": 25
+   },
+   {
+    "need": 4,
+    "share": 25
+   }
+  ]
+ },
+ "month": {
+  "title": "Build and balance company three's model",
+  "result": "You have company three's balanced three-statement model, cleared bridge, three tested notes, two-peer snapshot, free-ASX citations and a rough balanced 5-year forecast.",
+  "proof": "In one 90-minute Saturday sitting, open company three's workbook. Confirm free-ASX citations, zero errors, balanced historical and 5-year forecast sheets, zero unexplained bridge lines, two-peer snapshot, and PDFs-closed prediction of 6 of 9 note effects checked by running balanced pairs.",
+  "because": "Without company three's balanced forecast and cited notes, you miss the third working model needed for December's proof.",
+  "figure": null,
+  "bottleneck": "With reports closed, you guess wrong on how notes hit cash—5 of 9 last time—and balance-sheet rolls run long when lease lines or signs break your Check row.",
+  "method": "Enter statements with the Page or Note beside each line as you go. Before testing any audit note, say aloud how it moves profit, cash, and the balance sheet, then run a balanced pair. Link each forecast balance-sheet line together with its matching offset, confirming Check equals zero after every balanced pair.",
+  "parts": [
+   "Predict cash effects and test three audit notes",
+   "Pull company three statements and clear cash bridge",
+   "Compare two peers and set forecast drivers",
+   "Roll and balance the five-year forecast sheet"
+  ],
+  "measure": "How many checks passed on the first try?",
+  "topics": [
+   {
+    "name": "Audit Notes and Cash",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "New lease addition",
+      "fact": "Adds right-of-use asset and lease liability; zero cash spent on day one."
+     },
+     {
+      "name": "Lease principal repayment",
+      "fact": "Lowers lease liability and drains financing cash; never hits profit."
+     },
+     {
+      "name": "Lease depreciation",
+      "fact": "Lowers right-of-use asset and profit; non-cash, so add back on bridge."
+     },
+     {
+      "name": "Provisions increase",
+      "fact": "Only P&L provisions hit profit; make-good ones add to assets first."
+     },
+     {
+      "name": "Impairment write-down",
+      "fact": "Cuts asset value and profit; zero cash moves on the day."
+     }
+    ]
+   },
+   {
+    "name": "Profit to Cash Bridge",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Payables go up",
+      "fact": "You kept the cash longer; operating cash rises."
+     },
+     {
+      "name": "Inventory goes up",
+      "fact": "Cash is tied up in stock; operating cash drops."
+     },
+     {
+      "name": "Receivables go down",
+      "fact": "Customers paid older bills; operating cash rises."
+     },
+     {
+      "name": "Provisions go down",
+      "fact": "Cash only drops if paid; reversals lower provisions with no cash out."
+     },
+     {
+      "name": "Prior-year restatement",
+      "fact": "Always use the restated figure from the latest annual report."
+     }
+    ]
+   },
+   {
+    "name": "Peer Quality and Drivers",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Check margin trend",
+      "fact": "Compare three years of EBIT margin before picking a forecast number."
+     },
+     {
+      "name": "Anchor growth to peers",
+      "fact": "Keep forecast sales growth near peer bounds unless you state a reason."
+     },
+     {
+      "name": "Days show cash speed",
+      "fact": "Lower stock and receivable days mean faster cash; higher means slower."
+     },
+     {
+      "name": "Note why drivers move",
+      "fact": "Write one plain sentence beside each forecast driver explaining its number."
+     },
+     {
+      "name": "Pick true rivals",
+      "fact": "Match peers selling similar goods or services, not just big ASX names."
+     }
+    ]
+   },
+   {
+    "name": "Balance Sheet Roll",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Check row rule",
+      "fact": "Assets minus Liabilities minus Equity must equal zero every single year."
+     },
+     {
+      "name": "Roll one row at a time",
+      "fact": "Link a line and its matching offset together, then check zero."
+     },
+     {
+      "name": "Retained earnings link",
+      "fact": "Prior retained earnings plus net profit minus dividends declared, not paid."
+     },
+     {
+      "name": "PP&E roll",
+      "fact": "Prior PP&E plus capex minus depreciation, disposals, and impairments."
+     },
+     {
+      "name": "Zero typed forecast cells",
+      "fact": "Every forecast statement cell pulls from Drivers or prior rows, never hardcoded."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Predict six cash effects without opening PDFs",
+   "do": "Close all PDFs and your workbook. Pick six items: payables up, inventory up, receivables down, new lease addition, lease repayment, and provision increase. Say aloud whether profit, operating cash, and balance sheet go up, down, or stay flat. Open your notes to check each answer.",
+   "rightWhen": "You get five or six right aloud on the first go without peeking at notes.",
+   "because": "Predicting cash effects cold stops you tripping over signs and lease rules during Saturday's proof.",
+   "tip": "Pause before answering lease items: ask whether cash actually left the bank today."
+  },
+  "covers": [
+   {
+    "need": 1,
+    "share": 25
+   },
+   {
+    "need": 2,
+    "share": 25
+   },
+   {
+    "need": 3,
+    "share": 25
+   },
+   {
+    "need": 4,
+    "share": 25
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Predict and pair-test three cash notes",
+   "do": "Close all PDFs. For 25m, say aloud how profit, operating cash, and the balance sheet move for lease addition, lease repayment, and payables up; write each down. Rest 5m. Open JB Hi-Fi's workbook for 45m: run a 50 balanced pair for each item, check your written calls, undo each. Final 15m: re-say any wrong call aloud.",
+   "rightWhen": "You score at least 7 of 9 calls right before testing, with Check=0 after every undo.",
+   "because": "With reports closed at the proof, guessing lease or payables cash effects drops you below 6 of 9.",
+   "tip": "",
+   "part": "Predict cash effects and test three audit notes",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Predict Woolworths audit matter cash effects",
+   "do": "Close all PDFs. For 20m, recall Woolworths' three Key Audit Matters and say aloud how a 10% rise in each moves profit, operating cash, and the balance sheet; write all nine calls. Rest 5m. Open Woolworths' workbook for 50m: run a 50 balanced pair for each matter, compare to your calls, undo each. Final 15m: scan errors.",
+   "rightWhen": "All nine calls written before opening Excel, at least 6 match your pair tests, Check=0.",
+   "because": "At the proof, you must predict unfamiliar audit notes cold, not just the lease lines you drilled.",
+   "tip": "",
+   "part": "Predict cash effects and test three audit notes",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Test three JB Hi-Fi audit matters cold",
+   "do": "Open JB Hi-Fi's workbook with PDFs closed. For 20m, write how a 10% rise in each of your three JB Hi-Fi audit notes hits profit, operating cash, and the balance sheet, plus one sentence explaining any profit-cash gap. Rest 5m. For 50m, test all three with 50 balanced pairs, fix any broken link, undo. Final 15m: scan errors.",
+   "rightWhen": "At least 6 of 9 predictions match your pair tests on the first go, Check=0.",
+   "because": "Without warming up on easy pairs first, you hesitate on the proof and misread whether notes hit cash.",
+   "tip": "When profit and cash move differently, trace the offset line on the balance sheet first.",
+   "part": "Predict cash effects and test three audit notes",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Pick company three, predict notes, enter profit",
+   "do": "Half 1 (90m, 5m rest): pick a new non-bank ASX firm (15m), download its report, list 3 audit matters on Audit Check (lease/provision if fewer). PDF closed, predict how a 10% rise in each moves profit, cash, and balance; check notes. Rest 20m. Half 2 (90m, 5m rest): enter 2 income-statement years and 4 lease lines, Page/Note cited; mark missing 'not found'.",
+   "rightWhen": "3 matters cited, 9 10%-rise calls scored, both income years tie, 4 lease lines cited or flagged.",
+   "because": "If you skip this, you enter the proof guessing how notes hit cash with no company three workbook started.",
+   "tip": "",
+   "part": "Predict cash effects and test three audit notes",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Enter balance sheet and lock provisions signs",
+   "do": "Open company three's workbook; finish any open income subtotal (10m). Enter both balance-sheet years on Inputs with Page/Note refs, keeping liabilities, provisions, and equity positive (45m). Rest 5m. Add Assets minus Liabilities minus Equity for both years; if non-zero, check provisions signs, leases, and rounding (20m). PDF closed, say how a new lease +50 and lease repayment -50 hit Cash (10m).",
+   "rightWhen": "Both balance-sheet years cited, Assets minus Liabilities minus Equity reads 0 twice, both lease Cash calls spoken.",
+   "because": "One flipped sign on provisions or leases makes Assets minus Liabilities minus Equity fail in the proof sitting.",
+   "tip": "",
+   "part": "Pull company three statements and clear cash bridge",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Enter cash flows and tie profit bridge",
+   "do": "Open company three's workbook. Fix any non-zero balance check (10m). On Inputs, enter both cash-flow years with Page/Note refs, keeping lease repayments separate from capex; mark gaps 'not found' (40m). Rest 5m. Add the profit-to-cash reconciliation note below, labelling missing causes 'unexplained' (25m). PDF closed, name the two biggest profit-cash gaps aloud (10m).",
+   "rightWhen": "Both cash-flow years tie to PDF totals, reconciliation note cited, two biggest profit-cash gaps spoken aloud.",
+   "because": "Your proof requires zero unexplained bridge lines, separate from your balance sheet check.",
+   "tip": "",
+   "part": "Pull company three statements and clear cash bridge",
+   "load": null,
+   "minutes": 90
+  }
+ ]
+}

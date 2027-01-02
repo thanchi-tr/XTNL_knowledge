@@ -1,0 +1,208 @@
+{
+  "months": [
+    {
+      "no": 7,
+      "sessions": [
+        {"minutes": 90, "work": "Answers 20 written questions closed-book on the Woolworths accounts (where the cash went, what the debt is, what the shares might be worth and why) and files the answers unmarked. Sets up one folder, a decision journal, a mistakes log and a card deck.", "topic": "Starting check and set-up"},
+        {"minutes": 210, "work": "Types five years of Woolworths income statements and balance sheets from the annual reports into Excel, with a check row that must balance to zero. Writes beside each line, in own words, what it is.", "topic": "Woolworths: income statement and balance sheet"},
+        {"minutes": 90, "work": "Takes accrued wages, leave provisions and super payable, known from payroll, and posts 12 transactions of a made-up shop through all three statements by hand. Checks each against a worked answer before the next.", "topic": "Why profit is not cash"},
+        {"minutes": 90, "work": "Ten minutes of cards, then 12 new transactions (credit sale, stock purchase, loan, tax, dividend and so on) posted from a blank page. Redoes every wrong one the same night.", "topic": "Three statements from a blank page"},
+        {"minutes": 90, "work": "Ten minutes of cards, then follows one Woolworths store fit-out from capital spending to asset to depreciation, and one lease from note to balance sheet to cash flow statement. Draws both paths from memory at the end.", "topic": "Depreciation, capital spending and leases"},
+        {"minutes": 210, "work": "Rebuilds Woolworths operating cash flow from profit, line by line, and compares it with the published reconciliation, explaining each gap in a sentence. A 45-minute critique goes through the workbook and the explanation is given aloud without notes.", "topic": "Profit to cash rebuilt; critique 1"},
+        {"minutes": 90, "work": "Cards, then works out days of stock, receivables and payables for Woolworths, and for ten short cases writes which way cash moves before looking at the answer.", "topic": "Working capital"},
+        {"minutes": 90, "work": "Cards, then reads the Coles cash flow statement unaided and writes half a page on where the year's cash came from and went. Checks it against the notes to the accounts.", "topic": "Coles cash flow, unaided"},
+        {"minutes": 90, "work": "Cards, then calculates margins, return on equity, return on invested capital and net debt to EBITDA by hand for one year, and only then as Excel formulas.", "topic": "Ratios by hand, then in Excel"},
+        {"minutes": 210, "work": "Puts five years of Coles into the same workbook beside Woolworths, builds the ratio page for both, and writes one page on why one earns more on its capital than the other, each claim tied to a number.", "topic": "Two companies side by side"},
+        {"minutes": 90, "work": "Cards, then reads two chapters on competitive advantage in a bought paperback. Writes for each of the six companies picked last year how it makes money, what protects it and what number would show it.", "topic": "What makes a business good"},
+        {"minutes": 90, "work": "Cards, then reads the business pages and segment note of the latest JB Hi-Fi annual report and draws how a sale becomes profit: stores, sales per store, gross margin, staff cost, rent.", "topic": "JB Hi-Fi: how it earns"},
+        {"minutes": 90, "work": "Cards, then enters JB Hi-Fi's five-year income statement and balance sheet with checks, looking up only lines not met before.", "topic": "JB Hi-Fi history, part 1"},
+        {"minutes": 210, "work": "Adds JB Hi-Fi's cash flows, ratios and business drivers, and writes what drove each good and bad year. A 45-minute critique takes the driver page apart and two sections are rewritten on the spot.", "topic": "JB Hi-Fi history, part 2; critique 2"},
+        {"minutes": 90, "work": "A lighter month-end night: a longer card round, then marks the differences between statutory and underlying profit in two company releases and says which adjustments to accept.", "topic": "Statutory and underlying profit"},
+        {"minutes": 90, "work": "A lighter month-end night: cards, then reads the JB Hi-Fi risk and remuneration sections and notes what managers are paid to achieve and three things that could hurt the business.", "topic": "Risks and incentives"},
+        {"minutes": 90, "work": "Cards, then sets up forecast rows for JB Hi-Fi sales, gross margin and operating costs, writing the evidence for every assumption in the next column.", "topic": "First forecast rows"},
+        {"minutes": 210, "work": "Completes a one-year JB Hi-Fi profit forecast as low, middle and high figures and dates and locks it before the August result. Then sits a closed-book monthly paper on 15 items and a fresh cash flow, corrects it, and writes a one-page business note.", "topic": "Dated forecast; monthly paper; business note"}
+      ],
+      "made": "A five-year workbook for Woolworths, Coles and JB Hi-Fi that balances, with ratios; Woolworths profit rebuilt to cash with a written explanation; a one-page comparison of the two grocers; a one-page JB Hi-Fi business note; a dated profit forecast locked before the result; about 60 cards, a decision journal and a mistakes log. About A$120 of the A$300 spent on three paperbacks: financial statements, judging a business, valuation.",
+      "revised": [
+        "All cards: first 10 minutes of every weeknight, each card due again after 1, 3, 7, 16, 35 and 75 days; a missed card goes back to day 1",
+        "Assets = liabilities + equity, and how profit reaches equity: 1, 3, 7, 16 days",
+        "Operating cash flow = profit + depreciation and amortisation - rise in working capital, with other non-cash items: 1, 3, 7, 16 days, plus one fresh worked case a week",
+        "Signs of working capital: stock up takes cash, payables up gives cash: 1, 3, 7, 16 days",
+        "Capital spending against expense, depreciation, lease liability, provision, accrual: 1, 3, 7, 16 days",
+        "Gross margin, EBIT margin, ROE, ROIC, net debt to EBITDA, days of stock, receivables and payables: each written from memory at 1, 3, 7, 16 days and calculated weekly on a real company",
+        "Entries in the mistakes log: every second Saturday before the critique",
+        "All of the month's items mixed and closed-book on the last Saturday"
+      ]
+    },
+    {
+      "no": 8,
+      "sessions": [
+        {"minutes": 90, "work": "Cards, then lists the August reporting dates of JB Hi-Fi, SEEK, Coles and Woolworths from ASX announcements and company sites, and writes the three questions each result has to answer.", "topic": "Reporting season plan"},
+        {"minutes": 90, "work": "Cards, then links the income statement, balance sheet and cash flow of a ten-line made-up company for one forecast year, checking that closing cash agrees in both places.", "topic": "Linking a three-statement model"},
+        {"minutes": 90, "work": "Cards, then rebuilds the same linked model from an empty sheet with other numbers against a clock, and traces any imbalance to its cause without help.", "topic": "The linked model from blank"},
+        {"minutes": 210, "work": "Links the JB Hi-Fi workbook into a three-statement model for the year just ended and locks an updated pre-result sheet with sales, margin, profit, cash flow and a percentage of confidence for each. A 45-minute critique tests the assumptions.", "topic": "JB Hi-Fi model; locked expectations; critique 3"},
+        {"minutes": 90, "work": "Cards, then finds and repairs ten errors planted in a copy of a model (wrong sign, hard-typed number, broken link, wrong year) and turns them into a checking list.", "topic": "Finding model errors"},
+        {"minutes": 90, "work": "Cards, then adds low, middle and high cases to the JB Hi-Fi model on one switch, and a table of what one point of sales growth or margin does to profit.", "topic": "Cases and sensitivity"},
+        {"minutes": 90, "work": "Cards, then practises on last August's Coles release: 40 minutes to pull out sales, margin, cash, debt, outlook and one-off items into a fixed one-page form, then checks it against the full report.", "topic": "Reading a result quickly"},
+        {"minutes": 210, "work": "Extends the JB Hi-Fi model three years ahead, including stock, capital spending, dividends and debt, and compares every forecast line with its own ten-year range where the reports allow.", "topic": "Three-year forecast"},
+        {"minutes": 90, "work": "Cards, then reads how analysts question managers in an earlier JB Hi-Fi result transcript or presentation, and writes five questions of their own with the page that prompted each.", "topic": "Questions for management"},
+        {"minutes": 90, "work": "Reads the new JB Hi-Fi full-year result, fills the one-page form and sets every actual figure beside the locked forecast before reading any press comment.", "topic": "JB Hi-Fi result against forecast"},
+        {"minutes": 90, "work": "Cards, then writes a one-page result note on JB Hi-Fi: what was different, why, whether it lasts, and what the share price did that day against the index.", "topic": "First result note"},
+        {"minutes": 210, "work": "Rolls the model forward with the new accounts and splits the forecast miss into sales, margin and cost. A 45-minute critique covers note and model, and the note is rewritten to half its length.", "topic": "Model rolled forward; critique 4"},
+        {"minutes": 90, "work": "Cards, then locks short expectations for Coles and Woolworths (sales, margin, cash conversion) with the reason and a confidence for each.", "topic": "Locked expectations for two grocers"},
+        {"minutes": 90, "work": "Reads the SEEK full-year result with the one-page form, a business close to everyday payroll and hiring work, and writes half a page on volume, price per ad and capitalised development cost.", "topic": "SEEK result"},
+        {"minutes": 90, "work": "Cards, then fills the form for the Coles result and compares it with the locked expectations.", "topic": "Coles result"},
+        {"minutes": 210, "work": "Reads the Woolworths result, rebuilds profit to cash for the new year from a blank sheet, and writes one page comparing both grocers' year. Then sits and corrects the monthly closed-book paper, half of it July material.", "topic": "Woolworths result; monthly paper"},
+        {"minutes": 90, "work": "A lighter month-end night: a long card round, then redoes two exercises from the mistakes log and ten lines of model checking.", "topic": "Recall and repairs"},
+        {"minutes": 90, "work": "A lighter month-end night: enters every August forecast, its confidence and what happened in a forecast log, and writes which kind of figure was misjudged and in which direction.", "topic": "Forecast log"}
+      ],
+      "made": "A linked three-statement JB Hi-Fi model with three cases, rolled forward for the new accounts; written result notes on four companies (JB Hi-Fi, SEEK, Coles, Woolworths), three of them against expectations locked beforehand; a model-checking list; a forecast log with confidences; about 100 cards.",
+      "revised": [
+        "All cards: first 10 minutes of weeknights at 1, 3, 7, 16, 35 and 75 days, July cards now at the 16 and 35 day steps",
+        "Order of linking a model: profit to retained earnings, capital spending and depreciation to assets, working capital and cash to the balance sheet: 1, 3, 7, 16 days, and built from blank twice",
+        "Profit to cash: once a week on a different company",
+        "ROIC, margins, net debt to EBITDA and cash conversion: written from memory and calculated at each of the four results",
+        "Statutory, underlying, one-off item, like-for-like sales, guidance, operating leverage: 1, 3, 7, 16 days",
+        "Model-checking list: run before every critique and recited once a week",
+        "Mistakes log: every second Saturday",
+        "Monthly closed-book paper: half this month's items, half July's"
+      ]
+    },
+    {
+      "no": 9,
+      "sessions": [
+        {"minutes": 90, "work": "Cards, then discounts ten cash streams by hand before using Excel, and derives the value of a growing perpetuity, guessing each answer first.", "topic": "Money now and money later"},
+        {"minutes": 210, "work": "Works out what P/E a business deserves from growth, return on equity and required return, and builds a table showing when 15 is dear and when it is cheap. Applies it to eight ASX companies; a 45-minute critique asks for the reasoning aloud.", "topic": "What a P/E means; critique 5"},
+        {"minutes": 90, "work": "Cards, then derives JB Hi-Fi's free cash flow from EBIT, tax, depreciation, capital spending and working capital for five past years, treating lease payments the same way throughout.", "topic": "Free cash flow"},
+        {"minutes": 90, "work": "Cards, then builds a required return from the Australian ten-year bond yield, an equity premium and beta, and writes why a range is used and not one number.", "topic": "Required return"},
+        {"minutes": 90, "work": "Cards, then walks from enterprise value to equity value per share for three companies, handling debt, leases, cash, minority interests and share count.", "topic": "Enterprise value and equity value"},
+        {"minutes": 210, "work": "Builds a discounted cash flow valuation of JB Hi-Fi from an empty sheet, joined to the forecast, with the share of value in the final year shown and a grid for growth and required return. Checks it by a second method.", "topic": "First full valuation"},
+        {"minutes": 90, "work": "Cards, then compares JB Hi-Fi with Harvey Norman and Nick Scali on P/E, EV/EBIT and free cash flow yield, and explains each gap by growth, returns, debt or property.", "topic": "Comparable companies"},
+        {"minutes": 90, "work": "Cards, then works backwards from the JB Hi-Fi share price to the growth and margin it assumes, and writes whether history makes that easy or hard to reach.", "topic": "What the price already assumes"},
+        {"minutes": 90, "work": "Cards, then values Nick Scali in short form from blank in 75 minutes, without opening the JB Hi-Fi file.", "topic": "Timed valuation from blank"},
+        {"minutes": 210, "work": "Settles a low, middle and high value for JB Hi-Fi, writes buy, hold or avoid with the price at which that changes, and drafts a five-page note. A 45-minute critique challenges the value range and the weakest assumption.", "topic": "Decision and draft note; critique 6"},
+        {"minutes": 90, "work": "Cards, then writes the best case against the JB Hi-Fi view, and imagines the investment has failed in two years and lists what caused it.", "topic": "The case against"},
+        {"minutes": 90, "work": "Cards, then tracks ten years of what JB Hi-Fi did with its cash (stores, purchases, dividends, buybacks) and works out how franking changes a dividend's worth to a super fund.", "topic": "Use of capital and franking"},
+        {"minutes": 90, "work": "Rewrites the first page of the note until it states the business, the view, what the price assumes, three reasons with numbers and what would prove it wrong.", "topic": "The first page of a note"},
+        {"minutes": 210, "work": "Finishes the JB Hi-Fi note and its clean model, then does a short valuation of Woolworths in 75 minutes with a written decision. Sits and corrects the monthly closed-book paper.", "topic": "Finished note; second valuation; monthly paper"},
+        {"minutes": 90, "work": "A lighter month-end night: long card round, then repeats the two hardest valuation steps from the mistakes log.", "topic": "Recall and repairs"},
+        {"minutes": 90, "work": "A lighter month-end night: cards, then reads two free letters from Australian fund managers and marks in the margin where a claim has evidence, where it does not, and how they write about a mistake.", "topic": "How managers explain themselves"},
+        {"minutes": 90, "work": "A lighter month-end night: cards, then drafts one page of rules for a paper portfolio: benchmark, universe, largest holding, trading cost, what must be written before a purchase, when to sell.", "topic": "Portfolio rules drafted"}
+      ],
+      "made": "A finished five-page JB Hi-Fi research note with a three-case model, a discounted cash flow valuation, comparable companies, a reading of what the price assumes, a case against and a dated decision; short valuations of Nick Scali and Woolworths; a P/E table by growth and return; a one-page draft of portfolio rules.",
+      "revised": [
+        "All cards: first 10 minutes of weeknights at 1, 3, 7, 16, 35 and 75 days; July accounting cards reach the 35 and 75 day steps",
+        "Present value = cash / (1 + r)^n, and perpetuity = next cash / (r - g): 1, 3, 7, 16 days with a new sum each time",
+        "Forward P/E = payout / (r - g), with payout = 1 - g / ROE: 1, 3, 7, 16 days and applied weekly to a company not used before",
+        "Free cash flow = EBIT x (1 - tax) + depreciation - capital spending - rise in working capital: 1, 3, 7, 16 days and used weekly",
+        "Enterprise value to equity value: 1, 3, 7, 16 days",
+        "Required return = bond yield + beta x equity premium: 1, 3, 7, 16 days; bond yield looked up fortnightly",
+        "Rough ranges for P/E, EV/EBIT and free cash flow yield of eight ASX companies: guessed, then looked up, every two weeks",
+        "Profit to cash and linking a model: one short fresh case every two weeks",
+        "Monthly closed-book paper: half valuation, half July and August material"
+      ]
+    },
+    {
+      "no": 10,
+      "sessions": [
+        {"minutes": 210, "work": "Opens an A$100,000 paper portfolio held wholly in an ASX 200 index fund at the last closing price, so that money only leaves the index when a written case exists. Finalises the rules, applies the JB Hi-Fi decision, and defends both in a 45-minute critique.", "topic": "Paper portfolio opened; critique 7"},
+        {"minutes": 90, "work": "Cards, then builds a tracker in Excel that counts dividends, trading costs and total return, and compares it with the ASX 200 including dividends. Tests it on made-up figures with a known answer.", "topic": "Measuring return properly"},
+        {"minutes": 90, "work": "Cards, then works out volatility, largest fall and correlation for JB Hi-Fi, SEEK, a bank, a miner and the index from five years of monthly prices, and writes what the figures cannot tell.", "topic": "Measuring risk"},
+        {"minutes": 90, "work": "Cards, then maps SEEK: who pays, why employers and candidates stay, and what hiring volumes do in a downturn, using job-ad statistics and nine years of seeing hiring from payroll.", "topic": "SEEK: the business"},
+        {"minutes": 210, "work": "Builds SEEK's five-year history and a linked forecast driven by ad volume, price per ad and cost, and deals with its investments and capitalised software separately.", "topic": "SEEK: history and model"},
+        {"minutes": 90, "work": "Cards, then values SEEK in three cases by cash flow and by multiples, adding its investments at the end, and works out what its price assumes.", "topic": "SEEK: value"},
+        {"minutes": 90, "work": "Cards, then writes the case against SEEK, including a hiring slump and new rivals, and a dated decision with a size for the paper portfolio or a reason to leave it out.", "topic": "SEEK: case against and decision"},
+        {"minutes": 90, "work": "Drafts the SEEK note in the set order without opening the JB Hi-Fi note, and highlights every sentence lacking a number or source.", "topic": "SEEK: draft note"},
+        {"minutes": 210, "work": "Finishes the SEEK note, then gives a five-minute spoken pitch without notes and answers questions in a 45-minute critique. Repairs the model and the note where answers gave out.", "topic": "SEEK: finished note and pitch; critique 8"},
+        {"minutes": 90, "work": "Cards, then works through eight sizing cases by upside, downside, certainty and overlap with other holdings, and sets a size scale for the rules page.", "topic": "How much to hold"},
+        {"minutes": 90, "work": "Cards, then lists the 20 largest ASX 200 companies and the sector weights from a free index fact sheet, and writes what is being bet on by owning no bank or miner.", "topic": "What the benchmark holds"},
+        {"minutes": 90, "work": "Cards, then reads 12 current advertisements for junior analyst, investment operations, performance and fund accounting jobs and tables what each asks for beside what now exists. Writes to five people in such jobs asking for 20 minutes.", "topic": "The jobs that lead there"},
+        {"minutes": 210, "work": "Works alone on ARB Corporation, a manufacturer not studied before: reads the report, enters the history, finds the drivers and builds a short forecast, using only the checking list.", "topic": "ARB: a third company alone"},
+        {"minutes": 90, "work": "A lighter month-end night: cards, then reads the annual meeting addresses and trading updates from companies already studied, and records for each whether the case is stronger, weaker or the same.", "topic": "Annual meetings and live cases"},
+        {"minutes": 90, "work": "A lighter month-end night: long card round and two fresh accounting cases from July's level.", "topic": "Recall"},
+        {"minutes": 90, "work": "A lighter month-end night: cards, then values ARB by multiples and a short cash flow and notes the two assumptions that matter most.", "topic": "ARB: value"},
+        {"minutes": 210, "work": "Writes a three-page ARB note with a decision and size, closes the portfolio's first month in the tracker, and sits and corrects the monthly closed-book paper. A 45-minute critique covers ARB and the portfolio's sizes.", "topic": "ARB note; month closed; critique 9"}
+      ],
+      "made": "Finished notes and models for SEEK and ARB; a paper portfolio with a one-page rule sheet, a dated reason for every move out of the index and a tested return tracker against the ASX 200 with dividends; a risk page; a map of benchmark sectors; a table of 12 job advertisements against present evidence; five requests sent for short conversations.",
+      "revised": [
+        "All cards: first 10 minutes of weeknights at 1, 3, 7, 16, 35 and 75 days",
+        "Total return, active return, active weight, tracking error, volatility, largest fall, correlation: 1, 3, 7, 16 days and used in the tracker weekly",
+        "ASX 200 sector order, rough weights and largest ten companies: 1, 3, 7, 16 days, then looked up again monthly",
+        "P/E, perpetuity and free cash flow formulas: now at 16 and 35 days, and written from memory before each valuation",
+        "Cases for JB Hi-Fi, SEEK and ARB (view, value range, what would prove it wrong): said aloud from memory once a week",
+        "Profit to cash, working capital signs and leases: one fresh case every two weeks",
+        "Portfolio rules: recited before any paper trade",
+        "Monthly closed-book paper: one third new, two thirds from July to September"
+      ]
+    },
+    {
+      "no": 11,
+      "sessions": [
+        {"minutes": 90, "work": "Cards, then builds a ten-line bank from scratch in Excel (loans, deposits, margin, bad debts, capital) and sees why ordinary free cash flow does not suit it.", "topic": "How a bank earns"},
+        {"minutes": 90, "work": "Cards, then derives the price-to-book ratio a bank deserves from return on equity, growth and required return, and works six short cases.", "topic": "Valuing a bank"},
+        {"minutes": 90, "work": "Cards, then finds net interest margin, cost-to-income, bad debt charge, CET1 and return on equity in the latest CBA report and explains each in a line.", "topic": "Reading CBA's accounts"},
+        {"minutes": 210, "work": "Sets five years of CBA and NAB side by side, works out the price-to-book each deserves in three cases, and writes two pages on what the price difference assumes.", "topic": "Two banks compared"},
+        {"minutes": 90, "work": "Cards, then reads one of the major banks' November full-year results with the one-page form and writes a half-page note.", "topic": "A bank result"},
+        {"minutes": 90, "work": "Cards, then takes BHP's profit apart by commodity into price, volume and unit cost, and writes why a low P/E can come at the top of a cycle.", "topic": "How a miner earns"},
+        {"minutes": 90, "work": "Cards, then builds a table of what a 10 percent move in iron ore, copper and the Australian dollar does to BHP's earnings, and checks it against the company's published sensitivities.", "topic": "Commodity sensitivity"},
+        {"minutes": 210, "work": "Values BHP on mid-cycle prices in three cases, and decides in writing how much bank and miner exposure to hold against the index and why. A 45-minute critique tests both sector views.", "topic": "Mid-cycle value and sector stance; critique 10"},
+        {"minutes": 90, "work": "Cards, then lists every holding's active weight, sector and main driver, and finds where several positions are really one bet on Australian households.", "topic": "Hidden overlap"},
+        {"minutes": 90, "work": "Cards, then splits the return of a three-sector example into sector choice and stock choice by hand, and repeats it with new numbers from blank.", "topic": "Where a return came from"},
+        {"minutes": 90, "work": "Cards, then applies the same split to the paper portfolio since it opened and writes what so few weeks can and cannot show.", "topic": "Own portfolio taken apart"},
+        {"minutes": 210, "work": "Cuts the ASX 200 to 20 and then three names with a written filter and free price sites, in a sector not yet studied, and writes a first-look memo on one from its annual report. States what would stop the work early.", "topic": "Finding an idea; first look"},
+        {"minutes": 90, "work": "Cards, then tests the portfolio against three events (rates up two points, hiring slump, iron ore down 30 percent) using each model, and records the largest estimated loss.", "topic": "Stress test"},
+        {"minutes": 90, "work": "Cards, then goes back through the decision journal and forecast log, groups errors by cause, compares stated confidence with how often it was right, and adds two rules.", "topic": "Own errors in judgement"},
+        {"minutes": 90, "work": "A lighter month-end night: holds a 20-minute call arranged for the evening with someone in an investment job, using eight prepared questions, and writes up what hirers look for. Finishes with cards.", "topic": "A conversation with someone in the work"},
+        {"minutes": 210, "work": "Turns the first-look company into a short model, value range, case against and three-page note with a portfolio decision. A 45-minute critique follows, then the monthly closed-book paper is sat and corrected.", "topic": "Fourth full company note; critique 11; monthly paper"},
+        {"minutes": 90, "work": "A lighter month-end night: long card round, then repairs two items from the mistakes log with fresh numbers.", "topic": "Recall and repairs"},
+        {"minutes": 90, "work": "A lighter month-end night: cards, then closes the portfolio month, checks each holding's case against news on the ASX site and records keep, add, cut or sell with a reason.", "topic": "Portfolio month closed"}
+      ],
+      "made": "A two-page comparison of CBA and NAB with price-to-book values; a BHP mid-cycle value and sensitivity table; a written filter and a fourth full company note from a new sector; a portfolio review with active weights, sector and stock split and three stress tests; a grouped record of own errors; notes of one conversation with a person working in investment.",
+      "revised": [
+        "All cards: first 10 minutes of weeknights at 1, 3, 7, 16, 35 and 75 days; July to September cards mostly at 35 and 75 days",
+        "Net interest margin, cost-to-income, bad debt charge, CET1: 1, 3, 7, 16 days",
+        "Fair price-to-book = (ROE - g) / (r - g): 1, 3, 7, 16 days with new numbers",
+        "Miner's earnings = (price - unit cost) x volume, and mid-cycle pricing: 1, 3, 7, 16 days",
+        "Sector choice and stock choice formulas: 1, 3, 7, 16 days, one small example by hand each week",
+        "Free cash flow, enterprise value, required return, P/E formulas: once every two weeks on a company not seen before",
+        "View, value range and proof-wrong point for every holding: aloud from memory once a week",
+        "Profit to cash on an unfamiliar company: every two weeks",
+        "Monthly closed-book paper: one third new, two thirds older"
+      ]
+    },
+    {
+      "no": 12,
+      "sessions": [
+        {"minutes": 90, "work": "Cards, then chooses the two strongest notes to show outside, refreshes prices and figures, and lists every claim a stranger could challenge.", "topic": "Choosing the work to show"},
+        {"minutes": 210, "work": "Rewrites the lead note to six pages for a reader who knows nothing of the company, tidies its model (inputs, sources, checks, no typed-over formulas), and has the checking list run on both.", "topic": "Lead note to outside standard"},
+        {"minutes": 90, "work": "Cards, then reduces the lead note to a two-page pitch with one chart: view, what the price assumes, why that is wrong, value, risks, what to watch.", "topic": "Two-page pitch"},
+        {"minutes": 90, "work": "Cards, then records a ten-minute spoken pitch three times, listening after each and changing one thing.", "topic": "Spoken pitch"},
+        {"minutes": 90, "work": "Cards, then writes the 20 hardest questions on the lead company and the portfolio and answers them aloud without notes, going back to the accounts wherever an answer fails.", "topic": "Hard questions"},
+        {"minutes": 210, "work": "Presents to a mock investment committee inside a 60-minute critique: ten minutes of pitch, then open questioning on model, value and size. Spends the remaining time correcting note, model and pitch.", "topic": "Mock committee; critique 12"},
+        {"minutes": 90, "work": "Cards, then studies how other people's money is run: mandate, fees, licence, custody, compliance, conflicts and inside information, from ASIC's free pages, and decides eight short cases.", "topic": "Duties when the money is not your own"},
+        {"minutes": 90, "work": "Cards, then draws the road from payroll to portfolio manager in steps, with jobs, usual years, courses and costs taken from current advertisements and course sites, including fund operations and performance jobs as a way in and CFA Level I after the six months.", "topic": "Steps to the job"},
+        {"minutes": 90, "work": "Writes a one-page resume that puts payroll accuracy, Excel work and the research pack first, and a letter for one real advertised junior job in investment analysis or fund operations.", "topic": "Resume and letter"},
+        {"minutes": 210, "work": "Does a timed case as in an analyst interview: an unseen ASX company, its annual report and a blank workbook, ending in a two-page recommendation with a value range and risks. No notes and no earlier files.", "topic": "Timed unseen company"},
+        {"minutes": 90, "work": "Cards, then compares the timed case line by line with the accounts and a worked version, and redoes the three weakest steps from blank.", "topic": "Timed case corrected"},
+        {"minutes": 90, "work": "Drafts a two-page letter to imaginary clients on the paper portfolio: result against the ASX 200 with dividends, where it came from, what was wrong, what is held and why, and why three months prove little.", "topic": "Client letter drafted"},
+        {"minutes": 90, "work": "Goes through the timed case, the client letter and the job road map in a 60-minute critique, then makes the corrections to the letter.", "topic": "Critique 13"},
+        {"minutes": 210, "work": "A quiet session taken in parts on the holiday: full card round of every formula, reading two free annual letters by fund managers, and a final read of the research pack on paper with a pen.", "topic": "Full recall and final reading"},
+        {"minutes": 90, "work": "Answers the same 20 questions as on 1 July, closed-book, using the newest Woolworths accounts, and lays both sets of answers side by side.", "topic": "First questions again"},
+        {"minutes": 90, "work": "Completes the forecast log and mistakes log for the six months and writes one page on which judgements were reliable, which were not, and the three skills to work on next.", "topic": "Six months of judgements reviewed"},
+        {"minutes": 90, "work": "Closes the paper portfolio at the latest prices, finishes the client letter, and writes a dated plan for January to June: February reporting season forecasts, a new company every six weeks, job applications, and the course decision.", "topic": "Books closed; next six months"}
+      ],
+      "made": "A research pack to show a person who hires: a six-page lead note with a clean model, a two-page pitch, a recorded ten-minute spoken pitch and a second full note; a two-page recommendation on an unseen company done against the clock; a two-page client letter on the paper portfolio against the ASX 200; a resume and a letter for one real job; a costed road map to the job; the 1 July and December answers side by side; a dated plan for January to June.",
+      "revised": [
+        "All cards: first 10 minutes of weeknights at 1, 3, 7, 16, 35 and 75 days, and the whole deck once on 25 December",
+        "Every core formula (operating and free cash flow, ROIC, ROE, enterprise value, required return, perpetuity, fair P/E, fair price-to-book, active return): written from a blank page once a week",
+        "Linked three-statement model from blank: once, before the timed case",
+        "Mandate, best interests, conflict, inside information, custody, financial services licence: 1, 3, 7, 16 days",
+        "Lead pitch and its 20 hard questions: aloud without notes twice a week until the mock committee, then weekly",
+        "View, value range and proof-wrong point for every holding: weekly",
+        "Bank and miner terms from November: 16 and 35 days",
+        "Mistakes log: every item still open redone with fresh numbers before the month ends",
+        "After December: cards carry on at 75 and then 150 days"
+      ]
+    }
+  ]
+}

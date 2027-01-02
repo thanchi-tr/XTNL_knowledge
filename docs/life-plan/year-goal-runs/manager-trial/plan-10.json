@@ -1,0 +1,578 @@
+{
+ "no": 10,
+ "days": 17,
+ "minutes": 120,
+ "hours": 35.5,
+ "slots": [
+  {
+   "day": "Sat 2 Oct",
+   "minutes": 210,
+   "part": "Clear company two bridge and uncited lines"
+  },
+  {
+   "day": "Mon 4 Oct",
+   "minutes": 90,
+   "part": "Clear company two bridge and uncited lines"
+  },
+  {
+   "day": "Tue 5 Oct",
+   "minutes": 90,
+   "part": "Clear company two bridge and uncited lines"
+  },
+  {
+   "day": "Thu 7 Oct",
+   "minutes": 90,
+   "part": "Clear company two bridge and uncited lines"
+  },
+  {
+   "day": "Sat 9 Oct",
+   "minutes": 210,
+   "part": "Build JB Hi-Fi lease-matched value and WACC"
+  },
+  {
+   "day": "Mon 11 Oct",
+   "minutes": 90,
+   "part": "Build JB Hi-Fi lease-matched value and WACC"
+  }
+ ],
+ "road": {
+  "size": {
+   "parts": [
+    {
+     "name": "Reading three financial statements",
+     "hours": {
+      "low": 80,
+      "high": 150
+     }
+    },
+    {
+     "name": "Finding accounting traps in reports",
+     "hours": {
+      "low": 70,
+      "high": 130
+     }
+    },
+    {
+     "name": "Judging business quality and competitors",
+     "hours": {
+      "low": 120,
+      "high": 220
+     }
+    },
+    {
+     "name": "Building valuation models in Excel",
+     "hours": {
+      "low": 200,
+      "high": 360
+     }
+    },
+    {
+     "name": "Writing clear buy and sell memos",
+     "hours": {
+      "low": 100,
+      "high": 180
+     }
+    },
+    {
+     "name": "Australian market rules and franking",
+     "hours": {
+      "low": 50,
+      "high": 90
+     }
+    },
+    {
+     "name": "Sizing positions and managing risk",
+     "hours": {
+      "low": 120,
+      "high": 220
+     }
+    },
+    {
+     "name": "Tracking returns against ASX 200",
+     "hours": {
+      "low": 70,
+      "high": 130
+     }
+    },
+    {
+     "name": "Pitching stocks to a decision-maker",
+     "hours": {
+      "low": 100,
+      "high": 190
+     }
+    },
+    {
+     "name": "Formal credentials and getting hired",
+     "hours": {
+      "low": 400,
+      "high": 800
+     }
+    }
+   ],
+   "total": {
+    "low": 1500,
+    "high": 3000
+   },
+   "by": "OTHERS",
+   "weeks": {
+    "low": 156,
+    "high": 260
+   },
+   "limit": "You have up to A$300 for six months and zero real savings to risk, so licences and a live track record wait.",
+   "day": null,
+   "stages": [
+    {
+     "result": "A written breakdown of one ASX company linking its profit, cash flow, and balance sheet, with one clear conclusion on what it looks worth.",
+     "uses": "pick good companies",
+     "hours": {
+      "low": 35,
+      "high": 60
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1
+     ]
+    },
+    {
+     "result": "A full Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX announcements and annual reports.",
+     "uses": "deciding what it is worth",
+     "hours": {
+      "low": 100,
+      "high": 180
+     },
+     "weeks": {
+      "low": 0,
+      "high": 0
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "result": "A paper portfolio of researched ASX companies, each with a written reason, tracked regularly against the ASX 200.",
+     "uses": "holds up against the ASX 200",
+     "hours": {
+      "low": 260,
+      "high": 480
+     },
+     "weeks": {
+      "low": 26,
+      "high": 52
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "result": "A one-year documented paper track record versus the ASX 200 and two polished stock pitches ready to show a hiring manager.",
+     "uses": "get paid to run other people's money",
+     "hours": {
+      "low": 600,
+      "high": 1100
+     },
+     "weeks": {
+      "low": 52,
+      "high": 104
+     },
+     "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    }
+   ],
+   "end": "Pick companies, manage a portfolio that holds up against the ASX 200, and get paid to run other people's money."
+  },
+  "choice": "PART",
+  "part": 1,
+  "year": 2027
+ },
+ "frame": {
+  "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "hardPart": "People like you stall at the jump from reading facts to putting a number on the future. You stay busy gathering notes, avoid making a firm guess about growth or margins, and never test whether a business is worth less than its price.",
+  "changed": "",
+  "needs": [
+   {
+    "name": "Reading three financial statements",
+    "weight": 20,
+    "have": "PART",
+    "out": "",
+    "from": [
+     1
+    ]
+   },
+   {
+    "name": "Building valuation models in Excel",
+    "weight": 20,
+    "have": "NO",
+    "out": "",
+    "from": [
+     4
+    ]
+   },
+   {
+    "name": "Finding accounting traps in reports",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     2
+    ]
+   },
+   {
+    "name": "Judging business quality and competitors",
+    "weight": 15,
+    "have": "NO",
+    "out": "",
+    "from": [
+     3
+    ]
+   },
+   {
+    "name": "Stress-testing key model assumptions",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing a buy-or-pass memo",
+    "weight": 10,
+    "have": "NO",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Pulling free ASX report data",
+    "weight": 5,
+    "have": "PART",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Everyday Excel formulas and layout",
+    "weight": 5,
+    "have": "YES",
+    "out": "",
+    "from": []
+   },
+   {
+    "name": "Writing clear buy and sell memos",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     5
+    ]
+   },
+   {
+    "name": "Australian market rules and franking",
+    "weight": 3,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     6
+    ]
+   },
+   {
+    "name": "Sizing positions and managing risk",
+    "weight": 8,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     7
+    ]
+   },
+   {
+    "name": "Tracking returns against ASX 200",
+    "weight": 5,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     8
+    ]
+   },
+   {
+    "name": "Pitching stocks to a decision-maker",
+    "weight": 7,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     9
+    ]
+   },
+   {
+    "name": "Formal credentials and getting hired",
+    "weight": 29,
+    "have": "NO",
+    "out": "a later year",
+    "from": [
+     10
+    ]
+   }
+  ]
+ },
+ "quarter": {
+  "quarter": 4,
+  "title": "Finish three ASX valuation models",
+  "result": "By 31 December 2027, you have a working Excel valuation model and buy-or-pass memo for three ASX companies, built only from free ASX reports.",
+  "proof": "In one two-hour sitting, open all three Excel valuation models and buy-or-pass memos. Confirm every figure cites a free ASX announcement or annual report, zero formula errors appear on a full sheet check, and balance sheets balance. Then change one key assumption in each model and write whether the verdict flips or stays.",
+  "because": "Without three audited, balanced models and memos citing only free ASX reports, your year-end proof fails.",
+  "figure": 3
+ },
+ "aim": {
+  "no": 10,
+  "title": "Finish and audit two models",
+  "result": "You have two balanced models and memos, company two's bridge cleared, a 150-word counter-case, and every company figure cited to free ASX reports.",
+  "proof": "In one 90-minute Saturday sitting, open both models and memos. Confirm zero errors, balanced sheets, cleared bridge, three risks, 150-word counter-case, verdict, and free-ASX citations for every company figure. Change two assumptions in each; log whether verdicts flip.",
+  "because": "Without company two's cleared bridge, counter-case and free-ASX citations fixed now, month 12 runs out of time to audit three.",
+  "figure": 2,
+  "covers": [
+   {
+    "need": 2,
+    "share": 30
+   },
+   {
+    "need": 5,
+    "share": 20
+   },
+   {
+    "need": 6,
+    "share": 30
+   },
+   {
+    "need": 7,
+    "share": 20
+   }
+  ]
+ },
+ "month": {
+  "title": "Finish two cited models and memos",
+  "result": "You have two balanced models and memos, company two's bridge cleared, a 150-word counter-case, and every company figure cited to free ASX reports.",
+  "proof": "In one 90-minute Saturday sitting, open both models and memos. Confirm zero errors, balanced sheets, cleared bridge, three risks, 150-word counter-case, verdict, and free-ASX citations for every company figure. Change two assumptions in each; log whether verdicts flip.",
+  "because": "Without two cited, balanced, stress-tested models and memos now, you cannot finish and prove three full ASX models by December.",
+  "figure": 2,
+  "bottleneck": "Your memo figures miss citations, your counter-case stops short of 150 words, and JB Hi-Fi still lacks a finished value, full stress tests, and a cleared cash bridge.",
+  "method": "Clear JB Hi-Fi's bridge line from cash flow notes before valuing. Build the five-year cash flow and WACC tab while modelling lease liabilities separately, since matching additions to depreciation only keeps right-of-use assets flat. Stress-test four drivers one at a time, then anchor bull and bear cases to peer numbers. Write memos from claims tied to cited figures, then write the strongest case against your call.",
+  "parts": [
+   "Clear company two bridge and uncited lines",
+   "Build JB Hi-Fi lease-matched value and WACC",
+   "Stress-test drivers and anchor peer cases",
+   "Write and audit both buy-or-pass memos"
+  ],
+  "measure": "How many uncited company figures or non-zero Check cells remain?",
+  "topics": [
+   {
+    "name": "WACC and Terminal Value",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "WACC",
+      "fact": "After-tax cost of debt and leases, weighted with equity, discounting future free cash flows."
+     },
+     {
+      "name": "Risk-free rate",
+      "fact": "Ten-year government bond yield used as the starting return for equity."
+     },
+     {
+      "name": "Equity risk premium",
+      "fact": "Extra return demanded above bonds for owning shares; not in ASX reports."
+     },
+     {
+      "name": "Beta",
+      "fact": "How sharply a share moves against the market; pulled from free price sites."
+     },
+     {
+      "name": "Terminal value",
+      "fact": "Value beyond year five: year-six cash flow divided by WACC minus growth."
+     }
+    ]
+   },
+   {
+    "name": "Assumption Stress Testing",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "One-at-a-time shock",
+      "fact": "Move one driver only while holding every other input at base."
+     },
+     {
+      "name": "Check guard",
+      "fact": "Confirm balance check stays zero after each shock before reading the value."
+     },
+     {
+      "name": "Peer-anchored bound",
+      "fact": "Pick bull and bear margins or growth inside observed competitor ranges."
+     },
+     {
+      "name": "Flip threshold",
+      "fact": "The driver level where your value crosses the current share price."
+     },
+     {
+      "name": "Restore base",
+      "fact": "Reset all shocked cells back to base before saving or testing another."
+     }
+    ]
+   },
+   {
+    "name": "Buy or Pass Memo Craft",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Claim before number",
+      "fact": "Lead each paragraph with a plain verdict, then cite the supporting figure."
+     },
+     {
+      "name": "Counter-case rule",
+      "fact": "Write the strongest case against your verdict using a rival's real advantage."
+     },
+     {
+      "name": "Audit risk tie",
+      "fact": "Link accounting risks to Key Audit Matters; link other risks to cash impact."
+     },
+     {
+      "name": "Margin of safety",
+      "fact": "Gap between your estimated value and today's price needed before buying."
+     },
+     {
+      "name": "Flip condition",
+      "fact": "State one observable company change that would reverse your verdict."
+     }
+    ]
+   },
+   {
+    "name": "Free ASX Citations",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Company figure source",
+      "fact": "Every historical number cites an ASX annual report page, note, or announcement."
+     },
+     {
+      "name": "Market input tag",
+      "fact": "Share price, bond yield, and beta are tagged as free external sources."
+     },
+     {
+      "name": "Not found label",
+      "fact": "Write 'not found' when a note omits a split; never invent it."
+     },
+     {
+      "name": "Lease-matched net debt",
+      "fact": "Count bank debt plus lease liabilities minus cash on the same basis."
+     },
+     {
+      "name": "Year-end mismatch",
+      "fact": "Flag differing balance dates whenever comparing a company against a peer."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Audit five uncited figures and one counter-case",
+   "do": "Open the Woolworths memo and free ASX annual report. Find five uncited company figures and add exact page or note references beside each. Then add 60 words to your counter-case naming one real edge Coles holds.",
+   "rightWhen": "Five figures have exact report citations, and the counter-case reaches at least 150 words.",
+   "because": "Uncited figures and a thin counter-case would fail this month's memo proof on Saturday.",
+   "tip": "Lead with the strongest point a buyer would make against your Pass call."
+  },
+  "covers": [
+   {
+    "need": 2,
+    "share": 30
+   },
+   {
+    "need": 5,
+    "share": 20
+   },
+   {
+    "need": 6,
+    "share": 30
+   },
+   {
+    "need": 7,
+    "share": 20
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Clear JB Hi-Fi bridge and Woolworths citations",
+   "do": "Half 1 (90m work, 5m rest): Open JB Hi-Fi's latest free ASX report. Hunt the two 'not found' working capital notes and the one 'unexplained' Bridge line; replace with cited lines until profit ties to operating cash. Rest 20m off screen. Half 2 (90m work, 5m rest): Cite all 5 uncited Woolworths memo figures and strengthen the 2 thin Drivers basis notes.",
+   "rightWhen": "JB Hi-Fi's bridge difference is 0; all 5 Woolworths memo figures and 2 Drivers rows carry exact citations.",
+   "because": "At the proof, an unexplained bridge line and five uncited memo figures leave your numbers unchecked and fail the citation check.",
+   "tip": "Check supplementary cash flow notes and reconciliations at the back of the PDF, not just the main statement, for missing working capital lines.",
+   "part": "Clear company two bridge and uncited lines",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Drill cash directions and verify Bridge links",
+   "do": "Close PDFs (25m): say aloud how profit, operating cash, and balance sheet move for 6 cases: payables up, inventory up, receivables down, lease depreciation, lease addition, lease repayment. Check notes; re-say any wrong one. Rest 5m. Spend 45m linking every JB Hi-Fi Bridge line directly to Inputs with Page/Note refs. Final 15m: confirm Check=0 and zero typed-in Bridge cells.",
+   "rightWhen": "All 6 cash moves named right out loud; zero typed-in cells on Bridge; Check equals 0 both years.",
+   "because": "At the proof, mixing up which way payables or leases move cash breaks your explanation when you change assumptions.",
+   "tip": "Ask one question for every balance sheet move: did cash leave the bank or stay inside the business?",
+   "part": "Clear company two bridge and uncited lines",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Pair-test Bridge signs and pull lease inputs",
+   "do": "Fix any broken Bridge line (15m). Rest 5m. Test two balanced pairs on JB Hi-Fi: payables +50 with cash +50, confirm operating cash rises 50 and Check=0, undo; inventory +50 with cash -50, confirm operating cash drops 50 and Check=0, undo (30m). Pull lease additions, depreciation, interest, repayments, debt interest, and tax rate with Page/Note refs (30m). Scan errors (10m).",
+   "rightWhen": "Both pairs hit exact cash shifts with Check=0, six lease/tax lines cite pages, and zero errors show.",
+   "because": "In the proof, a wrong working-capital sign breaks cash, and missing lease, interest, or tax lines force typed-in forecast guesses.",
+   "tip": "Check cash flow direction against the cash side of the pair: if cash falls 50, operating cash moves -50.",
+   "part": "Clear company two bridge and uncited lines",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Build JB Hi-Fi Drivers and income forecast",
+   "do": "Finish any missing lease, interest, or tax line from step 1 (10m). On Drivers, calculate historical revenue growth, EBIT margin, D&A %, capex %, working capital days, debt/lease interest rate, and tax rate from Inputs (25m). Rest 5m. Add five forecast columns and link a 5-year Income Statement to net profit, using latest debt and leases for interest (35m). Scan errors (15m).",
+   "rightWhen": "Drivers shows seven historical ratios, five forecast columns, zero typed-in Income Statement outputs, and zero errors.",
+   "because": "Using latest debt and leases lets you finish net profit today without waiting for step 3's balance sheet.",
+   "tip": "",
+   "part": "Clear company two bridge and uncited lines",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Roll balance sheet and build WACC tab",
+   "do": "Half 1 (45m, 5m rest, 45m): roll PP&E, right-of-use assets, leases, working capital, retained earnings, and five forecast cash flow years to link Cash; match lease additions to lease depreciation and hold debt, dividends, shares flat until Check=0. Rest 20m. Half 2 (45m, 5m rest, 45m): build Valuation with ASX inputs, labelled market inputs, WACC, and lease-matched 5-year FCF.",
+   "rightWhen": "Years 1-5 balance with Check=0 via cash flows, WACC separates market inputs, and FCF matches leases.",
+   "because": "Without linked forecast cash flows and retained earnings, Cash breaks Check=0 in years 1-5 and stalls valuation.",
+   "tip": "",
+   "part": "Build JB Hi-Fi lease-matched value and WACC",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Discount cash flows to JB Hi-Fi share price",
+   "do": "Finish any blank WACC or FCF row from the last step (15m). Compute terminal value using your long-term growth rate, discount all five FCFs and terminal value at 1/(1+WACC)^t, and sum them as Enterprise Value (30m). Rest 5m. Subtract bank debt and leases, add cash, divide by diluted shares, compare to free-site price (20m). Explain aloud cold (10m). Scan errors (10m).",
+   "rightWhen": "Discounted FCFs plus terminal value equal Enterprise Value, share value compares to price, and Check=0 with zero errors.",
+   "because": "Adding undiscounted cash flows inflates Enterprise Value, leaving your JB Hi-Fi verdict wrong in the proof.",
+   "tip": "",
+   "part": "Build JB Hi-Fi lease-matched value and WACC",
+   "load": null,
+   "minutes": 90
+  }
+ ]
+}

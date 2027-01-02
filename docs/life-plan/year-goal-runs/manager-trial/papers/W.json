@@ -1,0 +1,339 @@
+{
+ "months": [
+  {
+   "no": 7,
+   "hours": [
+    {
+     "topic": "First cold attempt",
+     "hours": 1.5
+    },
+    {
+     "topic": "Profit-to-cash bridge",
+     "hours": 6
+    },
+    {
+     "topic": "Report figures with page sources",
+     "hours": 5.25
+    },
+    {
+     "topic": "Linking and balancing the statements",
+     "hours": 4.75
+    },
+    {
+     "topic": "Audit matters and cash effects",
+     "hours": 5
+    },
+    {
+     "topic": "Cash flow and share value",
+     "hours": 14.5
+    }
+   ],
+   "work": [
+    "Tried the whole job cold on Woolworths' annual report: 4 lines tied, stalled between profit and operating cash, copied audit matter headings only, guessed 3% growth with no reason.",
+    "Built Woolworths' current-year profit-to-cash bridge; it ties to reported operating cash. Causes found for 2 of 4 working capital gaps, the other 2 marked 'not found'.",
+    "Rebuilt the prior-year bridge from a blank sheet. Operating cash tied; closing cash tied after one look back, because payables were the wrong way round.",
+    "Entered both years' income, reconciliation, cash, working capital, debt and lease lines with page and note numbers; 3 page references left blank.",
+    "Added cash flow, equity, retained earnings and dividend lines. Replaced typed subtotals with sums; all match the report after fixing 2 sign errors.",
+    "Entered the remaining balance sheet lines and linked the three statements. Check zero both years after 40 minutes hunting one missing provisions line.",
+    "Rolled cash, retained earnings and working capital from opening balances; +100 profit and +50 payables tests held. Equity needed 2 extra lines; leftovers sit on an 'other' line.",
+    "Filled the 3 blank page references. Found and cited one of the 2 open working capital gaps; the other stayed labelled 'unexplained'.",
+    "Cited and linked 3 Key Audit Matters, one only to the nearest line. Changing one line alone broke the check; paired changes held at zero, 2 of 3 predicted.",
+    "Went on with rough growth and margin guesses until they gave a Woolworths share value. The full check of the workbook needed two goes."
+   ],
+   "goneOver": [
+    "Profit to cash: profit is earned before cash arrives; depreciation and amortisation added back",
+    "Working capital: rising receivables drain cash, rising payables keep it",
+    "Assets = liabilities + equity; a check row must read zero",
+    "Retained earnings = last year's + profit - dividends",
+    "Opening cash + total cash flow = balance sheet cash",
+    "Fixed assets: opening + capex - depreciation, disposals and impairments = closing",
+    "Key Audit Matters, revenue recognition and goodwill",
+    "Impairment, and running costs capitalised to lift profit",
+    "Appendix 4E, annual report, cash flow statement and notes to accounts",
+    "Restated prior year"
+   ],
+   "how": "Every fact recalled from memory and checked at growing gaps, after about 1, 2, 4, 7, 12, 18, 26 and 36 days, on time to 31 December. Payables direction, bridges and paired tests used again on later companies to December.",
+   "held": "Can take two years of a non-bank company's figures from its annual report with page numbers, link the three statements and get them to balance. Can tie profit to operating cash and test an audit matter with a balanced pair of changes. Can get to a rough share value from growth and margin guesses.",
+   "weak": "One working capital gap never explained, and roll-forward differences are held on an 'other' line. The balance came mostly from linking reported lines across. Not sure what the equity reserves are; the share value is only a rough guess.",
+   "made": "One Woolworths workbook: three linked statements, cash bridge, 3 audit matters and a rough share value. It balances, is cited and has no formula errors, with one gap labelled unexplained."
+  },
+  {
+   "no": 8,
+   "hours": [
+    {
+     "topic": "Forecast drivers and five-year forecast",
+     "hours": 7.75
+    },
+    {
+     "topic": "Comparing competitors",
+     "hours": 6.5
+    },
+    {
+     "topic": "Cash flow and share value",
+     "hours": 3.25
+    },
+    {
+     "topic": "Stress tests and cases",
+     "hours": 3
+    },
+    {
+     "topic": "Buy-or-pass memo",
+     "hours": 14.5
+    }
+   ],
+   "work": [
+    "Pulled two older Woolworths reports: third year complete, fourth year with 4 blank cells. One year was restated later and it was unclear which figure to use.",
+    "Worked out past growth, cost, tax, capex and working capital ratios and set 10 forecast drivers; 7 had a real reason, 3 just said 'average'.",
+    "Linked five forecast years of profit with no errors. Ran out of time on fixed assets; two typed-in numbers left.",
+    "Balanced forecast years 1-2, years 3-5 out because lease depreciation ran with leases held flat. Copied a WACC layout without understanding it; no usable value.",
+    "Entered Coles and Metcash figures with pages, Metcash missing one prior-year payables figure and ending in April. Compared ratios side by side; cut the Woolworths margin guess slightly.",
+    "Set lease additions equal to lease depreciation: check zero in all 5 years. All 10 drivers cited, 2 thinly.",
+    "Compared net debt, leases, free cash flow margin and payout for the three companies and named the strongest from memory. Net debt took three goes because lease treatment differs.",
+    "Built WACC with cited inputs, beta and risk premium from websites. Share value came well under the price. Logged 8 of 12 shocks; cash costs matter most.",
+    "Ran base, bear and bull cases with limits taken from competitors; check zero, and bear and bull both say Pass. Reasons for the limits were thin.",
+    "Drafted the Woolworths memo, call Pass: 5 figures uncited, counter-case 90 words against 150 wanted, no flip. Work on memo and verdict went on for 11 more hours."
+   ],
+   "goneOver": [
+    "Free cash flow = operating cash - all capital spending",
+    "Five forecast years, then terminal value at one steady growth rate",
+    "Discount rate: yearly return demanded for waiting and risk",
+    "Enterprise to equity: subtract debt and leases, add cash, divide by shares",
+    "Gross margin, operating margin, return on capital, and sales growth gap against a rival",
+    "Price to earnings, read alongside growth, risk and quality",
+    "One-way test and two-way grid; balance check zero after every change",
+    "Base, bear and bull cases; smallest change that turns buy into pass",
+    "Verdict line first (call, value per share, price), then two or three key drivers",
+    "Margin of safety, bear case trigger, and the growth and margin already in the price"
+   ],
+   "how": "Every fact recalled from memory and checked at growing gaps, after about 1, 2, 4, 7, 12, 18, 26 and 36 days, on time to 31 December. Driver, WACC, stress test and memo work repeated on JB Hi-Fi in October and a third company in December.",
+   "held": "Can extend a balanced model five years forward, compare two competitors with the same formulas, work out a lease-adjusted share value and test it. Can write a memo with one clear call; on Woolworths the call is Pass and it held under 2 changed assumptions.",
+   "weak": "Reasons behind forecast numbers and the bull case stayed thin. 5 memo figures were still uncited and the counter-case short going into October; the value section read like a list of numbers.",
+   "made": "A finished Woolworths model with competitor table, tests, three cases and a Pass memo. Zero errors and check zero, reached on the second go at the full check; the memo is the weaker half."
+  },
+  {
+   "no": 9,
+   "hours": [
+    {
+     "topic": "Report figures with page sources",
+     "hours": 5
+    },
+    {
+     "topic": "Linking and balancing the statements",
+     "hours": 1.5
+    },
+    {
+     "topic": "Profit-to-cash bridge",
+     "hours": 1.5
+    },
+    {
+     "topic": "Audit matters and cash effects",
+     "hours": 5
+    },
+    {
+     "topic": "Comparing competitors",
+     "hours": 10
+    },
+    {
+     "topic": "Cash flow and share value",
+     "hours": 10.5
+    }
+   ],
+   "work": [
+    "Picked JB Hi-Fi as the second company. Entered two years of income statement and balance sheet; balance sheet only half checked against the report.",
+    "Finished those subtotals, then added the cash flow statement and notes. Compared with the prior report: 1 restated line flagged, 2 working capital figures marked 'not found'.",
+    "Linked the summary with no errors; half built the profit-to-cash bridge. Finding lease additions took the time; the prior year did not balance yet.",
+    "Found a wrong sign on one provisions line: check zero both years. Bridge ties with 1 line 'unexplained'. Mixed up payables direction aloud, then corrected it.",
+    "Auditor lists only 2 Key Audit Matters, so leases were taken from the notes as the third. First matter linked; its paired test worked second go.",
+    "Linked and tested all 3; check stayed zero, and a one-sided change tripped it. Predicted 5 of 9 effects on profit, cash and balance sheet; cash was the weak spot.",
+    "Wrote three comparison lines against Woolworths, covering only margins and working capital days.",
+    "Work went on comparing two competitors side by side.",
+    "Went on to a rough JB Hi-Fi share value with growth and margin guesses set against competitors. The full check needed two goes."
+   ],
+   "goneOver": [
+    "Restated comparative: use the newer report's prior-year column",
+    "Lease additions equal to depreciation hold right-of-use assets flat, not lease liabilities",
+    "Balanced pair test: move profit and its offset together so check stays zero",
+    "Non-cash expense lowers profit but leaves cash unchanged once added back",
+    "Net debt with leases: match leases in both debt and the earnings line compared",
+    "Working capital days: revenue for receivables, cost of goods sold for inventory and payables",
+    "Comparing companies: different balance months, common units, renamed lines"
+   ],
+   "how": "Every fact recalled from memory and checked at growing gaps, after about 1, 2, 4, 7, 12, 18, 26 and 36 days, on time to 31 December. Cash directions and paired tests drilled again in October and November.",
+   "held": "Can set up a second company from its reports faster than the first, catch a restated line, balance both years and test audit matters with pairs. Can put two competitors beside it and reach a rough value.",
+   "weak": "Predicting how an item moves cash: 5 of 9 effects right, cash the weakest, and payables direction still slipped aloud. One bridge line stayed unexplained, 2 note figures not found, and the value is only rough.",
+   "made": "A JB Hi-Fi workbook with linked statements, 3 tested notes, 2 competitors and a rough share value. Balanced, no formula errors, one bridge line labelled unexplained; no memo yet."
+  },
+  {
+   "no": 10,
+   "hours": [
+    {
+     "topic": "Profit-to-cash bridge",
+     "hours": 4.75
+    },
+    {
+     "topic": "Report figures with page sources",
+     "hours": 1.75
+    },
+    {
+     "topic": "Forecast drivers and five-year forecast",
+     "hours": 4
+    },
+    {
+     "topic": "Cash flow and share value",
+     "hours": 2.5
+    },
+    {
+     "topic": "Stress tests and cases",
+     "hours": 11
+    },
+    {
+     "topic": "Buy-or-pass memo",
+     "hours": 11.5
+    }
+   ],
+   "work": [
+    "Tied JB Hi-Fi's bridge to the reconciliation note. Found 1 of 2 missing working capital figures; the other has no cause given anywhere.",
+    "Added citations to the 5 uncited figures in the Woolworths memo and strengthened its weak driver reasons; one is still thin.",
+    "Said aloud how 6 items move profit, cash and balance sheet: 5 right first go. Wrongly said a new lease uses cash. Payables right this time.",
+    "Linked every JB Hi-Fi bridge cell to its source; no typed cells, check zero. Payables and inventory +50 pairs both worked; 5 of 6 lease and tax lines cited.",
+    "Worked out JB Hi-Fi's past ratios and linked five years of profit using the Woolworths layout. Mostly used averages; 3 drivers had no reason.",
+    "Rolled the five-year balance sheet and cash flow: check zero in all 5 years. It took longer than expected; WACC half done.",
+    "Finished WACC and lease-matched free cash flow. Catching up took an hour, so the share value was left for the next day.",
+    "Then worked on shocking drivers one at a time and setting bear and bull cases from competitor figures.",
+    "Worked on the JB Hi-Fi and Woolworths memos: risks, counter-case, verdict and citations.",
+    "Changed two assumptions in each model: 1 of 4 changes flips the verdict. The full check of both needed two goes."
+   ],
+   "goneOver": [
+    "WACC: after-tax cost of debt and leases weighted with equity",
+    "Ten-year bond yield, equity risk premium and beta, tagged as outside sources",
+    "Terminal value = year-six cash flow / (WACC - growth)",
+    "Shock one driver at a time, check zero, read the value, restore base",
+    "Bull and bear figures inside competitor ranges; driver level where value crosses the price",
+    "Memo paragraphs: claim before number; counter-case using a rival's real advantage",
+    "Accounting risks linked to Key Audit Matters, other risks to cash",
+    "Margin of safety needed before buying; one observable change that reverses the verdict",
+    "Every past company figure cites a page, note or announcement; 'not found' when a split is missing",
+    "Lease-matched net debt = bank debt + leases - cash; different balance dates flagged"
+   ],
+   "how": "Every fact recalled from memory and checked at growing gaps, after about 1, 2, 4, 7, 12, 18, 26 and 36 days, on time to 31 December. WACC, single shocks, citations and memo writing used again on the third company in December.",
+   "held": "Can build a balanced five-year forecast and lease-matched value for a second company from an earlier layout, test its drivers and write it up. Two models and two memos stand with every company figure cited. Can name the cash direction of most working capital and lease items.",
+   "weak": "Forecast numbers still mostly averages, 3 without a reason at first. Shaky on why leases come off at the end of the valuation. One JB Hi-Fi gap has no cause in the report.",
+   "made": "Two models and memos, Woolworths and JB Hi-Fi, both balanced, without formula errors and cited, with a counter-case. The layouts work better than the reasoning behind the forecasts."
+  },
+  {
+   "no": 11,
+   "hours": [
+    {
+     "topic": "Audit matters and cash effects",
+     "hours": 6.25
+    },
+    {
+     "topic": "Report figures with page sources",
+     "hours": 1.75
+    },
+    {
+     "topic": "Linking and balancing the statements",
+     "hours": 1.5
+    },
+    {
+     "topic": "Profit-to-cash bridge",
+     "hours": 1.5
+    },
+    {
+     "topic": "Comparing competitors",
+     "hours": 6
+    },
+    {
+     "topic": "Forecast drivers and five-year forecast",
+     "hours": 18
+    }
+   ],
+   "work": [
+    "Called the effects of a new lease, a lease repayment and higher payables, then tested on JB Hi-Fi: 8 of 9 right. Missed that repayment leaves operating cash alone.",
+    "Same for Woolworths' three audit matters: 5 of 9 matched, check zero. Forgot one matter; guessed a 10% rise but tested 50, so sizes did not compare.",
+    "Same for JB Hi-Fi's three audit notes: 6 of 9 first go, no broken links. All misses were on cash, such as write-downs.",
+    "Picked a third non-bank company, which took 35 minutes. Listed 3 matters and called 5 of 9 effects, marked unsurely because the notes do not answer it.",
+    "Entered its two income statement years, which tie, and 3 lease lines of 4.",
+    "Typed both balance sheet years: latest balances, prior year out. Both lease cash calls right.",
+    "Found a wrong provisions sign again; both years now balance. Cash flow ties. Bridge was rushed, with one payables gap that has no cause in the notes.",
+    "Work went on comparing two competitors and setting forecast drivers.",
+    "Work went on rolling and balancing the five-year forecast sheet.",
+    "Checked the workbook twice: check zero and 6 of 9 calls on the second go, but one bridge gap was still unexplained, so it did not pass."
+   ],
+   "goneOver": [
+    "New lease: adds asset and liability, no cash on day one",
+    "Lease principal repayment: lowers liability, uses financing cash, never hits profit",
+    "Lease depreciation and impairment: lower asset and profit, no cash",
+    "Provisions: only those through profit hit profit; a fall uses cash only if paid",
+    "Payables up or receivables down: operating cash rises; inventory up: it drops",
+    "Restated figure from the latest report",
+    "Three years of EBIT margin and competitors' growth range before choosing a forecast, with one plain reason per driver",
+    "Lower stock and receivable days mean faster cash; rivals chosen for similar goods",
+    "Retained earnings and fixed assets: one row rolled with its offset, zero every year",
+    "No typed forecast cells; all pull from drivers or prior rows"
+   ],
+   "how": "Every fact recalled from memory and checked at growing gaps, after about 1, 2, 4, 7, 12, 18, 26 and 36 days, on time to 31 December. Bridge, driver and balance sheet rules used again in December on the same company.",
+   "held": "Can start a third company, get two years of statements in with sources and make them balance. Calls the direction of profit reliably, and about 5 or 6 in 9 effects on profit, cash and balance sheet together before testing.",
+   "weak": "One payables gap stayed unexplained, so the workbook did not pass its check. Cash effects of audit items are still often wrong, provisions signs slipped again, and no finished five-year forecast was in the workbook when December began.",
+   "made": "A third company's workbook with two balanced, cited years, a cash flow that ties and 3 audit notes. The bridge has one unexplained line; no finished forecast, value or memo."
+  },
+  {
+   "no": 12,
+   "hours": [
+    {
+     "topic": "Profit-to-cash bridge",
+     "hours": 1.5
+    },
+    {
+     "topic": "Forecast drivers and five-year forecast",
+     "hours": 6.5
+    },
+    {
+     "topic": "Cash flow and share value",
+     "hours": 2.5
+    },
+    {
+     "topic": "Stress tests and cases",
+     "hours": 7.25
+    },
+    {
+     "topic": "Buy-or-pass memo",
+     "hours": 7.75
+    },
+    {
+     "topic": "Checking citations and all three models",
+     "hours": 8
+    }
+   ],
+   "work": [
+    "Searched both notes again for the third company's payables gap; cause not there, marked 'not found'. Linked the whole bridge, replaced two typed cells, check zero.",
+    "Set its forecast drivers and linked five years of profit, no errors. 3 of 10 reasons thin, interest rough; only two years typed, so growth is one number.",
+    "Rolled the five-year balance sheet from JB Hi-Fi's layout: 4 of 5 rolls done, working capital half linked. Lease rows did not line up.",
+    "Finished working capital and linked cash flows: check zero in years 1-3, out in 4-5. Price noted, diluted shares not found, one-sided test not reached.",
+    "Fixed a copied formula pointing at the wrong year: check zero in all 5 years. WACC in, with beta and risk premium from websites; share value not reached.",
+    "Finished the share value in an hour; call is Pass. Changed WACC, terminal growth and EBIT margin one at a time and logged each.",
+    "Half drafted the third memo, counter-case 60 words against 150 wanted. Rechecked only Woolworths, not all three models.",
+    "Work went on with the third company's memo and its citations.",
+    "Work went on testing one key driver in each of the three models: 1 of 3 changes flips the verdict.",
+    "Checked citations, formulas and balances across all three workbooks and memos: no errors, check zero. It needed two goes; the third memo stayed thin."
+   ],
+   "goneOver": [
+    "Revenue growth from stated volume, price or store plans, not bare averages",
+    "EBIT margin changes tied to cost lines, lease rules or competitor ranges",
+    "Working capital days held flat unless a report shows a lasting shift",
+    "Capex: maintenance matched to depreciation, growth projects separate",
+    "Enterprise value = present value of free cash flows + discounted terminal value",
+    "Subtract leases and bank debt, add cash, divide by diluted shares",
+    "One key driver at a time, a realistic drop and not a crash, then reset to base",
+    "Does value cross the market price; check zero in every forecast year after each test",
+    "Verdict first: call, value, price and its date; then the two or three assumptions that matter most",
+    "Strongest factual reason the verdict could be wrong",
+    "One cited sentence beside every driver; every company figure tagged with report, year, page or note"
+   ],
+   "how": "Every fact recalled from memory and checked at growing gaps, after about 1, 2, 4, 7, 12, 18, 26 and 36 days, on time to 31 December. Used within the month on the third company and in the check of all three models.",
+   "held": "Can take a non-bank company from its annual reports to a balanced five-year model, a share value, single-driver tests and a buy-or-pass call, working from own earlier layouts. Can check three workbooks for errors, balance and sources, and say whether one changed assumption flips each call.",
+   "weak": "The third memo is thin, and some driver reasons are too; its growth rests on two years of figures. The payables gap was never explained. Copied layouts still cause linking faults and builds run over time. Nobody experienced checked the work.",
+   "made": "Three Excel models with memos: Woolworths (Pass), JB Hi-Fi (call not recorded), and a third non-bank company (Pass). All balance with no formula errors and have cited figures; the third memo is clearly the weakest."
+  }
+ ]
+}
