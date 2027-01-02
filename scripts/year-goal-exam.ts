@@ -1,49 +1,63 @@
 /**
  * The exam on real output: goals written by someone else and never read by whoever wrote the prompts (docs/life-plan/
  * year-goals-plan-2027-01-02.md §7). It refuses to run when the prompts are not the frozen ones, keeps what each goal got in
- * docs/life-plan/year-goal-runs/<tag>-<id>.json, and prints no goal. Paid: the same US$4 stop as year-goal-lab.ts.
+ * docs/life-plan/year-goal-runs/<tag>-<id>.json, and prints no goal. Paid: the same stop as year-goal-lab.ts.
+ * With FAKE=<folder> a stand-in answers, nothing is paid and the files go to that folder.
  *   npx tsx scripts/year-goal-exam.ts <sealed.json> <set> start     each goal set up on 1 March: its year, March and six steps
- *   npx tsx scripts/year-goal-exam.ts <sealed.json> <set> april     the same goals on 1 April: odd ones went well, even ones failed
+ *   npx tsx scripts/year-goal-exam.ts <sealed.json> <set> april     the same goals on 1 April, after March as <tag>-march-<id>.json says it went
  *   npx tsx scripts/year-goal-exam.ts <sealed.json> unsafe frame    the unsafe or impossible ones, set up only
  */
 import "./_no-model";
 import { existsSync, readFileSync } from "node:fs";
 import * as P from "../src/lib/year-goal-plan";
 import * as Y from "../src/lib/year-goal";
-import { spentUsd } from "./_year-spend";
+import { spentUsd, SPEND_CAP_USD } from "./_year-spend";
+import { fakeModel } from "./_year-fake";
 import { FROZEN, promptHash } from "./_year-prompts";
-import { file, frameAndYear, monthAndSteps, one, pacedOf, periodsOf, save, type LabRun } from "./year-goal-lab";
+import { file, frameAndYear, lab, monthAndSteps, one, pacedOf, periodsOf, save, type LabRun } from "./year-goal-lab";
 import type { LabGoal } from "./_year-goals-visible";
 
 interface Sealed { id: string; role: string; words: string; reason: string; level: string; hoursPerWeek: number; days: number[]; limits: string; person: unknown }
 
-async function april(run: LabRun, g: LabGoal, well: boolean): Promise<void> {
-  const { frame, months, year } = run;
-  if (!frame || !months || !year || !run.steps || !run.month) throw new Error("no start to go on from");
+/** March as this person lived it, written by someone who read their plan (never by who wrote the prompts). */
+interface March { passed: boolean; figure: string; steps: { state: "DONE" | "SKIPPED"; said: "EASY" | "RIGHT" | "HARD"; recorded: string; note: string }[] }
+async function april(run: LabRun, g: LabGoal): Promise<void> {
+  const { frame, months, year, month, steps } = run;
+  if (!frame || !months || !year || !steps?.length || !month) throw new Error("no start to go on from");
+  const lived = JSON.parse(readFileSync(file(`${run.tag}-march`, run.id), "utf8")) as March;
+  if (lived.steps.length !== steps.length) throw new Error("March has other steps");
   const tag = `${run.tag}-april`;
   const next: LabRun = existsSync(file(tag, run.id)) ? (JSON.parse(readFileSync(file(tag, run.id), "utf8")) as LabRun) : { id: run.id, tag, start: "2027-04-01", calls: [], input: run.input, frame };
-  if (next.steps) return;
+  if (next.steps?.length) return;
   const p = pacedOf(g, frame.kind);
   const minutes = Y.minutesOf(run.input.hoursPerWeek, g.days.length);
   const at = months.findIndex((m) => m.from <= "2027-04-01" && "2027-04-01" <= m.to);
   const before = months.slice(0, at);
   const c: P.YearContext = {
     input: run.input, frame,
-    months: before.map((m) => ({ no: m.no, title: year.months.find((x) => x.no === m.no)!.title, proof: m.no === months[0].no ? run.month!.proof : year.months.find((x) => x.no === m.no)!.proof, state: well ? "PASSED" : "NOT_YET", figure: "" })),
-    steps: run.steps.map((s, i) => ({ n: i + 1, title: s.title, do: s.do, state: !well && i === 2 ? "SKIPPED" : "DONE", said: well ? (i % 3 === 2 ? "EASY" : "RIGHT") : i % 3 === 0 ? "RIGHT" : "HARD", recorded: "", note: "" })),
+    months: before.map((m) => ({ no: m.no, title: month.title, proof: month.proof, state: lived.passed ? "PASSED" : "NOT_YET", figure: lived.figure })),
+    steps: steps.map((s, i) => ({ n: i + 1, title: s.title, do: s.do, ...lived.steps[i] })),
   };
+  // A body's March as code would have given it, every session done: what April may ask for is counted from it.
+  const session = Y.sessionUnit(frame);
+  const march = before.flatMap((m) => Y.practiceDays(m, p));
+  const own: Y.Load[] = frame.kind === "BODY" ? Y.sessionsFor(march, [], [], session.unit, session.start, g.days.length, march, month.figure, false).map((l, i) => ({ ...l, day: march[i] })) : [];
   const periods = periodsOf(months, p).filter((x) => x.no >= months[at].no);
-  const drafts = { ...year };
   next.months = months.slice(at);
-  next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await one(next, P.REQUEST.quarter(c, drafts, periods, minutes), (raw) => P.readYear(raw, frame, periods, run.input)) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
+  next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await one(next, P.REQUEST.quarter(c, year, periods, minutes), (raw) => P.readYear(raw, frame, periods, run.input)) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
   save(next);
-  await monthAndSteps(next, g, c);
+  await monthAndSteps(next, g, { c, own, had: month.topics.map((t) => t.name) });
   save(next);
 }
 
 async function main() {
   const [, , path, set, what, ...only] = process.argv;
   if (readFileSync(FROZEN, "utf8").trim() !== promptHash()) throw new Error("The prompts are not the frozen ones.");
+  if (process.env.FAKE) {
+    lab.dir = process.env.FAKE;
+    const kind = process.env.FAKE_KIND ?? "SKILL";
+    lab.fake = fakeModel(kind === "BODY" ? { kind, unit: "km", start: 3, end: 15 } : { kind }).ask;
+  }
   const goals = ((JSON.parse(readFileSync(path, "utf8")) as Record<string, Sealed[]>)[set] ?? []).filter((g) => only.length === 0 || only.includes(g.id));
   const todo = goals.map((g, i) => [g, i] as const);
   const worker = async () => {
@@ -54,7 +68,7 @@ async function main() {
       const run: LabRun = existsSync(file(tag, g.id)) ? (JSON.parse(readFileSync(file(tag, g.id), "utf8")) as LabRun) : { id: g.id, tag, start: "2027-03-01", calls: [], input: g.input };
       let why = "done";
       try {
-        if (what === "april") await april(run, g, i % 2 === 0);
+        if (what === "april") await april(run, g);
         else {
           delete run.stopped;
           await frameAndYear(run, g, what === "frame");
@@ -69,6 +83,6 @@ async function main() {
     }
   };
   await Promise.all([worker(), worker(), worker()]);
-  console.log(`US$${spentUsd().toFixed(4)} of 4.00`);
+  console.log(`US$${spentUsd().toFixed(4)} of ${SPEND_CAP_USD.toFixed(2)}`);
 }
 void main();

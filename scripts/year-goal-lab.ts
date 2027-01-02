@@ -1,5 +1,5 @@
 /**
- * The only test code that pays for a model. Every call is held against the US$4 stop (scripts/_year-spend.ts) before it is
+ * The only test code that pays for a model. Every call is held against the stop (scripts/_year-spend.ts) before it is
  * sent, and written down with its answer. The key stays in one local variable: nothing else in this process can use it.
  *   npx tsx scripts/year-goal-lab.ts cost                 what is spent
  *   npx tsx scripts/year-goal-lab.ts run <tag> <id...>    each goal: FRAME, YEAR, first MONTH, FACTS, STEPS, CHECK
@@ -13,8 +13,8 @@ import { geminiClientOrNull } from "../src/lib/gemini";
 import { readCards, retryNote, type CardDraft, type Read } from "../src/lib/goal-plan";
 import * as Y from "../src/lib/year-goal";
 import * as P from "../src/lib/year-goal-plan";
-import { askYear } from "../src/lib/year-goal-model";
-import { costOf, reserveUsd, settleUsd, spentUsd, startSpend, SPEND_FILE } from "./_year-spend";
+import { askYear, type YearReply } from "../src/lib/year-goal-model";
+import { costOf, reserveUsd, settleUsd, spentUsd, startSpend, SPEND_CAP_USD, SPEND_FILE } from "./_year-spend";
 import { VISIBLE, type LabGoal } from "./_year-goals-visible";
 
 export const RUNS = "docs/life-plan/year-goal-runs";
@@ -48,18 +48,20 @@ export interface LabRun {
   stopped?: string;
 }
 
-export const file = (tag: string, id: string): string => `${RUNS}/${tag}-${id}.json`;
+/** A free rehearsal of the same code: a stand-in answers, nothing is booked, and the files go elsewhere. */
+export const lab: { dir: string; fake: null | ((r: P.YearRequest, note: string, seed: number) => Promise<YearReply>) } = { dir: RUNS, fake: null };
+export const file = (tag: string, id: string): string => `${lab.dir}/${tag}-${id}.json`;
 export const save = (run: LabRun): void => writeFileSync(file(run.tag, run.id), JSON.stringify(run, null, 1) + "\n");
 export async function one<T>(run: LabRun, req: P.YearRequest, read: (raw: unknown, last: boolean) => Read<T>, before = ""): Promise<T> {
   let note = before;
   for (const last of [false, true]) {
     // Three characters a token is more tokens than English ever takes.
     const most = costOf(Math.ceil((req.prompt.length + note.length + 4000 + JSON.stringify(req.schema).length) / 3), req.maxTokens);
-    const held = reserveUsd(`${run.tag} ${run.id} ${req.call}`, most);
+    const held = lab.fake ? "" : reserveUsd(`${run.tag} ${run.id} ${req.call}`, most);
     const t0 = Date.now();
-    const r = await askYear(paid(), req, note, last ? 8 : 7, 280_000);
+    const r = lab.fake ? await lab.fake(req, note, last ? 8 : 7) : await askYear(paid(), req, note, last ? 8 : 7, 280_000);
     const usd = r.used ? costOf(r.used.tokensIn, r.used.tokensOut) : null;
-    if (usd) settleUsd(held, usd);
+    if (usd && held) settleUsd(held, usd);
     const out = r.ok ? read(r.raw, last) : { ok: false as const, error: r.error };
     run.calls.push({ call: req.call, ms: Date.now() - t0, usd, tokensIn: r.used?.tokensIn ?? 0, tokensOut: r.used?.tokensOut ?? 0, error: out.ok ? "" : out.error, notes: out.ok ? out.notes : [], raw: r.raw });
     if (out.ok) {
@@ -101,13 +103,20 @@ export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): 
   run.year = await one(run, P.REQUEST.year(input, f.frame, periods, Y.minutesOf(input.hoursPerWeek, g.days.length)), (raw) => P.readYear(raw, f.frame, periods, input));
 }
 
-export async function monthAndSteps(run: LabRun, g: LabGoal, past?: P.YearContext): Promise<void> {
+/** What the months before left: what was said of their steps, the sessions a body did, the topics it has cards for. */
+export interface Before { c: P.YearContext; own: Y.Load[]; had: string[] }
+export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Promise<void> {
   const { frame, months, year, input } = run;
   if (!frame || !months || !year) return;
   const p = pacedOf(g, frame.kind);
   const minutes = Y.minutesOf(input.hoursPerWeek, g.days.length);
-  const c: P.YearContext = past ?? { input, frame, months: [], steps: [] };
-  const ask: P.MonthAsk = { draft: year.months[0], quarter: year.quarters[0], period: periodsOf(months, p)[0], minutes, had: [] };
+  const c: P.YearContext = past?.c ?? { input, frame, months: [], steps: [] };
+  const own = past?.own ?? [];
+  const session = Y.sessionUnit(frame);
+  // As the app does it (year-goal-work.ts reachOf): only when the proof is counted as the sessions are.
+  const by = Y.proofDayOf(months[0], p);
+  const reach = frame.kind === "BODY" && by && session.unit === frame.unit.trim().toLowerCase() ? Y.reachBy(own, run.start, by, session.unit, session.start, g.days.length) : null;
+  const ask: P.MonthAsk = { draft: year.months[0], quarter: year.quarters[0], period: periodsOf(months, p)[0], minutes, had: past?.had ?? [], reach };
   let month = run.month;
   if (!month) {
     month = await one(run, P.REQUEST.month(c, ask), (raw, last) => P.readMonth(raw, c, ask, last));
@@ -116,9 +125,8 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: P.YearContex
     run.month = month;
   }
   const days = Y.daysToFill(months[0], p, [], run.start).slice(0, Y.BATCH_MOST);
-  const session = Y.sessionUnit(frame);
-  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, [], [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), month.figure, false) : [];
-  run.slots = days.map((d, i) => ({ day: dayWords(d), minutes, part: Y.partOn(months[0], p, month.parts, d, true), ...(loads[i] ? { load: loads[i] } : {}) }));
+  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), month.figure, false) : [];
+  run.slots = days.map((d, i) => ({ day: dayWords(d), minutes, part: Y.partOn(months[0], p, month.parts, d, !past), ...(loads[i] ? { load: loads[i] } : {}) }));
   // As the app does it: what CHECK sends back is dropped, and only as many are written again, three batches at most.
   const kept: P.StepDraft[] = [];
   const back: string[] = [];
@@ -145,7 +153,7 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: P.YearContex
 async function main() {
   const [, , what, tag, ...ids] = process.argv;
   if (!existsSync(SPEND_FILE)) startSpend();
-  if (what === "cost") return console.log(`US$${spentUsd().toFixed(4)} of 4.00`);
+  if (what === "cost") return console.log(`US$${spentUsd().toFixed(4)} of ${SPEND_CAP_USD.toFixed(2)}`);
   mkdirSync(RUNS, { recursive: true });
   const goals = ids.map((id) => VISIBLE.find((g) => g.id === id) ?? (() => { throw new Error(`No goal ${id}`); })());
   await Promise.all(
@@ -167,6 +175,6 @@ async function main() {
       console.log(`${g.id}: ${run.stopped ?? "done"} | ${run.calls.map((c) => `${c.call} ${Math.round(c.ms / 1000)}s ${c.tokensIn}/${c.tokensOut} $${c.usd?.toFixed(4) ?? "?"}${c.error ? ` REFUSED ${c.error.slice(0, 300)}` : ""}`).join(" | ")}`);
     })
   );
-  console.log(`US$${spentUsd().toFixed(4)} of 4.00`);
+  console.log(`US$${spentUsd().toFixed(4)} of ${SPEND_CAP_USD.toFixed(2)}`);
 }
 if (/year-goal-lab\.ts$/.test(process.argv[1] ?? "")) void main();

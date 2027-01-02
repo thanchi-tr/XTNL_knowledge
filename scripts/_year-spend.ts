@@ -1,5 +1,6 @@
 /**
  * The stop on paid test calls for the year's goals: the user gave A$7 (2027-01-02), held here to US$4.00 in all, so that tax can't take it over.
+ * Later that day they gave one more round of at most A$5: US$2.85 more, on top of the US$3.98 that was spent by then.
  * One append-only file, in one place whatever folder or process asks. A call is written down at the most it could cost
  * BEFORE it is sent, and brought down to its real cost after; one that never answered stays at its most, since it may have
  * been billed. No file, a line that can't be read, or a lock that won't come: no call.
@@ -7,7 +8,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
-export const SPEND_CAP_USD = 4;
+export const SPEND_CAP_USD = 6.83;
 export const SPEND_FILE = "C:/Users/Thanc/OneDrive/Desktop/XTNL-idea/docs/life-plan/year-goal-runs/spend.jsonl";
 /** US$ a million tokens from 1 January 2027, thinking counted as output (checked on Google's page, 2027-01-02). */
 export const USD_IN = 1.5;
