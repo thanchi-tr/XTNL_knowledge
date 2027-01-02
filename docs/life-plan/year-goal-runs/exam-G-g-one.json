@@ -1,0 +1,1910 @@
+{
+ "id": "g-one",
+ "tag": "exam-G",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 15391,
+   "usd": 0.034197,
+   "tokensIn": 2638,
+   "tokensOut": 4032,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "KNOW",
+    "theme": "Practical skills",
+    "name": "Manly wader count",
+    "activity": "",
+    "hardPart": "Most people at your level keep leaning on colour and easy birds, and never train shape, legs, bill and movement on the small grey ones. They also try to count fast-moving flocks one bird at a time instead of blocking them in tens.",
+    "weigh": "October 10 leaves two months of your hours before year-end, so repeating that count unchanged would not stretch you. The real leap after October is counting busier peak-season Manly flocks completely alone, sorting out every small grey species in plain plumage, and hitting within 10% of a blind check sheet on each species. It fits one two-hour high-tide sitting and needs no pricey scope.",
+    "result": "On Sunday 10 October you do Manly's high-tide count with Ros; by year-end you count peak-season waders alone, every species right, numbers matching hers.",
+    "proof": "Do one full high-tide count at Manly alone in one sitting up to two hours, recording every species and count. Compare afterwards with Ros's separate blind sheet: every species named, and each species' count within 10% of hers.",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "You can take over Ros's 20-year count yourself, so the numbers stay solid and dependable once she steps back.",
+    "changed": "I set the late-December proof as a tighter solo count on busier flocks, within 10% of Ros's separate sheet on every species, because your October 10 count still leaves two months to sharpen the small grey birds.",
+    "material": [
+     {
+      "name": "The nine big easy waders you already know",
+      "toChoose": false
+     },
+     {
+      "name": "The small grey wader species found at Manly",
+      "toChoose": false
+     },
+     {
+      "name": "Counting flocks in blocks of ten and judging dense groups",
+      "toChoose": false
+     },
+     {
+      "name": "Manly high-tide roost spots and tide movement",
+      "toChoose": false
+     },
+     {
+      "name": "Affordable binoculars or a borrowed scope",
+      "toChoose": true
+     }
+    ],
+    "watch": [
+     "Ros feeling ready to hand the count over for good",
+     "Clear light and low wind on your count days",
+     "Rare birds turning up at the roost"
+    ],
+    "limits": [
+     "Sunday 10 October: do the high-tide count at Manly with every species named and numbers close to Ros's",
+     "Weekdays only free 9:15 to 2:15, sometimes split by school bus excursions",
+     "5 hours a week on Tuesday, Wednesday, Friday and Sunday only",
+     "Tide times shift and won't always fit your free windows",
+     "No big spending on a telescope"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 69947,
+   "usd": 0.087891,
+   "tokensIn": 3189,
+   "tokensOut": 11081,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You name Manly's small grey waders from shape, legs and bill alone, without leaning on colour or easy birds.",
+      "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos of Manly's small grey waders using bill, legs and body shape. Check afterwards against the hidden labels: at least 14 of 20 named right.",
+      "figure": null,
+      "because": "Without reading shape, legs and bill, you will misname small grey waders at Manly once poor light washes out colour.",
+      "title": "Tell small grey waders apart by shape"
+     },
+     {
+      "result": "At one Manly roost spot, you name every wader species live and count flocks in tens within 20% of Ros.",
+      "proof": "In one 75-minute Manly visit at one roost spot, name every wader species and count flocks in tens. Compare afterwards with Ros's separate sheet for that spot: every species named, and each species' count within 20% of hers.",
+      "figure": 20,
+      "because": "If you cannot block-count one live roost accurately, faster mixed flocks across all roosts will scatter your totals past the limit.",
+      "title": "Name and block-count one Manly roost"
+     },
+     {
+      "result": "You run a full two-hour Manly high-tide count across all roosts, naming every species and counting within 12% of Ros.",
+      "proof": "In one two-hour high-tide dry run covering all Manly roost spots, name every species and count flocks in tens on a separate sheet. Compare afterwards with Ros's blind sheet: every species named, each count within 12% of hers.",
+      "figure": 12,
+      "because": "Without a full two-hour dry run across every roost, Sunday 10 October will catch you short on time and double-counted flocks.",
+      "title": "Rehearse the full high-tide count blind"
+     },
+     {
+      "result": "You run a full peak-season Manly high-tide count alone in two hours, every species named and numbers within 10% of Ros.",
+      "proof": "Do one full high-tide count at Manly alone in one sitting up to two hours, recording every species and count. Compare afterwards with Ros's separate blind sheet: every species named, and each species' count within 10% of hers.",
+      "figure": 10,
+      "because": "After twenty years of Ros's records, missing species or drifting over 10% ruins the Manly count she trusted to you.",
+      "title": "Count peak-season Manly waders completely alone"
+     }
+    ],
+    "months": [
+     {
+      "result": "You name Manly's small grey waders from shape, legs and bill alone, without leaning on colour or easy birds.",
+      "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos of Manly's small grey waders using bill, legs and body shape. Check afterwards against the hidden labels: at least 14 of 20 named right.",
+      "figure": null,
+      "because": "Without reading shape, legs and bill, you will misname small grey waders on the water whenever light washes out colour.",
+      "title": "Tell small grey waders apart by shape"
+     },
+     {
+      "result": "Using affordable binoculars or a borrowed scope, you name live small grey waders at Manly by shape, legs, bill and movement.",
+      "proof": "In one 75-minute Manly visit with your chosen binoculars or borrowed scope, name the small grey waders you see by shape, legs, bill and movement. Compare afterwards with Ros's sheet: every species you both see matches hers.",
+      "figure": null,
+      "because": "If live movement and your own gear still slow you down, you will miss small waders while trying to count flocks.",
+      "title": "Spot live small waders with chosen gear"
+     },
+     {
+      "result": "You count dense or moving wader flocks in blocks of ten on photos, landing within 25% of the true total.",
+      "proof": "In one 75-minute sitting, count 15 new photos of dense or moving wader flocks by blocking in tens, not bird by bird. Dot each bird afterwards to check the true count: every flock total is within 25%.",
+      "figure": 25,
+      "because": "If you still count one bird at a time, live flocks will shift before you finish one roost spot.",
+      "title": "Count dense flocks in blocks of ten"
+     },
+     {
+      "result": "At one Manly roost spot, you name every wader species live and count flocks in tens within 20% of Ros.",
+      "proof": "In one 75-minute Manly visit at one roost spot, name every wader species and count flocks in tens. Compare afterwards with Ros's separate sheet for that spot: every species named, and each species' count within 20% of hers.",
+      "figure": 20,
+      "because": "If you cannot block-count one live roost accurately, faster mixed flocks across all roosts will scatter your totals past the limit.",
+      "title": "Name and block-count one Manly roost"
+     },
+     {
+      "result": "You map which waders use each Manly roost spot and log flock moves as the tide rises without double-counting.",
+      "proof": "In one 75-minute rising-tide watch at Manly, log which waders use each roost spot and when flocks shift. Compare afterwards with Ros's notes from the same watch: every spot and shift matches hers with no double-counted flocks.",
+      "figure": null,
+      "because": "Without tracking roost shifts on a rising tide, moving flocks will get counted twice or missed entirely across Manly.",
+      "title": "Track Manly roost shifts on rising tides"
+     },
+     {
+      "result": "You separate big and small waders inside mixed, shifting flocks across Manly roosts and count within 15% of Ros.",
+      "proof": "In one 75-minute Manly watch on mixed, shifting flocks across the roosts, name every species and estimate totals in blocks of ten. Compare afterwards with Ros's blind sheet: every species named, and each species' count within 15% of hers.",
+      "figure": 15,
+      "because": "If mixed shifting flocks still pull your numbers past 15%, your full two-hour dry run will fall short on species totals.",
+      "title": "Count mixed shifting flocks across roosts"
+     },
+     {
+      "result": "You run a full two-hour Manly high-tide count across all roosts, naming every species and counting within 12% of Ros.",
+      "proof": "In one two-hour high-tide dry run covering all Manly roost spots, name every species and count flocks in tens on a separate sheet. Compare afterwards with Ros's blind sheet: every species named, each count within 12% of hers.",
+      "figure": 12,
+      "because": "Without a full two-hour dry run across every roost, Sunday 10 October will catch you short on time and double-counted flocks.",
+      "title": "Rehearse the full high-tide count blind"
+     },
+     {
+      "result": "On Sunday 10 October you complete Manly's high-tide count with Ros, naming every species within 10% of her numbers.",
+      "proof": "On Sunday 10 October, do Manly's full high-tide count with Ros in one sitting up to two hours. Compare your separate sheet with hers afterwards: every species named, and each species' count within 10% of hers.",
+      "figure": 10,
+      "because": "Passing 10 October with Ros proves you can handle the official day before taking on peak-season flocks completely alone.",
+      "title": "Complete Sunday 10 October count with Ros"
+     },
+     {
+      "result": "You sweep Manly's busiest peak-season roosts alone without asking anyone, recording every species and clean block-of-ten counts.",
+      "proof": "In one 75-minute solo sweep of Manly's busiest peak-season roosts, record every species and block-of-ten count on a fresh sheet without asking anyone. Compare afterwards with Ros's separate sheet: every species named, with no missed or double-counted groups.",
+      "figure": null,
+      "because": "If heavier peak-season flocks push you to double-count or skip a roost alone, your year-end solo count will fail.",
+      "title": "Sweep peak-season roosts alone with clean notes"
+     },
+     {
+      "result": "You run a full peak-season Manly high-tide count alone in two hours, every species named and numbers within 10% of Ros.",
+      "proof": "Do one full high-tide count at Manly alone in one sitting up to two hours, recording every species and count. Compare afterwards with Ros's separate blind sheet: every species named, and each species' count within 10% of hers.",
+      "figure": 10,
+      "because": "After twenty years of Ros's records, missing species or drifting over 10% ruins the Manly count she trusted to you.",
+      "title": "Count peak-season Manly waders completely alone"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 88998,
+   "usd": 0.0842805,
+   "tokensIn": 5697,
+   "tokensOut": 10098,
+   "error": "",
+   "notes": [
+    "M3: Result overclaims: 14 of 20 on still photos still misses nearly a third of species.",
+    "M4: The loophole 'species you both see' lets you miss small grey waders and still pass.",
+    "M5: Untimed photos let you count one by one, and still images never test moving flocks.",
+    "M7: Full rising-tide shifts take hours, not 75 minutes, and no flock counts catch double-counting.",
+    "M8: Covering all Manly roosts in 75 minutes demands a faster pace than M9's two-hour rehearsal.",
+    "M11: No percentage target on counts means you could be wildly off and still pass M11.",
+    "M4 lets you pass by matching only species you both see, hiding every bird you missed.",
+    "M5 gives 75 minutes for 15 still photos, letting you count bird by bird instead of blocking in tens.",
+    "M7 asks for every rising-tide shift across Manly in 75 minutes with no counts to catch double-counting.",
+    "M8 demands covering all roosts in 75 minutes, tighter than M9's full two-hour dry run.",
+    "M11 drops the accuracy percentage when you first count alone, breaking the step-down from M10 to M12.",
+    "Q1 written again",
+    "M3 written again",
+    "M4 written again",
+    "M5 written again",
+    "M7 written again",
+    "M8 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "20 hours across 16 sittings easily covers drilling small grey waders from black-and-white photos.",
+      "unshown": "Result claims naming Manly's small grey waders; proof only asks for 14 of 20.",
+      "before": "",
+      "breaks": "Result overclaims: 14 of 20 on still photos still misses nearly a third of species."
+     },
+     {
+      "no": 4,
+      "hours": "18.75 hours gives ample visits, though shifting tides limit which Manly roosts fit your windows.",
+      "unshown": "Proof checks only species you both see, so missing a species Ros spots still passes.",
+      "before": "M3 proved photo shape ID. New: live birds, movement, and your own binoculars or borrowed scope.",
+      "breaks": "The loophole 'species you both see' lets you miss small grey waders and still pass."
+     },
+     {
+      "no": 5,
+      "hours": "18.75 hours easily covers blocking drills across 15 new flock photos.",
+      "unshown": "Still photos cannot prove moving flocks; 5 minutes per photo allows counting bird by bird.",
+      "before": "M3 and M4 covered ID. New: estimating dense flocks in blocks of ten.",
+      "breaks": "Untimed photos let you count one by one, and still images never test moving flocks."
+     },
+     {
+      "no": 6,
+      "hours": "20 hours handles live one-roost visits inside your 9:15 to 2:15 or Sunday windows.",
+      "unshown": "",
+      "before": "M4 proved live ID and M5 photo blocking. New: live ID plus 20% count accuracy together.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "18.75 hours covers watching rising tides, though timing matches only when tides fit your free days.",
+      "unshown": "A 75-minute watch cannot catch every rising-tide shift, and matching spots omits counting to catch doubles.",
+      "before": "M6 covered one roost. New: tracking roost shifts across a rising tide.",
+      "breaks": "Full rising-tide shifts take hours, not 75 minutes, and no flock counts catch double-counting."
+     },
+     {
+      "no": 8,
+      "hours": "20 hours covers practice, but checking all roosts in 75 minutes is faster than M9's pace.",
+      "unshown": "",
+      "before": "M6 and M7 covered one roost and shifts. New: mixed shifting flocks within 15% of Ros.",
+      "breaks": "Covering all Manly roosts in 75 minutes demands a faster pace than M9's two-hour rehearsal."
+     },
+     {
+      "no": 9,
+      "hours": "18.75 hours prepares the full dry run cleanly before Sunday 10 October.",
+      "unshown": "",
+      "before": "M8 covered mixed shifting flocks. New: full two-hour run across every roost within 12%.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "20 hours covers fine-tuning plus the official two-hour count on Sunday 10 October.",
+      "unshown": "",
+      "before": "M9 rehearsed the two-hour run at 12%. New: the real day with Ros at 10%.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "18.75 hours covers solo visits to busy roosts as peak-season flocks build.",
+      "unshown": "Proof checks species and missed groups, not whether your block-of-ten counts are accurate.",
+      "before": "M10 did the count with Ros. New: working alone without asking in busier flocks.",
+      "breaks": "No percentage target on counts means you could be wildly off and still pass M11."
+     },
+     {
+      "no": 12,
+      "hours": "20 hours is plenty to sharpen solo pace for the full peak-season count.",
+      "unshown": "",
+      "before": "M10 matched Ros together; M11 worked alone on busiest roosts. New: full solo count at 10%.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "M4 lets you pass by matching only species you both see, hiding every bird you missed.",
+     "M5 gives 75 minutes for 15 still photos, letting you count bird by bird instead of blocking in tens.",
+     "M7 asks for every rising-tide shift across Manly in 75 minutes with no counts to catch double-counting.",
+     "M8 demands covering all roosts in 75 minutes, tighter than M9's full two-hour dry run.",
+     "M11 drops the accuracy percentage when you first count alone, breaking the step-down from M10 to M12."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "You name at least 14 of 20 Manly small grey waders from shape, legs and bill alone, without leaning on colour.",
+      "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos of Manly's small grey waders using bill, legs and body shape. Check afterwards against hidden labels: at least 14 of 20 named right.",
+      "figure": null,
+      "because": "Without reading shape, legs and bill, you will misname small grey waders at Manly once poor light washes out colour.",
+      "title": "Tell small grey waders apart"
+     },
+     {
+      "what": "M3",
+      "result": "You name at least 14 of 20 Manly small grey waders from shape, legs and bill alone, without leaning on colour.",
+      "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos of Manly's small grey waders using bill, legs and body shape. Check afterwards against hidden labels: at least 14 of 20 named right.",
+      "figure": null,
+      "because": "Without reading shape, legs and bill, you will misname small grey waders at Manly once poor light washes out colour.",
+      "title": "Tell small grey waders apart"
+     },
+     {
+      "what": "M4",
+      "result": "Using affordable binoculars or a borrowed scope, you spot and name every small grey wader present at one Manly spot.",
+      "proof": "In one 75-minute Manly visit with your chosen binoculars or borrowed scope, name every small grey wader you see by shape, legs, bill and movement. Compare with Ros's sheet: every species she recorded at that spot is on yours.",
+      "figure": null,
+      "because": "If you miss live small grey waders through your own gear, your species list will fall short during flock counts.",
+      "title": "Spot live small grey waders"
+     },
+     {
+      "what": "M5",
+      "result": "Under tight time limits, you count dense wader flocks in blocks of ten on photos, landing within 25% of true totals.",
+      "proof": "In one sitting, view 15 new photos of dense wader flocks for 20 seconds each, blocking in tens to write a total. Dot each bird afterwards to check: every flock total is within 25% of the true count.",
+      "figure": 25,
+      "because": "If you still count one bird at a time, live flocks will shift before you finish one roost spot.",
+      "title": "Count dense flocks in tens"
+     },
+     {
+      "what": "M7",
+      "result": "In the last 75 minutes of a rising tide, you log flock sizes and shifts across Manly's main roosts without double-counting.",
+      "proof": "In one 75-minute watch at the end of a rising tide, record each species, rough flock size and shift between main roosts. Compare with Ros's notes from the same watch: every spot, shift and group matches with no doubles.",
+      "figure": null,
+      "because": "Without tracking late-rise shifts and rough flock sizes, moving groups will get counted twice or missed across Manly.",
+      "title": "Log late-rise Manly roost shifts"
+     },
+     {
+      "what": "M8",
+      "result": "At two connected Manly roosts, you separate big and small waders in mixed, shifting flocks and count within 15% of Ros.",
+      "proof": "In one 75-minute watch at two connected Manly roosts, name every species in mixed, shifting flocks and count in blocks of ten. Compare with Ros's blind sheet: every species named, each count within 15% of hers.",
+      "figure": 15,
+      "because": "If mixed shifting flocks across two roosts pull your numbers past 15%, your full dry run will miss the mark.",
+      "title": "Count mixed flocks across roosts"
+     },
+     {
+      "what": "M11",
+      "result": "You sweep Manly's busiest peak-season roosts alone without help, naming every species and counting within 10% of Ros.",
+      "proof": "In one 75-minute solo sweep of Manly's busiest peak-season roosts, record every species and block-of-ten count on a fresh sheet without help. Compare afterwards with Ros's separate blind sheet: every species named, each count within 10% of hers.",
+      "figure": 10,
+      "because": "If busier peak-season flocks push you past 10% or cause double-counting alone, your year-end solo count will fail.",
+      "title": "Sweep busy roosts alone accurately"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 66419,
+   "usd": 0.088791,
+   "tokensIn": 5699,
+   "tokensOut": 10699,
+   "error": "",
+   "notes": [
+    "M3: 20 photos can repeat easy birds; require a varied mix spanning Manly's small grey wader species.",
+    "M4: You can pass by guessing extra species; require an exact species match with Ros's sheet.",
+    "M7: Rough flock size has no pass mark and drops M6's 20% bar; set a clear margin.",
+    "M3 says 14 of 20 Manly small grey waders while its proof only checks 20 photos, which could repeat easy species.",
+    "M4 lets you pass by guessing extra wrong species because it only checks that Ros's species appear on your sheet.",
+    "M7 drops M6's 20% count bar to an undefined rough flock size, leaving no clear pass mark for flock totals.",
+    "Q1 written again",
+    "M3 written again",
+    "M4 written again",
+    "M7 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "16 steps of 75 minutes is 20 hours, plenty to learn shape, legs and bill from photos.",
+      "unshown": "Result claims 20 species, while proof checks 20 photos that could repeat easy species.",
+      "before": "",
+      "breaks": "20 photos can repeat easy birds; require a varied mix spanning Manly's small grey wader species."
+     },
+     {
+      "no": 4,
+      "hours": "15 steps of 75 minutes gives 18.75 hours, enough to choose gear and visit Manly live.",
+      "unshown": "Proof checks Ros's list is inside yours, letting extra wrong species guesses pass without penalty.",
+      "before": "M3 named photos; new is spotting live small grey waders through affordable binoculars or a borrowed scope.",
+      "breaks": "You can pass by guessing extra species; require an exact species match with Ros's sheet."
+     },
+     {
+      "no": 5,
+      "hours": "15 steps of 75 minutes gives 18.75 hours, plenty for timed photo block-counting practice.",
+      "unshown": "",
+      "before": "New skill: counting dense wader flocks in blocks of ten under a 20-second timer.",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "16 steps of 75 minutes gives 20 hours, enough for live one-roost ID and block-counting practice.",
+      "unshown": "",
+      "before": "M4 named live birds and M5 block-counted photos; new is both together live within 20%.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "15 steps of 75 minutes gives 18.75 hours to learn Manly's main roosts and late-rise shifts.",
+      "unshown": "Result claims flock sizes without doubles, while proof says rough flock size with no margin.",
+      "before": "M6 counted one fixed roost within 20%; new is tracking late-rise shifts across main roosts.",
+      "breaks": "Rough flock size has no pass mark and drops M6's 20% bar; set a clear margin."
+     },
+     {
+      "no": 8,
+      "hours": "16 steps of 75 minutes gives 20 hours for mixed-flock counts across two connected roosts.",
+      "unshown": "",
+      "before": "M6 counted one roost within 20% and M7 logged shifts; new is mixed flocks within 15%.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "15 steps of 75 minutes gives 18.75 hours for full two-hour dry runs across all roosts.",
+      "unshown": "",
+      "before": "M8 counted two roosts within 15%; new is the full two-hour high-tide run within 12%.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "Only ten days precede 10 October, so readiness relies on M9's dry run, not October's 20 hours.",
+      "unshown": "",
+      "before": "M9 ran a blind dry run within 12%; new is the real 10 October count within 10%.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "15 steps of 75 minutes gives 18.75 hours for solo sweeps of busy peak-season roosts.",
+      "unshown": "",
+      "before": "M10 counted with Ros at 10%; new is sweeping busy peak-season roosts alone at 10%.",
+      "breaks": ""
+     },
+     {
+      "no": 12,
+      "hours": "16 steps of 75 minutes gives 20 hours for full peak-season solo rehearsals and final count.",
+      "unshown": "",
+      "before": "M11 swept busy roosts alone in 75 minutes; new is the full two-hour count alone.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "M3 says 14 of 20 Manly small grey waders while its proof only checks 20 photos, which could repeat easy species.",
+     "M4 lets you pass by guessing extra wrong species because it only checks that Ros's species appear on your sheet.",
+     "M7 drops M6's 20% count bar to an undefined rough flock size, leaving no clear pass mark for flock totals."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "You name at least 14 of 20 varied black-and-white small grey wader photos by shape, legs and bill alone.",
+      "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species using bill, legs and shape. Check against hidden labels afterwards: at least 14 of 20 named right.",
+      "figure": null,
+      "because": "Without reading shape, legs and bill, you will misname small grey waders at Manly once poor light washes out colour.",
+      "title": "Tell small grey waders apart"
+     },
+     {
+      "what": "M3",
+      "result": "You name at least 14 of 20 varied black-and-white small grey wader photos by shape, legs and bill alone.",
+      "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species using bill, legs and shape. Check against hidden labels afterwards: at least 14 of 20 named right.",
+      "figure": null,
+      "because": "Without reading shape, legs and bill, you will misname small grey waders at Manly once poor light washes out colour.",
+      "title": "Tell small grey waders apart"
+     },
+     {
+      "what": "M4",
+      "result": "Using affordable binoculars or a borrowed scope, you spot and name every small grey wader present at one Manly spot, adding none.",
+      "proof": "In one 75-minute Manly visit with your chosen binoculars or borrowed scope, name every small grey wader you see by shape, legs, bill and movement. Compare with Ros's sheet: exact match, no missed or wrong species.",
+      "figure": null,
+      "because": "If you miss or misname live small grey waders through your gear, your species list will fail during flock counts.",
+      "title": "Spot live small grey waders"
+     },
+     {
+      "what": "M7",
+      "result": "In the last 75 minutes of a rising tide, you log shifts and totals across Manly's main roosts within 20% of Ros.",
+      "proof": "In one 75-minute watch at the end of a rising tide, record each species, flock total and shift between main roosts. Compare with Ros's notes: every shift matches with no doubles, totals within 20%.",
+      "figure": 20,
+      "because": "Without tracking late-rise shifts accurately, moving flocks will get double-counted or missed across connected Manly roosts.",
+      "title": "Log late-rise Manly roost shifts"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 69218,
+   "usd": 0.077889,
+   "tokensIn": 5701,
+   "tokensOut": 9245,
+   "error": "",
+   "notes": [
+    "M4: Jumps from 70% on still photos straight to a 100% live match with no room for one slip.",
+    "M7: Asks for shifts across all main roosts before M8 trains just two connected roosts.",
+    "M4 jumps straight from 70% accuracy on black-and-white still photos in M3 to a 100% exact live species match using binoculars or a borrowed scope.",
+    "M7 asks you to track flock shifts across all of Manly's main roosts before M8 trains mixed, shifting flocks at just two connected roosts.",
+    "The plan assumes shifting weekday high tides will fit your 9:15 to 2:15 school-bus window without saying how to handle a missed tide.",
+    "M4 written again",
+    "M7 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "20 hours fits learning small grey wader bill, leg and shape clues from photos.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 4,
+      "hours": "18.75 hours covers picking gear and live visits, if tide windows line up.",
+      "unshown": "",
+      "before": "M3 proved photo ID at 70%; new is live spotting through binoculars or a borrowed scope.",
+      "breaks": "Jumps from 70% on still photos straight to a 100% live match with no room for one slip."
+     },
+     {
+      "no": 5,
+      "hours": "18.75 hours is plenty to drill fast block-of-ten counting on dense flock photos.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "20 hours covers live visits at one roost, though tides may narrow weekday chances.",
+      "unshown": "",
+      "before": "M4 proved live ID and M5 block counting; new is combining both live at one roost within 20%.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "18.75 hours fits tide watches, if weekday windows catch the late rising tide.",
+      "unshown": "",
+      "before": "M6 proved one roost within 20%; new is tracking shifts across Manly's main roosts.",
+      "breaks": "Asks for shifts across all main roosts before M8 trains just two connected roosts."
+     },
+     {
+      "no": 8,
+      "hours": "20 hours fits two-roost mixed flock practice, tides permitting.",
+      "unshown": "",
+      "before": "M7 already asked for main roosts within 20%; new is tightening mixed flocks to 15%.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "18.75 hours covers full two-hour rehearsals across Manly roosts before October 10.",
+      "unshown": "",
+      "before": "M8 proved two connected roosts within 15%; new is all roosts for two hours within 12%.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "20 hours finishes tightening accuracy from 12% to 10% before Sunday 10 October.",
+      "unshown": "",
+      "before": "M9 rehearsed the full count at 12%; new is the real Sunday 10 October count within 10%.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "18.75 hours fits solo peak-season practice sweeps on busy roosts.",
+      "unshown": "",
+      "before": "M10 did the full count with Ros; new is working alone on busiest peak-season roosts.",
+      "breaks": ""
+     },
+     {
+      "no": 12,
+      "hours": "20 hours fits peak-season solo runs up to the year-end count.",
+      "unshown": "",
+      "before": "M11 did a 75-minute solo sweep; new is the full two-hour peak-season count alone.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "M4 jumps straight from 70% accuracy on black-and-white still photos in M3 to a 100% exact live species match using binoculars or a borrowed scope.",
+     "M7 asks you to track flock shifts across all of Manly's main roosts before M8 trains mixed, shifting flocks at just two connected roosts.",
+     "The plan assumes shifting weekday high tides will fit your 9:15 to 2:15 school-bus window without saying how to handle a missed tide."
+    ],
+    "changes": [
+     {
+      "what": "M4",
+      "result": "With chosen affordable binoculars or a borrowed scope, you spot and name at least four of every five small grey waders live.",
+      "proof": "In one 75-minute Manly visit with affordable binoculars or a borrowed scope, name every small grey wader seen by shape, legs, bill and movement. Compare with Ros's sheet: at least 80% right, at most one wrong extra.",
+      "figure": null,
+      "because": "Without reading live birds through your own gear, mixed flocks in M6 will leave small grey species missed or misnamed.",
+      "title": "Spot live small grey waders"
+     },
+     {
+      "what": "M7",
+      "result": "In the last 75 minutes of a rising tide, you log shifts and totals between two connected Manly roosts within 20% of Ros.",
+      "proof": "In one 75-minute watch at the end of a rising tide, record species, flock totals and shifts between two connected Manly roosts. Compare afterwards with Ros's notes: every shift between those two matches with no doubles, totals within 20%.",
+      "figure": 20,
+      "because": "Without tracking rising-tide shifts across two roosts first, moving mixed flocks in M8 will get double-counted or missed.",
+      "title": "Log rising-tide shifts between two roosts"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 29699,
+   "usd": 0.0419985,
+   "tokensIn": 2739,
+   "tokensOut": 5052,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You still lean on colour to tell birds apart. In black-and-white photos, every small grey wader blurs together, so you guess instead of reading bill shape, leg length and body outline.",
+    "method": "Strip colour from photos and name birds using a fixed check order: bill first, then legs, then body outline. Compare two look-alikes side by side, calling out the single feature that separates them. Drill mixed, shuffled, unlabelled sets with a timer, then check your answers straight away and re-test only the ones you missed.",
+    "parts": [
+     "Separate small grey waders by shape alone",
+     "Compare look-alike pairs side by side",
+     "Call out bill, legs and body order",
+     "Test mixed shuffled sets against the clock",
+     "Check missed birds and fix the rule"
+    ],
+    "result": "You name at least 14 of 20 new, unlabelled black-and-white small grey wader photos by bill, legs and body shape alone, with no help.",
+    "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species using bill, legs and shape. Check against hidden labels afterwards: at least 14 of 20 named right.",
+    "figure": null,
+    "because": "Without reading shape, legs and bill in grey, you cannot hit 14 of 20 on unlabelled black-and-white photos.",
+    "title": "Read small grey waders without colour",
+    "measure": "How many of the 20 new black-and-white photos did you name right without checking?",
+    "topics": [
+     {
+      "name": "Bill and leg cues",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Bill length vs head",
+        "fact": "Compare bill length directly to head width from eye to nape."
+       },
+       {
+        "name": "Bill curve",
+        "fact": "Note straight, slightly drooped, evenly downcurved or upturned along the whole bill."
+       },
+       {
+        "name": "Bill tip",
+        "fact": "Check whether the tip tapers to a needle or stays blunt."
+       },
+       {
+        "name": "Tibia to tarsus",
+        "fact": "Judge how much leg shows above the ankle joint versus below."
+       },
+       {
+        "name": "Leg colour tone",
+        "fact": "In black-and-white, separate dark-legged birds from pale-toned legs by contrast."
+       },
+       {
+        "name": "Wingtip projection",
+        "fact": "Measure how far folded wingtips reach past or stop short of tail."
+       }
+      ]
+     },
+     {
+      "name": "Small grey wader pairs",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Red-necked Stint",
+        "fact": "Tiny, chunky body; very short, straight, blunt dark bill and short dark legs."
+       },
+       {
+        "name": "Curlew Sandpiper",
+        "fact": "Slimmer body; long, evenly downcurved dark bill and long dark legs."
+       },
+       {
+        "name": "Sharp-tailed Sandpiper",
+        "fact": "Plump belly, upright stance; short straight bill and medium pale legs."
+       },
+       {
+        "name": "Grey-tailed Tattler",
+        "fact": "Stocky body, horizontal stance; straight dark bill and short pale legs."
+       },
+       {
+        "name": "Marsh Sandpiper",
+        "fact": "Very slim; needle-fine straight bill and very long pale stilt legs."
+       },
+       {
+        "name": "Common Greenshank",
+        "fact": "Larger and heavier; thick, slightly upturned bill and long pale legs."
+       }
+      ]
+     },
+     {
+      "name": "Photo ID sequence",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Read the bill first",
+        "fact": "Call bill length against head, then curve, then tip before looking elsewhere."
+       },
+       {
+        "name": "Check legs second",
+        "fact": "Judge total leg length, stance angle, and dark or pale tone."
+       },
+       {
+        "name": "Trace body outline",
+        "fact": "Label plump, slim, horizontal or upright posture and neck length."
+       },
+       {
+        "name": "Rule out look-alikes",
+        "fact": "Name the one similar species you almost picked and state the difference."
+       },
+       {
+        "name": "Commit before revealing",
+        "fact": "Write your species name down before uncovering the hidden photo label."
+       },
+       {
+        "name": "Log the exact miss",
+        "fact": "Record which cue misled you: bill, legs, posture or size impression."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Splitting bills into short, long, straight and curved stops you guessing blindly on grey birds.",
+     "do": "Pick ten unlabelled black-and-white photos of small grey waders. Cover everything except each bird's head and bill. Sort them into four piles: short straight, long straight, downcurved, and upturned. Then uncover the full bird, name the species, and check against the hidden labels.",
+     "rightWhen": "All ten are sorted into the right bill pile before you uncover the rest.",
+     "tip": "Ignore how big the bird fills the frame; only compare bill length to head width.",
+     "title": "Sort ten mystery birds by bill alone",
+     "on": "Black-and-white small grey wader photos"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 7214,
+   "usd": 0.0087045,
+   "tokensIn": 1043,
+   "tokensOut": 952,
+   "error": "",
+   "notes": [
+    "Bill length vs head: \"Compare bill length directly to head width from eye to nape.\" became \"Compare bill length to full head length, from bill base to nape.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 1,
+      "right": "Compare bill length to full head length, from bill base to nape."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 35838,
+   "usd": 0.036465,
+   "tokensIn": 2810,
+   "tokensOut": 4300,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "When colour vanishes, every small grey wader blurs together and you guess instead of reading structure. Distance and glare at Manly do the same thing. First we test you cold on 20 grey photos to find your exact misses. Then we train bill, legs and outline, drill look-alike pairs side by side, and join both cold.",
+    "steps": [
+     {
+      "because": "Without a cold baseline, you keep studying the easy waders you already know while the small grey look-alikes sink your count.",
+      "do": "Pick 20 free, public photos of Manly's small grey waders and turn them black and white, hiding the names in a separate folder or sheet. Open them one by one, shuffled. Before checking any label, say aloud your name for each bird and write it down. Check all 20 afterwards and list every species you missed or mixed up.",
+      "rightWhen": "You have 20 guesses written down, a score out of 20, and a miss list.",
+      "tip": "Save the shuffled photo folder without labels now so you can spot repeated mix-ups quickly later.",
+      "title": "Test yourself cold on twenty grey photos",
+      "on": ""
+     },
+     {
+      "because": "Naming the bird before reading its shape makes you guess on memory and mix up species with different bills.",
+      "do": "Take the species you missed in the last step, plus up to 10 more grey photos turned black and white. For each bird, say three things aloud in strict order before naming it: bill shape and length, leg length, then body outline. Write your guess, check the label, and repeat only the ones you missed until each is right once.",
+      "rightWhen": "You named every missed bird after calling bill, legs and outline in order, with zero colour clues.",
+      "tip": "",
+      "title": "Call bill, legs and outline first",
+      "on": ""
+     },
+     {
+      "because": "Up close you still lean on feather patterns; zoomed out, only the bill, legs and body outline survive.",
+      "do": "Collect 12 new black-and-white photos of the small grey waders from your miss list, hiding the labels. Zoom each photo out until the bird fills about a third of the screen. Start a 30-second timer per bird. Call bill, legs and outline aloud, then write the name before the beep. Check all 12 afterwards and re-test only the misses.",
+      "rightWhen": "You answered all 12 before the 30-second beep and checked every miss straight away.",
+      "tip": "Ignore feather streaks entirely when zoomed out; read the gap under the belly and the bill curve instead.",
+      "title": "Name twelve new distant grey photos",
+      "on": ""
+     },
+     {
+      "because": "When two similar waders sit together on the roost, naming one alone never teaches the single feature that splits them.",
+      "do": "Pick the 3 pairs you confused most in the last steps (if none, pick three pairs of Manly's small grey waders). Put one black-and-white photo of each bird side by side with names hidden. Point to the screen and say aloud the single difference in bill, legs or outline that separates them. Write that one line per pair, then check the labels.",
+      "rightWhen": "Each of the 3 pairs has one named bill, leg or outline difference written and verified.",
+      "tip": "Compare the bill length against the bird's own head width, never in centimetres.",
+      "title": "Split three look-alike pairs side by side",
+      "on": ""
+     },
+     {
+      "because": "Birds rarely stand flat sideways at Manly; head-on or walking angles ruin textbook comparisons and stall your count.",
+      "do": "Take those same 3 look-alike pairs from the last step, using new black-and-white photos where birds face away, turn slightly, or feed. Hide labels and put away your notes. Show each pair side by side, shuffled randomly. Say which is which and the one separating feature aloud before checking. Do 6 rounds, re-testing any pair you swap until right twice in a row.",
+      "rightWhen": "You split all 3 pairs from odd angles with zero notes and got misses right twice.",
+      "tip": "",
+      "title": "Pick between look-alikes at odd angles",
+      "on": ""
+     },
+     {
+      "because": "Knowing shapes and pairs separately still breaks down when 20 shuffled waders hit you cold without warning.",
+      "do": "Gather 20 fresh, unlabelled black-and-white photos spanning the small grey waders you practiced, including your 3 tough pairs, and shuffle them. Without warming up, give yourself 15 seconds per bird to call bill, legs and outline aloud and write the name. Whenever one looks like a pair-mate, say the separating feature before committing. Check all 20 afterwards and record your score.",
+      "rightWhen": "You have a cold score out of 20 to compare directly against your first step's score.",
+      "tip": "When stuck between two birds, name the single feature that rules one out instead of guessing your favourite.",
+      "title": "Score twenty mixed grey photos cold",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 35516,
+   "usd": 0.0408375,
+   "tokensIn": 2690,
+   "tokensOut": 4907,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You can't test yourself cold on 20 photos you just picked, saw in colour, and labelled yourself before hiding the names.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species",
+      "mine": "Photos are turned black and white so colour cues are removed.",
+      "needs": 0,
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Repeating the exact same photo right after seeing its label only checks if you remember the picture, not whether you read the bill, legs or outline.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "using bill, legs and shape",
+      "mine": "Call bill, legs and outline in black and white, zero colour.",
+      "needs": 1,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Collecting the 12 new photos yourself means you see each bird in colour with its name right before you pretend to test yourself.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "unlabelled black-and-white photos",
+      "mine": "Zoomed out black and white photos remove feather streaks and colour.",
+      "needs": 1,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Checking the species labels only confirms which bird is which, not that the single feature you picked actually holds across the species rather than just those two photos.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "using bill, legs and shape",
+      "mine": "Side-by-side black and white pairs teach bill, leg and outline differences.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "A bird facing away or feeding often hides its bill or flattens its outline, so the one feature you picked earlier won't be visible to split the pair.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "using bill, legs and shape",
+      "mine": "Odd-angle black and white pairs force reading shape without colour.",
+      "needs": 4,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You can't call this a cold score on fresh photos when you picked them, saw them in colour, and stripped their labels yourself right before starting.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species using bill, legs and shape",
+      "mine": "Shuffled black and white photos with no colour, calling shape first.",
+      "needs": 4,
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 44310,
+   "usd": 0.066186,
+   "tokensIn": 3609,
+   "tokensOut": 8103,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Without colour, Manly's small grey waders blur together because you read plumage instead of bill, legs and outline. These six sittings test you blind in greyscale, drill that three-part check solo and zoomed out, split look-alikes using marks true across photos, then join both under a clock.",
+    "steps": [
+     {
+      "because": "Without a real baseline score, you pick birds you already recognize and never find which small grey waders trip you up.",
+      "do": "Switch your screen to greyscale before opening anything. Open a free public wader photo quiz that hides names until you answer. Do 20 small grey wader photos in one go. Say your guess aloud, write it down, then submit to reveal the answer. Do not peek early. If you mix two up, write both names as a pair for later steps.",
+      "rightWhen": "You have a score out of 20 and a written list of every missed species.",
+      "tip": "Skip quizzes showing only one species at a time; a mixed set forces the cold guess you actually face.",
+      "title": "Take a blind greyscale wader baseline",
+      "on": ""
+     },
+     {
+      "because": "When you guess before naming structure, you fall back on grey shades and freeze on plain black-and-white photos.",
+      "do": "Switch your screen to greyscale. Start a fresh 12-photo round in a free public wader quiz that hides names until you answer. Before picking any answer, say three things aloud in strict order: bill shape and length, leg length, then body outline. Answer, check the label, and note each miss. If you miss one, repeat the three-part call on it before moving on.",
+      "rightWhen": "You completed 12 birds using the strict bill, legs, outline order before checking any name.",
+      "tip": "Compare bill length to the bird's own head width, never to the whole photo.",
+      "title": "Call bill, legs and outline first",
+      "on": ""
+     },
+     {
+      "because": "If you only read giant close-up photos, distant silhouettes blur together on the high-tide bank and you stall.",
+      "do": "With your screen in greyscale, open a new 12-photo round of a free public blind wader quiz. Zoom the page out until each bird fills about a third of the screen. Set a 30-second timer per bird. Call bill, legs and outline aloud, then submit your name before the beep. If you time out, mark it wrong and check the missed species afterwards.",
+      "rightWhen": "At least 8 of 12 zoomed-out birds answered within 30 seconds each, all misses recorded.",
+      "tip": "",
+      "title": "Name twelve zoomed-out grey waders timed",
+      "on": ""
+     },
+     {
+      "because": "If you rely on one-photo quirks like a bent neck or shadow, you swap look-alike pairs the instant posture changes.",
+      "do": "Take the 3 pairs you mixed up most in the last steps (if none, pick 3 small grey wader pairs from Manly). In greyscale, open one clear side-profile photo of each side by side. Name aloud one difference in bill, legs or outline. Then read a free public field guide description and check 3 more photos per bird to confirm that mark always holds.",
+      "rightWhen": "You have 3 written one-line differences confirmed in both the field guide and 3 photos each.",
+      "tip": "Drop any mark that depends on sunlight or a raised foot; keep only marks true in normal resting stance.",
+      "title": "Split three pairs using species-wide marks",
+      "on": ""
+     },
+     {
+      "because": "If you only recognize your pairs in flat side profiles, turned heads or angled bodies make you guess blindly.",
+      "do": "Put away your notes from the last step. In greyscale, open 2 new photos for each of your 3 pairs showing slightly turned bodies or resting stances where bill or legs are still visible. Cover labels, pick which is which, and say the separating mark aloud. If the main mark is hidden, state a backup mark and confirm it afterwards.",
+      "rightWhen": "You named all 6 new pair photos right using a confirmed structural mark you called aloud.",
+      "tip": "",
+      "title": "Test pairs across new viewing angles",
+      "on": ""
+     },
+     {
+      "because": "Without combining shape checks and pair splits under a tight clock, you revert to colour guessing on test day.",
+      "do": "With no warm-up, switch your screen to greyscale before opening anything. Start a fresh 20-photo round in a free public wader quiz that hides names until you answer. Allow 20 seconds per bird. Call bill, legs and outline aloud; if it resembles one of your 3 pairs, say the separating mark before clicking. Record your score and compare with your first baseline.",
+      "rightWhen": "You finished 20 blind photos at 20 seconds each and beat your first baseline score.",
+      "tip": "",
+      "title": "Run twenty blind grey photos timed",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 32114,
+   "usd": 0.0464325,
+   "tokensIn": 2625,
+   "tokensOut": 5666,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "A generic free wader photo quiz rarely sticks to Manly's small grey waders, so you end up guessing global birds or species you will never see at your count.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species",
+      "mine": "Reads black-and-white small grey waders instead of leaning on colour.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You never limit this round to small grey waders from Manly, and repeating your three-part call on a miss without checking the true marks just locks in the wrong reading.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "using bill, legs and shape",
+      "mine": "Calls bill, legs and outline in greyscale instead of colour.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Your pass bar only counts birds answered before the beep, not named right, so you could get all twelve wrong and still call the step done.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "name 20 new, unlabelled black-and-white photos",
+      "mine": "Reads distant greyscale silhouettes by bill, legs and outline.",
+      "needs": 0,
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Checking three extra photos cannot prove a mark always holds across age, moult, and feeding posture.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "spanning Manly's small grey wader species using bill, legs and shape",
+      "mine": "Splits greyscale look-alike pairs by bill, legs or outline.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "If you open two photos for each pair yourself, you already know which bird you searched for before you cover the labels, so it is not a blind test.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "name 20 new, unlabelled black-and-white photos",
+      "mine": "Tests greyscale structural marks on angled, non-profile stances.",
+      "needs": 4,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Twenty seconds per bird rushes you into guessing when the proof gives you 75 minutes for 20 photos, nearly four minutes each, to read bill, legs and shape.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos",
+      "mine": "Combines greyscale bill, legs, outline and pair splits.",
+      "needs": 1,
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 17959,
+   "usd": 0.049077,
+   "tokensIn": 3633,
+   "tokensOut": 5817,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "In black-and-white photos you lose colour and blur every small grey wader into one bird, guessing instead of reading bill, legs and outline. These five sittings strip colour away in steps: first outlines alone, then messy angles, then hidden main marks on pairs, then solo pair calls, ending with one joined 20-photo blind run.",
+    "steps": [
+     {
+      "because": "Without stripping a bird to bare shape first, your eye grabs feather patterns and misses the bill-to-body line on the proof.",
+      "do": "Set your screen to greyscale. Pick 6 small grey waders from your Manly list, starting with the pairs from your earlier step. Open one clear side-profile photo each. Trace only bill, head, body and legs onto blank cards, writing the name and marks on the back. Shuffle face down. Turn each card, call bill, legs, outline and name aloud, then flip to check.",
+      "rightWhen": "You name at least 5 of 6 shuffled outline cards aloud correctly before flipping.",
+      "tip": "Pay attention to how far the wingtips stick past the tail; that outline clue survives bad light and greyscale.",
+      "title": "Trace and quiz six wader outlines",
+      "on": ""
+     },
+     {
+      "because": "At the proof, birds are not crisp side profiles; tilted or resting stances hide shapes you only practised on flat outlines.",
+      "do": "Keep your screen in greyscale. Open 12 photos of those same Manly small grey waders in feeding, resting or angled poses, using a free regional photo view with labels hidden. Before showing each name, say bill, legs, outline and guess aloud. On a miss, read the real mark in your field guide first, then re-say the three-part call using that true mark.",
+      "rightWhen": "You score 8 or more right out of 12, with zero misses left uncorrected from the guide.",
+      "tip": "Judge bill length against the bird's own head width, not the whole frame, so zooming or distance never fools you.",
+      "title": "Call marks on messy greyscale angles",
+      "on": ""
+     },
+     {
+      "because": "If one main feature is tucked or angled away in the proof photo, you freeze between look-alikes and pick at random.",
+      "do": "Take your 3 tough pairs, swapping in any pair mixed up in the last step. In greyscale, open 2 angled or resting photos per pair where your main mark is hidden. Put them side by side. Say aloud one backup mark in bill, legs or outline that still splits them. Confirm in your free field guide that the backup mark holds for the species.",
+      "rightWhen": "All 3 pairs have one verified backup mark written next to your first mark.",
+      "tip": "When birds tuck their heads, compare leg length and knee height instead; leg proportions stay visible when bills vanish.",
+      "title": "Find backup marks on tough pairs",
+      "on": ""
+     },
+     {
+      "because": "The proof shows one bird per photo, never both together; without side-by-side contrast, look-alikes blur back into one grey bird.",
+      "do": "Shuffle cards or 12 single greyscale photos covering all 6 birds in your 3 tough pairs. Draw one bird alone with no partner beside it. Call aloud its pair, the splitting mark, and its name. Check right away. On a miss, put both side by side, verify the mark in your guide, and return that card to the pile to re-test.",
+      "rightWhen": "You finish the pile clearing every bird correctly on first try or re-test, naming its splitting mark.",
+      "tip": "",
+      "title": "Split look-alike pairs seen solo",
+      "on": ""
+     },
+     {
+      "because": "If you never join bill-leg-outline calls and pair checks on 20 unseen photos together, the proof collapses back to guessing.",
+      "do": "Set your screen to greyscale before opening anything. With no warm-up, run 20 unseen photos from a free regional list limited to Manly's small grey waders, labels hidden. Call bill, legs and outline aloud per bird; for any look-alike, say the splitting mark before writing the name. Reveal all labels only at the end. Put every miss side by side with your guess in the guide.",
+      "rightWhen": "You score 14 or more of 20 unseen photos right without checking before the end.",
+      "tip": "Lock in your first read on the bill curve before your eye drifts; second-guessing usually drags you back to the wrong species.",
+      "title": "Run twenty unseen greyscale photos",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 21745,
+   "usd": 0.0485235,
+   "tokensIn": 2684,
+   "tokensOut": 5933,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You just traced those exact six outlines minutes earlier, so naming 5 of 6 right mostly proves you remember your own drawings, not that you can read shape on real greyscale photos.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "using bill, legs and shape",
+      "mine": "Sets screen to greyscale and strips birds to bare shape",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "A free regional photo gallery usually shows species names beside each picture or groups one species per page, so mixing all six birds with labels hidden takes extra setup you are not told how to do.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "unlabelled black-and-white photos spanning Manly's small grey wader species",
+      "mine": "Screen stays greyscale; calls bill, legs, outline before guessing",
+      "needs": 1,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The tip calls the visible halfway joint a bird's knee, which is actually its ankle (the real knee sits hidden under feathers), and resting waders with tucked heads often hide their legs by sitting or standing in water.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "spanning Manly's small grey wader species using bill, legs and shape",
+      "mine": "Greyscale photos; forces bill, leg or outline backup marks",
+      "needs": 2,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Checking right away and putting a missed card back into a small pile of 12 lets you clear that same picture from short-term memory rather than really reading the splitting mark on a bird you do not know.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "unlabelled black-and-white photos spanning Manly's small grey wader species",
+      "mine": "Single greyscale bird; must name pair and splitting mark",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The tip tells you to lock in your first read on the bill curve before your eye drifts, which fights the whole bill, legs and outline check and trips you up whenever the camera angle makes a curved bill look straight.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "Check against hidden labels afterwards: at least 14 of 20 named right.",
+      "mine": "Greyscale, no warm-up; calls bill, legs, outline before naming",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "know my wader birds well enough to do the high tide count at manly on my own, sunday 10 october. every species named and the numbers close to what Ros gets",
+  "reason": "Ros has done that count for 20 odd years and her hips are going. she asked me. i dont want to be the reason the numbers are rubbish",
+  "level": "been tagging along about a year. know the big easy ones, maybe 9. the small grey ones all look the same to me",
+  "limits": "drive a school bus so only free 9.15 to 2.15 on weekdays, and not in one go if theres an excursion. tides do what they want. cant spend big on a telescope",
+  "hoursPerWeek": 5,
+  "daysPerWeek": 4,
+  "weekdays": [
+   2,
+   3,
+   5,
+   7
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "KNOW",
+  "theme": "Practical skills",
+  "name": "Manly wader count",
+  "activity": "",
+  "result": "On Sunday 10 October you do Manly's high-tide count with Ros; by year-end you count peak-season waders alone, every species right, numbers matching hers.",
+  "because": "You can take over Ros's 20-year count yourself, so the numbers stay solid and dependable once she steps back.",
+  "proof": "Do one full high-tide count at Manly alone in one sitting up to two hours, recording every species and count. Compare afterwards with Ros's separate blind sheet: every species named, and each species' count within 10% of hers.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "Most people at your level keep leaning on colour and easy birds, and never train shape, legs, bill and movement on the small grey ones. They also try to count fast-moving flocks one bird at a time instead of blocking them in tens.",
+  "changed": "I set the late-December proof as a tighter solo count on busier flocks, within 10% of Ros's separate sheet on every species, because your October 10 count still leaves two months to sharpen the small grey birds.",
+  "material": [
+   {
+    "name": "The nine big easy waders you already know",
+    "known": true
+   },
+   {
+    "name": "The small grey wader species found at Manly",
+    "known": true
+   },
+   {
+    "name": "Counting flocks in blocks of ten and judging dense groups",
+    "known": true
+   },
+   {
+    "name": "Manly high-tide roost spots and tide movement",
+    "known": true
+   },
+   {
+    "name": "Affordable binoculars or a borrowed scope",
+    "known": false
+   }
+  ],
+  "watch": [
+   "Ros feeling ready to hand the count over for good",
+   "Clear light and low wind on your count days",
+   "Rare birds turning up at the roost"
+  ],
+  "limits": [
+   "Sunday 10 October: do the high-tide count at Manly with every species named and numbers close to Ros's",
+   "Weekdays only free 9:15 to 2:15, sometimes split by school bus excursions",
+   "5 hours a week on Tuesday, Wednesday, Friday and Sunday only",
+   "Tide times shift and won't always fit your free windows",
+   "No big spending on a telescope"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Tell small grey waders apart",
+    "result": "You name at least 14 of 20 varied black-and-white small grey wader photos by shape, legs and bill alone.",
+    "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species using bill, legs and shape. Check against hidden labels afterwards: at least 14 of 20 named right.",
+    "because": "Without reading shape, legs and bill, you will misname small grey waders at Manly once poor light washes out colour.",
+    "figure": null
+   },
+   {
+    "quarter": 2,
+    "title": "Name and block-count one Manly roost",
+    "result": "At one Manly roost spot, you name every wader species live and count flocks in tens within 20% of Ros.",
+    "proof": "In one 75-minute Manly visit at one roost spot, name every wader species and count flocks in tens. Compare afterwards with Ros's separate sheet for that spot: every species named, and each species' count within 20% of hers.",
+    "because": "If you cannot block-count one live roost accurately, faster mixed flocks across all roosts will scatter your totals past the limit.",
+    "figure": 20
+   },
+   {
+    "quarter": 3,
+    "title": "Rehearse the full high-tide count blind",
+    "result": "You run a full two-hour Manly high-tide count across all roosts, naming every species and counting within 12% of Ros.",
+    "proof": "In one two-hour high-tide dry run covering all Manly roost spots, name every species and count flocks in tens on a separate sheet. Compare afterwards with Ros's blind sheet: every species named, each count within 12% of hers.",
+    "because": "Without a full two-hour dry run across every roost, Sunday 10 October will catch you short on time and double-counted flocks.",
+    "figure": 12
+   },
+   {
+    "quarter": 4,
+    "title": "Count peak-season Manly waders completely alone",
+    "result": "You run a full peak-season Manly high-tide count alone in two hours, every species named and numbers within 10% of Ros.",
+    "proof": "Do one full high-tide count at Manly alone in one sitting up to two hours, recording every species and count. Compare afterwards with Ros's separate blind sheet: every species named, and each species' count within 10% of hers.",
+    "because": "After twenty years of Ros's records, missing species or drifting over 10% ruins the Manly count she trusted to you.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Tell small grey waders apart",
+    "result": "You name at least 14 of 20 varied black-and-white small grey wader photos by shape, legs and bill alone.",
+    "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species using bill, legs and shape. Check against hidden labels afterwards: at least 14 of 20 named right.",
+    "because": "Without reading shape, legs and bill, you will misname small grey waders at Manly once poor light washes out colour.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Spot live small grey waders",
+    "result": "With chosen affordable binoculars or a borrowed scope, you spot and name at least four of every five small grey waders live.",
+    "proof": "In one 75-minute Manly visit with affordable binoculars or a borrowed scope, name every small grey wader seen by shape, legs, bill and movement. Compare with Ros's sheet: at least 80% right, at most one wrong extra.",
+    "because": "Without reading live birds through your own gear, mixed flocks in M6 will leave small grey species missed or misnamed.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Count dense flocks in tens",
+    "result": "Under tight time limits, you count dense wader flocks in blocks of ten on photos, landing within 25% of true totals.",
+    "proof": "In one sitting, view 15 new photos of dense wader flocks for 20 seconds each, blocking in tens to write a total. Dot each bird afterwards to check: every flock total is within 25% of the true count.",
+    "because": "If you still count one bird at a time, live flocks will shift before you finish one roost spot.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Name and block-count one Manly roost",
+    "result": "At one Manly roost spot, you name every wader species live and count flocks in tens within 20% of Ros.",
+    "proof": "In one 75-minute Manly visit at one roost spot, name every wader species and count flocks in tens. Compare afterwards with Ros's separate sheet for that spot: every species named, and each species' count within 20% of hers.",
+    "because": "If you cannot block-count one live roost accurately, faster mixed flocks across all roosts will scatter your totals past the limit.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Log rising-tide shifts between two roosts",
+    "result": "In the last 75 minutes of a rising tide, you log shifts and totals between two connected Manly roosts within 20% of Ros.",
+    "proof": "In one 75-minute watch at the end of a rising tide, record species, flock totals and shifts between two connected Manly roosts. Compare afterwards with Ros's notes: every shift between those two matches with no doubles, totals within 20%.",
+    "because": "Without tracking rising-tide shifts across two roosts first, moving mixed flocks in M8 will get double-counted or missed.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Count mixed flocks across roosts",
+    "result": "At two connected Manly roosts, you separate big and small waders in mixed, shifting flocks and count within 15% of Ros.",
+    "proof": "In one 75-minute watch at two connected Manly roosts, name every species in mixed, shifting flocks and count in blocks of ten. Compare with Ros's blind sheet: every species named, each count within 15% of hers.",
+    "because": "If mixed shifting flocks across two roosts pull your numbers past 15%, your full dry run will miss the mark.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Rehearse the full high-tide count blind",
+    "result": "You run a full two-hour Manly high-tide count across all roosts, naming every species and counting within 12% of Ros.",
+    "proof": "In one two-hour high-tide dry run covering all Manly roost spots, name every species and count flocks in tens on a separate sheet. Compare afterwards with Ros's blind sheet: every species named, each count within 12% of hers.",
+    "because": "Without a full two-hour dry run across every roost, Sunday 10 October will catch you short on time and double-counted flocks.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Complete Sunday 10 October count with Ros",
+    "result": "On Sunday 10 October you complete Manly's high-tide count with Ros, naming every species within 10% of her numbers.",
+    "proof": "On Sunday 10 October, do Manly's full high-tide count with Ros in one sitting up to two hours. Compare your separate sheet with hers afterwards: every species named, and each species' count within 10% of hers.",
+    "because": "Passing 10 October with Ros proves you can handle the official day before taking on peak-season flocks completely alone.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Sweep busy roosts alone accurately",
+    "result": "You sweep Manly's busiest peak-season roosts alone without help, naming every species and counting within 10% of Ros.",
+    "proof": "In one 75-minute solo sweep of Manly's busiest peak-season roosts, record every species and block-of-ten count on a fresh sheet without help. Compare afterwards with Ros's separate blind sheet: every species named, each count within 10% of hers.",
+    "because": "If busier peak-season flocks push you past 10% or cause double-counting alone, your year-end solo count will fail.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Count peak-season Manly waders completely alone",
+    "result": "You run a full peak-season Manly high-tide count alone in two hours, every species named and numbers within 10% of Ros.",
+    "proof": "Do one full high-tide count at Manly alone in one sitting up to two hours, recording every species and count. Compare afterwards with Ros's separate blind sheet: every species named, and each species' count within 10% of hers.",
+    "because": "After twenty years of Ros's records, missing species or drifting over 10% ruins the Manly count she trusted to you.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Read small grey waders without colour",
+  "result": "You name at least 14 of 20 new, unlabelled black-and-white small grey wader photos by bill, legs and body shape alone, with no help.",
+  "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species using bill, legs and shape. Check against hidden labels afterwards: at least 14 of 20 named right.",
+  "because": "Without reading shape, legs and bill in grey, you cannot hit 14 of 20 on unlabelled black-and-white photos.",
+  "figure": null,
+  "bottleneck": "You still lean on colour to tell birds apart. In black-and-white photos, every small grey wader blurs together, so you guess instead of reading bill shape, leg length and body outline.",
+  "method": "Strip colour from photos and name birds using a fixed check order: bill first, then legs, then body outline. Compare two look-alikes side by side, calling out the single feature that separates them. Drill mixed, shuffled, unlabelled sets with a timer, then check your answers straight away and re-test only the ones you missed.",
+  "parts": [
+   "Separate small grey waders by shape alone",
+   "Compare look-alike pairs side by side",
+   "Call out bill, legs and body order",
+   "Test mixed shuffled sets against the clock",
+   "Check missed birds and fix the rule"
+  ],
+  "measure": "How many of the 20 new black-and-white photos did you name right without checking?",
+  "topics": [
+   {
+    "name": "Bill and leg cues",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Bill length vs head",
+      "fact": "Compare bill length to full head length, from bill base to nape."
+     },
+     {
+      "name": "Bill curve",
+      "fact": "Note straight, slightly drooped, evenly downcurved or upturned along the whole bill."
+     },
+     {
+      "name": "Bill tip",
+      "fact": "Check whether the tip tapers to a needle or stays blunt."
+     },
+     {
+      "name": "Tibia to tarsus",
+      "fact": "Judge how much leg shows above the ankle joint versus below."
+     },
+     {
+      "name": "Leg colour tone",
+      "fact": "In black-and-white, separate dark-legged birds from pale-toned legs by contrast."
+     },
+     {
+      "name": "Wingtip projection",
+      "fact": "Measure how far folded wingtips reach past or stop short of tail."
+     }
+    ]
+   },
+   {
+    "name": "Small grey wader pairs",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Red-necked Stint",
+      "fact": "Tiny, chunky body; very short, straight, blunt dark bill and short dark legs."
+     },
+     {
+      "name": "Curlew Sandpiper",
+      "fact": "Slimmer body; long, evenly downcurved dark bill and long dark legs."
+     },
+     {
+      "name": "Sharp-tailed Sandpiper",
+      "fact": "Plump belly, upright stance; short straight bill and medium pale legs."
+     },
+     {
+      "name": "Grey-tailed Tattler",
+      "fact": "Stocky body, horizontal stance; straight dark bill and short pale legs."
+     },
+     {
+      "name": "Marsh Sandpiper",
+      "fact": "Very slim; needle-fine straight bill and very long pale stilt legs."
+     },
+     {
+      "name": "Common Greenshank",
+      "fact": "Larger and heavier; thick, slightly upturned bill and long pale legs."
+     }
+    ]
+   },
+   {
+    "name": "Photo ID sequence",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Read the bill first",
+      "fact": "Call bill length against head, then curve, then tip before looking elsewhere."
+     },
+     {
+      "name": "Check legs second",
+      "fact": "Judge total leg length, stance angle, and dark or pale tone."
+     },
+     {
+      "name": "Trace body outline",
+      "fact": "Label plump, slim, horizontal or upright posture and neck length."
+     },
+     {
+      "name": "Rule out look-alikes",
+      "fact": "Name the one similar species you almost picked and state the difference."
+     },
+     {
+      "name": "Commit before revealing",
+      "fact": "Write your species name down before uncovering the hidden photo label."
+     },
+     {
+      "name": "Log the exact miss",
+      "fact": "Record which cue misled you: bill, legs, posture or size impression."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Sort ten mystery birds by bill alone",
+   "do": "Pick ten unlabelled black-and-white photos of small grey waders. Cover everything except each bird's head and bill. Sort them into four piles: short straight, long straight, downcurved, and upturned. Then uncover the full bird, name the species, and check against the hidden labels.",
+   "rightWhen": "All ten are sorted into the right bill pile before you uncover the rest.",
+   "because": "Splitting bills into short, long, straight and curved stops you guessing blindly on grey birds.",
+   "tip": ""
+  }
+ },
+ "slots": [
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 75,
+   "part": "Compare look-alike pairs side by side"
+  },
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 75,
+   "part": "Separate small grey waders by shape alone"
+  },
+  {
+   "day": "Fri 5 Mar",
+   "minutes": 75,
+   "part": "Separate small grey waders by shape alone"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 75,
+   "part": "Compare look-alike pairs side by side"
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 75,
+   "part": "Compare look-alike pairs side by side"
+  },
+  {
+   "day": "Wed 10 Mar",
+   "minutes": 75,
+   "part": "joined: Separate small grey waders by shape alone + Compare look-alike pairs side by side"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Test yourself cold on twenty grey photos",
+   "do": "Pick 20 free, public photos of Manly's small grey waders and turn them black and white, hiding the names in a separate folder or sheet. Open them one by one, shuffled. Before checking any label, say aloud your name for each bird and write it down. Check all 20 afterwards and list every species you missed or mixed up.",
+   "rightWhen": "You have 20 guesses written down, a score out of 20, and a miss list.",
+   "because": "Without a cold baseline, you keep studying the easy waders you already know while the small grey look-alikes sink your count.",
+   "tip": "Save the shuffled photo folder without labels now so you can spot repeated mix-ups quickly later.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Call bill, legs and outline first",
+   "do": "Take the species you missed in the last step, plus up to 10 more grey photos turned black and white. For each bird, say three things aloud in strict order before naming it: bill shape and length, leg length, then body outline. Write your guess, check the label, and repeat only the ones you missed until each is right once.",
+   "rightWhen": "You named every missed bird after calling bill, legs and outline in order, with zero colour clues.",
+   "because": "Naming the bird before reading its shape makes you guess on memory and mix up species with different bills.",
+   "tip": "",
+   "part": "Separate small grey waders by shape alone",
+   "load": null
+  },
+  {
+   "title": "Name twelve new distant grey photos",
+   "do": "Collect 12 new black-and-white photos of the small grey waders from your miss list, hiding the labels. Zoom each photo out until the bird fills about a third of the screen. Start a 30-second timer per bird. Call bill, legs and outline aloud, then write the name before the beep. Check all 12 afterwards and re-test only the misses.",
+   "rightWhen": "You answered all 12 before the 30-second beep and checked every miss straight away.",
+   "because": "Up close you still lean on feather patterns; zoomed out, only the bill, legs and body outline survive.",
+   "tip": "Ignore feather streaks entirely when zoomed out; read the gap under the belly and the bill curve instead.",
+   "part": "Separate small grey waders by shape alone",
+   "load": null
+  },
+  {
+   "title": "Split three look-alike pairs side by side",
+   "do": "Pick the 3 pairs you confused most in the last steps (if none, pick three pairs of Manly's small grey waders). Put one black-and-white photo of each bird side by side with names hidden. Point to the screen and say aloud the single difference in bill, legs or outline that separates them. Write that one line per pair, then check the labels.",
+   "rightWhen": "Each of the 3 pairs has one named bill, leg or outline difference written and verified.",
+   "because": "When two similar waders sit together on the roost, naming one alone never teaches the single feature that splits them.",
+   "tip": "",
+   "part": "Compare look-alike pairs side by side",
+   "load": null
+  },
+  {
+   "title": "Pick between look-alikes at odd angles",
+   "do": "Take those same 3 look-alike pairs from the last step, using new black-and-white photos where birds face away, turn slightly, or feed. Hide labels and put away your notes. Show each pair side by side, shuffled randomly. Say which is which and the one separating feature aloud before checking. Do 6 rounds, re-testing any pair you swap until right twice in a row.",
+   "rightWhen": "You split all 3 pairs from odd angles with zero notes and got misses right twice.",
+   "because": "Birds rarely stand flat sideways at Manly; head-on or walking angles ruin textbook comparisons and stall your count.",
+   "tip": "",
+   "part": "Compare look-alike pairs side by side",
+   "load": null
+  },
+  {
+   "title": "Score twenty mixed grey photos cold",
+   "do": "Gather 20 fresh, unlabelled black-and-white photos spanning the small grey waders you practiced, including your 3 tough pairs, and shuffle them. Without warming up, give yourself 15 seconds per bird to call bill, legs and outline aloud and write the name. Whenever one looks like a pair-mate, say the separating feature before committing. Check all 20 afterwards and record your score.",
+   "rightWhen": "You have a cold score out of 20 to compare directly against your first step's score.",
+   "because": "Knowing shapes and pairs separately still breaks down when 20 shuffled waders hit you cold without warning.",
+   "tip": "When stuck between two birds, name the single feature that rules one out instead of guessing your favourite.",
+   "part": "joined: Separate small grey waders by shape alone + Compare look-alike pairs side by side",
+   "load": null
+  },
+  {
+   "title": "Take a blind greyscale wader baseline",
+   "do": "Switch your screen to greyscale before opening anything. Open a free public wader photo quiz that hides names until you answer. Do 20 small grey wader photos in one go. Say your guess aloud, write it down, then submit to reveal the answer. Do not peek early. If you mix two up, write both names as a pair for later steps.",
+   "rightWhen": "You have a score out of 20 and a written list of every missed species.",
+   "because": "Without a real baseline score, you pick birds you already recognize and never find which small grey waders trip you up.",
+   "tip": "",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Call bill, legs and outline first",
+   "do": "Switch your screen to greyscale. Start a fresh 12-photo round in a free public wader quiz that hides names until you answer. Before picking any answer, say three things aloud in strict order: bill shape and length, leg length, then body outline. Answer, check the label, and note each miss. If you miss one, repeat the three-part call on it before moving on.",
+   "rightWhen": "You completed 12 birds using the strict bill, legs, outline order before checking any name.",
+   "because": "When you guess before naming structure, you fall back on grey shades and freeze on plain black-and-white photos.",
+   "tip": "",
+   "part": "Separate small grey waders by shape alone",
+   "load": null
+  },
+  {
+   "title": "Name twelve zoomed-out grey waders timed",
+   "do": "With your screen in greyscale, open a new 12-photo round of a free public blind wader quiz. Zoom the page out until each bird fills about a third of the screen. Set a 30-second timer per bird. Call bill, legs and outline aloud, then submit your name before the beep. If you time out, mark it wrong and check the missed species afterwards.",
+   "rightWhen": "At least 8 of 12 zoomed-out birds answered within 30 seconds each, all misses recorded.",
+   "because": "If you only read giant close-up photos, distant silhouettes blur together on the high-tide bank and you stall.",
+   "tip": "",
+   "part": "Separate small grey waders by shape alone",
+   "load": null
+  },
+  {
+   "title": "Test pairs across new viewing angles",
+   "do": "Put away your notes from the last step. In greyscale, open 2 new photos for each of your 3 pairs showing slightly turned bodies or resting stances where bill or legs are still visible. Cover labels, pick which is which, and say the separating mark aloud. If the main mark is hidden, state a backup mark and confirm it afterwards.",
+   "rightWhen": "You named all 6 new pair photos right using a confirmed structural mark you called aloud.",
+   "because": "If you only recognize your pairs in flat side profiles, turned heads or angled bodies make you guess blindly.",
+   "tip": "",
+   "part": "Compare look-alike pairs side by side",
+   "load": null
+  },
+  {
+   "title": "Run twenty blind grey photos timed",
+   "do": "With no warm-up, switch your screen to greyscale before opening anything. Start a fresh 20-photo round in a free public wader quiz that hides names until you answer. Allow 20 seconds per bird. Call bill, legs and outline aloud; if it resembles one of your 3 pairs, say the separating mark before clicking. Record your score and compare with your first baseline.",
+   "rightWhen": "You finished 20 blind photos at 20 seconds each and beat your first baseline score.",
+   "because": "Without combining shape checks and pair splits under a tight clock, you revert to colour guessing on test day.",
+   "tip": "",
+   "part": "joined: Separate small grey waders by shape alone + Compare look-alike pairs side by side",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Read small grey waders without colour",
+   "result": "You name at least 14 of 20 new, unlabelled black-and-white small grey wader photos by bill, legs and body shape alone, with no help.",
+   "proof": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species using bill, legs and shape. Check against hidden labels afterwards: at least 14 of 20 named right.",
+   "because": "Without reading shape, legs and bill in grey, you cannot hit 14 of 20 on unlabelled black-and-white photos.",
+   "figure": null,
+   "bottleneck": "You still lean on colour to tell birds apart. In black-and-white photos, every small grey wader blurs together, so you guess instead of reading bill shape, leg length and body outline.",
+   "method": "Strip colour from photos and name birds using a fixed check order: bill first, then legs, then body outline. Compare two look-alikes side by side, calling out the single feature that separates them. Drill mixed, shuffled, unlabelled sets with a timer, then check your answers straight away and re-test only the ones you missed.",
+   "parts": [
+    "Separate small grey waders by shape alone",
+    "Compare look-alike pairs side by side",
+    "Call out bill, legs and body order",
+    "Test mixed shuffled sets against the clock",
+    "Check missed birds and fix the rule"
+   ],
+   "measure": "How many of the 20 new black-and-white photos did you name right without checking?",
+   "topics": [
+    {
+     "name": "Bill and leg cues",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Bill length vs head",
+       "fact": "Compare bill length to full head length, from bill base to nape."
+      },
+      {
+       "name": "Bill curve",
+       "fact": "Note straight, slightly drooped, evenly downcurved or upturned along the whole bill."
+      },
+      {
+       "name": "Bill tip",
+       "fact": "Check whether the tip tapers to a needle or stays blunt."
+      },
+      {
+       "name": "Tibia to tarsus",
+       "fact": "Judge how much leg shows above the ankle joint versus below."
+      },
+      {
+       "name": "Leg colour tone",
+       "fact": "In black-and-white, separate dark-legged birds from pale-toned legs by contrast."
+      },
+      {
+       "name": "Wingtip projection",
+       "fact": "Measure how far folded wingtips reach past or stop short of tail."
+      }
+     ]
+    },
+    {
+     "name": "Small grey wader pairs",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Red-necked Stint",
+       "fact": "Tiny, chunky body; very short, straight, blunt dark bill and short dark legs."
+      },
+      {
+       "name": "Curlew Sandpiper",
+       "fact": "Slimmer body; long, evenly downcurved dark bill and long dark legs."
+      },
+      {
+       "name": "Sharp-tailed Sandpiper",
+       "fact": "Plump belly, upright stance; short straight bill and medium pale legs."
+      },
+      {
+       "name": "Grey-tailed Tattler",
+       "fact": "Stocky body, horizontal stance; straight dark bill and short pale legs."
+      },
+      {
+       "name": "Marsh Sandpiper",
+       "fact": "Very slim; needle-fine straight bill and very long pale stilt legs."
+      },
+      {
+       "name": "Common Greenshank",
+       "fact": "Larger and heavier; thick, slightly upturned bill and long pale legs."
+      }
+     ]
+    },
+    {
+     "name": "Photo ID sequence",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Read the bill first",
+       "fact": "Call bill length against head, then curve, then tip before looking elsewhere."
+      },
+      {
+       "name": "Check legs second",
+       "fact": "Judge total leg length, stance angle, and dark or pale tone."
+      },
+      {
+       "name": "Trace body outline",
+       "fact": "Label plump, slim, horizontal or upright posture and neck length."
+      },
+      {
+       "name": "Rule out look-alikes",
+       "fact": "Name the one similar species you almost picked and state the difference."
+      },
+      {
+       "name": "Commit before revealing",
+       "fact": "Write your species name down before uncovering the hidden photo label."
+      },
+      {
+       "name": "Log the exact miss",
+       "fact": "Record which cue misled you: bill, legs, posture or size impression."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Sort ten mystery birds by bill alone",
+    "do": "Pick ten unlabelled black-and-white photos of small grey waders. Cover everything except each bird's head and bill. Sort them into four piles: short straight, long straight, downcurved, and upturned. Then uncover the full bird, name the species, and check against the hidden labels.",
+    "rightWhen": "All ten are sorted into the right bill pile before you uncover the rest.",
+    "because": "Splitting bills into short, long, straight and curved stops you guessing blindly on grey birds.",
+    "tip": ""
+   }
+  },
+  "aim": "In one 75-minute sitting, name 20 new, unlabelled black-and-white photos spanning Manly's small grey wader species using bill, legs and shape. Check against hidden labels afterwards: at least 14 of 20 named right.",
+  "daysToProof": 16,
+  "slots": [
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 75,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 75,
+    "part": "Separate small grey waders by shape alone"
+   },
+   {
+    "day": "Fri 5 Mar",
+    "minutes": 75,
+    "part": "Separate small grey waders by shape alone"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 75,
+    "part": "Compare look-alike pairs side by side"
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 75,
+    "part": "Compare look-alike pairs side by side"
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 75,
+    "part": "joined: Separate small grey waders by shape alone + Compare look-alike pairs side by side"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": "not true or not safe: You can't test yourself cold on 20 photos you just picked, saw in colour, and labelled yourself before hiding the names.",
+   "dropTip": false
+  },
+  {
+   "redo": "it uses what \"step 1\" was to make, and that one was sent back: write it so that it stands by itself",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Collecting the 12 new photos yourself means you see each bird in colour with its name right before you pretend to test yourself.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Checking the species labels only confirms which bird is which, not that the single feature you picked actually holds across the species rather than just those two photos.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: A bird facing away or feeding often hides its bill or flattens its outline, so the one feature you picked earlier won't be visible to split the pair.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You can't call this a cold score on fresh photos when you picked them, saw them in colour, and stripped their labels yourself right before starting.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: A generic free wader photo quiz rarely sticks to Manly's small grey waders, so you end up guessing global birds or species you will never see at your count.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You never limit this round to small grey waders from Manly, and repeating your three-part call on a miss without checking the true marks just locks in the wrong reading.",
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: If you open two photos for each pair yourself, you already know which bird you searched for before you cover the labels, so it is not a blind test.",
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  }
+ ],
+ "steps": [
+  {
+   "title": "Split three pairs using species-wide marks",
+   "do": "Take the 3 pairs you mixed up most in the last steps (if none, pick 3 small grey wader pairs from Manly). In greyscale, open one clear side-profile photo of each side by side. Name aloud one difference in bill, legs or outline. Then read a free public field guide description and check 3 more photos per bird to confirm that mark always holds.",
+   "rightWhen": "You have 3 written one-line differences confirmed in both the field guide and 3 photos each.",
+   "because": "If you rely on one-photo quirks like a bent neck or shadow, you swap look-alike pairs the instant posture changes.",
+   "tip": "",
+   "part": "Compare look-alike pairs side by side",
+   "load": null
+  },
+  {
+   "title": "Trace and quiz six wader outlines",
+   "do": "Set your screen to greyscale. Pick 6 small grey waders from your Manly list, starting with the pairs from your earlier step. Open one clear side-profile photo each. Trace only bill, head, body and legs onto blank cards, writing the name and marks on the back. Shuffle face down. Turn each card, call bill, legs, outline and name aloud, then flip to check.",
+   "rightWhen": "You name at least 5 of 6 shuffled outline cards aloud correctly before flipping.",
+   "because": "Without stripping a bird to bare shape first, your eye grabs feather patterns and misses the bill-to-body line on the proof.",
+   "tip": "Pay attention to how far the wingtips stick past the tail; that outline clue survives bad light and greyscale.",
+   "part": "Separate small grey waders by shape alone",
+   "load": null
+  },
+  {
+   "title": "Call marks on messy greyscale angles",
+   "do": "Keep your screen in greyscale. Open 12 photos of those same Manly small grey waders in feeding, resting or angled poses, using a free regional photo view with labels hidden. Before showing each name, say bill, legs, outline and guess aloud. On a miss, read the real mark in your field guide first, then re-say the three-part call using that true mark.",
+   "rightWhen": "You score 8 or more right out of 12, with zero misses left uncorrected from the guide.",
+   "because": "At the proof, birds are not crisp side profiles; tilted or resting stances hide shapes you only practised on flat outlines.",
+   "tip": "",
+   "part": "Separate small grey waders by shape alone",
+   "load": null
+  },
+  {
+   "title": "Find backup marks on tough pairs",
+   "do": "Take your 3 tough pairs, swapping in any pair mixed up in the last step. In greyscale, open 2 angled or resting photos per pair where your main mark is hidden. Put them side by side. Say aloud one backup mark in bill, legs or outline that still splits them. Confirm in your free field guide that the backup mark holds for the species.",
+   "rightWhen": "All 3 pairs have one verified backup mark written next to your first mark.",
+   "because": "If one main feature is tucked or angled away in the proof photo, you freeze between look-alikes and pick at random.",
+   "tip": "",
+   "part": "Compare look-alike pairs side by side",
+   "load": null
+  },
+  {
+   "title": "Split look-alike pairs seen solo",
+   "do": "Shuffle cards or 12 single greyscale photos covering all 6 birds in your 3 tough pairs. Draw one bird alone with no partner beside it. Call aloud its pair, the splitting mark, and its name. Check right away. On a miss, put both side by side, verify the mark in your guide, and return that card to the pile to re-test.",
+   "rightWhen": "You finish the pile clearing every bird correctly on first try or re-test, naming its splitting mark.",
+   "because": "The proof shows one bird per photo, never both together; without side-by-side contrast, look-alikes blur back into one grey bird.",
+   "tip": "",
+   "part": "Compare look-alike pairs side by side",
+   "load": null
+  },
+  {
+   "title": "Run twenty unseen greyscale photos",
+   "do": "Set your screen to greyscale before opening anything. With no warm-up, run 20 unseen photos from a free regional list limited to Manly's small grey waders, labels hidden. Call bill, legs and outline aloud per bird; for any look-alike, say the splitting mark before writing the name. Reveal all labels only at the end. Put every miss side by side with your guess in the guide.",
+   "rightWhen": "You score 14 or more of 20 unseen photos right without checking before the end.",
+   "because": "If you never join bill-leg-outline calls and pair checks on 20 unseen photos together, the proof collapses back to guessing.",
+   "tip": "",
+   "part": "joined: Separate small grey waders by shape alone + Compare look-alike pairs side by side",
+   "load": null
+  }
+ ]
+}

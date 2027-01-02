@@ -1,0 +1,720 @@
+{
+ "id": "artist",
+ "tag": "life-8",
+ "start": "2027-08-01",
+ "calls": [
+  {
+   "call": "MONTH",
+   "ms": 16084,
+   "usd": 0.0381105,
+   "tokensIn": 3722,
+   "tokensOut": 4337,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your saved pieces 1 and 2 are still flat, and round props like the bottle stall you when you pull rays and close the curved cast shadow tip on the floor.",
+    "method": "Put a light box or cylinder guide over every flat piece before adding value. Pick one light arrow and fill three hard greys first, light, mid, and dark, using outward face arrows. Cast shadows from dark-side top corners to horizontal floor lines, rounding cylinder tips inside a box guide. Fix old flat pieces directly on new Procreate layers.",
+    "parts": [
+     "Shade flat pieces 1 and 2 in three greys",
+     "Box cylinder props to cast clean shadow tips",
+     "Join every cast shadow straight to its base",
+     "Draw and shade two floor props in time",
+     "Finish all four items in one 45-minute sitting"
+    ],
+    "result": "You shade and ground two box-and-cylinder floor props and saved pieces 1 and 2 from one light arrow, leaving zero flat colour.",
+    "proof": "In one 45-minute iPad sitting, draw a box prop and a cylinder prop shaded from one arrow with cast shadows, then open pieces 1 and 2. Pass when all four items face away from the arrow, shadows meet bases, and show zero flat colour.",
+    "figure": null,
+    "because": "Without shading flat pieces and grounding round cast shadows, your two-point room props will still float and look flat.",
+    "title": "Shade and Ground All Four Pieces",
+    "measure": "How many of the 4 items have three greys away from the arrow and a joined base shadow?",
+    "topics": [
+     {
+      "name": "Cylindrical shadow construction",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Bounding box guide",
+        "fact": "Draw a tight light box around the upright cylinder before pulling any shadow rays."
+       },
+       {
+        "name": "Shadow-side corner",
+        "fact": "Pull rays only from top corners facing away from your light arrow."
+       },
+       {
+        "name": "Floor ray crossing",
+        "fact": "Drop a horizontal line from the bottom corner to meet the angled top ray."
+       },
+       {
+        "name": "Rounding the tip",
+        "fact": "Curve the far shadow edge smoothly inside the flat box shadow corners."
+       },
+       {
+        "name": "Core shadow band",
+        "fact": "Widen the dark strip away from the light until the cylinder looks round."
+       }
+      ]
+     },
+     {
+      "name": "Reworking flat digital pieces",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Separate value layer",
+        "fact": "Add a new layer above flat colours so you never ruin original lines."
+       },
+       {
+        "name": "Outward face arrows",
+        "fact": "Draw tiny arrows on each shape to tell light faces from dark faces."
+       },
+       {
+        "name": "Three-grey lock",
+        "fact": "Fill light, mid, and dark grey flat before adding any soft edges."
+       },
+       {
+        "name": "Squint test",
+        "fact": "Squint at the canvas; if two parts merge into flat colour, darken one."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Pieces 1 and 2 stayed flat all last month, keeping you stuck at 2 of 4.",
+     "do": "Open saved piece 1 on your iPad. Draw one pure side-light arrow in a top corner. On a new layer, add outward arrows and block three hard greys over every shape facing away from the arrow. Add a floor shadow touching the base. Stop if your wrist aches.",
+     "rightWhen": "Piece 1 shows three clear greys away from the arrow and a base-touching floor shadow.",
+     "tip": "Keep the old layer locked so you can switch shadows off and compare fast.",
+     "title": "Shade One Old Flat Piece",
+     "on": "Reworking flat digital pieces"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 6358,
+   "usd": 0.009963,
+   "tokensIn": 782,
+   "tokensOut": 1172,
+   "error": "",
+   "notes": [
+    "Shadow-side corner: \"Pull rays only from top corners facing away from your light arrow.\" became \"Pull rays from the top corners on the boundary between light and shadow.\"",
+    "Floor ray crossing: \"Drop a horizontal line from the bottom corner to meet the angled top ray.\" became \"Draw the ground light-angle ray from the bottom corner to meet the top ray.\"",
+    "Core shadow band: \"Widen the dark strip away from the light until the cylinder looks round.\" became \"Place the core shadow along the terminator, leaving room for reflected light behind it.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 2,
+      "right": "Pull rays from the top corners on the boundary between light and shadow."
+     },
+     {
+      "number": 3,
+      "right": "Draw the ground light-angle ray from the bottom corner to meet the top ray."
+     },
+     {
+      "number": 5,
+      "right": "Place the core shadow along the terminator, leaving room for reflected light behind it."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 19517,
+   "usd": 0.0439395,
+   "tokensIn": 3753,
+   "tokensOut": 5108,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You handle three greys on fresh shapes, yet you stall in two places: pieces 1 and 2 stay flat, and curved cylinder shadow tips eat your clock. The first three sittings pull both old pieces into three greys and joined shadows. The next two isolate round shadow tips, then rebuild speed. The last tests all four cold.",
+    "steps": [
+     {
+      "because": "Leave piece 1 flat and the proof fails on sight, because you still have to improvise shading under the clock.",
+      "do": "Duplicate saved piece 1 in Procreate so the original stays safe. On a new layer above it, sketch simple boxes and cylinders over its big shapes. Draw one pure side-light arrow top-left to bottom-right. Mark outward arrows on lit and dark faces. On three grey layers (light, mid, dark), block every shape with hard edges. Stop if your wrist aches.",
+      "rightWhen": "Zero flat patches remain on piece 1, and every dark face points away from your arrow.",
+      "tip": "Squint hard at the canvas; if two touching shapes blend into one mush, darken the shadow strip until the edge pops.",
+      "title": "Shade saved piece 1 in three greys",
+      "on": ""
+     },
+     {
+      "because": "If piece 2 stays flat without full box guides, you lose half your 45-minute proof trying to guess its planes.",
+      "do": "Duplicate saved piece 2 in Procreate. Skip drawing full see-through boxes this time; mark only the front plane, side plane, and cylinder curve on one guide layer. Draw one pure side-light arrow top-right to bottom-left. Block light, mid, and dark hard grey layers over the whole piece. Hide the guide layer and check. Stop if your wrist aches.",
+      "rightWhen": "Piece 2 shows three distinct greys everywhere, matching the single arrow with guides hidden.",
+      "tip": "",
+      "title": "Shade saved piece 2 with lighter guides",
+      "on": ""
+     },
+     {
+      "because": "Shaded objects without base shadows look pasted on, so pieces 1 and 2 fail the joined-shadow check in the proof.",
+      "do": "Open your shaded copies of pieces 1 and 2 from the last two steps. Finish any flat spots first. Following each piece's arrow, pull rays from dark-side top corners parallel to it and horizontal lines from bottom corners. Join crossing dots back to each base and fill dark grey. Stop before your wrist aches.",
+      "rightWhen": "Both saved pieces have dark shadows touching their bases and pulling away from their arrows.",
+      "tip": "",
+      "title": "Ground pieces 1 and 2 with shadows",
+      "on": ""
+     },
+     {
+      "because": "You lose your rhythm on bottle tips in the proof when you guess the curve without a floor box guide.",
+      "do": "Start a blank Procreate canvas. Draw one pure side-light arrow top-left to bottom-right. Sketch four upright cylinders of different widths, each inside a light rectangular box guide. Skip shading the cylinders. From each box's dark-side top corners, pull rays parallel to the arrow and horizontal lines from the bottom corners. Round each shadow tip smoothly inside that flat end shape. Stop if your wrist aches.",
+      "rightWhen": "At least three of the four cylinders have smooth, closed tips joined to their bases.",
+      "tip": "Draw the full rectangle shadow on the floor first, then tuck a neat oval inside its far end and erase the sharp corners.",
+      "title": "Isolate rounded shadow tips on four cylinders",
+      "on": ""
+     },
+     {
+      "because": "Without practicing box and round shadows together against a timer, the cylinder eats the whole 45-minute proof.",
+      "do": "Open a blank Procreate canvas, no warm-up, 25-minute timer. Draw one pure side-light arrow top-right to bottom-left. Sketch a square crate beside a wide cylindrical jar. Shade both in three hard greys. Box-guide the jar, cast both shadows to horizontal floor lines, and close the rounded tip. If the tip goes rough, redraw just its floor rectangle. Stop if your wrist aches.",
+      "rightWhen": "Both props are shaded and grounded with a closed jar shadow tip before 25 minutes.",
+      "tip": "",
+      "title": "Shade and shadow two props in 25 minutes",
+      "on": ""
+     },
+     {
+      "because": "Only a timed cold run shows whether all four items stay grounded and shaded when you cannot stop to fix slowly.",
+      "do": "Set a 45-minute timer on your iPad in Procreate with zero warm-up. Draw one light arrow. Sketch one box prop and one cylinder prop, shade them in three greys, and cast joined floor shadows. Then open fresh unshaded duplicates of pieces 1 and 2; if stuck, drop a quick box guide on top. Shade and ground both. Stop if your wrist aches.",
+      "rightWhen": "All four items show three greys away from the arrow, joined base shadows, zero flat colour.",
+      "tip": "",
+      "title": "Run the four-item 45-minute cold check",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 23294,
+   "usd": 0.0462525,
+   "tokensIn": 3605,
+   "tokensOut": 5446,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "This leaves out that your pure side-light arrow should run flat across the page with zero forward or back tilt.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "zero flat colour",
+      "mine": "You practise shading saved piece 1, still flat before the proof.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Skipping full see-through boxes on a piece you have never shaded can make it harder to judge which faces turn away from the light.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "pieces 1 and 2",
+      "mine": "You practise shading saved piece 2, still flat before the proof.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Piece 2 skipped full box guides in the step before, so it may not have clear dark-side top corners to pull your shadow rays from.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "shadows meet bases",
+      "mine": "You add cast shadows to saved pieces 1 and 2.",
+      "needs": 2,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Calling the cast floor shape a rectangle is loose, because depending on angle the shadow base can slant into a parallelogram.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "a cylinder prop shaded from one arrow with cast shadows",
+      "mine": "You drill the rounded shadow tip that stalled your bottle.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Cutting straight to 25 minutes is tight when your last pair took 39 minutes with a rough tip, so rushing may hide sloppy curves.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "draw a box prop and a cylinder prop shaded from one arrow with cast shadows",
+      "mine": "You time box and jar together after the bottle stalled you.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Saying all three greys face away from the arrow is imprecise, since the light grey belongs on the side facing the arrow and only the dark shadow faces away.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "all four items face away from the arrow, shadows meet bases, and show zero flat colour",
+      "mine": "It tests the bottle tip and unshaded pieces 1 and 2 together.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a working 2D artist this year, doing characters, props and backgrounds for games, apps and print. By the end of the year I want a portfolio good enough that someone would hire me as a junior or pay me for a commission.",
+  "reason": "I've worked in a pharmacy for eight years and drawing is the only thing I lose track of time doing. I want at least part of my income to come from it before I turn 35.",
+  "level": "Beginner. I can copy a cartoon character from a reference and it looks close, but when I draw from my head the body goes stiff and the hands are mittens. I did a six-week beginner drawing course two years ago and know one-point perspective, but I get lost with two-point and anything with a room in it. I've finished about five digital pieces, all flat colour. I stop at shading because I don't know where the light goes, and I've never drawn a full background or been paid.",
+  "limits": "Third-hand iPad with a first-generation Pencil and Procreate, plus an old laptop that runs Krita but is slow with big files. About $300 for the whole year for courses, books or software. My right wrist gets sore after about 90 minutes of drawing, so I need breaks. Weeknights only after 8 pm once my daughter is asleep, and Saturday mornings while she is at swimming and her nan's.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   3,
+   4,
+   6
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "2D art portfolio",
+  "activity": "",
+  "result": "By 31 December you have a 6-piece 2D portfolio of shaded characters, props and backgrounds, and can sketch a lit scene from your head.",
+  "because": "You can take paid drawing work alongside your pharmacy job and spend part of your working week on what you love.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "You stop at flat colour instead of practising how light hits simple 3D shapes, and you lean on copying outlines rather than building bodies, hands and rooms from basic boxes and cylinders.",
+  "changed": "I narrowed the goal from getting hired across games, apps and print to a 6-piece shaded portfolio and a timed drawing proof, because 8 hours a week from beginner level is one year of strong foundation work and hiring depends on others.",
+  "material": [
+   {
+    "name": "Character turnaround and pose sheets with hands",
+    "known": false
+   },
+   {
+    "name": "Stylised game and app prop set",
+    "known": false
+   },
+   {
+    "name": "Two-point perspective room and background",
+    "known": false
+   },
+   {
+    "name": "Light and shadow value studies on simple 3D forms",
+    "known": true
+   },
+   {
+    "name": "Portfolio layout of six finished digital pieces",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Getting hired as a junior 2D artist",
+   "Getting paid for your first art commission",
+   "Earning part of your income from art before turning 35"
+  ],
+  "limits": [
+   "Third-hand iPad with first-generation Pencil",
+   "Old laptop that slows down on big files",
+   "Budget of about $300 for the whole year",
+   "Right wrist gets sore after about 90 minutes of drawing, so you need breaks",
+   "Weeknights only after 8 pm once your daughter is asleep",
+   "Saturday mornings while your daughter is at swimming and her nan's"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 3,
+    "title": "Build lit two-point room corners",
+    "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+    "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+    "because": "Without props aligned to the room grid and one arrow, characters inside scenes look like walls tilt and props float.",
+    "figure": 4
+   },
+   {
+    "quarter": 4,
+    "title": "Draw full lit scenes from memory",
+    "result": "You can draw from your head a character with both hands, two props, and a two-point room corner shaded from one light.",
+    "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+    "because": "This sitting tests whether you can combine hands, props, room perspective, and one light source from your head without copying outlines.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 8,
+    "title": "Draw shaded characters with bent hands",
+    "result": "You draw a shaded character from your head with bent five-finger hands and finish shaded character piece 3 of 6.",
+    "proof": "In one 55-minute iPad sitting, draw a shaded character from your head using one light arrow, then open piece 3. Pass when both show bent five-finger hands, shadows matching the arrow, and no flat-colour areas.",
+    "because": "Without bent five-finger hands and shadows matching one arrow from your head, characters flatten and show mittens in later room scenes.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Build lit two-point room corners",
+    "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+    "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+    "because": "Without props aligned to the room grid and one arrow, characters inside scenes look like walls tilt and props float.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Place characters inside lit rooms",
+    "result": "You combine character, both hands, one prop, and a lit two-point room using sketches, and finish shaded scene piece 5 of 6.",
+    "proof": "In one 75-minute iPad sitting using sketches, draw a lit room, character, and prop from one arrow, then open piece 5. Pass when both match the grid, show two five-finger hands, align shadows to the arrow, and show shading.",
+    "because": "Without checking grid, both hands, and one-arrow shadows together using sketches first, drawing everything from memory falls apart under time pressure.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Finish piece 6 and export portfolio",
+    "result": "You finish shaded character-in-room piece 6 of 6 and export all six pieces into one clean layout PDF on your laptop.",
+    "proof": "In one 75-minute sitting, export a screen-sized PDF of all six pieces on your laptop and open each page. Pass when piece 6 shows a lit character in a room, margins match, edges stay sharp, and export finishes cleanly.",
+    "because": "Without piece 6 finished and a checked PDF sized for your laptop, you end the year with loose files.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Draw full lit scenes from memory",
+    "result": "You can draw from your head a character with both hands, two props, and a two-point room corner shaded from one light.",
+    "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+    "because": "This sitting tests whether you can combine hands, props, room perspective, and one light source from your head without copying outlines.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Shade and Ground All Four Pieces",
+  "result": "You shade and ground two box-and-cylinder floor props and saved pieces 1 and 2 from one light arrow, leaving zero flat colour.",
+  "proof": "In one 45-minute iPad sitting, draw a box prop and a cylinder prop shaded from one arrow with cast shadows, then open pieces 1 and 2. Pass when all four items face away from the arrow, shadows meet bases, and show zero flat colour.",
+  "because": "Without shading flat pieces and grounding round cast shadows, your two-point room props will still float and look flat.",
+  "figure": null,
+  "bottleneck": "Your saved pieces 1 and 2 are still flat, and round props like the bottle stall you when you pull rays and close the curved cast shadow tip on the floor.",
+  "method": "Put a light box or cylinder guide over every flat piece before adding value. Pick one light arrow and fill three hard greys first, light, mid, and dark, using outward face arrows. Cast shadows from dark-side top corners to horizontal floor lines, rounding cylinder tips inside a box guide. Fix old flat pieces directly on new Procreate layers.",
+  "parts": [
+   "Shade flat pieces 1 and 2 in three greys",
+   "Box cylinder props to cast clean shadow tips",
+   "Join every cast shadow straight to its base",
+   "Draw and shade two floor props in time",
+   "Finish all four items in one 45-minute sitting"
+  ],
+  "measure": "How many of the 4 items have three greys away from the arrow and a joined base shadow?",
+  "topics": [
+   {
+    "name": "Cylindrical shadow construction",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Bounding box guide",
+      "fact": "Draw a tight light box around the upright cylinder before pulling any shadow rays."
+     },
+     {
+      "name": "Shadow-side corner",
+      "fact": "Pull rays from the top corners on the boundary between light and shadow."
+     },
+     {
+      "name": "Floor ray crossing",
+      "fact": "Draw the ground light-angle ray from the bottom corner to meet the top ray."
+     },
+     {
+      "name": "Rounding the tip",
+      "fact": "Curve the far shadow edge smoothly inside the flat box shadow corners."
+     },
+     {
+      "name": "Core shadow band",
+      "fact": "Place the core shadow along the terminator, leaving room for reflected light behind it."
+     }
+    ]
+   },
+   {
+    "name": "Reworking flat digital pieces",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Separate value layer",
+      "fact": "Add a new layer above flat colours so you never ruin original lines."
+     },
+     {
+      "name": "Outward face arrows",
+      "fact": "Draw tiny arrows on each shape to tell light faces from dark faces."
+     },
+     {
+      "name": "Three-grey lock",
+      "fact": "Fill light, mid, and dark grey flat before adding any soft edges."
+     },
+     {
+      "name": "Squint test",
+      "fact": "Squint at the canvas; if two parts merge into flat colour, darken one."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Shade One Old Flat Piece",
+   "do": "Open saved piece 1 on your iPad. Draw one pure side-light arrow in a top corner. On a new layer, add outward arrows and block three hard greys over every shape facing away from the arrow. Add a floor shadow touching the base. Stop if your wrist aches.",
+   "rightWhen": "Piece 1 shows three clear greys away from the arrow and a base-touching floor shadow.",
+   "because": "Pieces 1 and 2 stayed flat all last month, keeping you stuck at 2 of 4.",
+   "tip": "Keep the old layer locked so you can switch shadows off and compare fast."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 2 Aug",
+   "minutes": 120,
+   "part": "Shade flat pieces 1 and 2 in three greys"
+  },
+  {
+   "day": "Wed 4 Aug",
+   "minutes": 120,
+   "part": "Shade flat pieces 1 and 2 in three greys"
+  },
+  {
+   "day": "Thu 5 Aug",
+   "minutes": 120,
+   "part": "Shade flat pieces 1 and 2 in three greys"
+  },
+  {
+   "day": "Sat 7 Aug",
+   "minutes": 120,
+   "part": "Box cylinder props to cast clean shadow tips"
+  },
+  {
+   "day": "Mon 9 Aug",
+   "minutes": 120,
+   "part": "Box cylinder props to cast clean shadow tips"
+  },
+  {
+   "day": "Wed 11 Aug",
+   "minutes": 120,
+   "part": "joined: Shade flat pieces 1 and 2 in three greys + Box cylinder props to cast clean shadow tips"
+  }
+ ],
+ "firstSteps": [],
+ "ask": {
+  "month": {
+   "title": "Shade and Ground All Four Pieces",
+   "result": "You shade and ground two box-and-cylinder floor props and saved pieces 1 and 2 from one light arrow, leaving zero flat colour.",
+   "proof": "In one 45-minute iPad sitting, draw a box prop and a cylinder prop shaded from one arrow with cast shadows, then open pieces 1 and 2. Pass when all four items face away from the arrow, shadows meet bases, and show zero flat colour.",
+   "because": "Without shading flat pieces and grounding round cast shadows, your two-point room props will still float and look flat.",
+   "figure": null,
+   "bottleneck": "Your saved pieces 1 and 2 are still flat, and round props like the bottle stall you when you pull rays and close the curved cast shadow tip on the floor.",
+   "method": "Put a light box or cylinder guide over every flat piece before adding value. Pick one light arrow and fill three hard greys first, light, mid, and dark, using outward face arrows. Cast shadows from dark-side top corners to horizontal floor lines, rounding cylinder tips inside a box guide. Fix old flat pieces directly on new Procreate layers.",
+   "parts": [
+    "Shade flat pieces 1 and 2 in three greys",
+    "Box cylinder props to cast clean shadow tips",
+    "Join every cast shadow straight to its base",
+    "Draw and shade two floor props in time",
+    "Finish all four items in one 45-minute sitting"
+   ],
+   "measure": "How many of the 4 items have three greys away from the arrow and a joined base shadow?",
+   "topics": [
+    {
+     "name": "Cylindrical shadow construction",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Bounding box guide",
+       "fact": "Draw a tight light box around the upright cylinder before pulling any shadow rays."
+      },
+      {
+       "name": "Shadow-side corner",
+       "fact": "Pull rays from the top corners on the boundary between light and shadow."
+      },
+      {
+       "name": "Floor ray crossing",
+       "fact": "Draw the ground light-angle ray from the bottom corner to meet the top ray."
+      },
+      {
+       "name": "Rounding the tip",
+       "fact": "Curve the far shadow edge smoothly inside the flat box shadow corners."
+      },
+      {
+       "name": "Core shadow band",
+       "fact": "Place the core shadow along the terminator, leaving room for reflected light behind it."
+      }
+     ]
+    },
+    {
+     "name": "Reworking flat digital pieces",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Separate value layer",
+       "fact": "Add a new layer above flat colours so you never ruin original lines."
+      },
+      {
+       "name": "Outward face arrows",
+       "fact": "Draw tiny arrows on each shape to tell light faces from dark faces."
+      },
+      {
+       "name": "Three-grey lock",
+       "fact": "Fill light, mid, and dark grey flat before adding any soft edges."
+      },
+      {
+       "name": "Squint test",
+       "fact": "Squint at the canvas; if two parts merge into flat colour, darken one."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Shade One Old Flat Piece",
+    "do": "Open saved piece 1 on your iPad. Draw one pure side-light arrow in a top corner. On a new layer, add outward arrows and block three hard greys over every shape facing away from the arrow. Add a floor shadow touching the base. Stop if your wrist aches.",
+    "rightWhen": "Piece 1 shows three clear greys away from the arrow and a base-touching floor shadow.",
+    "because": "Pieces 1 and 2 stayed flat all last month, keeping you stuck at 2 of 4.",
+    "tip": "Keep the old layer locked so you can switch shadows off and compare fast."
+   }
+  },
+  "aim": "In one 45-minute iPad sitting, draw a box prop and a cylinder prop shaded from one arrow with cast shadows, then open pieces 1 and 2. Pass when all four items face away from the arrow, shadows meet bases, and show zero flat colour.",
+  "daysToProof": 15,
+  "slots": [
+   {
+    "day": "Mon 2 Aug",
+    "minutes": 120,
+    "part": "Shade flat pieces 1 and 2 in three greys"
+   },
+   {
+    "day": "Wed 4 Aug",
+    "minutes": 120,
+    "part": "Shade flat pieces 1 and 2 in three greys"
+   },
+   {
+    "day": "Thu 5 Aug",
+    "minutes": 120,
+    "part": "Shade flat pieces 1 and 2 in three greys"
+   },
+   {
+    "day": "Sat 7 Aug",
+    "minutes": 120,
+    "part": "Box cylinder props to cast clean shadow tips"
+   },
+   {
+    "day": "Mon 9 Aug",
+    "minutes": 120,
+    "part": "Box cylinder props to cast clean shadow tips"
+   },
+   {
+    "day": "Wed 11 Aug",
+    "minutes": 120,
+    "part": "joined: Shade flat pieces 1 and 2 in three greys + Box cylinder props to cast clean shadow tips"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Shade saved piece 1 in three greys",
+   "do": "Duplicate saved piece 1 in Procreate so the original stays safe. On a new layer above it, sketch simple boxes and cylinders over its big shapes. Draw one pure side-light arrow top-left to bottom-right. Mark outward arrows on lit and dark faces. On three grey layers (light, mid, dark), block every shape with hard edges. Stop if your wrist aches.",
+   "rightWhen": "Zero flat patches remain on piece 1, and every dark face points away from your arrow.",
+   "because": "Leave piece 1 flat and the proof fails on sight, because you still have to improvise shading under the clock.",
+   "tip": "Squint hard at the canvas; if two touching shapes blend into one mush, darken the shadow strip until the edge pops.",
+   "part": "Shade flat pieces 1 and 2 in three greys",
+   "load": null
+  },
+  {
+   "title": "Shade saved piece 2 with lighter guides",
+   "do": "Duplicate saved piece 2 in Procreate. Skip drawing full see-through boxes this time; mark only the front plane, side plane, and cylinder curve on one guide layer. Draw one pure side-light arrow top-right to bottom-left. Block light, mid, and dark hard grey layers over the whole piece. Hide the guide layer and check. Stop if your wrist aches.",
+   "rightWhen": "Piece 2 shows three distinct greys everywhere, matching the single arrow with guides hidden.",
+   "because": "If piece 2 stays flat without full box guides, you lose half your 45-minute proof trying to guess its planes.",
+   "tip": "",
+   "part": "Shade flat pieces 1 and 2 in three greys",
+   "load": null
+  },
+  {
+   "title": "Ground pieces 1 and 2 with shadows",
+   "do": "Open your shaded copies of pieces 1 and 2 from the last two steps. Finish any flat spots first. Following each piece's arrow, pull rays from dark-side top corners parallel to it and horizontal lines from bottom corners. Join crossing dots back to each base and fill dark grey. Stop before your wrist aches.",
+   "rightWhen": "Both saved pieces have dark shadows touching their bases and pulling away from their arrows.",
+   "because": "Shaded objects without base shadows look pasted on, so pieces 1 and 2 fail the joined-shadow check in the proof.",
+   "tip": "",
+   "part": "Shade flat pieces 1 and 2 in three greys",
+   "load": null
+  },
+  {
+   "title": "Isolate rounded shadow tips on four cylinders",
+   "do": "Start a blank Procreate canvas. Draw one pure side-light arrow top-left to bottom-right. Sketch four upright cylinders of different widths, each inside a light rectangular box guide. Skip shading the cylinders. From each box's dark-side top corners, pull rays parallel to the arrow and horizontal lines from the bottom corners. Round each shadow tip smoothly inside that flat end shape. Stop if your wrist aches.",
+   "rightWhen": "At least three of the four cylinders have smooth, closed tips joined to their bases.",
+   "because": "You lose your rhythm on bottle tips in the proof when you guess the curve without a floor box guide.",
+   "tip": "Draw the full rectangle shadow on the floor first, then tuck a neat oval inside its far end and erase the sharp corners.",
+   "part": "Box cylinder props to cast clean shadow tips",
+   "load": null
+  },
+  {
+   "title": "Shade and shadow two props in 25 minutes",
+   "do": "Open a blank Procreate canvas, no warm-up, 25-minute timer. Draw one pure side-light arrow top-right to bottom-left. Sketch a square crate beside a wide cylindrical jar. Shade both in three hard greys. Box-guide the jar, cast both shadows to horizontal floor lines, and close the rounded tip. If the tip goes rough, redraw just its floor rectangle. Stop if your wrist aches.",
+   "rightWhen": "Both props are shaded and grounded with a closed jar shadow tip before 25 minutes.",
+   "because": "Without practicing box and round shadows together against a timer, the cylinder eats the whole 45-minute proof.",
+   "tip": "",
+   "part": "Box cylinder props to cast clean shadow tips",
+   "load": null
+  },
+  {
+   "title": "Run the four-item 45-minute cold check",
+   "do": "Set a 45-minute timer on your iPad in Procreate with zero warm-up. Draw one light arrow. Sketch one box prop and one cylinder prop, shade them in three greys, and cast joined floor shadows. Then open fresh unshaded duplicates of pieces 1 and 2; if stuck, drop a quick box guide on top. Shade and ground both. Stop if your wrist aches.",
+   "rightWhen": "All four items show three greys away from the arrow, joined base shadows, zero flat colour.",
+   "because": "Only a timed cold run shows whether all four items stay grounded and shaded when you cannot stop to fix slowly.",
+   "tip": "",
+   "part": "joined: Shade flat pieces 1 and 2 in three greys + Box cylinder props to cast clean shadow tips",
+   "load": null
+  }
+ ]
+}

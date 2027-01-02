@@ -1,0 +1,759 @@
+{
+ "id": "artist",
+ "tag": "life-9",
+ "start": "2027-09-01",
+ "calls": [
+  {
+   "call": "MONTH",
+   "ms": 13255,
+   "usd": 0.030855,
+   "tokensIn": 4600,
+   "tokensOut": 3194,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You get lost in two-point rooms and only cast shadows flat across the page. Today, your walls, prop bases, and shadows drift off the vanishing lines and look crooked.",
+    "method": "Place one horizon line with two vanishing points well outside the canvas so corners stay natural. Turn on Procreate's drawing guide and draw the room corner first, then sit simple prop boxes directly on the floor. Shade planes in three hard greys, and pull cast shadow floor lines along the room's grid instead of flat sideways.",
+    "parts": [
+     "Set wide two-point vanishing points and room walls",
+     "Build two grounded prop boxes on the grid",
+     "Shade room walls and props in three greys",
+     "Cast floor shadows toward the grid vanishing points",
+     "Finish piece four and run the timed check"
+    ],
+    "result": "By 30 September you draw a shaded two-point room corner with two grounded props from one light and finish portfolio room piece 4 of 6.",
+    "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+    "figure": 4,
+    "because": "Without this month, your two-point room corner and props drift off the grid, failing the portfolio background piece.",
+    "title": "Build and Shade a Two-Point Room",
+    "measure": "How many room and prop lines match the two vanishing points?",
+    "topics": [
+     {
+      "name": "Two-point room grid",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Horizon line",
+        "fact": "Eye-level straight line across the page; both vanishing points sit on it."
+       },
+       {
+        "name": "Vanishing points",
+        "fact": "Two dots placed far outside the canvas to keep corners from pinching."
+       },
+       {
+        "name": "Vertical edges",
+        "fact": "Wall corners and upright prop sides always stand straight up and down."
+       },
+       {
+        "name": "Floor grid check",
+        "fact": "Every bottom edge of a wall or box aims at one vanishing point."
+       },
+       {
+        "name": "Distortion trap",
+        "fact": "Corner angles sharper than ninety degrees make rooms bulge like a fish-eye lens."
+       }
+      ]
+     },
+     {
+      "name": "Two-point room shadows",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Shadow floor direction",
+        "fact": "Flat sideways lines break in two-point rooms; match the light's ground direction instead."
+       },
+       {
+        "name": "Light-source drop point",
+        "fact": "Drop a straight line from your light arrow to the floor for shadows."
+       },
+       {
+        "name": "Wall-hit bend",
+        "fact": "When a floor shadow meets a wall, bend it straight up vertically."
+       },
+       {
+        "name": "Room value split",
+        "fact": "Keep the lit wall lighter than the shadowed wall so the corner reads."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Building an empty corner alone stops walls and boxes from drifting before adding shading.",
+     "do": "Turn on Procreate's two-point drawing guide with points far off the canvas edge. On one blank layer, draw a corner where two walls meet a floor and a ceiling line. Draw one low box touching a wall. Stop if your wrist aches.",
+     "rightWhen": "Every slanted wall and box line lands on a vanishing point, with upright verticals.",
+     "tip": "Zoom way out to place the vanishing points so your room stays calm and natural.",
+     "title": "Block one empty two-point corner",
+     "on": "Two-point room grid"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 5323,
+   "usd": 0.010074,
+   "tokensIn": 791,
+   "tokensOut": 1185,
+   "error": "",
+   "notes": [
+    "Floor grid check: \"Every bottom edge of a wall or box aims at one vanishing point.\" became \"Each bottom edge aims at one of the two vanishing points.\"",
+    "Wall-hit bend: \"When a floor shadow meets a wall, bend it straight up vertically.\" became \"A vertical edge's floor shadow bends straight up when it hits a wall.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 4,
+      "right": "Each bottom edge aims at one of the two vanishing points."
+     },
+     {
+      "number": 8,
+      "right": "A vertical edge's floor shadow bends straight up when it hits a wall."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 24064,
+   "usd": 0.0491145,
+   "tokensIn": 4628,
+   "tokensOut": 5623,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You drop vanishing points too close, so your room corners bend and every wall line pulls crooked. Then you eyeball props instead of pulling bases from those same two points. These six sittings set wide points, check them freehand, build boxes on the floor grid, and join both under a timer.",
+    "steps": [
+     {
+      "because": "If vanishing points sit inside the canvas, the room corner pinches sharply and every floor line tilts crooked in the proof.",
+      "do": "Open a blank Procreate canvas, zoom out far, and turn on Drawing Guide, Perspective, two-point. Drop both vanishing points outside the edges on one horizontal eye line. On a new layer, draw one vertical corner, then pull ceiling and floor lines to both points. Repeat for low, middle, and high eye lines. Stop if your wrist aches.",
+      "rightWhen": "All three corners look natural and every floor and ceiling line tracks the grid.",
+      "tip": "Zoom the canvas smaller than your thumb before dropping points; you cannot judge wide spacing while zoomed in.",
+      "title": "Place wide points for three room corners",
+      "on": ""
+     },
+     {
+      "because": "Relying only on snapped lines means your walls and window frames drift off the vanishing points when you sketch freely.",
+      "do": "Open a blank Procreate canvas, set two wide vanishing points outside the edges, then turn Assisted Drawing off. Mark those points on a margin layer. Sketch two room corners freehand: walls, floor, ceiling, a baseboard, and one doorway rectangle. Turn Assisted Drawing back on to check every line. Redraw any drifting line straight onto the grid. Stop before your wrist aches.",
+      "rightWhen": "Both corners have at least eight of ten wall, baseboard, and doorway lines matching the grid.",
+      "tip": "",
+      "title": "Draw two freehand room corners with trim",
+      "on": ""
+     },
+     {
+      "because": "Without a clock and floor grid, your room depth stretches too deep and leaves you lost before props go in.",
+      "do": "Set a 15-minute timer on a blank Procreate canvas, zero warm-up. Set wide two-point vanishing points outside the edges with Assisted Drawing off. Sketch one room corner with walls, a window, a baseboard, and four floor-tile rows receding to both points. When the timer stops, turn the guide opacity up and circle every line that misses. Stop if your wrist aches.",
+      "rightWhen": "Finished in 15 minutes with natural corners and at most two circled lines.",
+      "tip": "",
+      "title": "Sketch a tiled room corner under time",
+      "on": ""
+     },
+     {
+      "because": "Skipping the floor footprint makes props float above the floor or tilt at a different angle from the room walls.",
+      "do": "Duplicate your cleanest room corner from the last step in Procreate. Add a new layer with the same two-point grid on. Draw two flat rectangular footprints directly on the floor lines: one wide and low, one narrow and tall, spaced apart. Pull vertical corners up, then close both tops to the vanishing points. Hide the guide and check. Stop if your wrist aches.",
+      "rightWhen": "Both boxes sit flat on the floor with every edge matching the room's two vanishing points.",
+      "tip": "Draw the hidden back corner of every box too; floating bases always show up where back edges fail to meet.",
+      "title": "Place two prop boxes on floor footprints",
+      "on": ""
+     },
+     {
+      "because": "Drawing only low boxes leaves tall shelves and tables warping out of the room when you add real props.",
+      "do": "Open a saved room corner from the last three steps. Turn Assisted Drawing off while keeping the two-point guide visible. On a new layer, draw three see-through boxes: a low floor crate, a mid-height table block, and a tall cabinet crossing above the eye line. Check every edge against the guide and redraw any line that bows or tilts. Stop if your wrist aches.",
+      "rightWhen": "All three boxes share the same two vanishing points and heights cross the eye line properly.",
+      "tip": "",
+      "title": "Build three prop heights without snapping",
+      "on": ""
+     },
+     {
+      "because": "If you cannot set the room and ground both boxes in 25 minutes, the 65-minute proof runs out before shading.",
+      "do": "Set a 25-minute timer on a blank Procreate canvas, zero warm-up. Place wide two-point vanishing points outside the edges with Assisted Drawing off. Sketch one room corner with walls, floor, baseboard, and one window. Directly on its floor lines, draw two see-through prop boxes of different heights. When the timer stops, turn up the guide and count matching versus drifting lines. Stop if your wrist aches.",
+      "rightWhen": "Room and both boxes finish in 25 minutes with at least 85 percent of lines on grid.",
+      "tip": "",
+      "title": "Draw room and two props in 25 minutes",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 24504,
+   "usd": 0.0577785,
+   "tokensIn": 4444,
+   "tokensOut": 6815,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Drawing three different eye lines on one canvas forces you to keep moving the same guide, and zooming the canvas smaller than your thumb makes accurate tapping hard.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "two-point room corner, match grid lines",
+      "mine": "Floor and ceiling lines tracking two-point vanishing lines.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You cannot mark vanishing points that sit outside the canvas on a Procreate layer, and turning Assisted Drawing back on does not display the grid to check old lines.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "two-point room corner, match grid lines",
+      "mine": "Freehand room corner walls and trim checked against vanishing lines.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Drawing four accurate freehand floor-tile rows plus walls, a window, and baseboard with no warm-up in 15 minutes is too tight and leaves out how to space tiles evenly as they recede.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "two-point room corner, match grid lines",
+      "mine": "Floor-tile rows and walls receding to both vanishing points.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Calling a flat floor footprint 'low' or 'tall' confuses the base shape with the box height, and hiding the guide removes the very lines you need to check accuracy against.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "two props, match grid lines",
+      "mine": "Prop boxes built on floor footprints matching the room lines.",
+      "needs": 3,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It asks you to make heights cross the eye line properly without explaining that edges above the eye line angle down while edges below it angle up.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "two props, match grid lines",
+      "mine": "See-through prop boxes sharing the room's two vanishing points.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to draw both prop boxes directly on the room's floor lines, yet it never had you draw any floor lines beyond the two wall-to-floor edges.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "two-point room corner, two props, match grid lines",
+      "mine": "Timed freehand room corner and two boxes checked against grid.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 15780,
+   "usd": 0.0371565,
+   "tokensIn": 5116,
+   "tokensOut": 3931,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You shade props well now, but two-point rooms drift when walls and bases miss their vanishing points. Hiding the guide shows where your hand guesses instead of aiming. This sitting joins wide room setup and two grounded prop boxes freehand, turns the guide on to check every line, and fixes what drifts.",
+    "steps": [
+     {
+      "because": "In the proof, walls and prop bases drift off the vanishing points, making the whole room corner look crooked.",
+      "do": "Set a 20-minute timer on a blank Procreate canvas. Place wide two-point vanishing points outside the edges with Assisted Drawing off. Hide Drawing Guide. Sketch one room corner, baseboard, window, and two see-through prop boxes on floor lines: one low, one crossing eye line. Turn Drawing Guide on, circle misses, and redraw drifting lines to match it. Stop if your wrist aches.",
+      "rightWhen": "With Drawing Guide on, at most two lines miss before fixing, and zero lines miss after redraw.",
+      "tip": "Draw every wall and box edge in one fast stroke from the shoulder; slow wrist strokes curve away from distant points.",
+      "title": "Draw a room and two props unguided",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 11253,
+   "usd": 0.0266775,
+   "tokensIn": 4225,
+   "tokensOut": 2712,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "With the Drawing Guide hidden and both vanishing points off the edge of the canvas, you are aiming at invisible targets, so expecting at most two misses across a whole room and two see-through boxes before fixing is unrealistic and builds on the same drill you just did in 25 minutes.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "draw a two-point room corner with two props",
+      "mine": "circling and redrawing drifting room and box lines against the guide",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a working 2D artist this year, doing characters, props and backgrounds for games, apps and print. By the end of the year I want a portfolio good enough that someone would hire me as a junior or pay me for a commission.",
+  "reason": "I've worked in a pharmacy for eight years and drawing is the only thing I lose track of time doing. I want at least part of my income to come from it before I turn 35.",
+  "level": "Beginner. I can copy a cartoon character from a reference and it looks close, but when I draw from my head the body goes stiff and the hands are mittens. I did a six-week beginner drawing course two years ago and know one-point perspective, but I get lost with two-point and anything with a room in it. I've finished about five digital pieces, all flat colour. I stop at shading because I don't know where the light goes, and I've never drawn a full background or been paid.",
+  "limits": "Third-hand iPad with a first-generation Pencil and Procreate, plus an old laptop that runs Krita but is slow with big files. About $300 for the whole year for courses, books or software. My right wrist gets sore after about 90 minutes of drawing, so I need breaks. Weeknights only after 8 pm once my daughter is asleep, and Saturday mornings while she is at swimming and her nan's.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   3,
+   4,
+   6
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "2D art portfolio",
+  "activity": "",
+  "result": "By 31 December you have a 6-piece 2D portfolio of shaded characters, props and backgrounds, and can sketch a lit scene from your head.",
+  "because": "You can take paid drawing work alongside your pharmacy job and spend part of your working week on what you love.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "You stop at flat colour instead of practising how light hits simple 3D shapes, and you lean on copying outlines rather than building bodies, hands and rooms from basic boxes and cylinders.",
+  "changed": "I narrowed the goal from getting hired across games, apps and print to a 6-piece shaded portfolio and a timed drawing proof, because 8 hours a week from beginner level is one year of strong foundation work and hiring depends on others.",
+  "material": [
+   {
+    "name": "Character turnaround and pose sheets with hands",
+    "known": false
+   },
+   {
+    "name": "Stylised game and app prop set",
+    "known": false
+   },
+   {
+    "name": "Two-point perspective room and background",
+    "known": false
+   },
+   {
+    "name": "Light and shadow value studies on simple 3D forms",
+    "known": true
+   },
+   {
+    "name": "Portfolio layout of six finished digital pieces",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Getting hired as a junior 2D artist",
+   "Getting paid for your first art commission",
+   "Earning part of your income from art before turning 35"
+  ],
+  "limits": [
+   "Third-hand iPad with first-generation Pencil",
+   "Old laptop that slows down on big files",
+   "Budget of about $300 for the whole year",
+   "Right wrist gets sore after about 90 minutes of drawing, so you need breaks",
+   "Weeknights only after 8 pm once your daughter is asleep",
+   "Saturday mornings while your daughter is at swimming and her nan's"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 3,
+    "title": "Build lit two-point room corners",
+    "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+    "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+    "because": "Without props aligned to the room grid and one arrow, characters inside scenes look like walls tilt and props float.",
+    "figure": 4
+   },
+   {
+    "quarter": 4,
+    "title": "Draw full lit scenes from memory",
+    "result": "You can draw from your head a character with both hands, two props, and a two-point room corner shaded from one light.",
+    "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+    "because": "This sitting tests whether you can combine hands, props, room perspective, and one light source from your head without copying outlines.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 9,
+    "title": "Build lit two-point room corners",
+    "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+    "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+    "because": "Without props aligned to the room grid and one arrow, characters inside scenes look like walls tilt and props float.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Place characters inside lit rooms",
+    "result": "You combine character, both hands, one prop, and a lit two-point room using sketches, and finish shaded scene piece 5 of 6.",
+    "proof": "In one 75-minute iPad sitting using sketches, draw a lit room, character, and prop from one arrow, then open piece 5. Pass when both match the grid, show two five-finger hands, align shadows to the arrow, and show shading.",
+    "because": "Without checking grid, both hands, and one-arrow shadows together using sketches first, drawing everything from memory falls apart under time pressure.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Finish piece 6 and export portfolio",
+    "result": "You finish shaded character-in-room piece 6 of 6 and export all six pieces into one clean layout PDF on your laptop.",
+    "proof": "In one 75-minute sitting, export a screen-sized PDF of all six pieces on your laptop and open each page. Pass when piece 6 shows a lit character in a room, margins match, edges stay sharp, and export finishes cleanly.",
+    "because": "Without piece 6 finished and a checked PDF sized for your laptop, you end the year with loose files.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Draw full lit scenes from memory",
+    "result": "You can draw from your head a character with both hands, two props, and a two-point room corner shaded from one light.",
+    "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+    "because": "This sitting tests whether you can combine hands, props, room perspective, and one light source from your head without copying outlines.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Build and Shade a Two-Point Room",
+  "result": "By 30 September you draw a shaded two-point room corner with two grounded props from one light and finish portfolio room piece 4 of 6.",
+  "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+  "because": "Without this month, your two-point room corner and props drift off the grid, failing the portfolio background piece.",
+  "figure": null,
+  "bottleneck": "You get lost in two-point rooms and only cast shadows flat across the page. Today, your walls, prop bases, and shadows drift off the vanishing lines and look crooked.",
+  "method": "Place one horizon line with two vanishing points well outside the canvas so corners stay natural. Turn on Procreate's drawing guide and draw the room corner first, then sit simple prop boxes directly on the floor. Shade planes in three hard greys, and pull cast shadow floor lines along the room's grid instead of flat sideways.",
+  "parts": [
+   "Set wide two-point vanishing points and room walls",
+   "Build two grounded prop boxes on the grid",
+   "Shade room walls and props in three greys",
+   "Cast floor shadows toward the grid vanishing points",
+   "Finish piece four and run the timed check"
+  ],
+  "measure": "How many room and prop lines match the two vanishing points?",
+  "topics": [
+   {
+    "name": "Two-point room grid",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Horizon line",
+      "fact": "Eye-level straight line across the page; both vanishing points sit on it."
+     },
+     {
+      "name": "Vanishing points",
+      "fact": "Two dots placed far outside the canvas to keep corners from pinching."
+     },
+     {
+      "name": "Vertical edges",
+      "fact": "Wall corners and upright prop sides always stand straight up and down."
+     },
+     {
+      "name": "Floor grid check",
+      "fact": "Each bottom edge aims at one of the two vanishing points."
+     },
+     {
+      "name": "Distortion trap",
+      "fact": "Corner angles sharper than ninety degrees make rooms bulge like a fish-eye lens."
+     }
+    ]
+   },
+   {
+    "name": "Two-point room shadows",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Shadow floor direction",
+      "fact": "Flat sideways lines break in two-point rooms; match the light's ground direction instead."
+     },
+     {
+      "name": "Light-source drop point",
+      "fact": "Drop a straight line from your light arrow to the floor for shadows."
+     },
+     {
+      "name": "Wall-hit bend",
+      "fact": "A vertical edge's floor shadow bends straight up when it hits a wall."
+     },
+     {
+      "name": "Room value split",
+      "fact": "Keep the lit wall lighter than the shadowed wall so the corner reads."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Block one empty two-point corner",
+   "do": "Turn on Procreate's two-point drawing guide with points far off the canvas edge. On one blank layer, draw a corner where two walls meet a floor and a ceiling line. Draw one low box touching a wall. Stop if your wrist aches.",
+   "rightWhen": "Every slanted wall and box line lands on a vanishing point, with upright verticals.",
+   "because": "Building an empty corner alone stops walls and boxes from drifting before adding shading.",
+   "tip": "Zoom way out to place the vanishing points so your room stays calm and natural."
+  }
+ },
+ "slots": [
+  {
+   "day": "Wed 1 Sep",
+   "minutes": 120,
+   "part": "Set wide two-point vanishing points and room walls"
+  },
+  {
+   "day": "Thu 2 Sep",
+   "minutes": 120,
+   "part": "Set wide two-point vanishing points and room walls"
+  },
+  {
+   "day": "Sat 4 Sep",
+   "minutes": 120,
+   "part": "Build two grounded prop boxes on the grid"
+  },
+  {
+   "day": "Mon 6 Sep",
+   "minutes": 120,
+   "part": "Build two grounded prop boxes on the grid"
+  },
+  {
+   "day": "Wed 8 Sep",
+   "minutes": 120,
+   "part": "joined: Set wide two-point vanishing points and room walls + Build two grounded prop boxes on the grid"
+  },
+  {
+   "day": "Thu 9 Sep",
+   "minutes": 120,
+   "part": "joined: Set wide two-point vanishing points and room walls + Build two grounded prop boxes on the grid"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Draw two freehand room corners with trim",
+   "do": "Open a blank Procreate canvas, set two wide vanishing points outside the edges, then turn Assisted Drawing off. Mark those points on a margin layer. Sketch two room corners freehand: walls, floor, ceiling, a baseboard, and one doorway rectangle. Turn Assisted Drawing back on to check every line. Redraw any drifting line straight onto the grid. Stop before your wrist aches.",
+   "rightWhen": "Both corners have at least eight of ten wall, baseboard, and doorway lines matching the grid.",
+   "because": "Relying only on snapped lines means your walls and window frames drift off the vanishing points when you sketch freely.",
+   "tip": "",
+   "part": "Set wide two-point vanishing points and room walls",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Build and Shade a Two-Point Room",
+   "result": "By 30 September you draw a shaded two-point room corner with two grounded props from one light and finish portfolio room piece 4 of 6.",
+   "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+   "because": "Without this month, your two-point room corner and props drift off the grid, failing the portfolio background piece.",
+   "figure": null,
+   "bottleneck": "You get lost in two-point rooms and only cast shadows flat across the page. Today, your walls, prop bases, and shadows drift off the vanishing lines and look crooked.",
+   "method": "Place one horizon line with two vanishing points well outside the canvas so corners stay natural. Turn on Procreate's drawing guide and draw the room corner first, then sit simple prop boxes directly on the floor. Shade planes in three hard greys, and pull cast shadow floor lines along the room's grid instead of flat sideways.",
+   "parts": [
+    "Set wide two-point vanishing points and room walls",
+    "Build two grounded prop boxes on the grid",
+    "Shade room walls and props in three greys",
+    "Cast floor shadows toward the grid vanishing points",
+    "Finish piece four and run the timed check"
+   ],
+   "measure": "How many room and prop lines match the two vanishing points?",
+   "topics": [
+    {
+     "name": "Two-point room grid",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Horizon line",
+       "fact": "Eye-level straight line across the page; both vanishing points sit on it."
+      },
+      {
+       "name": "Vanishing points",
+       "fact": "Two dots placed far outside the canvas to keep corners from pinching."
+      },
+      {
+       "name": "Vertical edges",
+       "fact": "Wall corners and upright prop sides always stand straight up and down."
+      },
+      {
+       "name": "Floor grid check",
+       "fact": "Each bottom edge aims at one of the two vanishing points."
+      },
+      {
+       "name": "Distortion trap",
+       "fact": "Corner angles sharper than ninety degrees make rooms bulge like a fish-eye lens."
+      }
+     ]
+    },
+    {
+     "name": "Two-point room shadows",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Shadow floor direction",
+       "fact": "Flat sideways lines break in two-point rooms; match the light's ground direction instead."
+      },
+      {
+       "name": "Light-source drop point",
+       "fact": "Drop a straight line from your light arrow to the floor for shadows."
+      },
+      {
+       "name": "Wall-hit bend",
+       "fact": "A vertical edge's floor shadow bends straight up when it hits a wall."
+      },
+      {
+       "name": "Room value split",
+       "fact": "Keep the lit wall lighter than the shadowed wall so the corner reads."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Block one empty two-point corner",
+    "do": "Turn on Procreate's two-point drawing guide with points far off the canvas edge. On one blank layer, draw a corner where two walls meet a floor and a ceiling line. Draw one low box touching a wall. Stop if your wrist aches.",
+    "rightWhen": "Every slanted wall and box line lands on a vanishing point, with upright verticals.",
+    "because": "Building an empty corner alone stops walls and boxes from drifting before adding shading.",
+    "tip": "Zoom way out to place the vanishing points so your room stays calm and natural."
+   }
+  },
+  "aim": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+  "daysToProof": 16,
+  "slots": [
+   {
+    "day": "Wed 1 Sep",
+    "minutes": 120,
+    "part": "Set wide two-point vanishing points and room walls"
+   },
+   {
+    "day": "Thu 2 Sep",
+    "minutes": 120,
+    "part": "Set wide two-point vanishing points and room walls"
+   },
+   {
+    "day": "Sat 4 Sep",
+    "minutes": 120,
+    "part": "Set wide two-point vanishing points and room walls"
+   },
+   {
+    "day": "Mon 6 Sep",
+    "minutes": 120,
+    "part": "Build two grounded prop boxes on the grid"
+   },
+   {
+    "day": "Wed 8 Sep",
+    "minutes": 120,
+    "part": "Build two grounded prop boxes on the grid"
+   },
+   {
+    "day": "Thu 9 Sep",
+    "minutes": 120,
+    "part": "joined: Set wide two-point vanishing points and room walls + Build two grounded prop boxes on the grid"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: You cannot mark vanishing points that sit outside the canvas on a Procreate layer, and turning Assisted Drawing back on does not display the grid to check old lines.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Place wide points for three room corners",
+   "do": "Open a blank Procreate canvas, zoom out far, and turn on Drawing Guide, Perspective, two-point. Drop both vanishing points outside the edges on one horizontal eye line. On a new layer, draw one vertical corner, then pull ceiling and floor lines to both points. Repeat for low, middle, and high eye lines. Stop if your wrist aches.",
+   "rightWhen": "All three corners look natural and every floor and ceiling line tracks the grid.",
+   "because": "If vanishing points sit inside the canvas, the room corner pinches sharply and every floor line tilts crooked in the proof.",
+   "tip": "Zoom the canvas smaller than your thumb before dropping points; you cannot judge wide spacing while zoomed in.",
+   "part": "Set wide two-point vanishing points and room walls",
+   "load": null
+  },
+  {
+   "title": "Sketch a tiled room corner under time",
+   "do": "Set a 15-minute timer on a blank Procreate canvas, zero warm-up. Set wide two-point vanishing points outside the edges with Assisted Drawing off. Sketch one room corner with walls, a window, a baseboard, and four floor-tile rows receding to both points. When the timer stops, turn the guide opacity up and circle every line that misses. Stop if your wrist aches.",
+   "rightWhen": "Finished in 15 minutes with natural corners and at most two circled lines.",
+   "because": "Without a clock and floor grid, your room depth stretches too deep and leaves you lost before props go in.",
+   "tip": "",
+   "part": "Set wide two-point vanishing points and room walls",
+   "load": null
+  },
+  {
+   "title": "Place two prop boxes on floor footprints",
+   "do": "Duplicate your cleanest room corner from the last step in Procreate. Add a new layer with the same two-point grid on. Draw two flat rectangular footprints directly on the floor lines: one wide and low, one narrow and tall, spaced apart. Pull vertical corners up, then close both tops to the vanishing points. Hide the guide and check. Stop if your wrist aches.",
+   "rightWhen": "Both boxes sit flat on the floor with every edge matching the room's two vanishing points.",
+   "because": "Skipping the floor footprint makes props float above the floor or tilt at a different angle from the room walls.",
+   "tip": "",
+   "part": "Build two grounded prop boxes on the grid",
+   "load": null
+  },
+  {
+   "title": "Build three prop heights without snapping",
+   "do": "Open a saved room corner from the last three steps. Turn Assisted Drawing off while keeping the two-point guide visible. On a new layer, draw three see-through boxes: a low floor crate, a mid-height table block, and a tall cabinet crossing above the eye line. Check every edge against the guide and redraw any line that bows or tilts. Stop if your wrist aches.",
+   "rightWhen": "All three boxes share the same two vanishing points and heights cross the eye line properly.",
+   "because": "Drawing only low boxes leaves tall shelves and tables warping out of the room when you add real props.",
+   "tip": "",
+   "part": "Build two grounded prop boxes on the grid",
+   "load": null
+  },
+  {
+   "title": "Draw room and two props in 25 minutes",
+   "do": "Set a 25-minute timer on a blank Procreate canvas, zero warm-up. Place wide two-point vanishing points outside the edges with Assisted Drawing off. Sketch one room corner with walls, floor, baseboard, and one window. Directly on its floor lines, draw two see-through prop boxes of different heights. When the timer stops, turn up the guide and count matching versus drifting lines. Stop if your wrist aches.",
+   "rightWhen": "Room and both boxes finish in 25 minutes with at least 85 percent of lines on grid.",
+   "because": "If you cannot set the room and ground both boxes in 25 minutes, the 65-minute proof runs out before shading.",
+   "tip": "",
+   "part": "joined: Set wide two-point vanishing points and room walls + Build two grounded prop boxes on the grid",
+   "load": null
+  },
+  {
+   "title": "Draw a room and two props unguided",
+   "do": "Set a 20-minute timer on a blank Procreate canvas. Place wide two-point vanishing points outside the edges with Assisted Drawing off. Hide Drawing Guide. Sketch one room corner, baseboard, window, and two see-through prop boxes on floor lines: one low, one crossing eye line. Turn Drawing Guide on, circle misses, and redraw drifting lines to match it. Stop if your wrist aches.",
+   "rightWhen": "With Drawing Guide on, at most two lines miss before fixing, and zero lines miss after redraw.",
+   "because": "In the proof, walls and prop bases drift off the vanishing points, making the whole room corner look crooked.",
+   "tip": "Draw every wall and box edge in one fast stroke from the shoulder; slow wrist strokes curve away from distant points.",
+   "part": "joined: Set wide two-point vanishing points and room walls + Build two grounded prop boxes on the grid",
+   "load": null
+  }
+ ]
+}

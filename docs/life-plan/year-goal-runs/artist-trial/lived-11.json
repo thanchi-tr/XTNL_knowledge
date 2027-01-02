@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "figure": "Room, props, shadows greyed in 66 min; piece 4 done",
+  "steps": [
+    {"state":"DONE","said":"RIGHT","recorded":"No white gaps; first room 14 min, second 10","note":"Writing L, M, D first saved me. I had to fix two faces when I flipped the arrow."},
+    {"state":"DONE","said":"HARD","recorded":"45 min: room greyed, cylinder and one box side not","note":"The lines and shadows still take me nearly 40 minutes, so the greys got squeezed at the end."},
+    {"state":"DONE","said":"RIGHT","recorded":"Lines clean on one layer; window redrawn twice","note":"Took the whole sitting with a break. It's a plain little room, but it's out of my own head."},
+    {"state":"DONE","said":"RIGHT","recorded":"All planes greyed, both shadows joined to bases","note":"Separate layers meant I could fix a shadow without wrecking the wall. Piece 4 is finally finished."}
+  ]
+}

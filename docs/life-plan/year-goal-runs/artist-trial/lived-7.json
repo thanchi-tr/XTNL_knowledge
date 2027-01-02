@@ -1,0 +1,36 @@
+{
+  "passed": false,
+  "figure": "2 of 4: new props hold, pieces 1 and 2 still flat",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "0 of 4 right; shadows guessed, old pieces all flat",
+      "note": "I put grey on one side of the box and then had no idea where the shadow went on the floor."
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "3 boxes, 3 cylinders, three greys on each",
+      "note": "Boxes came quickly. The cylinders looked flat until I made the dark strip wider."
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "2 clean pairs in a row, on the fourth try",
+      "note": "The jar's belly kept going flat where it meets the neck. Squinting helped."
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "3 of 4 boxes with shadow joined to the base",
+      "note": "I mixed up which corner the ray starts from. Once I had it, the shadows stopped floating."
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "Both props in 39 min; bottle shadow tip rough",
+      "note": "The chest was fine, the bottle took most of the time. I still haven't shaded my two old pieces."
+    }
+  ]
+}

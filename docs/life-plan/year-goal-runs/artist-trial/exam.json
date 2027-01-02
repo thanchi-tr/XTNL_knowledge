@@ -1,0 +1,152 @@
+{
+  "skills": [
+    {"id": "construction", "name": "Construction and form", "weight": 6, "kind": "HAND", "why": "Every prop, body and room is built from simple solids; without it drawing from the head goes flat and stiff. (A 2, B 4)"},
+    {"id": "perspective", "name": "Perspective", "weight": 10, "kind": "MIXED", "why": "Backgrounds and props must sit in believable space; named in concept-art portfolio guides and entry-level visual development adverts. (A 3, B 7)"},
+    {"id": "gesture", "name": "Gesture and pose", "weight": 5, "kind": "HAND", "why": "Art directors ask for movement over static poses. (A 1, B 4)"},
+    {"id": "anatomy", "name": "Figure and anatomy, including hands", "weight": 8, "kind": "HAND", "why": "Character work is read first by its proportions and hands. (A 2, B 6)"},
+    {"id": "value", "name": "Value and light", "weight": 9, "kind": "MIXED", "why": "One consistent light source and clear value groups make finished assets and scenes readable. (A 3, B 6)"},
+    {"id": "colour", "name": "Colour", "weight": 8, "kind": "MIXED", "why": "Studios set colour-key and background-paint tests; palettes must carry mood and time of day. (A 3, B 5)"},
+    {"id": "composition", "name": "Composition", "weight": 7, "kind": "MIXED", "why": "A background or picture-book page must lead the eye and leave room for its use. (A 3, B 4)"},
+    {"id": "line", "name": "Line and brush control", "weight": 4, "kind": "HAND", "why": "Clean, confident linework is what makes an asset usable without redrawing. (A 1, B 3)"},
+    {"id": "software", "name": "Software and file craft", "weight": 7, "kind": "MIXED", "why": "Layers, masks, formats, resolution and file naming are tested in art tests and in the Adobe entry certificate. (A 4, B 3)"},
+    {"id": "character", "name": "Character design", "weight": 8, "kind": "HAND", "why": "Junior adverts and studio tests ask for an original, readable character kept consistent between views. (A 1, B 7)"},
+    {"id": "props_env", "name": "Props and environments", "weight": 8, "kind": "HAND", "why": "Most junior 2D output is prop sets and backgrounds in one consistent style. (A 1, B 7)"},
+    {"id": "layout", "name": "Text and print layout", "weight": 6, "kind": "MIXED", "why": "Small paid print jobs such as labels need readable type, hierarchy and bleed. (A 2, B 4)"},
+    {"id": "brief", "name": "Working to a brief and client practice", "weight": 7, "kind": "MIXED", "why": "Ignoring the brief is a leading reason art tests fail; paid work also needs quotes, revisions and licences. (A 3, B 4)"},
+    {"id": "portfolio", "name": "Portfolio", "weight": 7, "kind": "MIXED", "why": "The portfolio is the main thing a junior is hired on. (A 1, B 6)"}
+  ],
+  "partA": [
+    {"no": 1, "skill": "construction", "q": "Name the simple solids you would build a teapot from (body, spout, lid), and say what a cross-contour line drawn round the body tells the viewer.", "a": "Body: sphere or squashed sphere. Spout: tapered, bent cylinder. Lid: flattened dome or disc. The cross-contour shows which way the surface curves and tilts, so the form reads as solid. Needs at least two correct solids and the cross-contour point."},
+    {"no": 2, "skill": "construction", "q": "Three identical cups stand upright on shelves: just below eye level, at waist height and on the floor. How does the ellipse of each rim change, and which way does the ellipse's short (minor) axis point?", "a": "The ellipse gets rounder (opens) the further the cup is below eye level. The minor axis lines up with the cup's own central axis, here vertical. Both points needed."},
+    {"no": 3, "skill": "perspective", "q": "In ordinary two-point perspective of a room corner, where do the two vanishing points lie and what happens to vertical edges?", "a": "Both vanishing points lie on the horizon line, which is the viewer's eye level; they serve the two sets of horizontal edges. Vertical edges stay vertical and parallel."},
+    {"no": 4, "skill": "perspective", "q": "The viewer's eyes are 1.5 m above flat ground. Several people whose eyes are also 1.5 m high stand at different distances. Where does the horizon line cross each of them?", "a": "Through the eyes of every one of them, however far away they stand."},
+    {"no": 5, "skill": "perspective", "q": "You have a shop wall drawn going back in perspective and want a door exactly in its middle. How do you find the middle without measuring?", "a": "Draw the two diagonals of the wall from corner to corner; where they cross is its centre in perspective. Take a vertical through that point. (It will look nearer the far end.)"},
+    {"no": 6, "skill": "gesture", "q": "What is the line of action, and what usually happens to a pose when it is a straight vertical?", "a": "One main flowing line through the whole body that carries the pose's movement or weight. A straight vertical line of action usually makes the pose stiff or static."},
+    {"no": 7, "skill": "anatomy", "q": "About how many heads tall is an average realistic adult, about how many is a five-year-old, and where is the halfway point of a standing adult?", "a": "Adult about 7 to 8 heads; five-year-old about 5 to 6; adult halfway point is around the crotch or hip joint. All three needed."},
+    {"no": 8, "skill": "anatomy", "q": "A drawn hand looks like a mitten. Name two structural things to put in before any detail.", "a": "Any two: the palm as a tapered block; the thumb as its own wedge set at an angle to the palm; the knuckles and fingertips lying on curved arcs; fingers of different lengths built in three segments; grouping fingers so that one breaks away."},
+    {"no": 9, "skill": "value", "q": "What is the difference between a form shadow and a cast shadow, and which usually has the sharper edge?", "a": "A form shadow is on the side of an object turned away from the light; a cast shadow is thrown onto another surface where the object blocks the light. The cast shadow usually has the sharper edge, sharpest near the object."},
+    {"no": 10, "skill": "value", "q": "You add reflected light inside the shadow side of a round jar and the jar stops looking solid. What rule was most likely broken?", "a": "Reflected light in the shadow must stay darker than the light side's halftones. If it is as light as the lit side, the light and shadow groups merge and the form breaks."},
+    {"no": 11, "skill": "value", "q": "Give one quick way to check the values of a coloured digital painting, and say what you are looking for.", "a": "Put a black, grey or desaturating layer set to colour or saturation mode on top, or squint, or view it as a small thumbnail. Look for clear light, middle and dark groups and a focal point that stands out by value without the help of hue."},
+    {"no": 12, "skill": "colour", "q": "Define hue, value and saturation in a few words each.", "a": "Hue: the colour family, such as red or blue. Value: how light or dark it is. Saturation: how intense or how greyed it is. All three needed."},
+    {"no": 13, "skill": "colour", "q": "A shop is lit by warm late sun through the window. Which way would you normally shift the shadow colours, and why is adding black to each local colour a poor choice?", "a": "Shift shadows cooler relative to the light, towards blue or violet from sky and ambient light. Adding only black makes shadows dull and lifeless and ignores the colour of the ambient and bounced light."},
+    {"no": 14, "skill": "colour", "q": "A neutral grey cat looks slightly blue once you paint an orange wall behind it. What is this effect called and what does it mean for picking colours?", "a": "Simultaneous contrast: a colour is seen relative to its neighbours and pushed towards their complement. So judge and adjust colours in place beside their surroundings, not alone in the picker."},
+    {"no": 15, "skill": "composition", "q": "Name three different means of pulling the eye to a focal point.", "a": "Any three: strongest value contrast; saturation or colour contrast; sharp edges or most detail; leading lines; framing; isolation or empty space round it; a face or gaze direction; placement; size difference."},
+    {"no": 16, "skill": "composition", "q": "What is a tangent in a picture, why is it a fault, and how do you fix it?", "a": "Two edges just touching or lining up so they seem joined, which flattens depth and confuses the shapes. Fix it by clearly overlapping them or clearly separating them."},
+    {"no": 17, "skill": "composition", "q": "Why do artists make several small thumbnails before a background, and what should a thumbnail settle?", "a": "They are quick and cheap, so ideas can be compared and poor ones dropped before detail is spent. A thumbnail settles the big shapes, value grouping, focal point, camera and eye level. Needs the reason and at least two things settled."},
+    {"no": 18, "skill": "line", "q": "Give two sensible rules for varying line weight in a character drawing.", "a": "Any two: heavier on the outer outline, lighter on inside detail; heavier on the shadow side or underneath, lighter towards the light; heavier where forms overlap or meet; heavier for nearer forms, thinner for far ones."},
+    {"no": 19, "skill": "software", "q": "What is the difference between raster and vector art, and which would you choose for a logo that must print on a business card and a 3 m banner?", "a": "Raster is made of pixels and softens or breaks up when enlarged; vector is made of mathematically described paths and scales without loss. Vector for the logo."},
+    {"no": 20, "skill": "software", "q": "You want to add shading to a flat-colour character without going outside the shape and without damaging the flat colour. Name the layer feature and say why it is better than painting straight onto the flats.", "a": "A new layer clipped to the flats (a clipping mask), or a layer mask. It keeps paint inside the shape and is non-destructive, so shading can be changed or removed. Alpha lock alone earns no mark, since it paints on the flats themselves."},
+    {"no": 21, "skill": "software", "q": "A game developer asks for a prop sprite to sit over any background. Which file format do you send, PNG or JPEG, and why?", "a": "PNG: it keeps transparency and is lossless. JPEG has no transparency and leaves compression marks round edges."},
+    {"no": 22, "skill": "software", "q": "An A5 print (148 x 210 mm) needs 3 mm bleed on every side at 300 pixels per inch. What canvas size in pixels do you need? Working may be shown; within 10 pixels is accepted.", "a": "154 x 216 mm with bleed. Divide by 25.4 and multiply by 300: about 1819 x 2551 pixels."},
+    {"no": 23, "skill": "character", "q": "What is the silhouette test for a character, and what should it reveal?", "a": "Fill the figure with solid black, or view it very small. The character, its pose or its role should still be recognisable from the outline alone and different from the rest of the cast."},
+    {"no": 24, "skill": "props_env", "q": "You are drawing twenty shop items for one game. Name three things that must stay the same across the set.", "a": "Any three: light direction; viewing angle or projection; line weight; level of detail; rendering style; relative scale or canvas size; palette and saturation range."},
+    {"no": 25, "skill": "layout", "q": "A jam label carries a product name, a flavour, a maker's name and a weight. How do you give them hierarchy? Name two means.", "a": "Rank them by importance, product or flavour first and weight last, and show the rank by any two of: size, weight, contrast or colour, position, spacing. Needs the ranking and two means."},
+    {"no": 26, "skill": "layout", "q": "Explain bleed, trim line and safe margin.", "a": "Trim line: where the sheet is cut. Bleed: artwork carried past the trim, often 3 mm, so no white edge shows if the cut shifts. Safe margin: the space inside the trim where text and key art are kept so they are not cut. All three needed."},
+    {"no": 27, "skill": "brief", "q": "A stallholder writes: 'Can you do me a cute label with a bee, how much?' Name four things to ask before you quote.", "a": "Any four: finished size and shape; where and how it will be used (print run, online, merchandise); exact wording; deadline; budget; file format or printer's requirements; style references; number of concepts and revisions; who approves it; licence or exclusivity wanted."},
+    {"no": 28, "skill": "brief", "q": "In Australia, a freelance illustrator is paid to draw a bee for a jam label and nothing is written about copyright. Who owns the copyright and what may the client do?", "a": "The illustrator normally keeps the copyright. The client has an implied licence to use the art for the purpose it was ordered for, here the label. Other uses need permission. (Commissioned portraits and employees' work are treated differently.)"},
+    {"no": 29, "skill": "brief", "q": "Your agreement includes two rounds of changes. After the second, the client asks for a different animal. What do you do?", "a": "Reply politely before drawing anything: point to the agreed rounds and say the new animal is outside the original brief. Give a price and new date for it and get written agreement first. Neither doing it free without comment nor simply refusing earns the mark."},
+    {"no": 30, "skill": "portfolio", "q": "You have 18 finished pieces; 9 are strong, 5 are middling and 4 are early work. You are applying to a cosy-game studio. What goes in and how is it ordered?", "a": "Only the strong, relevant pieces (the 9, or fewer if some are off-topic); drop the middling and early ones, because the weakest work sets the level you are judged at. Open with the best and end on another strong one."}
+  ],
+  "partB": [
+    {
+      "no": 1,
+      "skills": {"perspective": 5, "construction": 3, "line": 1},
+      "brief": "SITTING RULES FOR PART B: one sitting of 6 hours: 320 minutes of tasks and 40 minutes of breaks (10 minutes after each of tasks 2, 3 and 4, and 10 minutes halfway through task 5). Part A is sat separately in 40 minutes. Use your own tablet or computer and any drawing app. Own brushes and perspective guides are allowed. Photo reference for objects may be looked up in tasks 3, 4 and 5 but not traced or pasted. No image-generating tools and no earlier artwork except in task 7. TASK 1, EMPTY SHOP CORNER: From imagination, draw in line only the inside corner of a small shop in two-point perspective. Show the horizon line and the direction of both vanishing points on a separate layer. Include: a counter that stands in the room as a solid box, a wall of shelves with at least three shelves, a door or window centred in one wall, a cylinder-shaped stool and a round jar on the counter. Mark the height of a 1.7 m adult standing at the counter and a second one at the back of the room. No shading.",
+      "minutes": 35,
+      "marks": 9,
+      "bands": {
+        "zero": "Perspective 0: edges do not share vanishing points, or the room is drawn flat or in one-point only. Construction 0: counter and stool are flat outlines with no sides or wrong ellipses. Line 0: scratchy, broken or unreadable line.",
+        "half": "Perspective 2-3: walls and counter mostly go to two points on one horizon, but shelves or door drift, the centre is guessed, or the two people do not match in scale. Construction 1-2: boxes are solid, but ellipses tilt or the jar and stool float. Line 0.5: readable but wobbly or all one weight with hairy restarts.",
+        "full": "Perspective 5: every horizontal set goes to its point on one horizon, verticals are upright, the opening is truly centred, and both people agree with the eye level. Construction 3: all objects are solid, sit on their surfaces, and ellipses have the right openness and axis. Line 1: clean single strokes, with nearer or outer edges stronger."
+      }
+    },
+    {
+      "no": 2,
+      "skills": {"gesture": 4, "anatomy": 4, "line": 1},
+      "brief": "PEOPLE FROM YOUR HEAD: With no reference, draw on one page four full-body clothed figures, each about a quarter of the page high or more: (a) someone lifting a heavy crate, (b) someone reaching up to a high shelf, (c) someone leaning on a counter chatting, (d) a child of about five running. Leave the line of action or rough build-up visible on a faint layer under each. Beside them draw two larger hands: one holding a mug, one pointing. Line only. Your own simplified style is welcome, but joints and proportions must be deliberate.",
+      "minutes": 40,
+      "marks": 9,
+      "bands": {
+        "zero": "Gesture 0: all figures stand stiff and upright, or the action cannot be guessed. Anatomy 0: proportions are accidental, limbs bend in the wrong places, hands are mittens; or fewer than two figures are finished. Line 0: unreadable scribble.",
+        "half": "Gesture 2: the actions can be told apart, but at least two are stiff or off balance, with weight not shown. Anatomy 2: adults are broadly in proportion and the child is a small adult or nearly right; hands have separate fingers but the thumb or grip is wrong. Line 0.5: readable, but uneven or overworked.",
+        "full": "Gesture 4: every action reads at a glance from a clear line of action, and weight and balance are believable. Anatomy 4: consistent proportions, the child clearly child-built, joints and foreshortening convincing, both hands built from palm, thumb and fingers and doing their job. Line 1: confident and clean."
+      }
+    },
+    {
+      "no": 3,
+      "skills": {"character": 7, "anatomy": 2, "construction": 1, "line": 1, "brief": 2},
+      "brief": "CHARACTER FOR A COSY GAME: The studio writes: 'We need the keeper of a night-time repair shop for a game for players aged 8 and up. Warm but a bit tired. Not a wizard, not an old man with a beard. One item they always carry must show what they mend. The design must read at 128 pixels high. Keep to five main colours.' Deliver one sheet, 3000 pixels or more on its long side, with: three small black silhouettes of different ideas, the chosen one marked; the chosen character full-body in a three-quarter front view, cleanly drawn with flat colours; the same character from the back or side, line and flats or line only, at the same height; two head expressions, pleased and worried; the palette as swatches; the character shrunk to 128 pixels high; and one sentence on why the design fits the brief. File name: CH_Test_Firstname_Lastname.png.",
+      "minutes": 65,
+      "marks": 13,
+      "bands": {
+        "zero": "Character 0: no finished full-body view, or a copied or known character. Anatomy 0: the body does not hold together. Construction 0: the head or body is flat and cannot turn. Line 0: rough sketch only. Brief 0: two or more stated limits are broken, or the sheet is missing most parts.",
+        "half": "Character 3-4: a finished, likeable but generic figure; silhouettes are close variations; the carried item is weak; the second view or expressions drift from the first. Anatomy 1: acceptable when standing, with faults in hands or shoulders. Construction 0.5: some forms turn. Line 0.5: clean in places. Brief 1: one limit missed (colours, small size, naming, a part or the sentence).",
+        "full": "Character 7: three truly different ideas; the chosen one is original, readable in silhouette and at 128 pixels; shape, clothes and item tell the job and mood; both views and both heads are plainly the same person. Anatomy 2: sound proportions and working hands in the chosen style. Construction 1: features and clothes wrap round solid forms. Line 1: ready to use without redrawing. Brief 2: every item delivered and every limit kept."
+      }
+    },
+    {
+      "no": 4,
+      "skills": {"props_env": 4, "value": 3, "colour": 1, "software": 2},
+      "brief": "GAME PROP SET: For the same repair shop, paint three items as finished game props: a table lamp, a toolbox standing open, and something to eat or drink. All three share one style, one three-quarter view from slightly above, and one light from the upper left. Show at least two different materials across the set, such as metal and glass or wood and bread. Each goes on its own 1024 x 1024 pixel canvas with a transparent background, no stray pixels and no painted backdrop. Hand in three PNG files named prop_lamp.png, prop_toolbox.png and prop_food.png, and one layered working file with line, flat colour and shading on separate, named layers.",
+      "minutes": 50,
+      "marks": 10,
+      "bands": {
+        "zero": "Props 0: fewer than two props are finished, or they are unrecognisable. Value 0: flat colour only, or light from all sides. Colour 0: clashing or muddy with no plan. Software 0: no transparency and everything on one layer, or files cannot be opened.",
+        "half": "Props 2: all three are recognisable, but the view, detail or scale of finish differs so they do not look like one set, or one is clearly unfinished. Value 1-2: a light side and dark side exist, but the direction changes, or shading is soft all over and materials look alike. Colour 0.5: pleasant but unrelated between props. Software 1: PNGs are transparent, but size, names, edges or layers are wrong.",
+        "full": "Props 4: three appealing, believable objects that plainly belong to one game and read at icon size. Value 3: one upper-left light throughout, with clear light, shadow and cast or contact shadow on the object, and two materials told apart by their highlights and edges. Colour 1: a shared, controlled palette with shifted rather than blackened shadows. Software 2: exact size, clean transparent edges, right names, and separate named layers."
+      }
+    },
+    {
+      "no": 5,
+      "skills": {"composition": 4, "colour": 4, "value": 3, "props_env": 3, "perspective": 2},
+      "brief": "CLUTTERED SHOP INTERIOR: Paint one full-colour background of the repair shop at night, landscape, at least 2400 x 1350 pixels. The main light is a lamp inside the room; cooler light comes from a window. The room must feel lived in, with objects that tell us about the owner, and there must be a calm area in the lower third where a line of game text could sit. Put your task 3 character in the room, small, at the right scale; a simplified version is enough. First make three greyscale thumbnails (about 12 minutes), mark your choice, and keep them for hand-in. You may reuse your task 4 props. Hand in the thumbnails and the finished picture as PNG or JPEG. A wholly covered, simply painted picture beats a detailed corner.",
+      "minutes": 90,
+      "marks": 16,
+      "bands": {
+        "zero": "Composition 0: no thumbnails and no focal point. Colour 0: flat local colours with no time of day. Value 0: no light source can be found. Environment 0: a bare room or an unfinished sketch. Perspective 0: floor, walls and furniture do not agree.",
+        "half": "Composition 2: three thumbnails that are much alike; the focal point is there but competes with clutter, or the text area is busy. Colour 2: a warm and cool plan is attempted, but local colours ignore it or saturation is even everywhere. Value 1-2: the lamp lights nearby things, but shadows disagree or the picture is one middle grey. Environment 1-2: the whole canvas is covered with some shop objects, but they are generic or pasted in. Perspective 1: the room holds, but furniture or the character's scale is off.",
+        "full": "Composition 4: three different thumbnails with clear value grouping; the final leads the eye to one place, has near, middle and far layers, no harmful tangents, and a usable calm area. Colour 4: a limited palette in which warm lamplight and cool window light change every surface believably and set the mood. Value 3: clear light, middle and dark groups, readable in greyscale, with consistent cast shadows. Environment 3: clutter is arranged in groups, tells the owner's story, and is finished to one even level. Perspective 2: room, objects and character share one eye level and scale."
+      }
+    },
+    {
+      "no": 6,
+      "skills": {"layout": 4, "software": 1, "brief": 1},
+      "brief": "MARKET STALL LABEL: A stallholder writes: 'I need a front label for my honey, 90 x 55 mm, straight corners. It must say: Marlo's Hives / Bush Honey / 250 g. I like hand-drawn, not babyish. It goes on amber jars and people must read it from a metre away. My printer wants 3 mm bleed and 300 pixels per inch.' Design and finish the label with one small drawn element. Use a font you are allowed to sell work with, or your own lettering. Hand in a print PDF or flattened TIFF or PNG at full size with bleed, no crop marks needed (about 1134 x 720 pixels), and a second copy with the trim and safe margin shown. Add a note to the client of two or three sentences saying what you made and the one thing you need them to check.",
+      "minutes": 25,
+      "marks": 6,
+      "bands": {
+        "zero": "Layout 0: the text is unreadable or words are missing or misspelled. Software 0: wrong proportions or low resolution. Brief 0: no note, or the client's wishes are ignored.",
+        "half": "Layout 2: all words are right and readable close up, but ranking is weak, type and drawing fight, or spacing and margins are cramped. Software 0.5: the right size but bleed or resolution is wrong, or the safe margin is ignored. Brief 0.5: suits the client, but the note is missing its check or is unclear.",
+        "full": "Layout 4: the product is read first from a metre, then maker and weight; at most two typefaces, well spaced and aligned; the drawing supports the words; strong contrast on an amber jar. Software 1: about 1134 x 720 pixels at 300 ppi, background runs into the bleed, and text is inside the safe margin. Brief 1: fits the tone asked for, with a short, polite, clear note asking for wording or proof approval."
+      }
+    },
+    {
+      "no": 7,
+      "skills": {"portfolio": 6, "brief": 1},
+      "brief": "YOUR PORTFOLIO: Bring your portfolio, made during the year, as a web page or PDF that opens from one link or file. It should hold 8 to 12 finished pieces of your own original work covering characters, props and at least two full backgrounds, with at least one project shown from sketch to finish and one piece shown in use, such as a game screen, label or book page. In the 15 minutes: put the pieces in their final order for a junior 2D artist job at a cosy-game studio, take out anything that weakens it, check that contact details work, and write a message of at most 120 words to the studio with the link. The examiner marks what can be seen in the first minute and then the whole. Work made in today's sitting may not be added.",
+      "minutes": 15,
+      "marks": 7,
+      "bands": {
+        "zero": "Portfolio 0: no portfolio, fewer than four finished pieces, or mostly copies, fan art or course exercises. Brief 0: no message, or one unrelated to the job.",
+        "half": "Portfolio 3: 6 to 8 finished original pieces that are easy to open, but level or style jumps about, backgrounds or process are missing, or weak pieces sit beside good ones; enough for a small paid commission, not for a studio. Brief 0.5: the message is polite but general, too long or has no clear request.",
+        "full": "Portfolio 6: 8 to 12 original pieces at one steady, sellable level, opening and closing strongly; characters, props and two or more backgrounds that look right for a cosy game; one clear process story, one piece in use, short captions, and working contact details. An art director would ask this person to an interview or pay for a job. Brief 1: within 120 words, names the role and studio's kind of work, points to the best-fitting piece, and gives the link."
+      }
+    }
+  ],
+  "sources": [
+    "https://80.lv/articles/game-art-tests-and-how-to-approach-them/ (read: art tests are judged on following the brief, file naming, finish and deadline)",
+    "https://sites.google.com/view/aia4p/applications/tests (read: a production's separate character, prop, background, colour and background-paint tests, with file naming)",
+    "https://community.wacom.com/en-us/20-tips-when-applying-for-a-junior-artist-position/ (read: junior artist portfolio and application criteria)",
+    "https://www.keywordsstudios.com/en/about-us/news-events/news/tips-for-building-an-outstanding-game-art-portfolio/ (read: studio portfolio criteria; reviewers give 30 seconds to a minute)",
+    "https://www.cgspectrum.com/blog/how-to-create-a-concept-art-portfolio (read: content, process, mock-ups, captions)",
+    "https://scbwi.org/events/in-person-critique-nic-east-valley/children-s-illustration-portfolio-do-s-and-don-ts (read: 10-12 best pieces, consistent characters, movement)",
+    "https://hitmarker.net/jobs/kwalee-junior-games-artist-851833 (read: junior games artist advert)",
+    "https://certifiedprofessional.adobe.com/photoshop (read: Adobe Certified Professional, Visual Design Using Photoshop, exam domains)",
+    "https://artslaw.com.au/?p=36937 (read: copyright in commissioned work in Australia and its exceptions)",
+    "https://www.illustratorsaustralia.com/tips/commissioning-guidelines/ (read: briefs, one or two included alterations, licences)",
+    "https://training.gov.au/TrainingComponentFiles/CUA/CUAILL401_R1.pdf (search summary only, page would not open: Australian unit 'Develop and refine illustrative work', working with a brief)",
+    "https://www.entertainmentcareers.net/skydance/visual-development-artist-apprentice/job/489191 (search summary only: entry-level advert asking for drawing, perspective, composition and colour)",
+    "https://pressbooks.umn.edu/bookprinting/chapter/childrens-book-illustration-prints-a-complete-guide (search result only: children's book print guidance; 300 dpi, CMYK and bleed came from the same search)",
+    "No single published junior 2D exam or standard time limit was found. The mark weights, timings, bands, pass mark 60 and hireable mark 75 are the examiner's judgement, and the drawing-theory answers are standard craft knowledge rather than taken from these pages."
+  ]
+}

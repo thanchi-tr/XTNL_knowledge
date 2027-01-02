@@ -1,0 +1,1177 @@
+{
+ "id": "artist",
+ "tag": "life-10",
+ "start": "2027-10-01",
+ "calls": [
+  {
+   "call": "QUARTER",
+   "ms": 19405,
+   "usd": 0.050463,
+   "tokensIn": 5822,
+   "tokensOut": 5564,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You draw from your head a shaded two-point room corner with two props and a character showing both hands, lit by one arrow.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "If your room lines drift off the grid or shadows ignore your light arrow, your final scene fails to look solid.",
+      "title": "Draw a Complete Lit Scene From Memory"
+     }
+    ],
+    "months": [
+     {
+      "result": "You build, shade, and cast shadows in a two-point room with two props from one light arrow, and finish piece 4.",
+      "proof": "In one 65-minute iPad sitting with the perspective guide visible, draw a two-point room corner, two props, and one arrow, then open piece 4. Pass when grid lines match, rays place shadows against bases, and both show three-grey shading.",
+      "figure": null,
+      "because": "Without ray-drawn shadows and shading on a two-point grid, shadows float and rooms stay flat when you add a character.",
+      "title": "Shade and Shadow a Two-Point Room"
+     },
+     {
+      "result": "You draw a character with both hands, one prop, and a lit two-point room from one arrow, and finish pieces 5 and 6.",
+      "proof": "In one 75-minute iPad sitting, draw a character with both hands, one prop, and a room corner from one arrow. Open pieces 5 and 6. Pass when fingers show, grid matches, shadows follow rays, and both pieces are shaded.",
+      "figure": null,
+      "because": "Without drawing a character with real hands in a lit room, bodies stay stiff and hands look like mittens.",
+      "title": "Draw a Character in a Lit Room"
+     },
+     {
+      "result": "You draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "If you guess room lines or shadows under time, the 80-minute final scene fails the grid and light check.",
+      "title": "Draw a Complete Lit Scene Unassisted"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 28972,
+   "usd": 0.07062,
+   "tokensIn": 6615,
+   "tokensOut": 8093,
+   "error": "",
+   "notes": [
+    "M10: Proof does not check that piece 4 has shadows matching its grid or looks finished.",
+    "M11: Too much piled into one month; proof omits whether the guide stays hidden and leaves hands vague.",
+    "M12: Guide is removed with no earlier unguided room proof, and no month lays out the six-piece portfolio.",
+    "M11 carries far more work than M10 or M12 by piling character drawing, both hands, and two finished pieces into 30 hours.",
+    "No month builds or proves the six-piece portfolio layout named in your goal and list of real things.",
+    "The 120-minute steps run past your 90-minute wrist limit unless every session includes real breaks.",
+    "M10 keeps the perspective guide visible and M11 never says to hide it, so M12 removes that help cold.",
+    "If M11 takes only piece 5 to keep the load fair, piece 6 has no proof because M12's proof is fixed as the 80-minute scene.",
+    "Q4 written again",
+    "M10 written again",
+    "M11 written again",
+    "M12 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 10,
+      "hours": "30 hours in 15 steps fits ray shadows, room shading, and piece 4, with breaks before your wrist aches.",
+      "unshown": "Result claims piece 4 is finished, but proof only checks that it shows three-grey shading.",
+      "before": "M9 got the room on grid; ray shadows, three-grey room shading, and piece 4 are new.",
+      "breaks": "Proof does not check that piece 4 has shadows matching its grid or looks finished."
+     },
+     {
+      "no": 11,
+      "hours": "30 hours is far short for characters, both hands, a lit room, and finishing both pieces 5 and 6.",
+      "unshown": "Result claims finished pieces 5 and 6, but proof only checks both are shaded, not finished.",
+      "before": "M10 covers the shaded two-point room; character, hands, and pieces 5 and 6 are new.",
+      "breaks": "Too much piled into one month; proof omits whether the guide stays hidden and leaves hands vague."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours fits rehearsing the 80-minute scene once piece 6 and the portfolio are handled.",
+      "unshown": "",
+      "before": "M10 and M11 cover the room, character, and one prop; two props unguided from memory is new.",
+      "breaks": "Guide is removed with no earlier unguided room proof, and no month lays out the six-piece portfolio."
+     }
+    ],
+    "whole": [
+     "M11 carries far more work than M10 or M12 by piling character drawing, both hands, and two finished pieces into 30 hours.",
+     "No month builds or proves the six-piece portfolio layout named in your goal and list of real things.",
+     "The 120-minute steps run past your 90-minute wrist limit unless every session includes real breaks.",
+     "M10 keeps the perspective guide visible and M11 never says to hide it, so M12 removes that help cold.",
+     "If M11 takes only piece 5 to keep the load fair, piece 6 has no proof because M12's proof is fixed as the 80-minute scene."
+    ],
+    "changes": [
+     {
+      "what": "Q4",
+      "result": "You draw from your head a shaded two-point room corner with two props and a character showing both hands, lit by one arrow.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "If your room lines drift off the grid or shadows ignore your light arrow, your final scene fails to look solid.",
+      "title": "Draw a Complete Lit Scene From Memory"
+     },
+     {
+      "what": "M10",
+      "result": "You build, shade, and cast shadows in a two-point room with two props from one arrow, and finish piece 4.",
+      "proof": "In one 65-minute iPad sitting with the guide visible, draw a room corner, two props, and one arrow, then open piece 4. Pass when grid matches, shadows meet bases along rays, and all items show three greys.",
+      "figure": null,
+      "because": "Without ray-drawn shadows and three-grey shading on a two-point grid, shadows float and rooms stay flat when you add a character.",
+      "title": "Shade and Shadow a Two-Point Room"
+     },
+     {
+      "what": "M11",
+      "result": "You draw unguided a character with both hands, one prop, and a lit two-point room from one arrow, and finish piece 5.",
+      "proof": "In one 75-minute iPad sitting with the guide hidden, draw a character with both hands, one prop, and a room corner from one arrow, then open piece 5. Turn the guide on; pass when grid, shadows, and fingers hold.",
+      "figure": null,
+      "because": "Without hiding the guide and drawing real hands in a lit room, M12 guesses room lines and draws mitten hands.",
+      "title": "Draw a Character in an Unguided Room"
+     },
+     {
+      "what": "M12",
+      "result": "You draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "If you guess room lines or shadows under time, the 80-minute final scene fails the grid and light check.",
+      "title": "Draw a Complete Lit Scene Unassisted"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 24868,
+   "usd": 0.0631635,
+   "tokensIn": 6614,
+   "tokensOut": 7099,
+   "error": "",
+   "notes": [
+    "M10: Does not say whether Assisted Drawing is off or require a plain line-by-line check on piece 4.",
+    "M11: Far too much crammed into one month, and 'grid, shadows, and fingers hold' has no plain pass check.",
+    "M12: Leaves piece 6 and the 6-piece portfolio out of the year's end, and proof ignores character and hands.",
+    "The year's result requires a 6-piece portfolio of shaded characters, props and backgrounds, but no month finishes piece 6 or lays out the six pieces.",
+    "M11 jams learning characters from your head, drawing real hands with fingers, shading a body, drawing an unguided two-point room, and finishing piece 5 into one 30-hour month while M12 only adds one prop and five minutes.",
+    "Steps 3 to 17 only trained props and rooms, so the plan jumps straight into a character with both hands inside a room in M11 without a step for body and hand shapes first.",
+    "The year's 80-minute proof only checks the perspective grid and light arrow shadows, so you could pass it with stiff mitten hands or a flat character.",
+    "M9 was not passed yet, and M10 gives no buffer if piece 4 takes as many nights to shade as pieces 1 and 2 did.",
+    "Pass checks like 'fingers hold' in M11 are too vague for you to mark plainly on your own.",
+    "Q4 written again",
+    "M10 written again",
+    "M11 written again",
+    "M12 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 10,
+      "hours": "30 hours across 15 steps is tight but doable for ray shadows, three greys, and unstarted piece 4.",
+      "unshown": "",
+      "before": "M9 put a room and props on grid. New here: ray shadows, three greys, and piece 4.",
+      "breaks": "Does not say whether Assisted Drawing is off or require a plain line-by-line check on piece 4."
+     },
+     {
+      "no": 11,
+      "hours": "30 hours cannot fit learning characters, real hands, unguided perspective, shading, and piece 5 from scratch.",
+      "unshown": "Result claims a lit room, but proof checks neither character shading nor a count of visible fingers.",
+      "before": "M10 covers the room, arrow, and prop shadows. New here: character, both hands, unguided grid, and piece 5.",
+      "breaks": "Far too much crammed into one month, and 'grid, shadows, and fingers hold' has no plain pass check."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours easily fits one extra prop and 5 more minutes once M11 works, leaving piece 6 undone.",
+      "unshown": "Result claims a shaded character, but proof only checks room lines matching the grid and light arrow shadows.",
+      "before": "M11 already proves an unguided room, character, hands, and one prop. New here: one extra prop, five minutes.",
+      "breaks": "Leaves piece 6 and the 6-piece portfolio out of the year's end, and proof ignores character and hands."
+     }
+    ],
+    "whole": [
+     "The year's result requires a 6-piece portfolio of shaded characters, props and backgrounds, but no month finishes piece 6 or lays out the six pieces.",
+     "M11 jams learning characters from your head, drawing real hands with fingers, shading a body, drawing an unguided two-point room, and finishing piece 5 into one 30-hour month while M12 only adds one prop and five minutes.",
+     "Steps 3 to 17 only trained props and rooms, so the plan jumps straight into a character with both hands inside a room in M11 without a step for body and hand shapes first.",
+     "The year's 80-minute proof only checks the perspective grid and light arrow shadows, so you could pass it with stiff mitten hands or a flat character.",
+     "M9 was not passed yet, and M10 gives no buffer if piece 4 takes as many nights to shade as pieces 1 and 2 did.",
+     "Pass checks like 'fingers hold' in M11 are too vague for you to mark plainly on your own."
+    ],
+    "changes": [
+     {
+      "what": "Q4",
+      "result": "You draw from your head a shaded two-point room corner with two props and a character showing both hands, lit by one arrow.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "If your room lines drift off the grid or shadows ignore your light arrow, your final scene fails to look solid.",
+      "title": "Draw a Lit Scene From Memory"
+     },
+     {
+      "what": "M10",
+      "result": "You draw, shade in three greys, and ray-shadow a two-point room corner with two props from one arrow, and finish piece 4.",
+      "proof": "In one 65-minute iPad sitting with guide visible and Assisted Drawing off, draw a room, two props, and one arrow, then open piece 4. Pass when all lines match the grid, shadows meet bases, and all show three greys.",
+      "figure": null,
+      "because": "Without ray-drawn shadows and three greys on a two-point grid, shadows float and rooms stay flat when you add a character.",
+      "title": "Shade and Shadow a Two-Point Room"
+     },
+     {
+      "what": "M11",
+      "result": "You draw from your head a shaded character showing both hands with distinct fingers, one prop, and a guided room, and finish piece 5.",
+      "proof": "In one 75-minute iPad sitting with guide visible, draw a shaded character showing both hands, one prop, and a room from one arrow, then open piece 5. Pass when ten fingers show, shadows meet bases, and lines match grid.",
+      "figure": null,
+      "because": "Without drawing real fingers and a shaded body beside props first, M12 gives you stiff poses and mitten hands under time.",
+      "title": "Add a Shaded Character and Hands"
+     },
+     {
+      "what": "M12",
+      "result": "You draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "If you guess room lines or shadows under time, the 80-minute final scene fails the grid and light check.",
+      "title": "Draw a Complete Lit Scene Unassisted"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 29352,
+   "usd": 0.0607185,
+   "tokensIn": 6614,
+   "tokensOut": 6773,
+   "error": "",
+   "notes": [
+    "M10: Proof checks shadows meet bases, not that they match your arrow, so guessed shadows could still pass.",
+    "M11: Proof misses shading, shadow direction, and drawing from your head. Too much new work packed into 30 hours.",
+    "M12: Year's result needs a 6-piece portfolio, but piece 6 and layout are missing. Proof skips fingers and bases.",
+    "Piece 6 and the 6-piece portfolio layout are required by the year's result, yet no remaining month builds piece 6 or puts the portfolio together.",
+    "M9 was not passed, so M10 absorbs unfinished room shading and piece 4 while M11 and M12 leave no slack for learning hands and full poses.",
+    "The plan uses 120-minute steps even though your right wrist gets sore after about 90 minutes, with no scheduled breaks built in.",
+    "M12 jumps from a guided room with one prop in M11 straight to an unguided room with two props, a character, and hands in 80 minutes.",
+    "The year's proof omits checking fingers, shadow contact at bases, and the 6-piece portfolio itself, so passing it leaves parts of your goal unproven.",
+    "M10 written again",
+    "M11 written again",
+    "M12 written again",
+    "Q4 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 10,
+      "hours": "30 hours (15 sessions of 120 minutes) fits room shading, floor shadows, and piece 4, with wrist breaks.",
+      "unshown": "Result claims ray-drawn shadows, but proof never checks shadow direction against your light arrow.",
+      "before": "Room grid lines were mostly built in M9. Three-grey shading, ray-drawn floor shadows, and piece 4 are new.",
+      "breaks": "Proof checks shadows meet bases, not that they match your arrow, so guessed shadows could still pass."
+     },
+     {
+      "no": 11,
+      "hours": "30 hours is tight for learning hands, poses, character shading, a room, and finishing piece 5.",
+      "unshown": "Proof skips checking shading, arrow-matched shadows, and drawing from your head; piece 5 completion goes unchecked.",
+      "before": "Two-point room and floor shadows come from M10. Character body, hands with fingers, and piece 5 are new.",
+      "breaks": "Proof misses shading, shadow direction, and drawing from your head. Too much new work packed into 30 hours."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours covers the 80-minute scene only if M10 and M11 hold; piece 6 and portfolio have no hours.",
+      "unshown": "Proof never checks that hands show real fingers instead of mittens, or that shadows meet prop bases.",
+      "before": "Room, shading, character, and hands come from M10–M11. Combining all unguided with two props in 80 minutes is new.",
+      "breaks": "Year's result needs a 6-piece portfolio, but piece 6 and layout are missing. Proof skips fingers and bases."
+     }
+    ],
+    "whole": [
+     "Piece 6 and the 6-piece portfolio layout are required by the year's result, yet no remaining month builds piece 6 or puts the portfolio together.",
+     "M9 was not passed, so M10 absorbs unfinished room shading and piece 4 while M11 and M12 leave no slack for learning hands and full poses.",
+     "The plan uses 120-minute steps even though your right wrist gets sore after about 90 minutes, with no scheduled breaks built in.",
+     "M12 jumps from a guided room with one prop in M11 straight to an unguided room with two props, a character, and hands in 80 minutes.",
+     "The year's proof omits checking fingers, shadow contact at bases, and the 6-piece portfolio itself, so passing it leaves parts of your goal unproven."
+    ],
+    "changes": [
+     {
+      "what": "M10",
+      "result": "You draw, shade in three greys, and ray-shadow a two-point room corner with two props from one arrow, and finish piece 4.",
+      "proof": "65-minute iPad sitting, guide on, Assisted Drawing off: draw a two-point room, two props, and one arrow; open piece 4. Pass: all lines match grid, all shaded in three greys, shadows meet bases and match the arrow.",
+      "figure": null,
+      "because": "Without ray-drawn shadows matching your arrow and three greys on the grid, M11 shadows float and rooms stay flat.",
+      "title": "Shade and Shadow a Two-Point Room"
+     },
+     {
+      "what": "M11",
+      "result": "You draw from your head a shaded character with both hands showing distinct fingers, one prop, and a guided room, and finish piece 5.",
+      "proof": "75-minute iPad sitting, guide on: draw from your head a character with both hands, one prop, and a room from one arrow; open piece 5. Pass: ten fingers, all shaded, shadows meet bases and arrow, lines match grid.",
+      "figure": null,
+      "because": "Without shaded bodies, ten real fingers, and arrow-matched shadows next to props, M12 gives stiff poses and guessed shadows.",
+      "title": "Draw a Shaded Character With Hands"
+     },
+     {
+      "what": "M12",
+      "result": "You draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "If you guess room lines or shadows under time, the 80-minute final scene fails the grid and light check.",
+      "title": "Draw a Complete Lit Scene Unassisted"
+     },
+     {
+      "what": "Q4",
+      "result": "You draw from your head a shaded two-point room corner with two props and a character showing both hands, lit by one arrow.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "If room lines drift off the grid or shadows ignore your light arrow, your final scene fails to look solid.",
+      "title": "Draw a Lit Scene From Memory"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 20866,
+   "usd": 0.041304,
+   "tokensIn": 5291,
+   "tokensOut": 4449,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You guess floor shadows on the two-point room instead of casting them with rays from your light arrow, and piece 4 is still unbuilt. Shadows drift and float off prop bases.",
+    "method": "Keep one side-light arrow flat across the page so rays stay parallel and floor lines stay horizontal. From each prop's dark top corners, pull rays to meet horizontal lines from bottom corners; turn shadows up any wall they hit. Block room and prop planes in three hard greys before detailing. Build piece 4 right over that clean layout.",
+    "parts": [
+     "Cast prop floor shadows using parallel rays",
+     "Bend shadows up room walls they hit",
+     "Shade room and props in three greys",
+     "Build and finish piece 4 over the grid",
+     "Draw the full room under the clock"
+    ],
+    "result": "You draw, shade in three greys, and ray-shadow a two-point room corner with two props from one arrow, and finish piece 4.",
+    "proof": "65-minute iPad sitting, guide on, Assisted Drawing off: draw a two-point room, two props, and one arrow; open piece 4. Pass: all lines match grid, all shaded in three greys, shadows meet bases and match the arrow.",
+    "figure": null,
+    "because": "Without ray-cast shadows and a shaded room, your year-end scene will look flat and guessed instead of lit from one arrow.",
+    "title": "Shade and Shadow a Two-Point Room",
+    "measure": "How many shadows met both their base and the light arrow?",
+    "topics": [
+     {
+      "name": "Room Shadow Wall Breaks",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Floor stop",
+        "fact": "Stop the horizontal floor line where it touches the baseboard line."
+       },
+       {
+        "name": "Wall turn",
+        "fact": "Draw straight up vertically from where the floor line hits the wall."
+       },
+       {
+        "name": "Arrow meet",
+        "fact": "Stop the vertical wall line where the top corner ray hits it."
+       },
+       {
+        "name": "Flat shadow edge",
+        "fact": "Keep floor shadow lines parallel to the horizontal picture edge."
+       },
+       {
+        "name": "Shadow darkness",
+        "fact": "Fill cast shadows darker than the lit floor, never pitch black."
+       }
+      ]
+     },
+     {
+      "name": "Piece Four Layer Order",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Wide grid first",
+        "fact": "Put both vanishing points outside the canvas on one flat eye line."
+       },
+       {
+        "name": "Flat footprint",
+        "fact": "Draw each prop footprint on the floor before pulling verticals up."
+       },
+       {
+        "name": "Three grey block",
+        "fact": "Fill light, mid, and dark planes on one layer before small details."
+       },
+       {
+        "name": "Shadow under layer",
+        "fact": "Place cast shadows on a separate layer beneath prop detail lines."
+       },
+       {
+        "name": "Guide check pass",
+        "fact": "Turn guide opacity up last and fix any line that bows."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Ray-casting one box shadow in a corner fixes the guesswork that stalled your last room check.",
+     "do": "Open your cleanest two-point room corner on your iPad. Draw one flat side-light arrow across the page. Pick one floor box, pull parallel rays from dark top corners and horizontal lines from bottom corners, connect crossing dots to the base, and fill dark grey. Stop before your wrist aches.",
+     "rightWhen": "The shadow touches the box base and every edge lines up with the arrow and floor.",
+     "tip": "Check the corner you start each ray from before pulling the line.",
+     "title": "Cast Two Box Shadows on a Grid",
+     "on": "Two-point room shadows"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 4889,
+   "usd": 0.008037,
+   "tokensIn": 783,
+   "tokensOut": 915,
+   "error": "",
+   "notes": [
+    "Floor stop: \"Stop the horizontal floor line where it touches the baseboard line.\" became \"Stop each floor shadow ray where it touches the baseboard line.\"",
+    "Flat shadow edge: \"Keep floor shadow lines parallel to the horizontal picture edge.\" became \"Angle floor shadow lines toward the light source's ground point.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 1,
+      "right": "Stop each floor shadow ray where it touches the baseboard line."
+     },
+     {
+      "number": 4,
+      "right": "Angle floor shadow lines toward the light source's ground point."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 24137,
+   "usd": 0.0520545,
+   "tokensIn": 5253,
+   "tokensOut": 5890,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You build two-point boxes on the grid, then guess the shadows instead of drawing rays from the light arrow. Your eye trusts the tilted floor lines instead of flat horizontal lines, so shadows float. These six sittings lock the ray rules on your saved room, bend them up walls, then run them cold.",
+    "steps": [
+     {
+      "because": "Without horizontal ground lines, you follow the tilted floor grid and the prop shadow floats away from its base.",
+      "do": "Duplicate your saved room in Procreate; hide one prop box. Draw one flat arrow top-left to bottom-right. On a new layer, pull parallel rays from dark-side top corners and flat horizontal lines from bottom corners underneath. Connect crossing dots to the base and fill grey. Redraw steeper if a crossing leaves the canvas. Stop if your wrist aches.",
+      "rightWhen": "Two crossing dots meet their base corners cleanly, with zero tilted perspective lines used for the shadow.",
+      "tip": "Lock your canvas rotation and turn off the floor grid lines so your eye stops drifting along the tilted tiles.",
+      "title": "Cast one room-box shadow with parallel rays",
+      "on": ""
+     },
+     {
+      "because": "If you only know one arrow direction, flipping the light during the proof makes you pick the wrong corners.",
+      "do": "Open the file from the last step, show both prop boxes, and add a new shadow layer. Draw a flat arrow top-right to bottom-left. Cast both floor shadows with parallel rays from dark-side top corners and flat horizontal lines from bottom corners. Do two clean tries; if a base corner floats, redraw only that prop's rays. Stop before your wrist aches.",
+      "rightWhen": "Both boxes show joined shadows facing left from the right-side arrow, done cleanly twice in a row.",
+      "tip": "",
+      "title": "Shadow both room props from opposite light",
+      "on": ""
+     },
+     {
+      "because": "When you add a curved prop inside the room, guessing its shadow tip disconnects it from the light arrow.",
+      "do": "Duplicate your saved room in Procreate. Draw a cylinder inside one prop box guide. Draw a flat arrow top-left to bottom-right. Set a 25-minute timer. Cast both shadows using parallel rays and flat horizontal floor lines, then round the cylinder tip inside its flat end shape. If a tip goes lumpy, redraw just its floor rectangle. Stop before your wrist aches.",
+      "rightWhen": "Both shadows finish within 25 minutes, meet their bases, and the cylinder tip curves smoothly inside its rectangle.",
+      "tip": "Drop a vertical center line straight down the cylinder so you know which side stays in shadow before casting.",
+      "title": "Cast box and cylinder shadows on floor",
+      "on": ""
+     },
+     {
+      "because": "In the proof, a floor shadow hitting a wall keeps going straight or stops dead, breaking the room's depth.",
+      "do": "Duplicate your saved room in Procreate with one box close to the dark-side wall. Draw a flat arrow aiming the shadow into that wall. Pull horizontal lines from bottom corners; stop at the wall seam. Pull straight verticals up the wall until they cross their matching rays. Connect dots and fill grey. Repeat three clean times. Stop if your wrist aches.",
+      "rightWhen": "Three straight times, the shadow bends right at the wall seam and stops at each ray crossing.",
+      "tip": "Keep the vertical wall line strictly straight up the screen, never tilted toward either vanishing point.",
+      "title": "Bend one box shadow up a wall",
+      "on": ""
+     },
+     {
+      "because": "A tall prop crossing the eye line bends a steep shadow up the wall, and guessing the bend tilts it wrong.",
+      "do": "Open the saved room from the last step. Put a low box near the right wall and draw a flat left-to-right arrow. Cast its bent shadow up the right wall. On a fresh layer, hide that, place a tall box crossing the eye line near the left wall, flip the arrow, and cast its shadow up the left wall. Stop if your wrist aches.",
+      "rightWhen": "Both bent shadows turn sharply at the floor seam and stay vertical up each wall.",
+      "tip": "",
+      "title": "Climb two box shadows up both walls",
+      "on": ""
+     },
+     {
+      "because": "You miss the proof if you can bend shadows on saved rooms but lose the rays on a fresh timed room.",
+      "do": "Set a 40-minute timer, no warm-up, blank Procreate canvas. Guide on, Assisted Drawing off. Sketch one room corner and two boxes: one mid-floor, one near a wall. Draw one flat arrow. Cast both shadows with parallel rays, horizontal floor lines, and straight wall verticals. After time ends, circle any miss and redraw only that ray pair. Stop if your wrist aches.",
+      "rightWhen": "Both props and shadows finish in 40 minutes, meeting bases, arrow, and the wall seam cleanly.",
+      "tip": "",
+      "title": "Run room, floor, and wall shadows cold",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 29815,
+   "usd": 0.069114,
+   "tokensIn": 5101,
+   "tokensOut": 8195,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "The check says two crossing dots meet their base corners, which is backwards because crossing dots are the far shadow tips that connect back to the base corners with lines.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "shadows meet bases and match the arrow",
+      "mine": "casts room-box shadow with rays instead of guessing floor shadows",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to add a new shadow layer without hiding the first shadow layer from step 1, so the old right-facing shadow stays visible under the new left-facing one.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "shadows meet bases and match the arrow",
+      "mine": "casts both room shadows from flipped arrow instead of guessing",
+      "needs": 1,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It skips how to fit the cylinder's top and bottom curves inside the two-point box, so the base can miss the floor plane before casting even starts.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "shadows meet bases and match the arrow",
+      "mine": "casts cylinder shadow inside room box instead of guessing tip",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It assumes every bottom corner's floor line reaches the wall seam, ignoring that a closer corner whose ray crosses its floor line first stays flat on the floor.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "shadows meet bases and match the arrow",
+      "mine": "casts shadow bending up room wall using rays not guesses",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It asks for a flat left-to-right arrow with no downward angle, which makes the light rays run parallel to the floor lines instead of sloping down to cross them.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "shadows meet bases and match the arrow",
+      "mine": "casts wall shadows on both sides instead of guessing them",
+      "needs": 4,
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "It leaves out both the three-grey shading and opening piece 4, which you have to do to pass the proof.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "draw a two-point room, two props, and one arrow",
+      "mine": "tests fresh room shadows with rays instead of guessing them",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 25127,
+   "usd": 0.0589215,
+   "tokensIn": 5866,
+   "tokensOut": 6683,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You still guess shadows once they leave the open floor, especially when a prop sits near a wall or uses a curve. These three sittings attack the bend from three sides: a tall box under reversed light, a cylinder using a box guide, then both props together in a cold room run.",
+    "steps": [
+     {
+      "because": "In the proof, a tall prop near a wall gets a guessed bent shadow that breaks away from the light arrow.",
+      "do": "Duplicate your saved room in Procreate. Place a tall box near the left wall, crossing the eye line. Draw an arrow sloping down top-right to bottom-left. From dark bottom corners, pull horizontal lines to the seam, then straight up to cross rays from matching top corners. Join wall dots to the base; fill grey. Redraw tilted verticals. Stop if your wrist aches.",
+      "rightWhen": "Both shadow sides bend straight up at the seam, meet the base, and cross parallel rays.",
+      "tip": "Put your finger or Pencil edge on the arrow and slide it to each top corner so rays stay truly parallel.",
+      "title": "Bend a tall box shadow up a wall",
+      "on": ""
+     },
+     {
+      "because": "If you skip curved props near a wall, your proof shadow turns blocky or floats off the cylinder base.",
+      "do": "Open the last step's file, new layer, tall box hidden. Sketch a cylinder inside a box guide near the right wall. Draw an arrow sloping down top-left to bottom-right. Cast the guide shadow across the floor, then straight up the seam to meet parallel sloping rays. Round the shadow top inside that wall rectangle and fill grey. Redraw lumpy tips. Stop if your wrist aches.",
+      "rightWhen": "The floor part touches the base, bends vertically at the seam, and shows a smooth rounded top.",
+      "tip": "",
+      "title": "Bend a cylinder shadow up a wall",
+      "on": ""
+     },
+     {
+      "because": "In the timed proof, rushing two props together makes shadows drift off bases and miss the light arrow.",
+      "do": "35-minute timer, no warm-up, blank Procreate canvas, Assisted Drawing off. Sketch a two-point room corner, a mid-floor box, and a cylinder near a wall. Draw one arrow sloping down top-left to bottom-right. Cast the box floor shadow; bend the box-guided cylinder shadow up the wall seam. After time ends, circle any miss and redraw only that ray pair. Stop if your wrist aches.",
+      "rightWhen": "Both shadows touch their bases, match one arrow slope, and the cylinder bends vertically at the seam.",
+      "tip": "Check both shadows with the room layer hidden; crooked rays and floating bases jump out right away.",
+      "title": "Run floor and wall shadows cold",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 27838,
+   "usd": 0.056022,
+   "tokensIn": 4983,
+   "tokensOut": 6473,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "It leaves out that the arrow must stay flat across the page, since horizontal floor lines only work for pure side light.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "shadows meet bases and match the arrow",
+      "mine": "bends the tall box shadow up the wall with rays",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to hide the tall box from the last step, yet the last step never told you to put that box on its own layer.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "shadows meet bases and match the arrow",
+      "mine": "casts a curved prop shadow up the wall with rays",
+      "needs": 1,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It tells you to hide the room layer to check both shadows, yet hiding the room removes the wall seam where the shadow must bend.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "shadows meet bases and match the arrow",
+      "mine": "casts floor and wall shadows together under a timer",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 13124,
+   "usd": 0.033447,
+   "tokensIn": 6138,
+   "tokensOut": 3232,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You guess floor shadows instead of casting them with rays, and you forget how a shadow climbs when it hits a wall. Both come from skipping the turn at the wall seam. This sitting joins floor and wall shadows under one downward-sloping arrow so the room shadows lock together before shading or piece 4.",
+    "steps": [
+     {
+      "because": "In the proof, shadows near a wall flatten on the floor instead of bending up to match your light arrow.",
+      "do": "Duplicate your saved room: one mid-floor box, one near the right wall. Draw one arrow sloping down top-left to bottom-right. On a new layer, pull parallel rays from dark top corners and horizontal lines from bottom corners. Stop at the wall seam, turn straight up to cross rays, join dots to bases, fill grey. Redraw tilted verticals. Stop if your wrist aches.",
+      "rightWhen": "Both shadows touch their base corners, rays match the arrow, and wall lines stand straight up.",
+      "tip": "Copy your light arrow layer and slide each duplicate straight onto a top corner so every ray stays strictly parallel.",
+      "title": "Cast and bend two prop shadows",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 11168,
+   "usd": 0.0279045,
+   "tokensIn": 4863,
+   "tokensOut": 2748,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You already did this work—and harder cold versions of it—in the standing steps before this one, while shading in three greys and building piece 4 are still left alone.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "shadows meet bases and match the arrow",
+      "mine": "Casting shadows with rays and horizontal lines instead of guessing them.",
+      "needs": 0,
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a working 2D artist this year, doing characters, props and backgrounds for games, apps and print. By the end of the year I want a portfolio good enough that someone would hire me as a junior or pay me for a commission.",
+  "reason": "I've worked in a pharmacy for eight years and drawing is the only thing I lose track of time doing. I want at least part of my income to come from it before I turn 35.",
+  "level": "Beginner. I can copy a cartoon character from a reference and it looks close, but when I draw from my head the body goes stiff and the hands are mittens. I did a six-week beginner drawing course two years ago and know one-point perspective, but I get lost with two-point and anything with a room in it. I've finished about five digital pieces, all flat colour. I stop at shading because I don't know where the light goes, and I've never drawn a full background or been paid.",
+  "limits": "Third-hand iPad with a first-generation Pencil and Procreate, plus an old laptop that runs Krita but is slow with big files. About $300 for the whole year for courses, books or software. My right wrist gets sore after about 90 minutes of drawing, so I need breaks. Weeknights only after 8 pm once my daughter is asleep, and Saturday mornings while she is at swimming and her nan's.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   3,
+   4,
+   6
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "2D art portfolio",
+  "activity": "",
+  "result": "By 31 December you have a 6-piece 2D portfolio of shaded characters, props and backgrounds, and can sketch a lit scene from your head.",
+  "because": "You can take paid drawing work alongside your pharmacy job and spend part of your working week on what you love.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "You stop at flat colour instead of practising how light hits simple 3D shapes, and you lean on copying outlines rather than building bodies, hands and rooms from basic boxes and cylinders.",
+  "changed": "I narrowed the goal from getting hired across games, apps and print to a 6-piece shaded portfolio and a timed drawing proof, because 8 hours a week from beginner level is one year of strong foundation work and hiring depends on others.",
+  "material": [
+   {
+    "name": "Character turnaround and pose sheets with hands",
+    "known": false
+   },
+   {
+    "name": "Stylised game and app prop set",
+    "known": false
+   },
+   {
+    "name": "Two-point perspective room and background",
+    "known": false
+   },
+   {
+    "name": "Light and shadow value studies on simple 3D forms",
+    "known": true
+   },
+   {
+    "name": "Portfolio layout of six finished digital pieces",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Getting hired as a junior 2D artist",
+   "Getting paid for your first art commission",
+   "Earning part of your income from art before turning 35"
+  ],
+  "limits": [
+   "Third-hand iPad with first-generation Pencil",
+   "Old laptop that slows down on big files",
+   "Budget of about $300 for the whole year",
+   "Right wrist gets sore after about 90 minutes of drawing, so you need breaks",
+   "Weeknights only after 8 pm once your daughter is asleep",
+   "Saturday mornings while your daughter is at swimming and her nan's"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 4,
+    "title": "Draw a Lit Scene From Memory",
+    "result": "You draw from your head a shaded two-point room corner with two props and a character showing both hands, lit by one arrow.",
+    "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+    "because": "If room lines drift off the grid or shadows ignore your light arrow, your final scene fails to look solid.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 10,
+    "title": "Shade and Shadow a Two-Point Room",
+    "result": "You draw, shade in three greys, and ray-shadow a two-point room corner with two props from one arrow, and finish piece 4.",
+    "proof": "65-minute iPad sitting, guide on, Assisted Drawing off: draw a two-point room, two props, and one arrow; open piece 4. Pass: all lines match grid, all shaded in three greys, shadows meet bases and match the arrow.",
+    "because": "Without ray-drawn shadows matching your arrow and three greys on the grid, M11 shadows float and rooms stay flat.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Draw a Shaded Character With Hands",
+    "result": "You draw from your head a shaded character with both hands showing distinct fingers, one prop, and a guided room, and finish piece 5.",
+    "proof": "75-minute iPad sitting, guide on: draw from your head a character with both hands, one prop, and a room from one arrow; open piece 5. Pass: ten fingers, all shaded, shadows meet bases and arrow, lines match grid.",
+    "because": "Without shaded bodies, ten real fingers, and arrow-matched shadows next to props, M12 gives stiff poses and guessed shadows.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Draw a Complete Lit Scene Unassisted",
+    "result": "You draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light.",
+    "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+    "because": "If you guess room lines or shadows under time, the 80-minute final scene fails the grid and light check.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Shade and Shadow a Two-Point Room",
+  "result": "You draw, shade in three greys, and ray-shadow a two-point room corner with two props from one arrow, and finish piece 4.",
+  "proof": "65-minute iPad sitting, guide on, Assisted Drawing off: draw a two-point room, two props, and one arrow; open piece 4. Pass: all lines match grid, all shaded in three greys, shadows meet bases and match the arrow.",
+  "because": "Without ray-cast shadows and a shaded room, your year-end scene will look flat and guessed instead of lit from one arrow.",
+  "figure": null,
+  "bottleneck": "You guess floor shadows on the two-point room instead of casting them with rays from your light arrow, and piece 4 is still unbuilt. Shadows drift and float off prop bases.",
+  "method": "Keep one side-light arrow flat across the page so rays stay parallel and floor lines stay horizontal. From each prop's dark top corners, pull rays to meet horizontal lines from bottom corners; turn shadows up any wall they hit. Block room and prop planes in three hard greys before detailing. Build piece 4 right over that clean layout.",
+  "parts": [
+   "Cast prop floor shadows using parallel rays",
+   "Bend shadows up room walls they hit",
+   "Shade room and props in three greys",
+   "Build and finish piece 4 over the grid",
+   "Draw the full room under the clock"
+  ],
+  "measure": "How many shadows met both their base and the light arrow?",
+  "topics": [
+   {
+    "name": "Room Shadow Wall Breaks",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Floor stop",
+      "fact": "Stop each floor shadow ray where it touches the baseboard line."
+     },
+     {
+      "name": "Wall turn",
+      "fact": "Draw straight up vertically from where the floor line hits the wall."
+     },
+     {
+      "name": "Arrow meet",
+      "fact": "Stop the vertical wall line where the top corner ray hits it."
+     },
+     {
+      "name": "Flat shadow edge",
+      "fact": "Angle floor shadow lines toward the light source's ground point."
+     },
+     {
+      "name": "Shadow darkness",
+      "fact": "Fill cast shadows darker than the lit floor, never pitch black."
+     }
+    ]
+   },
+   {
+    "name": "Piece Four Layer Order",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Wide grid first",
+      "fact": "Put both vanishing points outside the canvas on one flat eye line."
+     },
+     {
+      "name": "Flat footprint",
+      "fact": "Draw each prop footprint on the floor before pulling verticals up."
+     },
+     {
+      "name": "Three grey block",
+      "fact": "Fill light, mid, and dark planes on one layer before small details."
+     },
+     {
+      "name": "Shadow under layer",
+      "fact": "Place cast shadows on a separate layer beneath prop detail lines."
+     },
+     {
+      "name": "Guide check pass",
+      "fact": "Turn guide opacity up last and fix any line that bows."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Cast Two Box Shadows on a Grid",
+   "do": "Open your cleanest two-point room corner on your iPad. Draw one flat side-light arrow across the page. Pick one floor box, pull parallel rays from dark top corners and horizontal lines from bottom corners, connect crossing dots to the base, and fill dark grey. Stop before your wrist aches.",
+   "rightWhen": "The shadow touches the box base and every edge lines up with the arrow and floor.",
+   "because": "Ray-casting one box shadow in a corner fixes the guesswork that stalled your last room check.",
+   "tip": "Check the corner you start each ray from before pulling the line."
+  }
+ },
+ "slots": [
+  {
+   "day": "Sat 2 Oct",
+   "minutes": 120,
+   "part": "Cast prop floor shadows using parallel rays"
+  },
+  {
+   "day": "Mon 4 Oct",
+   "minutes": 120,
+   "part": "Bend shadows up room walls they hit"
+  },
+  {
+   "day": "Wed 6 Oct",
+   "minutes": 120,
+   "part": "joined: Cast prop floor shadows using parallel rays + Bend shadows up room walls they hit"
+  },
+  {
+   "day": "Thu 7 Oct",
+   "minutes": 120,
+   "part": "Bend shadows up room walls they hit"
+  },
+  {
+   "day": "Sat 9 Oct",
+   "minutes": 120,
+   "part": "joined: Cast prop floor shadows using parallel rays + Bend shadows up room walls they hit"
+  },
+  {
+   "day": "Mon 11 Oct",
+   "minutes": 120,
+   "part": "joined: Cast prop floor shadows using parallel rays + Bend shadows up room walls they hit"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Cast one room-box shadow with parallel rays",
+   "do": "Duplicate your saved room in Procreate; hide one prop box. Draw one flat arrow top-left to bottom-right. On a new layer, pull parallel rays from dark-side top corners and flat horizontal lines from bottom corners underneath. Connect crossing dots to the base and fill grey. Redraw steeper if a crossing leaves the canvas. Stop if your wrist aches.",
+   "rightWhen": "Two crossing dots meet their base corners cleanly, with zero tilted perspective lines used for the shadow.",
+   "because": "Without horizontal ground lines, you follow the tilted floor grid and the prop shadow floats away from its base.",
+   "tip": "Lock your canvas rotation and turn off the floor grid lines so your eye stops drifting along the tilted tiles.",
+   "part": "Cast prop floor shadows using parallel rays",
+   "load": null
+  },
+  {
+   "title": "Shadow both room props from opposite light",
+   "do": "Open the file from the last step, show both prop boxes, and add a new shadow layer. Draw a flat arrow top-right to bottom-left. Cast both floor shadows with parallel rays from dark-side top corners and flat horizontal lines from bottom corners. Do two clean tries; if a base corner floats, redraw only that prop's rays. Stop before your wrist aches.",
+   "rightWhen": "Both boxes show joined shadows facing left from the right-side arrow, done cleanly twice in a row.",
+   "because": "If you only know one arrow direction, flipping the light during the proof makes you pick the wrong corners.",
+   "tip": "",
+   "part": "Cast prop floor shadows using parallel rays",
+   "load": null
+  },
+  {
+   "title": "Climb two box shadows up both walls",
+   "do": "Open the saved room from the last step. Put a low box near the right wall and draw a flat left-to-right arrow. Cast its bent shadow up the right wall. On a fresh layer, hide that, place a tall box crossing the eye line near the left wall, flip the arrow, and cast its shadow up the left wall. Stop if your wrist aches.",
+   "rightWhen": "Both bent shadows turn sharply at the floor seam and stay vertical up each wall.",
+   "because": "A tall prop crossing the eye line bends a steep shadow up the wall, and guessing the bend tilts it wrong.",
+   "tip": "",
+   "part": "Bend shadows up room walls they hit",
+   "load": null
+  },
+  {
+   "title": "Bend a cylinder shadow up a wall",
+   "do": "Open the last step's file, new layer, tall box hidden. Sketch a cylinder inside a box guide near the right wall. Draw an arrow sloping down top-left to bottom-right. Cast the guide shadow across the floor, then straight up the seam to meet parallel sloping rays. Round the shadow top inside that wall rectangle and fill grey. Redraw lumpy tips. Stop if your wrist aches.",
+   "rightWhen": "The floor part touches the base, bends vertically at the seam, and shows a smooth rounded top.",
+   "because": "If you skip curved props near a wall, your proof shadow turns blocky or floats off the cylinder base.",
+   "tip": "",
+   "part": "Bend shadows up room walls they hit",
+   "load": null
+  },
+  {
+   "title": "Cast and bend two prop shadows",
+   "do": "Duplicate your saved room: one mid-floor box, one near the right wall. Draw one arrow sloping down top-left to bottom-right. On a new layer, pull parallel rays from dark top corners and horizontal lines from bottom corners. Stop at the wall seam, turn straight up to cross rays, join dots to bases, fill grey. Redraw tilted verticals. Stop if your wrist aches.",
+   "rightWhen": "Both shadows touch their base corners, rays match the arrow, and wall lines stand straight up.",
+   "because": "In the proof, shadows near a wall flatten on the floor instead of bending up to match your light arrow.",
+   "tip": "Copy your light arrow layer and slide each duplicate straight onto a top corner so every ray stays strictly parallel.",
+   "part": "joined: Cast prop floor shadows using parallel rays + Bend shadows up room walls they hit",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Shade and Shadow a Two-Point Room",
+   "result": "You draw, shade in three greys, and ray-shadow a two-point room corner with two props from one arrow, and finish piece 4.",
+   "proof": "65-minute iPad sitting, guide on, Assisted Drawing off: draw a two-point room, two props, and one arrow; open piece 4. Pass: all lines match grid, all shaded in three greys, shadows meet bases and match the arrow.",
+   "because": "Without ray-cast shadows and a shaded room, your year-end scene will look flat and guessed instead of lit from one arrow.",
+   "figure": null,
+   "bottleneck": "You guess floor shadows on the two-point room instead of casting them with rays from your light arrow, and piece 4 is still unbuilt. Shadows drift and float off prop bases.",
+   "method": "Keep one side-light arrow flat across the page so rays stay parallel and floor lines stay horizontal. From each prop's dark top corners, pull rays to meet horizontal lines from bottom corners; turn shadows up any wall they hit. Block room and prop planes in three hard greys before detailing. Build piece 4 right over that clean layout.",
+   "parts": [
+    "Cast prop floor shadows using parallel rays",
+    "Bend shadows up room walls they hit",
+    "Shade room and props in three greys",
+    "Build and finish piece 4 over the grid",
+    "Draw the full room under the clock"
+   ],
+   "measure": "How many shadows met both their base and the light arrow?",
+   "topics": [
+    {
+     "name": "Room Shadow Wall Breaks",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Floor stop",
+       "fact": "Stop each floor shadow ray where it touches the baseboard line."
+      },
+      {
+       "name": "Wall turn",
+       "fact": "Draw straight up vertically from where the floor line hits the wall."
+      },
+      {
+       "name": "Arrow meet",
+       "fact": "Stop the vertical wall line where the top corner ray hits it."
+      },
+      {
+       "name": "Flat shadow edge",
+       "fact": "Angle floor shadow lines toward the light source's ground point."
+      },
+      {
+       "name": "Shadow darkness",
+       "fact": "Fill cast shadows darker than the lit floor, never pitch black."
+      }
+     ]
+    },
+    {
+     "name": "Piece Four Layer Order",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Wide grid first",
+       "fact": "Put both vanishing points outside the canvas on one flat eye line."
+      },
+      {
+       "name": "Flat footprint",
+       "fact": "Draw each prop footprint on the floor before pulling verticals up."
+      },
+      {
+       "name": "Three grey block",
+       "fact": "Fill light, mid, and dark planes on one layer before small details."
+      },
+      {
+       "name": "Shadow under layer",
+       "fact": "Place cast shadows on a separate layer beneath prop detail lines."
+      },
+      {
+       "name": "Guide check pass",
+       "fact": "Turn guide opacity up last and fix any line that bows."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Cast Two Box Shadows on a Grid",
+    "do": "Open your cleanest two-point room corner on your iPad. Draw one flat side-light arrow across the page. Pick one floor box, pull parallel rays from dark top corners and horizontal lines from bottom corners, connect crossing dots to the base, and fill dark grey. Stop before your wrist aches.",
+    "rightWhen": "The shadow touches the box base and every edge lines up with the arrow and floor.",
+    "because": "Ray-casting one box shadow in a corner fixes the guesswork that stalled your last room check.",
+    "tip": "Check the corner you start each ray from before pulling the line."
+   }
+  },
+  "aim": "65-minute iPad sitting, guide on, Assisted Drawing off: draw a two-point room, two props, and one arrow; open piece 4. Pass: all lines match grid, all shaded in three greys, shadows meet bases and match the arrow.",
+  "daysToProof": 15,
+  "slots": [
+   {
+    "day": "Sat 2 Oct",
+    "minutes": 120,
+    "part": "Cast prop floor shadows using parallel rays"
+   },
+   {
+    "day": "Mon 4 Oct",
+    "minutes": 120,
+    "part": "Cast prop floor shadows using parallel rays"
+   },
+   {
+    "day": "Wed 6 Oct",
+    "minutes": 120,
+    "part": "Cast prop floor shadows using parallel rays"
+   },
+   {
+    "day": "Thu 7 Oct",
+    "minutes": 120,
+    "part": "Bend shadows up room walls they hit"
+   },
+   {
+    "day": "Sat 9 Oct",
+    "minutes": 120,
+    "part": "Bend shadows up room walls they hit"
+   },
+   {
+    "day": "Mon 11 Oct",
+    "minutes": 120,
+    "part": "joined: Cast prop floor shadows using parallel rays + Bend shadows up room walls they hit"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": "not true or not safe: The check says two crossing dots meet their base corners, which is backwards because crossing dots are the far shadow tips that connect back to the base corners with lines.",
+   "dropTip": false
+  },
+  {
+   "redo": "it uses what \"step 1\" was to make, and that one was sent back: write it so that it stands by itself",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: It asks for a flat left-to-right arrow with no downward angle, which makes the light rays run parallel to the floor lines instead of sloping down to cross them.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: It tells you to hide the tall box from the last step, yet the last step never told you to put that box on its own layer.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": "not true or not safe: You already did this work—and harder cold versions of it—in the standing steps before this one, while shading in three greys and building piece 4 are still left alone.",
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Cast box and cylinder shadows on floor",
+   "do": "Duplicate your saved room in Procreate. Draw a cylinder inside one prop box guide. Draw a flat arrow top-left to bottom-right. Set a 25-minute timer. Cast both shadows using parallel rays and flat horizontal floor lines, then round the cylinder tip inside its flat end shape. If a tip goes lumpy, redraw just its floor rectangle. Stop before your wrist aches.",
+   "rightWhen": "Both shadows finish within 25 minutes, meet their bases, and the cylinder tip curves smoothly inside its rectangle.",
+   "because": "When you add a curved prop inside the room, guessing its shadow tip disconnects it from the light arrow.",
+   "tip": "Drop a vertical center line straight down the cylinder so you know which side stays in shadow before casting.",
+   "part": "Cast prop floor shadows using parallel rays",
+   "load": null
+  },
+  {
+   "title": "Bend one box shadow up a wall",
+   "do": "Duplicate your saved room in Procreate with one box close to the dark-side wall. Draw a flat arrow aiming the shadow into that wall. Pull horizontal lines from bottom corners; stop at the wall seam. Pull straight verticals up the wall until they cross their matching rays. Connect dots and fill grey. Repeat three clean times. Stop if your wrist aches.",
+   "rightWhen": "Three straight times, the shadow bends right at the wall seam and stops at each ray crossing.",
+   "because": "In the proof, a floor shadow hitting a wall keeps going straight or stops dead, breaking the room's depth.",
+   "tip": "",
+   "part": "Bend shadows up room walls they hit",
+   "load": null
+  },
+  {
+   "title": "Run room, floor, and wall shadows cold",
+   "do": "Set a 40-minute timer, no warm-up, blank Procreate canvas. Guide on, Assisted Drawing off. Sketch one room corner and two boxes: one mid-floor, one near a wall. Draw one flat arrow. Cast both shadows with parallel rays, horizontal floor lines, and straight wall verticals. After time ends, circle any miss and redraw only that ray pair. Stop if your wrist aches.",
+   "rightWhen": "Both props and shadows finish in 40 minutes, meeting bases, arrow, and the wall seam cleanly.",
+   "because": "You miss the proof if you can bend shadows on saved rooms but lose the rays on a fresh timed room.",
+   "tip": "",
+   "part": "joined: Cast prop floor shadows using parallel rays + Bend shadows up room walls they hit",
+   "load": null
+  },
+  {
+   "title": "Bend a tall box shadow up a wall",
+   "do": "Duplicate your saved room in Procreate. Place a tall box near the left wall, crossing the eye line. Draw an arrow sloping down top-right to bottom-left. From dark bottom corners, pull horizontal lines to the seam, then straight up to cross rays from matching top corners. Join wall dots to the base; fill grey. Redraw tilted verticals. Stop if your wrist aches.",
+   "rightWhen": "Both shadow sides bend straight up at the seam, meet the base, and cross parallel rays.",
+   "because": "In the proof, a tall prop near a wall gets a guessed bent shadow that breaks away from the light arrow.",
+   "tip": "Put your finger or Pencil edge on the arrow and slide it to each top corner so rays stay truly parallel.",
+   "part": "Bend shadows up room walls they hit",
+   "load": null
+  },
+  {
+   "title": "Run floor and wall shadows cold",
+   "do": "35-minute timer, no warm-up, blank Procreate canvas, Assisted Drawing off. Sketch a two-point room corner, a mid-floor box, and a cylinder near a wall. Draw one arrow sloping down top-left to bottom-right. Cast the box floor shadow; bend the box-guided cylinder shadow up the wall seam. After time ends, circle any miss and redraw only that ray pair. Stop if your wrist aches.",
+   "rightWhen": "Both shadows touch their bases, match one arrow slope, and the cylinder bends vertically at the seam.",
+   "because": "In the timed proof, rushing two props together makes shadows drift off bases and miss the light arrow.",
+   "tip": "",
+   "part": "joined: Cast prop floor shadows using parallel rays + Bend shadows up room walls they hit",
+   "load": null
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+  "passed": false,
+  "figure": "Both shadows land, room half shaded, no piece 4",
+  "steps": [
+    {"state":"DONE","said":"RIGHT","recorded":"Both cast in 27 min; cylinder tip smooth on redraw","note":"Same trick as the jar tip, just inside a room. 'Flat arrow' that slopes down confused me at first."},
+    {"state":"DONE","said":"HARD","recorded":"3 clean in a row, after two that ran past the seam","note":"I kept carrying on along the floor as if the wall wasn't there. Turning up at the seam finally clicked."},
+    {"state":"DONE","said":"HARD","recorded":"Room and boxes done at 40 min, wall shadow after","note":"The room took most of the time. The floor shadow was good, the wall one I finished after the timer."},
+    {"state":"DONE","said":"RIGHT","recorded":"Bend right; one vertical leaned, redrawn","note":"Sliding the Pencil edge along the arrow helped. I used to just eyeball the second ray."},
+    {"state":"DONE","said":"HARD","recorded":"Both shadows in 38 min; cylinder top on wall lumpy","note":"Shadows touch and match the arrow now. But I haven't greyed a whole room, and piece 4 still isn't started."}
+  ]
+}

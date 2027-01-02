@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "figure": "Room on grid, floor shadows guessed, no piece 4",
+  "steps": [
+    {"state":"DONE","said":"RIGHT","recorded":"3 corners; the high one pinched until points went wider","note":"Zooming right out helped. First time a corner has looked like a room and not a folded card."},
+    {"state":"DONE","said":"HARD","recorded":"5 lines missed first go, 2 on the third, tiles worst","note":"Walls and window were fine. The tile rows ate the time, and I only got four rows in on the last try."},
+    {"state":"DONE","said":"RIGHT","recorded":"Both boxes sit flat, one top edge redrawn","note":"Drawing the footprint first is the same trick as the jar tip. They don't float."},
+    {"state":"DONE","said":"RIGHT","recorded":"3 boxes on grid; cabinet top redrawn twice","note":"I kept sloping the cabinet top the wrong way above the eye line. Slow, but I see why now."},
+    {"state":"DONE","said":"HARD","recorded":"28 min, about 8 in 10 lines on grid","note":"Three minutes over. The second box was rushed and that is where most of the misses were."},
+    {"state":"DONE","said":"HARD","recorded":"6 lines missed unguided, all fixed after redraw","note":"With the guide hidden I'm guessing where the far points are. Nothing shaded yet and piece 4 isn't started."}
+  ]
+}

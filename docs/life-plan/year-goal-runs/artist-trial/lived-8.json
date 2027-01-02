@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "figure": "4 of 4: props in 32 min, pieces 1 and 2 shaded",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "Three greys on the big shapes, small bits left flat",
+      "note": "The boxes over the top helped. I ran out of night before the small shapes, so I left those for later."
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "Three greys all over, two dark sides fixed",
+      "note": "Quicker than piece 1. With the guides off I saw two sides I'd shaded towards the light."
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "Flat bits on piece 1 filled, both shadows joined",
+      "note": "Most of the time went on finishing piece 1. The shadows are simple shapes but they touch."
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "3 of 4 tips closed and smooth, widest one lumpy",
+      "note": "Drawing the flat rectangle first and rounding it after finally made sense."
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "Both shaded and grounded in 31 min, not 25",
+      "note": "The crate was fine. The jar tip closed, but I was six minutes over."
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "Props in 30 min, piece 1 half shaded, piece 2 flat",
+      "note": "No way I could shade both old pieces again in 15 minutes. Each one took me a whole night."
+    }
+  ]
+}

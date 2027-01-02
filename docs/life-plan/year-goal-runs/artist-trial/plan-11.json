@@ -1,0 +1,141 @@
+{
+ "no": 11,
+ "days": 17,
+ "minutes": 120,
+ "frame": {
+  "result": "By 31 December you have a 6-piece 2D portfolio of shaded characters, props and backgrounds, and can sketch a lit scene from your head.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "hardPart": "You stop at flat colour instead of practising how light hits simple 3D shapes, and you lean on copying outlines rather than building bodies, hands and rooms from basic boxes and cylinders."
+ },
+ "quarter": {
+  "quarter": 4,
+  "title": "Draw a Lit Scene From Memory",
+  "result": "You draw from your head a shaded two-point room corner with two props and a character showing both hands, lit by one arrow.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "because": "If room lines drift off the grid or shadows ignore your light arrow, your final scene fails to look solid.",
+  "figure": null
+ },
+ "aim": {
+  "no": 11,
+  "title": "Draw a Shaded Character With Hands",
+  "result": "You draw from your head a shaded character with both hands showing distinct fingers, one prop, and a guided room, and finish piece 5.",
+  "proof": "75-minute iPad sitting, guide on: draw from your head a character with both hands, one prop, and a room from one arrow; open piece 5. Pass: ten fingers, all shaded, shadows meet bases and arrow, lines match grid.",
+  "because": "Without shaded bodies, ten real fingers, and arrow-matched shadows next to props, M12 gives stiff poses and guessed shadows.",
+  "figure": null
+ },
+ "month": {
+  "title": "Finish the Room Greys and Piece Four",
+  "result": "You draw from your head a two-point room corner with two props fully shaded in three greys and grounded shadows from one light arrow, and finish piece 4.",
+  "proof": "70-minute iPad sitting, guide on, Assisted Drawing off: draw a two-point room, two props, and one arrow, fully shaded in three greys; open piece 4. Pass: all lines match grid, every wall, floor, and prop shows one of three greys, shadows meet bases and match the arrow.",
+  "because": "In the quarter's proof, an unshaded room or unfinished background leaves the scene flat even when lines and shadows match.",
+  "figure": null,
+  "bottleneck": "After sketching the room and shadows, you stop with walls and floor half greyed and piece 4 still unstarted. Time runs out while you hunt for which plane gets which grey.",
+  "method": "Pick one flat grey for each room surface—light, mid, or dark—before touching small details. Block whole walls and floor with a wide flat brush or filled shape so greying takes minutes, not hours. Round wall-bent cylinder shadows inside a flat box guide. Build piece 4 on separate line, grey, and shadow layers between cold timed runs.",
+  "parts": [
+   "Fill whole walls and floor in three greys",
+   "Build piece 4 across three clean layers",
+   "Round bent cylinder shadows on walls cleanly",
+   "Run the room, props, and piece 4 cold"
+  ],
+  "measure": "How many room and prop planes were filled in three greys before the timer ended?",
+  "topics": [
+   {
+    "name": "Room wall value planes",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Lit wall",
+      "fact": "Wall facing the light arrow gets the lightest grey, no extra shading."
+     },
+     {
+      "name": "Away wall",
+      "fact": "Wall turned away from the arrow takes the darkest of the three greys."
+     },
+     {
+      "name": "Floor plane",
+      "fact": "Flat floor usually gets mid grey, darker where cast shadows land."
+     },
+     {
+      "name": "Ceiling plane",
+      "fact": "The ceiling faces down toward floor bounce, not away from it."
+     },
+     {
+      "name": "Window reveal",
+      "fact": "Inside edge facing the light goes light; opposite edge goes dark."
+     }
+    ]
+   },
+   {
+    "name": "Fast room grey pass",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Wide flat brush",
+      "fact": "Fill a whole wall in broad strokes before trimming corners cleanly."
+     },
+     {
+      "name": "Corner split rule",
+      "fact": "Stop each grey straight at the vertical wall seam and floor line."
+     },
+     {
+      "name": "Two-tone check",
+      "fact": "Squint at the canvas; walls and floor must read clearly light versus dark."
+     },
+     {
+      "name": "Time split",
+      "fact": "Stop sketching at 25 minutes so you have 15 minutes just to grey."
+     },
+     {
+      "name": "Separate shadow layer",
+      "fact": "Keep cast shadows above plane greys so fixes never wipe the walls."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Block Three Room Greys in Ten Minutes",
+   "do": "Open a saved room sketch on your iPad. Draw one light arrow. Set a 10-minute timer. On a layer below your lines, use your widest flat brush to fill each wall, the floor, and both props in one of three greys. Stop before your wrist aches.",
+   "rightWhen": "Every wall, the floor, and both props show one clear grey before the timer stops.",
+   "because": "Until you pick light, mid, and dark for each wall quickly, room shading eats your whole sitting.",
+   "tip": "Ignore corners and bumps until every large surface has its grey down."
+  }
+ },
+ "steps": [
+  {
+   "title": "Block two saved rooms in three greys",
+   "do": "Duplicate your unshaded room sketch from the last step in Procreate. Add a layer beneath the lines and draw a top-left to bottom-right arrow. Write L, M, or D on every wall, floor, and prop face first. Fill each plane in three flat greys using a wide brush or filled shape. Repeat on a second saved room with the arrow flipped.",
+   "rightWhen": "Both rooms show zero white gaps, all planes hold one of three greys, in under 10 minutes each.",
+   "because": "In the proof you lose minutes hunting which grey fits each wall and floor, leaving surfaces white when the timer ends.",
+   "tip": "Swish one wide flat brush or drag a filled selection for whole walls; tiny brushes turn a two-minute job into twenty.",
+   "part": "Fill whole walls and floor in three greys",
+   "load": null
+  },
+  {
+   "title": "Draw, grey and shadow one room cold",
+   "do": "Open a blank Procreate canvas, guide on, Assisted Drawing off, 45-minute timer, zero warm-up. Use three layers: Lines, Greys, Shadows. Draw one arrow, a two-point room corner, a mid-floor box, and a wall-side cylinder. Mark L, M, D, block every plane wide, and cast both shadows. When time ends, circle missed planes or drifting lines. Stop if your wrist aches.",
+   "rightWhen": "Every wall, floor, and prop plane shows one of three greys with joined shadows in 45 minutes.",
+   "because": "Without putting lines, greys, and shadows together on a timer, you stall switching between sketching and shading during the proof.",
+   "tip": "",
+   "part": "Fill whole walls and floor in three greys",
+   "load": null
+  },
+  {
+   "title": "Draw piece 4 lines on layer one",
+   "do": "Open a blank Procreate canvas with two-point guide on, wide vanishing points, Assisted Drawing off. Name layer one Lines. Draw piece 4 from your head: one room corner with baseboard and window, plus two props built from boxes or cylinders, one mid-floor and one near a wall. Check every edge against the guide and redraw bowing lines. Stop if your wrist aches.",
+   "rightWhen": "Every room and prop line matches the grid with zero floating corners on one clean layer.",
+   "because": "If piece 4 stays unstarted, the second half of the proof automatically fails even if your timed room passes.",
+   "tip": "Build the props as plain see-through boxes on floor footprints first, then add details over the top.",
+   "part": "Build piece 4 across three clean layers",
+   "load": null
+  },
+  {
+   "title": "Add greys and shadows to piece 4",
+   "do": "Open piece 4 from the last step in Procreate. Add layer two (Greys) under Lines and layer three (Shadows) above Greys. Draw one light arrow on top. Mark L, M, D on walls, floor, window frame, and props first. Fill each plane in three flat greys with a wide brush. Cast joined floor and wall shadows. Stop if your wrist aches.",
+   "rightWhen": "All piece 4 planes hold one of three greys and every shadow touches its base and arrow.",
+   "because": "Without separate grey and shadow layers filled on piece 4, you open a flat unfinished piece in the proof.",
+   "tip": "",
+   "part": "Build piece 4 across three clean layers",
+   "load": null
+  }
+ ]
+}

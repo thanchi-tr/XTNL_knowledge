@@ -1,0 +1,693 @@
+{
+ "id": "artist",
+ "tag": "life-0",
+ "start": "2027-07-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 20089,
+   "usd": 0.036624,
+   "tokensIn": 2796,
+   "tokensOut": 4324,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Arts and music",
+    "name": "2D art portfolio",
+    "activity": "",
+    "hardPart": "You stop at flat colour instead of practising how light hits simple 3D shapes, and you lean on copying outlines rather than building bodies, hands and rooms from basic boxes and cylinders.",
+    "weigh": "At 8 hours a week you cannot guarantee a junior job or full polish across games, apps and print in a year. Hiring depends on others, so it belongs in watch. Your wrist needs a break at 90 minutes, too short for a finished portfolio piece. One 90-minute sitting can prove a clean, shaded sketch from your head with a posed character, visible hands, props and a two-point room.",
+    "result": "By 31 December you have a 6-piece 2D portfolio of shaded characters, props and backgrounds, and can sketch a lit scene from your head.",
+    "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "You can take paid drawing work alongside your pharmacy job and spend part of your working week on what you love.",
+    "changed": "I narrowed the goal from getting hired across games, apps and print to a 6-piece shaded portfolio and a timed drawing proof, because 8 hours a week from beginner level is one year of strong foundation work and hiring depends on others.",
+    "material": [
+     {
+      "name": "Character turnaround and pose sheets with hands",
+      "toChoose": true
+     },
+     {
+      "name": "Stylised game and app prop set",
+      "toChoose": true
+     },
+     {
+      "name": "Two-point perspective room and background",
+      "toChoose": true
+     },
+     {
+      "name": "Light and shadow value studies on simple 3D forms",
+      "toChoose": false
+     },
+     {
+      "name": "Portfolio layout of six finished digital pieces",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Getting hired as a junior 2D artist",
+     "Getting paid for your first art commission",
+     "Earning part of your income from art before turning 35"
+    ],
+    "limits": [
+     "Third-hand iPad with first-generation Pencil",
+     "Old laptop that slows down on big files",
+     "Budget of about $300 for the whole year",
+     "Right wrist gets sore after about 90 minutes of drawing, so you need breaks",
+     "Weeknights only after 8 pm once your daughter is asleep",
+     "Saturday mornings while your daughter is at swimming and her nan's",
+     "8 hours a week across Monday, Wednesday, Thursday and Saturday only"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 22725,
+   "usd": 0.050895,
+   "tokensIn": 3190,
+   "tokensOut": 6148,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can draw a two-point perspective room corner with two grounded props, shaded cleanly from one clear light direction.",
+      "proof": "In one 65-minute sitting on your iPad, draw a two-point room corner with two props, shaded from one light arrow. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "Without solid two-point rooms and cast shadows, placing a character inside a scene makes walls tilt and props float.",
+      "title": "Build lit two-point room corners"
+     },
+     {
+      "result": "You can draw from your head a character with both hands, two props, and a two-point room corner shaded from one light.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "This sitting tests whether you can combine hands, props, room perspective, and one light source from your head without copying outlines.",
+      "title": "Draw full lit scenes from memory"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can build two props from boxes and cylinders and shade them cleanly from one light direction instead of stopping at flat colour.",
+      "proof": "In one 45-minute sitting on your iPad, draw two props from your head using boxes and cylinders, shaded from one light arrow. Pass when every shaded side faces away from the arrow and each cast shadow meets its base.",
+      "figure": null,
+      "because": "Without solid shading on simple forms, next month's character bodies and hands flatten out and lose clear volume.",
+      "title": "Shade simple props from one light"
+     },
+     {
+      "result": "You can draw a shaded character from your head with loose proportions and both hands showing five distinct fingers instead of mittens.",
+      "proof": "In one 55-minute sitting on your iPad, draw one full character from your head showing both hands with separated fingers, shaded from one light arrow. Pass when both hands have five clear fingers and every shadow matches your light arrow.",
+      "figure": null,
+      "because": "Without built limbs and fingers, the character falls back to stiff outlines and mitten hands inside later room scenes.",
+      "title": "Draw shaded characters with real hands"
+     },
+     {
+      "result": "You can draw a two-point perspective room corner with two grounded props, shaded cleanly from one clear light direction.",
+      "proof": "In one 65-minute sitting on your iPad, draw a two-point room corner with two props, shaded from one light arrow. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "Without solid two-point rooms and cast shadows, placing a character inside a scene makes walls tilt and props float.",
+      "title": "Build lit two-point room corners"
+     },
+     {
+      "result": "You can combine a character showing both hands, one prop, and a two-point room corner under one light arrow with your own sketches beside you.",
+      "proof": "In one 75-minute sitting on your iPad with your own sketches visible, draw a character showing both hands, one prop, and a two-point room corner shaded from one arrow. Pass when grid lines, hands, and shadows all match.",
+      "figure": null,
+      "because": "Without uniting character, prop, and room in one sitting, putting all parts together without notes falls apart under time pressure.",
+      "title": "Place characters inside lit room corners"
+     },
+     {
+      "result": "You have six finished digital pieces (characters, props, backgrounds) exported into one clean portfolio layout with even margins and full shading.",
+      "proof": "In one 75-minute sitting on your iPad and laptop, export your six finished digital pieces into one layout folder and check each at full size. Pass when all six shaded pieces open sharp with no flat-colour placeholders or cropped edges.",
+      "figure": null,
+      "because": "Without a finished, checked set of six shaded pieces, you end the year with loose practice drawings instead of a working portfolio.",
+      "title": "Assemble six finished shaded portfolio pieces"
+     },
+     {
+      "result": "You can draw from your head a character with both hands, two props, and a two-point room corner shaded from one light.",
+      "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+      "figure": null,
+      "because": "This sitting tests whether you can combine hands, props, room perspective, and one light source from your head without copying outlines.",
+      "title": "Draw full lit scenes from memory"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 28153,
+   "usd": 0.0674355,
+   "tokensIn": 4847,
+   "tokensOut": 8022,
+   "error": "",
+   "notes": [
+    "M7: No finished portfolio piece is started here, pushing all six pieces into month 11.",
+    "M8: Proof leaves proportions unchecked, and no finished character piece is built toward the six-piece portfolio.",
+    "M9: Proof does not check that prop bases touch the floor, and no finished background piece is made.",
+    "M10: Builds no finished portfolio piece, leaving all six shaded pieces piled into month 11.",
+    "M11: Massive pile-up of all six pieces in one month, and proof never checks layout or margins.",
+    "The year's result needs six finished shaded portfolio pieces, yet months 7 to 10 produce none and pile all six into month 11.",
+    "Month 11 tries to finish six full pieces plus layout and export in 30 hours, leaving under five hours per piece.",
+    "The plan sets no wrist-break rule for 120-minute practice sessions, even though your right wrist gets sore after 90 minutes.",
+    "No month checks finished pieces for cropped edges or flat spots on the iPad before exporting large files on the slow laptop.",
+    "Q3 written again",
+    "M7 written again",
+    "M8 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 7,
+      "hours": "32 hours covers box-and-cylinder props and one-light shading, with time left for finished pieces.",
+      "unshown": "",
+      "before": "",
+      "breaks": "No finished portfolio piece is started here, pushing all six pieces into month 11."
+     },
+     {
+      "no": 8,
+      "hours": "30 hours covers loose body proportions, five-finger hands, and one-light shading from your head.",
+      "unshown": "Result claims loose proportions, but the proof checks only five clear fingers and shadow direction.",
+      "before": "Month 7 proved shading from one light arrow; new here are full bodies and five-finger hands.",
+      "breaks": "Proof leaves proportions unchecked, and no finished character piece is built toward the six-piece portfolio."
+     },
+     {
+      "no": 9,
+      "hours": "32 hours covers two-point room grids, two grounded props, and one-light shading.",
+      "unshown": "Result claims grounded props, but the proof checks grid lines and shadow direction, not bases sitting flat.",
+      "before": "Month 7 proved prop shading from one light; new here is building a two-point room corner.",
+      "breaks": "Proof does not check that prop bases touch the floor, and no finished background piece is made."
+     },
+     {
+      "no": 10,
+      "hours": "30 hours is enough to combine a character, one prop, and a room corner using sketches.",
+      "unshown": "",
+      "before": "Months 7 to 9 proved props, hands, and rooms separately; new here is combining all three.",
+      "breaks": "Builds no finished portfolio piece, leaving all six shaded pieces piled into month 11."
+     },
+     {
+      "no": 11,
+      "hours": "30 hours cannot finish six shaded pieces plus layout and export, leaving under five hours each.",
+      "unshown": "Result claims one clean portfolio layout with even margins; proof only opens six files in a folder.",
+      "before": "Earlier months left the portfolio at zero; this month tries to make all six pieces at once.",
+      "breaks": "Massive pile-up of all six pieces in one month, and proof never checks layout or margins."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours is plenty to practise 80-minute lit scenes from your head with wrist breaks.",
+      "unshown": "",
+      "before": "Month 10 used sketches and one prop; new here is two props with no sketches visible.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "The year's result needs six finished shaded portfolio pieces, yet months 7 to 10 produce none and pile all six into month 11.",
+     "Month 11 tries to finish six full pieces plus layout and export in 30 hours, leaving under five hours per piece.",
+     "The plan sets no wrist-break rule for 120-minute practice sessions, even though your right wrist gets sore after 90 minutes.",
+     "No month checks finished pieces for cropped edges or flat spots on the iPad before exporting large files on the slow laptop."
+    ],
+    "changes": [
+     {
+      "what": "Q3",
+      "result": "You draw a two-point room corner with two grounded props from one light, and finish portfolio piece 4 of 6.",
+      "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props shaded from one arrow, then open piece 4. Pass when grid lines match every wall, each prop shadow meets its base, and shadows follow the arrow.",
+      "figure": null,
+      "because": "Without aligned walls and grounded shadows, characters placed inside scenes look like walls tilt and props float.",
+      "title": "Build lit two-point room corners"
+     },
+     {
+      "what": "M7",
+      "result": "You draw two box-and-cylinder props from one light and finish pieces 1 and 2 of your six-piece shaded portfolio.",
+      "proof": "In one 45-minute iPad sitting, draw two box-and-cylinder props from your head shaded from one light arrow, then open two finished prop pieces. Pass when shadows face away from the arrow, meet each base, and show no flat colour.",
+      "figure": null,
+      "because": "Without solid one-light shading on simple forms and two props done, later bodies flatten and portfolio work piles up.",
+      "title": "Shade props and finish two pieces"
+     },
+     {
+      "what": "M8",
+      "result": "You draw a shaded character from your head with loose proportions and five-finger hands, and finish portfolio piece 3 of 6.",
+      "proof": "In one 55-minute iPad sitting, draw a character from your head with separated fingers shaded from one arrow, then open piece 3. Pass when proportions match your rough stick figure, each hand has five fingers, and shadows align.",
+      "figure": null,
+      "because": "Without checked proportions and separated fingers, characters turn stiff with mitten hands inside later room scenes.",
+      "title": "Draw shaded characters with real hands"
+     },
+     {
+      "what": "M9",
+      "result": "You draw a two-point room corner with two grounded props from one light, and finish portfolio piece 4 of 6.",
+      "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props shaded from one arrow, then open piece 4. Pass when grid lines match every wall, each prop shadow meets its base, and shadows follow the arrow.",
+      "figure": null,
+      "because": "Without aligned walls and grounded shadows, characters placed inside scenes look like walls tilt and props float.",
+      "title": "Build lit two-point room corners"
+     },
+     {
+      "what": "M10",
+      "result": "You combine character, both hands, one prop, and a lit two-point room using sketches, and finish portfolio piece 5 of 6.",
+      "proof": "In one 75-minute iPad sitting with your sketches beside you, draw a character showing both hands, one prop, and a two-point room shaded from one arrow, then open piece 5. Pass when grid, hands, prop bases, and shadows match.",
+      "figure": null,
+      "because": "Without uniting character, prop, and room with sketches first, drawing everything from memory falls apart under time pressure.",
+      "title": "Place characters inside lit room corners"
+     },
+     {
+      "what": "M11",
+      "result": "You finish piece 6 of 6 and export all six shaded pieces into one clean portfolio layout with even margins.",
+      "proof": "In one 75-minute sitting on iPad and laptop, export your final layout PDF and open every page at full size. Pass when all six shaded pieces show even margins, sharp edges, and no flat-colour spots or cropping.",
+      "figure": null,
+      "because": "Without a finished, checked layout of all six pieces, you end the year with loose sketches instead of a portfolio.",
+      "title": "Finish and lay out six portfolio pieces"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 33768,
+   "usd": 0.0881295,
+   "tokensIn": 4863,
+   "tokensOut": 10778,
+   "error": "",
+   "notes": [
+    "M7: You can pass with two unshaded prop files since the rule checks only the live drawing.",
+    "M8: Matching your own stick figure passes stiff proportions; counting five fingers passes sausage hands; piece 3 goes unchecked.",
+    "M9: Props can ignore the room grid and piece 4 goes unchecked for shading and flat colour.",
+    "M10: Saying grid, hands, bases, and shadows match is too vague to catch wrong perspective or unshaded piece 5.",
+    "M11: Piece 6 is unnamed, no outside eye checks your six pieces, and full-size files risk stalling your laptop.",
+    "Every month packs 120-minute steps even though your right wrist gets sore after about 90 minutes, with no planned rest breaks.",
+    "None of the months build in a step where someone else looks at your work before you lay out the final portfolio, so blind spots stay hidden.",
+    "Several proofs ask you to open finished portfolio pieces without checking those pieces themselves for shading, perspective, or flat colour.",
+    "Piece 6 is never given a subject, risking a portfolio that lacks variety across characters, props, and backgrounds.",
+    "The final layout step asks an old laptop that slows on big files to export six full-size pieces in one sitting without resizing them first.",
+    "M7 written again",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 7,
+      "hours": "32 hours covers light studies and two props, but 120-minute steps pass your 90-minute wrist limit without breaks.",
+      "unshown": "Proof opens two prop pieces without checking both are finished, shaded, and free of flat colour.",
+      "before": "",
+      "breaks": "You can pass with two unshaded prop files since the rule checks only the live drawing."
+     },
+     {
+      "no": 8,
+      "hours": "30 hours is tight for proportions, five-finger hands, curved shading, and piece 3, though doable for one pose.",
+      "unshown": "Proof skips whether proportions look natural, fingers bend clearly, and piece 3 is finished and shaded.",
+      "before": "M7 proved prop shading. M8 adds body proportions, five-finger hands, and shading a character.",
+      "breaks": "Matching your own stick figure passes stiff proportions; counting five fingers passes sausage hands; piece 3 goes unchecked."
+     },
+     {
+      "no": 9,
+      "hours": "32 hours is tight for two-point perspective, two grounded props, shading, and piece 4, yet doable with simple shapes.",
+      "unshown": "Proof skips whether the two props follow the room grid, and whether piece 4 is finished and shaded.",
+      "before": "M7 proved props and M8 proved characters. M9 adds two-point room walls and grounded shadows.",
+      "breaks": "Props can ignore the room grid and piece 4 goes unchecked for shading and flat colour."
+     },
+     {
+      "no": 10,
+      "hours": "30 hours covers combining character, hands, prop, room with sketches beside you, plus finishing piece 5.",
+      "unshown": "Proof skips five-finger check, character grid placement, and whether piece 5 is finished and shaded.",
+      "before": "M7 to M9 proved parts separately. M10 adds combining them in one lit room with sketches.",
+      "breaks": "Saying grid, hands, bases, and shadows match is too vague to catch wrong perspective or unshaded piece 5."
+     },
+     {
+      "no": 11,
+      "hours": "30 hours fits finishing piece 6 and building the PDF layout, if you size files for your slow laptop.",
+      "unshown": "Proof never names what piece 6 is, so the portfolio could miss a second character or background.",
+      "before": "M7 to M10 made pieces 1 to 5. M11 adds piece 6 and the full PDF layout.",
+      "breaks": "Piece 6 is unnamed, no outside eye checks your six pieces, and full-size files risk stalling your laptop."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours fits moving from sketch-backed scenes to memory with one more prop in an 80-minute sitting.",
+      "unshown": "",
+      "before": "M10 proved a lit scene using sketches. M12 removes sketches, adds a second prop, and adds five minutes.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "Every month packs 120-minute steps even though your right wrist gets sore after about 90 minutes, with no planned rest breaks.",
+     "None of the months build in a step where someone else looks at your work before you lay out the final portfolio, so blind spots stay hidden.",
+     "Several proofs ask you to open finished portfolio pieces without checking those pieces themselves for shading, perspective, or flat colour.",
+     "Piece 6 is never given a subject, risking a portfolio that lacks variety across characters, props, and backgrounds.",
+     "The final layout step asks an old laptop that slows on big files to export six full-size pieces in one sitting without resizing them first."
+    ],
+    "changes": [
+     {
+      "what": "M7",
+      "result": "You draw two box-and-cylinder props from one light and finish shaded prop pieces 1 and 2 of your six-piece portfolio.",
+      "proof": "In one 45-minute iPad sitting, draw two box-and-cylinder props shaded from one arrow, then open pieces 1 and 2. Pass when shadows in all four items face away from the arrow, meet bases, and show zero flat colour.",
+      "figure": 2,
+      "because": "Without checked one-light shading on simple shapes and finished prop pieces, later bodies flatten and portfolio work piles up.",
+      "title": "Shade props and finish two pieces"
+     },
+     {
+      "what": "M8",
+      "result": "You draw a shaded character from your head with bent five-finger hands and finish shaded character piece 3 of 6.",
+      "proof": "In one 55-minute iPad sitting, draw a shaded character from one arrow, compare stance to a photo, then open piece 3. Pass when hands show five bent fingers, shadows match the arrow, and piece 3 has no flat colour.",
+      "figure": 3,
+      "because": "Without bent five-finger hands and checked stance, characters turn stiff with mitten hands inside later lit room scenes.",
+      "title": "Draw shaded characters with real hands"
+     },
+     {
+      "what": "Q3",
+      "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+      "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two shaded props, then open piece 4. Pass when grid lines match every wall and prop edge, shadows meet bases, and piece 4 shows no flat colour.",
+      "figure": 4,
+      "because": "Without props aligned to the room grid and grounded shadows, characters placed inside scenes look like walls tilt and props float.",
+      "title": "Build lit two-point room corners"
+     },
+     {
+      "what": "M9",
+      "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+      "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two shaded props, then open piece 4. Pass when grid lines match every wall and prop edge, shadows meet bases, and piece 4 shows no flat colour.",
+      "figure": 4,
+      "because": "Without props aligned to the room grid and grounded shadows, characters placed inside scenes look like walls tilt and props float.",
+      "title": "Build lit two-point room corners"
+     },
+     {
+      "what": "M10",
+      "result": "You combine character, both hands, one prop, and a lit two-point room using sketches, and finish shaded scene piece 5 of 6.",
+      "proof": "In one 75-minute iPad sitting with sketches, draw a lit room, character, and prop, then open piece 5. Pass when grid fits room and prop, both hands show five fingers, shadows align, and piece 5 is shaded.",
+      "figure": 5,
+      "because": "Without checking grid, hands, and shading together using sketches first, drawing everything from memory falls apart under time pressure.",
+      "title": "Place characters inside lit rooms"
+     },
+     {
+      "what": "M11",
+      "result": "You finish shaded character-in-room piece 6 of 6, fix feedback notes, and export all six pieces into one clean layout PDF.",
+      "proof": "In one 75-minute sitting on iPad and laptop, export a screen-sized PDF of all six pieces and open every page at full size. Pass when margins match, edges look sharp, no flat-colour spots show, and laptop exports without stalling.",
+      "figure": 6,
+      "because": "Without a checked PDF of six pieces sized for your laptop, you end the year with loose files instead of a portfolio.",
+      "title": "Finish piece 6 and export portfolio"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 41169,
+   "usd": 0.079902,
+   "tokensIn": 4893,
+   "tokensOut": 9675,
+   "error": "",
+   "notes": [
+    "M8: Proof omits from your head, sets no stance pass sign, and checks piece 3 only for flat colour.",
+    "M9: Pass rule drops the one-light check and only checks piece 4 for flat colour, not grid or shadows.",
+    "M10: Proof only checks piece 5 is shaded, not its grid, hands, or shadows against one light arrow.",
+    "M11: Result relies on feedback notes with no reviewer named, and proof checks neither those fixes nor piece 6's scene.",
+    "M11 tells you to fix feedback notes, yet you never named anyone to give feedback and no proof checks those fixes.",
+    "M8, M9, and M10 test your skills on fresh sketches while only checking that portfolio pieces 3, 4, and 5 have shading or no flat colour.",
+    "M8 drops 'from your head' and a stance pass sign in its proof, and M9 drops checking shadows against one light arrow.",
+    "No month checks that your laptop and PDF layout cover what a real junior artist or commission portfolio needs before M11 locks it.",
+    "Q3 written again",
+    "M8 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 7,
+      "hours": "16 sittings of 120 minutes give 32 hours, enough for one-light shading practice and pieces 1 and 2.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "15 sittings of 120 minutes give 30 hours, enough for hand practice, character drawing, and piece 3.",
+      "unshown": "Drawing from your head, a pass sign for the stance photo check, and hands and arrow shadows on piece 3.",
+      "before": "M7 proved shading boxes and cylinders from one arrow. New: characters from your head, bent hands, and piece 3.",
+      "breaks": "Proof omits from your head, sets no stance pass sign, and checks piece 3 only for flat colour."
+     },
+     {
+      "no": 9,
+      "hours": "16 sittings of 120 minutes give 32 hours, enough for two-point room practice and piece 4.",
+      "unshown": "One light arrow check in the pass rule, plus grid and light checks on piece 4.",
+      "before": "M7 proved shadows meeting bases. New: two-point room corners, props aligned to the grid, and piece 4.",
+      "breaks": "Pass rule drops the one-light check and only checks piece 4 for flat colour, not grid or shadows."
+     },
+     {
+      "no": 10,
+      "hours": "15 sittings of 120 minutes give 30 hours, enough for combined sketch scenes and piece 5.",
+      "unshown": "One light arrow rule for shadows, plus grid, hands, and light checks on piece 5.",
+      "before": "M7 to M9 proved parts alone. New: combining character, hands, prop, and lit room using sketches.",
+      "breaks": "Proof only checks piece 5 is shaded, not its grid, hands, or shadows against one light arrow."
+     },
+     {
+      "no": 11,
+      "hours": "15 sittings of 120 minutes give 30 hours, enough for piece 6 and a laptop PDF export.",
+      "unshown": "Fixing feedback notes is never shown, and piece 6 is never checked as a character in a room.",
+      "before": "M7 to M10 built pieces 1 to 5. New: piece 6 and exporting one clean PDF portfolio.",
+      "breaks": "Result relies on feedback notes with no reviewer named, and proof checks neither those fixes nor piece 6's scene."
+     },
+     {
+      "no": 12,
+      "hours": "16 sittings of 120 minutes give 32 hours, plenty to practise full timed scenes before the 80-minute proof.",
+      "unshown": "",
+      "before": "M10 proved a lit room scene using sketches. New: no sketches, two props, and 80 minutes from memory.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "M11 tells you to fix feedback notes, yet you never named anyone to give feedback and no proof checks those fixes.",
+     "M8, M9, and M10 test your skills on fresh sketches while only checking that portfolio pieces 3, 4, and 5 have shading or no flat colour.",
+     "M8 drops 'from your head' and a stance pass sign in its proof, and M9 drops checking shadows against one light arrow.",
+     "No month checks that your laptop and PDF layout cover what a real junior artist or commission portfolio needs before M11 locks it."
+    ],
+    "changes": [
+     {
+      "what": "Q3",
+      "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+      "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+      "figure": 4,
+      "because": "Without props aligned to the room grid and one arrow, characters inside scenes look like walls tilt and props float.",
+      "title": "Build lit two-point room corners"
+     },
+     {
+      "what": "M8",
+      "result": "You draw a shaded character from your head with bent five-finger hands and finish shaded character piece 3 of 6.",
+      "proof": "In one 55-minute iPad sitting, draw a shaded character from your head using one light arrow, then open piece 3. Pass when both show bent five-finger hands, shadows matching the arrow, and no flat-colour areas.",
+      "figure": 3,
+      "because": "Without bent five-finger hands and shadows matching one arrow from your head, characters flatten and show mittens in later room scenes.",
+      "title": "Draw shaded characters with bent hands"
+     },
+     {
+      "what": "M9",
+      "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+      "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+      "figure": 4,
+      "because": "Without props aligned to the room grid and one arrow, characters inside scenes look like walls tilt and props float.",
+      "title": "Build lit two-point room corners"
+     },
+     {
+      "what": "M10",
+      "result": "You combine character, both hands, one prop, and a lit two-point room using sketches, and finish shaded scene piece 5 of 6.",
+      "proof": "In one 75-minute iPad sitting using sketches, draw a lit room, character, and prop from one arrow, then open piece 5. Pass when both match the grid, show two five-finger hands, align shadows to the arrow, and show shading.",
+      "figure": 5,
+      "because": "Without checking grid, both hands, and one-arrow shadows together using sketches first, drawing everything from memory falls apart under time pressure.",
+      "title": "Place characters inside lit rooms"
+     },
+     {
+      "what": "M11",
+      "result": "You finish shaded character-in-room piece 6 of 6 and export all six pieces into one clean layout PDF on your laptop.",
+      "proof": "In one 75-minute sitting, export a screen-sized PDF of all six pieces on your laptop and open each page. Pass when piece 6 shows a lit character in a room, margins match, edges stay sharp, and export finishes cleanly.",
+      "figure": 6,
+      "because": "Without piece 6 finished and a checked PDF sized for your laptop, you end the year with loose files.",
+      "title": "Finish piece 6 and export portfolio"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a working 2D artist this year, doing characters, props and backgrounds for games, apps and print. By the end of the year I want a portfolio good enough that someone would hire me as a junior or pay me for a commission.",
+  "reason": "I've worked in a pharmacy for eight years and drawing is the only thing I lose track of time doing. I want at least part of my income to come from it before I turn 35.",
+  "level": "Beginner. I can copy a cartoon character from a reference and it looks close, but when I draw from my head the body goes stiff and the hands are mittens. I did a six-week beginner drawing course two years ago and know one-point perspective, but I get lost with two-point and anything with a room in it. I've finished about five digital pieces, all flat colour. I stop at shading because I don't know where the light goes, and I've never drawn a full background or been paid.",
+  "limits": "Third-hand iPad with a first-generation Pencil and Procreate, plus an old laptop that runs Krita but is slow with big files. About $300 for the whole year for courses, books or software. My right wrist gets sore after about 90 minutes of drawing, so I need breaks. Weeknights only after 8 pm once my daughter is asleep, and Saturday mornings while she is at swimming and her nan's.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   3,
+   4,
+   6
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "2D art portfolio",
+  "activity": "",
+  "result": "By 31 December you have a 6-piece 2D portfolio of shaded characters, props and backgrounds, and can sketch a lit scene from your head.",
+  "because": "You can take paid drawing work alongside your pharmacy job and spend part of your working week on what you love.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "You stop at flat colour instead of practising how light hits simple 3D shapes, and you lean on copying outlines rather than building bodies, hands and rooms from basic boxes and cylinders.",
+  "changed": "I narrowed the goal from getting hired across games, apps and print to a 6-piece shaded portfolio and a timed drawing proof, because 8 hours a week from beginner level is one year of strong foundation work and hiring depends on others.",
+  "material": [
+   {
+    "name": "Character turnaround and pose sheets with hands",
+    "known": false
+   },
+   {
+    "name": "Stylised game and app prop set",
+    "known": false
+   },
+   {
+    "name": "Two-point perspective room and background",
+    "known": false
+   },
+   {
+    "name": "Light and shadow value studies on simple 3D forms",
+    "known": true
+   },
+   {
+    "name": "Portfolio layout of six finished digital pieces",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Getting hired as a junior 2D artist",
+   "Getting paid for your first art commission",
+   "Earning part of your income from art before turning 35"
+  ],
+  "limits": [
+   "Third-hand iPad with first-generation Pencil",
+   "Old laptop that slows down on big files",
+   "Budget of about $300 for the whole year",
+   "Right wrist gets sore after about 90 minutes of drawing, so you need breaks",
+   "Weeknights only after 8 pm once your daughter is asleep",
+   "Saturday mornings while your daughter is at swimming and her nan's"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 3,
+    "title": "Build lit two-point room corners",
+    "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+    "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+    "because": "Without props aligned to the room grid and one arrow, characters inside scenes look like walls tilt and props float.",
+    "figure": 4
+   },
+   {
+    "quarter": 4,
+    "title": "Draw full lit scenes from memory",
+    "result": "You can draw from your head a character with both hands, two props, and a two-point room corner shaded from one light.",
+    "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+    "because": "This sitting tests whether you can combine hands, props, room perspective, and one light source from your head without copying outlines.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 7,
+    "title": "Shade props and finish two pieces",
+    "result": "You draw two box-and-cylinder props from one light and finish shaded prop pieces 1 and 2 of your six-piece portfolio.",
+    "proof": "In one 45-minute iPad sitting, draw two box-and-cylinder props shaded from one arrow, then open pieces 1 and 2. Pass when shadows in all four items face away from the arrow, meet bases, and show zero flat colour.",
+    "because": "Without checked one-light shading on simple shapes and finished prop pieces, later bodies flatten and portfolio work piles up.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Draw shaded characters with bent hands",
+    "result": "You draw a shaded character from your head with bent five-finger hands and finish shaded character piece 3 of 6.",
+    "proof": "In one 55-minute iPad sitting, draw a shaded character from your head using one light arrow, then open piece 3. Pass when both show bent five-finger hands, shadows matching the arrow, and no flat-colour areas.",
+    "because": "Without bent five-finger hands and shadows matching one arrow from your head, characters flatten and show mittens in later room scenes.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Build lit two-point room corners",
+    "result": "You draw a two-point room corner with two grounded props from one light and finish shaded room piece 4 of 6.",
+    "proof": "In one 65-minute iPad sitting, draw a two-point room corner with two props and one arrow, then open piece 4. Pass when both match grid lines, shadows meet bases and arrow, and show shading.",
+    "because": "Without props aligned to the room grid and one arrow, characters inside scenes look like walls tilt and props float.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Place characters inside lit rooms",
+    "result": "You combine character, both hands, one prop, and a lit two-point room using sketches, and finish shaded scene piece 5 of 6.",
+    "proof": "In one 75-minute iPad sitting using sketches, draw a lit room, character, and prop from one arrow, then open piece 5. Pass when both match the grid, show two five-finger hands, align shadows to the arrow, and show shading.",
+    "because": "Without checking grid, both hands, and one-arrow shadows together using sketches first, drawing everything from memory falls apart under time pressure.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Finish piece 6 and export portfolio",
+    "result": "You finish shaded character-in-room piece 6 of 6 and export all six pieces into one clean layout PDF on your laptop.",
+    "proof": "In one 75-minute sitting, export a screen-sized PDF of all six pieces on your laptop and open each page. Pass when piece 6 shows a lit character in a room, margins match, edges stay sharp, and export finishes cleanly.",
+    "because": "Without piece 6 finished and a checked PDF sized for your laptop, you end the year with loose files.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Draw full lit scenes from memory",
+    "result": "You can draw from your head a character with both hands, two props, and a two-point room corner shaded from one light.",
+    "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+    "because": "This sitting tests whether you can combine hands, props, room perspective, and one light source from your head without copying outlines.",
+    "figure": null
+   }
+  ]
+ }
+}

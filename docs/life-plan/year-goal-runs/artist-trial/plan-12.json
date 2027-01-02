@@ -1,0 +1,160 @@
+{
+ "no": 12,
+ "days": 18,
+ "minutes": 120,
+ "frame": {
+  "result": "By 31 December you have a 6-piece 2D portfolio of shaded characters, props and backgrounds, and can sketch a lit scene from your head.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "hardPart": "You stop at flat colour instead of practising how light hits simple 3D shapes, and you lean on copying outlines rather than building bodies, hands and rooms from basic boxes and cylinders."
+ },
+ "quarter": {
+  "quarter": 4,
+  "title": "Draw a Lit Scene From Memory",
+  "result": "You draw from your head a shaded two-point room corner with two props and a character showing both hands, lit by one arrow.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "because": "If room lines drift off the grid or shadows ignore your light arrow, your final scene fails to look solid.",
+  "figure": null
+ },
+ "aim": {
+  "no": 12,
+  "title": "Draw a Complete Lit Scene Unassisted",
+  "result": "You draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "because": "If you guess room lines or shadows under time, the 80-minute final scene fails the grid and light check.",
+  "figure": null
+ },
+ "month": {
+  "title": "Draw a Lit Character in Your Room",
+  "result": "You draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light arrow inside 80 minutes.",
+  "proof": "In one 80-minute sitting on your iPad, draw from your head a character showing both hands, two props, and a two-point room corner shaded from one light. Pass when the perspective grid matches every room line and every shadow lines up with your light arrow.",
+  "because": "Without a solid character and hands planted on your grid, the final 80-minute scene fails or misses the clock.",
+  "figure": null,
+  "bottleneck": "Drawing a character from your head still turns stiff with mitten hands, and your room alone takes 66 minutes, so adding the figure pushes the whole scene past 80 minutes.",
+  "method": "Block the character as a tilted chest box, pelvis box, and cylinder limbs on a floor footprint. Build each hand from a palm box, thumb wedge, and grouped finger planes split into digits. Shade the figure in the same three flat greys from your arrow. Run the whole timed scene on separate layers.",
+  "parts": [
+   "Build a standing character from boxes and cylinders",
+   "Shape both hands from palm boxes and wedges",
+   "Plant the figure on the room floor grid",
+   "Shade figure and room in three flat greys",
+   "Finish the full lit scene inside 80 minutes"
+  ],
+  "measure": "Total minutes taken, how many hands read clearly, and whether every line and shadow matched?",
+  "topics": [
+   {
+    "name": "Character box and cylinder build",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Line of action",
+      "fact": "Draw one curved spine line first so the pose never feels stiff."
+     },
+     {
+      "name": "Chest and pelvis boxes",
+      "fact": "Tilt the ribcage and hip boxes opposite ways to show real weight."
+     },
+     {
+      "name": "Head-height sizing",
+      "fact": "Stack simple ovals to size the body roughly six to eight heads tall."
+     },
+     {
+      "name": "Floor footprint",
+      "fact": "Place both feet on flat floor shapes matching the room perspective lines."
+     },
+     {
+      "name": "Cylinder limbs",
+      "fact": "Draw arms and legs as tapering tubes that bend at clear joint ovals."
+     }
+    ]
+   },
+   {
+    "name": "Palm-box hand construction",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Palm box",
+      "fact": "Start with a thin curved box about as wide as it is long."
+     },
+     {
+      "name": "Thumb wedge",
+      "fact": "Attach a triangle wedge to the palm's lower side before drawing thumb tubes."
+     },
+     {
+      "name": "Finger mass",
+      "fact": "Block fingers as one simple flat shape first, then split into four digits."
+     },
+     {
+      "name": "Knuckle arc",
+      "fact": "Curve the base knuckles gently, with the middle finger standing longest."
+     },
+     {
+      "name": "Finger joints",
+      "fact": "Bend each finger in three short straight segments so hands stop looking mushy."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Block one character pose with both hands",
+   "do": "On a blank Procreate canvas, draw one curved spine line and build a standing character from a tilted chest box, pelvis box, and cylinder limbs. Show both hands using a palm box, thumb wedge, and split finger blocks. Stop for a break before your wrist aches.",
+   "rightWhen": "Both hips and chest tilt clearly, and all fingers separate cleanly on both hands.",
+   "because": "Without fast box-built poses and clear hands, your character stays stiff inside the final room.",
+   "tip": "Keep the hand shapes big and flat before splitting any fingers."
+  }
+ },
+ "steps": [
+  {
+   "title": "Block tilted torso boxes three times",
+   "do": "Open a blank Procreate canvas. Sketch a standing pose with a centre line, chest box, and pelvis box tilted against each other. Add cylinder thighs, calves, and arms, plus an egg head. No hands or faces yet, just wrist pegs. Draw three different standing poses with weight on one leg. Redraw any box that flattens out. Stop if your wrist aches.",
+   "rightWhen": "Three poses saved, each with a tilted chest box, opposite pelvis tilt, and cylinder limbs.",
+   "because": "If chest and pelvis face straight on together, the character looks like a cardboard cutout even inside a solid room.",
+   "tip": "Tilt the shoulders and hips in opposite directions when weight sits on one leg. That one twist kills the stiff mannequin look.",
+   "part": "Build a standing character from boxes and cylinders",
+   "load": null
+  },
+  {
+   "title": "Sketch two standing figures under time",
+   "do": "Open a blank Procreate canvas with two-point guide on, Assisted Drawing off. Set a 12-minute timer, zero warm-up. Draw a quick floor footprint, then build one standing character from head to wrist pegs using tilted chest and pelvis boxes plus cylinder limbs. When time stops, circle any joint that bows or floats. Repeat once more with a new pose. Stop if your wrist aches.",
+   "rightWhen": "Both figures finished within 12 minutes each, with weight on one leg and no floating feet.",
+   "because": "Your room already takes 66 minutes, so a slow figure pushes your 80-minute proof over time.",
+   "tip": "Draw the curved line from head to weighted foot first, before any boxes. It holds the whole pose upright when you speed up.",
+   "part": "Build a standing character from boxes and cylinders",
+   "load": null
+  },
+  {
+   "title": "Build three open hands from boxes",
+   "do": "Open a blank Procreate canvas. Draw one hand large: start with a slightly curved palm box, attach a thumb wedge on the side, then group the fingers as one flat plane split into index, middle, ring, and pinky cylinders. Draw three different views: palm facing you, back facing you, and side view. Redraw any thumb sitting flat. Stop if your wrist aches.",
+   "rightWhen": "Three large hands saved, each clearly showing a palm box, side thumb wedge, and four separate fingers.",
+   "because": "Skipping the palm box turns both hands into flat mittens that break the drawing the moment anyone looks close.",
+   "tip": "",
+   "part": "Shape both hands from palm boxes and wedges",
+   "load": null
+  },
+  {
+   "title": "Draw both hands holding simple props",
+   "do": "Open a blank Procreate canvas. Sketch a simple cylinder cup and a flat box book floating at chest height. Build a hand wrapping around each using palm box first, thumb wedge opposing the fingers, then wrapped finger cylinders following the prop surface. Erase overlapping lines inside the palm. Redraw any grip where fingers float off the object. Stop if your wrist aches.",
+   "rightWhen": "Both hands show distinct fingers wrapping tightly against the cup and box edges with clear thumbs.",
+   "because": "In your proof both hands must read clearly, and gripping poses turn back into blobs if drawn freehand.",
+   "tip": "Leave a tiny gap between the index finger and the other three when holding a thing. It reads instantly as a real hand.",
+   "part": "Shape both hands from palm boxes and wedges",
+   "load": null
+  },
+  {
+   "title": "Shape three small hand pairs",
+   "do": "Open a blank Procreate canvas. Draw three pairs of hands at small figure scale on forearm pegs: one open, one holding a box, one relaxed. Set a 5-minute timer per pair. Build each from a palm box, thumb wedge, and split finger plane. If a hand goes mitten-flat, redraw its thumb wedge beside it, then try again. Stop if your wrist aches.",
+   "rightWhen": "At least two of the three pairs show clear thumbs and separated finger planes under five minutes.",
+   "because": "At figure scale in your 80-minute proof, rushed hands collapse into mittens and ruin the character read.",
+   "tip": "",
+   "part": "Shape both hands from palm boxes and wedges",
+   "load": null
+  },
+  {
+   "title": "Join standing figures with both hands",
+   "do": "Open a blank Procreate canvas. Draw a flat floor footprint and build a standing character: tilted chest and pelvis boxes, cylinder limbs, egg head. Add both hands with palm boxes, thumb wedges, and split finger planes: one open, one relaxed. Repeat for three poses on separate layers, resting your wrist after the second. Redraw any flat hand. Stop if your wrist aches.",
+   "rightWhen": "All three poses have tilted boxes, grounded feet, and both hands showing clear thumbs and separated fingers.",
+   "because": "In the proof, skipping this join turns your standing character stiff and flattens both hands into mittens once you add props.",
+   "tip": "",
+   "part": "joined: Build a standing character from boxes and cylinders + Shape both hands from palm boxes and wedges",
+   "load": null
+  }
+ ]
+}

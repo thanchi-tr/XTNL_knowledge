@@ -1,0 +1,1464 @@
+{
+ "id": "g-two",
+ "tag": "exam-G",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 9665,
+   "usd": 0.0275235,
+   "tokensIn": 2609,
+   "tokensOut": 3148,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LIFE",
+    "theme": "Other",
+    "name": "Weekly couple evening",
+    "activity": "",
+    "hardPart": "Treating it as a big night out that dies the second someone is tired, then slipping straight into talking about kids and chores.",
+    "weigh": "The proof must track what you do, not how your husband responds. Your tenth anniversary is in September, so it sits in limits as a milestone to build toward. After September, you still have three months to keep the habit solid through December. With 1.5 hours a week across Wed, Fri, and Sun and a 4:30am wake-up, the evening stays short, early, and indoors.",
+    "result": "Mark ten years married in September with your own evening, and by 31 December keep one evening a week together where you really talk.",
+    "proof": "In your log of the last 12 weeks, at least 10 weeks show an evening with phones away, no kid or chore talk, and one thing you wrote down afterwards that your husband is looking forward to.",
+    "startFigure": null,
+    "yearFigure": 10,
+    "unit": "weeks of the last 12",
+    "because": "You know what he is looking forward to and feel like a couple again, starting from your ten-year anniversary.",
+    "changed": "Set the pass mark at 10 of the last 12 weeks instead of 12, so a sick kid or rough week does not wipe out the year.",
+    "material": [
+     {
+      "name": "Weekly evening slot at home",
+      "toChoose": true
+     },
+     {
+      "name": "Your husband",
+      "toChoose": false
+     },
+     {
+      "name": "Simple log of each evening",
+      "toChoose": false
+     },
+     {
+      "name": "Indoor evening ideas",
+      "toChoose": false
+     },
+     {
+      "name": "Plain, everyday questions that do not sound like counselling",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "He enjoys the evenings and opens up on his own",
+     "You both feel closer and less like co-workers running a house"
+    ],
+    "limits": [
+     "Two little kids at home and no regular babysitter",
+     "He wakes at 4:30am for work, so evenings must be short and early",
+     "Too hot and wet to be outside for half the year",
+     "Nothing that sounds like counselling",
+     "10th wedding anniversary in September",
+     "1.5 hours a week total across Wednesday, Friday, and Sunday only"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 39666,
+   "usd": 0.0682575,
+   "tokensIn": 3205,
+   "tokensOut": 8460,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You have a chosen home slot on Wednesday, Friday, or Sunday and two logged short evenings with phones away.",
+      "proof": "In your log of the last 4 weeks, 2 weeks show a short, early indoor evening at home with phones in another room.",
+      "figure": 2,
+      "because": "Without a real early slot at home, you wait for a big night out that dies the second you are tired.",
+      "title": "Run two short evenings at home"
+     },
+     {
+      "result": "You keep a short indoor evening going through tired weeks with phones away, no kid or chore talk, and a log note.",
+      "proof": "In your log of the last 6 weeks, 5 weeks show an early indoor evening with phones away, no kid or chore talk, and one thing he is looking forward to.",
+      "figure": 5,
+      "because": "Without holding it through tired indoor weeks, the evenings drop off before you can rehearse and keep your September anniversary.",
+      "title": "Hold five evenings indoors when tired"
+     },
+     {
+      "result": "You have marked your tenth anniversary with your own evening at home and kept the weekly habit going through eight weeks.",
+      "proof": "In your log of the last 10 weeks, 8 weeks, including your September anniversary evening, show phones away, no kid or chore talk, and one thing he is looking forward to.",
+      "figure": 8,
+      "because": "Without reaching eight weeks and marking September cleanly, you risk treating the anniversary as a one-off that fades right after.",
+      "title": "Mark ten years with your evening"
+     },
+     {
+      "result": "By 31 December you keep one evening a week together where you really talk and know what he looks forward to.",
+      "proof": "In your log of the last 12 weeks, at least 10 weeks show an evening with phones away, no kid or chore talk, and one thing you wrote down afterwards that your husband is looking forward to.",
+      "figure": 10,
+      "because": "Without keeping ten of the last twelve, you drift back into running a daycare together with no evening of your own.",
+      "title": "Keep ten of your last twelve"
+     }
+    ],
+    "months": [
+     {
+      "result": "You have a chosen home slot on Wednesday, Friday, or Sunday and two logged short evenings with phones away.",
+      "proof": "In your log of the last 4 weeks, 2 weeks show a short, early indoor evening at home with phones in another room.",
+      "figure": 2,
+      "because": "Without a real early slot at home, you wait for a big night out that dies the second you are tired.",
+      "title": "Start two short evenings at home"
+     },
+     {
+      "result": "You catch kid and chore talk early and steer back to plain questions across three logged evenings at home.",
+      "proof": "In your log of the last 4 weeks, 3 weeks show an early indoor evening with phones away and zero kid or chore talk.",
+      "figure": 3,
+      "because": "Without stopping kid and chore talk, your evenings turn into household planning and you never hear what he wants next.",
+      "title": "Stop kid and chore talk early"
+     },
+     {
+      "result": "You ask plain everyday questions and write down one thing your husband is looking forward to after four weekly evenings.",
+      "proof": "In your log of the last 6 weeks, 4 weeks show phones away, no kid or chore talk, and one thing he is looking forward to written down.",
+      "figure": 4,
+      "because": "Without writing one thing down, you finish the evening friendly and tired with still no idea what excites him.",
+      "title": "Write down what he looks forward to"
+     },
+     {
+      "result": "You keep a short indoor evening going through tired weeks with phones away, no kid or chore talk, and a log note.",
+      "proof": "In your log of the last 6 weeks, 5 weeks show an early indoor evening with phones away, no kid or chore talk, and one thing he is looking forward to.",
+      "figure": 5,
+      "because": "Without holding it through tired indoor weeks, the evenings drop off before you can rehearse and keep your September anniversary.",
+      "title": "Hold five evenings indoors when tired"
+     },
+     {
+      "result": "When one evening falls flat or slips, you move it to a backup day and keep six logged weeks.",
+      "proof": "In your log of the last 8 weeks, 6 weeks show a logged evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing written down.",
+      "figure": 6,
+      "because": "Without moving a bad night to a backup day, one rough Wednesday kills the whole week and breaks the streak.",
+      "title": "Put a missed evening right weekly"
+     },
+     {
+      "result": "You have tried out your short indoor anniversary plan on a real weeknight and kept seven weeks in your log.",
+      "proof": "In your log of the last 8 weeks, 7 weeks show phones away, no kid or chore talk, and one note, including one full run of your September evening.",
+      "figure": 7,
+      "because": "Without testing the September evening under real tired conditions first, it turns into an awkward big event that feels forced.",
+      "title": "Rehearse your September anniversary evening"
+     },
+     {
+      "result": "You have marked your tenth anniversary with your own evening at home and kept the weekly habit going through eight weeks.",
+      "proof": "In your log of the last 10 weeks, 8 weeks, including your September anniversary evening, show phones away, no kid or chore talk, and one thing he is looking forward to.",
+      "figure": 8,
+      "because": "Without reaching eight weeks and marking September cleanly, you risk treating the anniversary as a one-off that fades right after.",
+      "title": "Mark ten years with your evening"
+     },
+     {
+      "result": "You have carried on with simple, no-fuss indoor evenings across October after the anniversary with no drop back to chores.",
+      "proof": "In your October log, 3 ordinary weeks after the anniversary show a short indoor evening with phones away, no kid or chore talk, and one thing he is looking forward to.",
+      "figure": null,
+      "because": "Without keeping plain evenings right after September, the habit stops once the anniversary is over and you start again from nothing.",
+      "title": "Keep plain evenings after the anniversary"
+     },
+     {
+      "result": "You shorten tired evenings to stay inside a tighter month and reach nine logged weeks of the last eleven.",
+      "proof": "In your log of the last 11 weeks, 9 weeks show a short indoor evening with phones away, no kid or chore talk, and one thing he is looking forward to.",
+      "figure": 9,
+      "because": "Without shrinking the evening on squeezed weeks, you skip November and leave too little time to reach ten of twelve.",
+      "title": "Shrink the evening instead of skipping"
+     },
+     {
+      "result": "By 31 December you keep one evening a week together where you really talk and know what he looks forward to.",
+      "proof": "In your log of the last 12 weeks, at least 10 weeks show an evening with phones away, no kid or chore talk, and one thing you wrote down afterwards that your husband is looking forward to.",
+      "figure": 10,
+      "because": "Without keeping ten of the last twelve, you drift back into running a daycare together with no evening of your own.",
+      "title": "Keep ten of your last twelve"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 82730,
+   "usd": 0.094935,
+   "tokensIn": 5345,
+   "tokensOut": 11589,
+   "error": "",
+   "notes": [
+    "M3: Two evenings matches what you already managed once, and the fixed weekly slot is unshown in the proof.",
+    "M4: Proof demands zero kid or chore talk instead of counting times you caught it and steered back.",
+    "M5: Proof drops early indoor limits, omits plain everyday questions, and still demands zero slips.",
+    "M6: Tired weeks go unrecorded, so this repeats M5 with one extra week instead of testing harder conditions.",
+    "M7: You could pass M7 without ever using a backup day, and early indoor limits are dropped.",
+    "M8: Proof weakens the log requirement to one vague note and drops the short indoor condition.",
+    "M9: Proof drops the short, early indoor limits that keep evenings workable with a 4:30am start.",
+    "M10: Figure drops to null and proof shrinks to 3 weeks, stepping backwards after the anniversary.",
+    "M11: Shortened tired evenings are unshown, leaving this as mostly a count bump on M9.",
+    "Four months (M4, M6, M7, M11) claim a new skill in the result—steering back, holding when tired, using a backup day, shortening evenings—that their proof never records.",
+    "M4 demands zero kid or chore talk instead of counting times you caught it and steered back, and that perfection wording repeats through the rest of the year.",
+    "M6, M10, and M11 repeat earlier proofs with only changed counts, and M10 drops the running figure to null while proving only 3 weeks after M9 proved 8 of 10.",
+    "Early, short, and indoor limits keep dropping out of the proofs in M5, M7, M8, and M9 even though the 4:30am wake-up and weather make them essential.",
+    "Plain everyday questions that do not sound like counselling are named in results and limits but never checked in a single proof.",
+    "Q1 written again",
+    "M3 written again",
+    "M4 written again",
+    "M5 written again",
+    "Q2 written again",
+    "M6 written again",
+    "M7 written again",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "6 hours available; two short evenings, choosing a slot, and quick log notes fit easily.",
+      "unshown": "Result claims a chosen weekly home slot; proof never states you picked and fixed that slot.",
+      "before": "",
+      "breaks": "Two evenings matches what you already managed once, and the fixed weekly slot is unshown in the proof."
+     },
+     {
+      "no": 4,
+      "hours": "6 hours available; three short evenings and simple notes fit with room to spare.",
+      "unshown": "Catching talk early and steering back to plain questions are not shown by zero kid or chore talk.",
+      "before": "Phones away and early indoor evenings were in M3; steering back from kid and chore talk is new.",
+      "breaks": "Proof demands zero kid or chore talk instead of counting times you caught it and steered back."
+     },
+     {
+      "no": 5,
+      "hours": "6 hours available; four weekly short evenings across six weeks fit inside 1.5 hours a week.",
+      "unshown": "Plain everyday questions are missing from the proof; early and indoor conditions were dropped too.",
+      "before": "Phones away and no chore talk were in M4; writing what he looks forward to is new.",
+      "breaks": "Proof drops early indoor limits, omits plain everyday questions, and still demands zero slips."
+     },
+     {
+      "no": 6,
+      "hours": "6 hours available; keeping one short evening a week plus notes fits comfortably.",
+      "unshown": "Holding the evening through tired weeks is not shown because the log never marks tired weeks.",
+      "before": "M5 already proved 4 of 6 weeks with the same note; this only bumps the count to 5.",
+      "breaks": "Tired weeks go unrecorded, so this repeats M5 with one extra week instead of testing harder conditions."
+     },
+     {
+      "no": 7,
+      "hours": "6 hours available; one weekly evening plus a backup slot on Wed, Fri, or Sun fits.",
+      "unshown": "Moving a fallen-flat or missed evening to a backup day is never recorded or required in the proof.",
+      "before": "Logging evenings with notes was proved in M6; using a backup day is meant to be new.",
+      "breaks": "You could pass M7 without ever using a backup day, and early indoor limits are dropped."
+     },
+     {
+      "no": 8,
+      "hours": "6 hours available; rehearsing the short indoor anniversary evening on a weeknight fits easily.",
+      "unshown": "Proof says one note, not one thing he looks forward to; short and indoor are missing.",
+      "before": "M7 already proved 6 of 8 weeks; rehearsing the September anniversary evening is new.",
+      "breaks": "Proof weakens the log requirement to one vague note and drops the short indoor condition."
+     },
+     {
+      "no": 9,
+      "hours": "6 hours available; the anniversary evening and weekly habit fit inside your three allowed days.",
+      "unshown": "Result says at home, yet proof drops indoor, short, and early conditions.",
+      "before": "M8 proved 7 of 8 weeks with a rehearsal; the real September anniversary evening is new.",
+      "breaks": "Proof drops the short, early indoor limits that keep evenings workable with a 4:30am start."
+     },
+     {
+      "no": 10,
+      "hours": "6.5 hours available; ordinary October evenings easily fit inside your weekly allowance.",
+      "unshown": "Simple, no-fuss indoor evenings are checked, though the proof drops the running multi-week figure.",
+      "before": "M9 already proved 8 of 10 weeks; checking only 3 October weeks proves less than before.",
+      "breaks": "Figure drops to null and proof shrinks to 3 weeks, stepping backwards after the anniversary."
+     },
+     {
+      "no": 11,
+      "hours": "5.5 hours available; still plenty for one short early evening a week plus notes.",
+      "unshown": "Shortening tired evenings to fit a tighter month is never recorded or required in the proof.",
+      "before": "M9 already proved 8 of 10 weeks; M11 only bumps the count to 9 of 11.",
+      "breaks": "Shortened tired evenings are unshown, leaving this as mostly a count bump on M9."
+     },
+     {
+      "no": 12,
+      "hours": "6.5 hours available; keeping one short evening a week plus log notes fits inside 1.5 hours.",
+      "unshown": "",
+      "before": "M11 had 9 of 11 weeks; M12 finishes the year's 10 of 12 week log.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "Four months (M4, M6, M7, M11) claim a new skill in the result—steering back, holding when tired, using a backup day, shortening evenings—that their proof never records.",
+     "M4 demands zero kid or chore talk instead of counting times you caught it and steered back, and that perfection wording repeats through the rest of the year.",
+     "M6, M10, and M11 repeat earlier proofs with only changed counts, and M10 drops the running figure to null while proving only 3 weeks after M9 proved 8 of 10.",
+     "Early, short, and indoor limits keep dropping out of the proofs in M5, M7, M8, and M9 even though the 4:30am wake-up and weather make them essential.",
+     "Plain everyday questions that do not sound like counselling are named in results and limits but never checked in a single proof."
+    ],
+    "changes": [
+     {
+      "what": "Q1",
+      "result": "You have a fixed weekly slot on Wednesday, Friday, or Sunday and two logged short, early indoor evenings at home with phones away.",
+      "proof": "In your log of the last 4 weeks, your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room.",
+      "figure": 2,
+      "because": "Without a fixed early indoor slot, you wait for big nights out that die the moment you are tired.",
+      "title": "Fix slot and start two evenings"
+     },
+     {
+      "what": "M3",
+      "result": "You have a fixed weekly slot on Wednesday, Friday, or Sunday and two logged short, early indoor evenings at home with phones away.",
+      "proof": "In your log of the last 4 weeks, your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room.",
+      "figure": 2,
+      "because": "Without a fixed early indoor slot, you wait for big nights out that die the moment you are tired.",
+      "title": "Fix slot and start two evenings"
+     },
+     {
+      "what": "M4",
+      "result": "You catch kid and chore talk during your early indoor evening and steer back to plain everyday questions across three logged weeks.",
+      "proof": "In your log of the last 4 weeks, 3 weeks show a short, early indoor evening on Wednesday, Friday, or Sunday with phones away and a note of each time you caught chore talk and steered back.",
+      "figure": 3,
+      "because": "Without practising steering back, one stray chore remark turns the whole evening into household planning.",
+      "title": "Steer back from kid talk"
+     },
+     {
+      "what": "M5",
+      "result": "You use plain everyday questions that do not sound like counselling and write down one thing he looks forward to across four weeks.",
+      "proof": "In your log of the last 6 weeks, 4 weeks show a short, early indoor evening with phones away, plain everyday questions used, and one thing he is looking forward to written down afterwards.",
+      "figure": 4,
+      "because": "Without writing down one thing he looks forward to, you finish friendly and tired still knowing nothing new about him.",
+      "title": "Note what he looks forward to"
+     },
+     {
+      "what": "Q2",
+      "result": "You keep short, early indoor evenings going through tired weeks with phones away, no unrecovered chore talk, and one log note.",
+      "proof": "In your log of the last 6 weeks, 5 weeks show a short, early indoor evening with phones away, one thing he looks forward to, and at least 2 weeks marked as tired.",
+      "figure": 5,
+      "because": "Without holding evenings on tired weeks, the habit drops off before you can rehearse your September anniversary.",
+      "title": "Hold evenings through tired weeks"
+     },
+     {
+      "what": "M6",
+      "result": "You keep short, early indoor evenings going through tired weeks with phones away, no unrecovered chore talk, and one log note.",
+      "proof": "In your log of the last 6 weeks, 5 weeks show a short, early indoor evening with phones away, one thing he looks forward to, and at least 2 weeks marked as tired.",
+      "figure": 5,
+      "because": "Without holding evenings on tired weeks, the habit drops off before you can rehearse your September anniversary.",
+      "title": "Hold evenings through tired weeks"
+     },
+     {
+      "what": "M7",
+      "result": "When an evening slips or falls flat, you move it to another allowed day and keep six of eight weeks logged.",
+      "proof": "In your log of the last 8 weeks, 6 weeks show a short, early indoor evening on Wednesday, Friday, or Sunday with phones away and a note, including at least 1 moved to a backup day.",
+      "figure": 6,
+      "because": "Without moving a bad night to a backup day, one rough week breaks the habit before September.",
+      "title": "Save missed evenings with backup days"
+     },
+     {
+      "what": "M8",
+      "result": "You have run your short, early indoor September anniversary plan on a real weeknight and kept seven of eight weeks logged.",
+      "proof": "In your log of the last 8 weeks, 7 weeks show a short, early indoor evening with phones away and one thing he looks forward to, including 1 full rehearsal of your September evening.",
+      "figure": 7,
+      "because": "Without rehearsing the September evening on a tired weeknight, it turns into a forced event you both dread.",
+      "title": "Rehearse your September anniversary evening"
+     },
+     {
+      "what": "Q3",
+      "result": "You mark your tenth anniversary with a short, early indoor evening at home and keep eight of ten weeks logged.",
+      "proof": "In your log of the last 10 weeks, 8 weeks show a short, early indoor evening at home with phones away and one thing he looks forward to, including your September anniversary evening.",
+      "figure": 8,
+      "because": "Without marking September inside the weekly habit, the anniversary becomes a one-off that fades the next week.",
+      "title": "Mark ten years with your evening"
+     },
+     {
+      "what": "M9",
+      "result": "You mark your tenth anniversary with a short, early indoor evening at home and keep eight of ten weeks logged.",
+      "proof": "In your log of the last 10 weeks, 8 weeks show a short, early indoor evening at home with phones away and one thing he looks forward to, including your September anniversary evening.",
+      "figure": 8,
+      "because": "Without marking September inside the weekly habit, the anniversary becomes a one-off that fades the next week.",
+      "title": "Mark ten years with your evening"
+     },
+     {
+      "what": "M10",
+      "result": "You carry on with simple, no-fuss indoor evenings using fresh indoor ideas after the anniversary across nine of twelve weeks.",
+      "proof": "In your log of the last 12 weeks, 9 weeks show a short, early indoor evening with phones away and one thing he looks forward to, with at least 2 new indoor ideas tried after September.",
+      "figure": 9,
+      "because": "Without fresh ordinary evenings after September, the habit dies once the anniversary is over.",
+      "title": "Keep ordinary evenings after September"
+     },
+     {
+      "what": "M11",
+      "result": "You shorten tired evenings to stay inside a tighter month and keep nine of your last eleven weeks logged.",
+      "proof": "In your log of the last 11 weeks, 9 weeks show an early indoor evening with phones away and one thing he looks forward to, including at least 2 shortened evenings on tired weeks.",
+      "figure": 9,
+      "because": "Without shortening squeezed evenings, you skip weeks in November and miss ten of twelve by December.",
+      "title": "Shorten evenings in tight weeks"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 71799,
+   "usd": 0.064464,
+   "tokensIn": 5411,
+   "tokensOut": 7513,
+   "error": "",
+   "notes": [
+    "M4: Proof leaves out kid talk and plain everyday questions from the result.",
+    "M5: Drops kid and chore talk checks and leaves out the no-counselling-tone check.",
+    "M6: Result claims no unrecovered chore talk, but the proof ignores it completely.",
+    "M7: Drops one thing he looks forward to and kid or chore talk from the proof.",
+    "M8: Rehearsal proof skips allowed day, early indoor rule, phones away, and kid or chore talk.",
+    "M9: Proof drops kid and chore talk, which the year's proof still requires.",
+    "M10: Proof drops kid and chore talk across weeks that count inside M12's final twelve.",
+    "M11: Proof drops kid and chore talk across weeks that count inside M12's final twelve.",
+    "M5 through M11 drop the kid and chore talk rule from their proofs, yet M12 requires it across the last twelve weeks.",
+    "M4's result names kid talk and plain everyday questions, but its proof only checks chore talk.",
+    "M6 and Q2 claim no unrecovered chore talk, yet their proofs never check chore talk at all.",
+    "M8's rehearsal proof does not tie the anniversary practice to an allowed day, early indoor time, or no kid talk.",
+    "M10 and M11 cover the weeks inside M12's final twelve, so dropping kid and chore talk there leaves M12 unbacked.",
+    "M4 written again",
+    "M5 written again",
+    "Q2 written again",
+    "M6 written again",
+    "M7 written again",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "6 hours available; picking a slot and logging two short early evenings fits easily.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 4,
+      "hours": "6 hours available; three short early evenings with notes fit easily.",
+      "unshown": "Proof leaves out kid talk and plain everyday questions claimed in the result.",
+      "before": "Phones-away slot from M3; catching and steering back from chore and kid talk is new.",
+      "breaks": "Proof leaves out kid talk and plain everyday questions from the result."
+     },
+     {
+      "no": 5,
+      "hours": "6 hours available; four short early evenings with notes fit easily.",
+      "unshown": "Result claims questions do not sound like counselling; proof does not check that.",
+      "before": "Phones-away evenings from M3; writing what he looks forward to is new.",
+      "breaks": "Drops kid and chore talk checks and leaves out the no-counselling-tone check."
+     },
+     {
+      "no": 6,
+      "hours": "6 hours available; short early evenings through tired weeks fit easily.",
+      "unshown": "Result claims no unrecovered chore talk, which the proof never checks.",
+      "before": "Evenings and log notes from M3 and M5; holding them on tired weeks is new.",
+      "breaks": "Result claims no unrecovered chore talk, but the proof ignores it completely."
+     },
+     {
+      "no": 7,
+      "hours": "6 hours available; moving a slipped evening to another allowed day fits easily.",
+      "unshown": "Proof drops what he looks forward to and never checks kid or chore talk.",
+      "before": "Holding tired weeks from M6; moving a slipped evening to a backup day is new.",
+      "breaks": "Drops one thing he looks forward to and kid or chore talk from the proof."
+     },
+     {
+      "no": 8,
+      "hours": "6 hours available; one rehearsal evening plus regular weekly evenings fit easily.",
+      "unshown": "Proof does not check that the rehearsal is on a real allowed day or skips kid talk.",
+      "before": "Backup days and log notes from M7; rehearsing the September anniversary evening is new.",
+      "breaks": "Rehearsal proof skips allowed day, early indoor rule, phones away, and kid or chore talk."
+     },
+     {
+      "no": 9,
+      "hours": "6 hours available; the anniversary evening plus weekly evenings fit easily.",
+      "unshown": "",
+      "before": "Rehearsal from M8; holding the real tenth anniversary inside your weekly habit is new.",
+      "breaks": "Proof drops kid and chore talk, which the year's proof still requires."
+     },
+     {
+      "no": 10,
+      "hours": "6.5 hours available; regular evenings with two new indoor ideas fit easily.",
+      "unshown": "",
+      "before": "Anniversary evening from M9; fresh ordinary indoor ideas after September are new.",
+      "breaks": "Proof drops kid and chore talk across weeks that count inside M12's final twelve."
+     },
+     {
+      "no": 11,
+      "hours": "5.5 hours available; shortened evenings in tight weeks fit easily.",
+      "unshown": "",
+      "before": "Post-September evenings from M10; shortening tired evenings to avoid skipping is new.",
+      "breaks": "Proof drops kid and chore talk across weeks that count inside M12's final twelve."
+     },
+     {
+      "no": 12,
+      "hours": "6.5 hours available; weekly evenings and final log count fit easily.",
+      "unshown": "",
+      "before": "Shortened weeks from M11; ten of twelve with no kid or chore talk is new.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "M5 through M11 drop the kid and chore talk rule from their proofs, yet M12 requires it across the last twelve weeks.",
+     "M4's result names kid talk and plain everyday questions, but its proof only checks chore talk.",
+     "M6 and Q2 claim no unrecovered chore talk, yet their proofs never check chore talk at all.",
+     "M8's rehearsal proof does not tie the anniversary practice to an allowed day, early indoor time, or no kid talk.",
+     "M10 and M11 cover the weeks inside M12's final twelve, so dropping kid and chore talk there leaves M12 unbacked."
+    ],
+    "changes": [
+     {
+      "what": "M4",
+      "result": "You catch kid and chore talk on your early indoor evening and steer back to plain everyday questions across three weeks.",
+      "proof": "In your log of the last 4 weeks, 3 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, plain questions used, and a note each time you caught kid or chore talk and steered back.",
+      "figure": 3,
+      "because": "Without catching both kid and chore talk now, household planning swallows evenings before M5 can build real conversation.",
+      "title": "Steer back from household talk"
+     },
+     {
+      "what": "M5",
+      "result": "You ask plain, non-counselling questions and write down one thing he looks forward to across four weeks.",
+      "proof": "In your log of the last 6 weeks, 4 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, kid or chore talk caught and steered back, ordinary questions used, and one thing he looks forward to.",
+      "figure": 4,
+      "because": "Without ordinary questions and notes on what he looks forward to, evenings stay polite surface chat with nothing new learned.",
+      "title": "Note what he looks forward to"
+     },
+     {
+      "what": "Q2",
+      "result": "You hold short, early indoor evenings through tired weeks with phones away, kid or chore talk caught, and one log note.",
+      "proof": "In your log of the last 6 weeks, 5 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no unrecovered kid or chore talk, one thing he looks forward to, and 2 tired weeks.",
+      "figure": 5,
+      "because": "Without holding tired weeks and catching household talk together, the habit drops off before your September rehearsal.",
+      "title": "Hold evenings through tired weeks"
+     },
+     {
+      "what": "M6",
+      "result": "You hold short, early indoor evenings through tired weeks with phones away, kid or chore talk caught, and one log note.",
+      "proof": "In your log of the last 6 weeks, 5 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no unrecovered kid or chore talk, one thing he looks forward to, and 2 tired weeks.",
+      "figure": 5,
+      "because": "Without holding tired weeks and catching household talk together, the habit drops off before your September rehearsal.",
+      "title": "Hold evenings through tired weeks"
+     },
+     {
+      "what": "M7",
+      "result": "When an evening slips, you move it to another allowed day and keep six of eight weeks logged.",
+      "proof": "In your log of the last 8 weeks, 6 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no unrecovered kid or chore talk, and one thing he looks forward to, with 1 moved day.",
+      "figure": 6,
+      "because": "Without a backup day and full log rules, one rough week breaks the run before your August rehearsal.",
+      "title": "Save slipped evenings with backups"
+     },
+     {
+      "what": "M8",
+      "result": "You rehearse your September anniversary evening on a real allowed night and keep seven of eight weeks logged.",
+      "proof": "In your log of the last 8 weeks, 7 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing he looks forward to, including 1 full anniversary rehearsal.",
+      "figure": 7,
+      "because": "Without rehearsing the anniversary under your real rules, September turns into a stiff one-off you both avoid.",
+      "title": "Rehearse your September anniversary evening"
+     },
+     {
+      "what": "Q3",
+      "result": "You mark ten years married with your own early indoor evening and keep eight of ten weeks logged.",
+      "proof": "In your log of the last 10 weeks, 8 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing he looks forward to, including your anniversary evening.",
+      "figure": 8,
+      "because": "Without holding your real evening rules through September, the anniversary fades into a one-off that fails in October.",
+      "title": "Mark ten years with evenings"
+     },
+     {
+      "what": "M9",
+      "result": "You mark ten years married with your own early indoor evening and keep eight of ten weeks logged.",
+      "proof": "In your log of the last 10 weeks, 8 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing he looks forward to, including your anniversary evening.",
+      "figure": 8,
+      "because": "Without holding your real evening rules through September, the anniversary fades into a one-off that fails in October.",
+      "title": "Mark ten years with evenings"
+     },
+     {
+      "what": "M10",
+      "result": "You keep simple indoor evenings going after September with two fresh indoor ideas across nine of twelve weeks.",
+      "proof": "In your log of the last 12 weeks, 9 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing he looks forward to, including 2 new indoor ideas.",
+      "figure": 9,
+      "because": "Without keeping kid and chore talk out in October, those weeks cannot count toward M12's final twelve.",
+      "title": "Keep ordinary evenings after September"
+     },
+     {
+      "what": "M11",
+      "result": "You shorten tired evenings to fit a tighter month and keep nine of your last eleven weeks logged.",
+      "proof": "In your log of the last 11 weeks, 9 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing he looks forward to, including 2 shortened evenings.",
+      "figure": 9,
+      "because": "Without tracking kid and chore talk in shortened November evenings, M12 misses ten clean weeks of the last twelve.",
+      "title": "Shorten evenings in tight weeks"
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 67913,
+   "usd": 0.0797955,
+   "tokensIn": 5482,
+   "tokensOut": 9543,
+   "error": "",
+   "notes": [
+    "M11: The log window drops from 12 weeks in M10 to 11 weeks here, and assumes November is tighter.",
+    "M11 drops the rolling log window from 12 weeks to 11 weeks and calls November a tighter month, confusing its 11 steps with 11 weeks.",
+    "M10 and M11 both hold the figure at 9, though across 10 months going from 2 to 10 forces one repeated number.",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 3,
+      "hours": "6 hours easily covers choosing a slot, two short indoor evenings, and brief log notes.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 4,
+      "hours": "6 hours covers three short indoor evenings, plain questions, and brief log notes.",
+      "unshown": "",
+      "before": "M3 proved the slot, indoor evenings, and phones away; new is catching kid or chore talk with plain questions.",
+      "breaks": ""
+     },
+     {
+      "no": 5,
+      "hours": "6 hours covers four short indoor evenings across six weeks and brief log notes.",
+      "unshown": "",
+      "before": "M4 proved catching household talk and plain questions; new is noting one thing he looks forward to.",
+      "breaks": ""
+     },
+     {
+      "no": 6,
+      "hours": "6 hours covers five short indoor evenings across six weeks and brief log notes.",
+      "unshown": "",
+      "before": "M5 proved notes on what he looks forward to; new is holding through two tired weeks.",
+      "breaks": ""
+     },
+     {
+      "no": 7,
+      "hours": "6 hours covers six short indoor evenings across eight weeks and brief log notes.",
+      "unshown": "",
+      "before": "M6 proved tired weeks; new is moving a slipped evening to another allowed day.",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "6 hours covers seven short indoor evenings across eight weeks and one rehearsal.",
+      "unshown": "",
+      "before": "M7 proved moved days; new is zero kid or chore talk and rehearsing the anniversary evening.",
+      "breaks": ""
+     },
+     {
+      "no": 9,
+      "hours": "6 hours covers eight short indoor evenings across ten weeks and the real anniversary.",
+      "unshown": "",
+      "before": "M8 proved the rehearsal; new is your real September anniversary evening and eight of ten weeks.",
+      "breaks": ""
+     },
+     {
+      "no": 10,
+      "hours": "6.5 hours covers roughly four short indoor evenings in October and two new indoor ideas.",
+      "unshown": "",
+      "before": "M9 proved the anniversary evening; new is keeping going after September with two fresh indoor ideas.",
+      "breaks": ""
+     },
+     {
+      "no": 11,
+      "hours": "5.5 hours covers about four short indoor evenings; eleven steps is eleven sittings, not eleven weeks.",
+      "unshown": "",
+      "before": "M10 proved nine of twelve weeks; new is two shortened evenings, with the window shrunk to eleven.",
+      "breaks": "The log window drops from 12 weeks in M10 to 11 weeks here, and assumes November is tighter."
+     },
+     {
+      "no": 12,
+      "hours": "6.5 hours covers roughly four short indoor evenings in December and closing the 12-week log.",
+      "unshown": "",
+      "before": "M11 had nine weeks; new is reaching ten clean weeks of your last twelve by 31 December.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "M11 drops the rolling log window from 12 weeks to 11 weeks and calls November a tighter month, confusing its 11 steps with 11 weeks.",
+     "M10 and M11 both hold the figure at 9, though across 10 months going from 2 to 10 forces one repeated number."
+    ],
+    "changes": [
+     {
+      "what": "M11",
+      "result": "You shorten tired evenings to keep the habit going and keep nine of your last twelve weeks logged.",
+      "proof": "In your log of the last 12 weeks, 9 show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, one thing he looks forward to, and 2 shortened.",
+      "figure": 9,
+      "because": "Without keeping clean shortened evenings in November, M12 misses ten weeks of the last twelve.",
+      "title": "Shorten evenings when you are tired"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 49895,
+   "usd": 0.0299955,
+   "tokensIn": 2712,
+   "tokensOut": 3457,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You pick no fixed night and treat it like a big date night, so when you are both tired it gets skipped before you even put the phones away.",
+    "method": "Pick one exact Wednesday, Friday or Sunday half-hour together with one plain ask. Put both phones in another room before you sit down. Keep one easy indoor thing ready so tired nights still happen. When it goes well, tell him one thing you enjoyed before bed and write the night down.",
+    "parts": [
+     "Pick one fixed weekly night together",
+     "Put both phones in another room first",
+     "Do one short, early indoor thing",
+     "Tell him one thing you enjoyed afterwards"
+    ],
+    "result": "You pick one fixed weekly slot on Wednesday, Friday, or Sunday and finish two short, early indoor evenings at home with phones in another room.",
+    "proof": "In your log of the last 4 weeks, your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room.",
+    "figure": 2,
+    "because": "Without a fixed weekly night and two short home evenings logged, the quarter proof has nothing to count.",
+    "title": "Start two short evenings at home",
+    "measure": "How many short, phone-free indoor evenings are logged so far?",
+    "topics": [
+     {
+      "name": "Low-energy home evenings",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "The 20-minute floor",
+        "fact": "On tired nights, stop at twenty minutes instead of cancelling the whole evening."
+       },
+       {
+        "name": "Phone door rule",
+        "fact": "Both phones stay charging in another room before you sit down together."
+       },
+       {
+        "name": "Plain ask rule",
+        "fact": "Ask for [day] at [time] for a drink, never for a relationship talk."
+       },
+       {
+        "name": "Early finish cut-off",
+        "fact": "End before [bedtime] so his 4:30am wake-up never makes the night feel costly."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Picking no exact night lets tired weeks swallow the plan before you even start.",
+     "do": "Write down Wednesday, Friday, or Sunday and one early start time after the kids are in bed. Send him one plain message: want to sit together on [day] at [time] with our phones in the kitchen? Keep your log open to mark what he says.",
+     "rightWhen": "One day and time are chosen and written down in your log.",
+     "tip": "Keep it under half an hour so saying yes feels easy after a long day.",
+     "title": "Set your weekly night with one text",
+     "on": "Any spare day"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 20886,
+   "usd": 0.0040095,
+   "tokensIn": 668,
+   "tokensOut": 401,
+   "error": "",
+   "notes": [
+    "The 20-minute floor: \"On tired nights, stop at twenty minutes instead of cancelling the whole evening.\" became \"On tired nights, spend at least twenty minutes instead of cancelling.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 1,
+      "right": "On tired nights, spend at least twenty minutes instead of cancelling."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 23659,
+   "usd": 0.045243,
+   "tokensIn": 2737,
+   "tokensOut": 5485,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You skip weeks when no night is locked in and tiredness kills the idea of a big date night. Then phones stay out and talk turns to chores. These six sittings test it raw, lock one early night with your husband, move both phones out first, then join both on a real tired evening.",
+    "steps": [
+     {
+      "because": "Without one raw run, you guess at the fix and never see whether tiredness, the kids, or phones break it first.",
+      "do": "Once the kids are down, ask your husband to sit inside with you for 20 minutes before his 4:30 bedtime. Say: Can we sit here 20 minutes with phones in [another room]? Do not tidy first. If he declines, note why. After, write in your log: minutes lasted and the first thing that stopped it.",
+      "rightWhen": "Your log shows minutes lasted (even zero) and the exact moment or excuse that ended it.",
+      "tip": "Do not change anything to make it nicer. An awkward, tired night shows the real leak far better than a good one.",
+      "title": "Run one raw indoor evening trial",
+      "on": ""
+     },
+     {
+      "because": "If no single night is picked together, every week resets to guessing and tired evenings quietly slide past unbooked.",
+      "do": "Catch your husband in the kitchen before either of you sits down. If the last step missed, start fresh. Say: I want one half-hour indoors a week before your early bedtime. Is [option A] or [option B] better? Pick from your three free nights. Wait quietly for him to answer. If he shrugs, leave it for the next step.",
+      "rightWhen": "You heard him name one of your three nights or clearly say why neither worked.",
+      "tip": "Offer two nights, never an open question. Tired people freeze at open choices but easily knock one of two options down.",
+      "title": "Ask for one fixed weekly half-hour",
+      "on": ""
+     },
+     {
+      "because": "A night without a start time drifts later until his 4:30 alarm makes you both cancel the whole evening.",
+      "do": "Take the night from the last step. If none was picked, say: Let us test [your third night] at [early time] for two weeks. Once agreed, confirm: So [chosen night] at [early time], indoors, half an hour? Write that exact night and time in your log and on a scrap of paper taped to the fridge.",
+      "rightWhen": "Both the night and start time sit written in your log and taped on the fridge.",
+      "tip": "",
+      "title": "Lock and post the weekly time",
+      "on": ""
+     },
+     {
+      "because": "If phones stay within arm's reach, one ping pulls you both straight back to chores and the evening dies silent.",
+      "do": "Before sitting indoors for 15 minutes, put your phone face down in [another room]. Walk back empty-handed and say: Mine is in [another room] for 15 minutes, stick yours next to it? Do not grab his phone. If he keeps it, sit down anyway for the 15 minutes and note whether his stayed out.",
+      "rightWhen": "You can see your phone absent from the room and count whether his was too.",
+      "tip": "Put your own phone away first, without making a speech. People copy what you just did far faster than what you ask them to do.",
+      "title": "Move both phones to another room",
+      "on": ""
+     },
+     {
+      "because": "Once you drop onto the sofa tired, moving phones feels like effort, so screens stay out and the evening vanishes.",
+      "do": "Leave your phone charging in [another room] before you pour drinks or sit down. Hand him the same line: Leaving both on charge in [another room] for 20 minutes. Sit indoors together 20 minutes. If either of you reaches for a phone or needs the time, check the cooker clock and stay seated until the 20 minutes are up.",
+      "rightWhen": "Twenty minutes pass indoors without either phone entering the room once.",
+      "tip": "",
+      "title": "Remove phones before the tired slump",
+      "on": ""
+     },
+     {
+      "because": "Unless the chosen night and phone rule run together on a real evening, the month's log stays empty and unproven.",
+      "do": "At the time written on the fridge, put your phone in [another room] before sitting down. Say: Our half-hour is on, mine is in [another room]. Sit indoors together for 20 to 30 minutes with no chores. If one of you is wiped out, do 10 minutes instead of skipping. Afterwards, write the night, phones away yes/no, and minutes in your log.",
+      "rightWhen": "Your log shows the fixed night written down plus one completed early phone-free indoor evening.",
+      "tip": "",
+      "title": "Run the fixed phone-free indoor evening",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 34055,
+   "usd": 0.041208,
+   "tokensIn": 2537,
+   "tokensOut": 4987,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "It calls his wake-up time 'his 4:30 bedtime', doesn't stick to your three free nights, and asking him cold to sit there for 20 minutes with phones away could feel staged to a husband who hates counselling.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "short, early indoor evening at home with phones in another room",
+      "mine": "20-minute cap, no tidying, phones away before sitting down.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The step tells you to leave it for the next step if he shrugs, which directly contradicts its own rule that you must hear him name a night or say why neither worked.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "your chosen Wednesday, Friday, or Sunday slot is written down",
+      "mine": "Picks one fixed night from your three free days.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It assumes he agrees to the third night with no fallback if he says no, and taping a schedule to the fridge could feel stiff to someone who hates anything like counselling.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "your chosen Wednesday, Friday, or Sunday slot is written down",
+      "mine": "Locks a fixed night and early start time.",
+      "needs": 2,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It doesn't keep this to your three free nights or an early time, and asking him to stick his phone next to yours with no lead-in can sound bossy rather than relaxed.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "phones in another room",
+      "mine": "Moves phones away before you sit down together.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Saying 'Leaving both on charge' sounds like you already took his phone, it assumes a cooker clock you can see from where you sit, and it mostly repeats the step before it.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "phones in another room",
+      "mine": "Puts phones away before the tired sofa slump.",
+      "needs": 0,
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "The proof needs 2 weeks of these evenings logged in a 4-week window, while this step only gets one evening into the log and gives no plan if he keeps his phone or declines.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room",
+      "mine": "Runs the fixed night short, 10 minutes if tired.",
+      "needs": 3,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 31699,
+   "usd": 0.0263055,
+   "tokensIn": 3167,
+   "tokensOut": 2874,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break right after bedtime: too tired to pick a night, phones still in hand, so the evening fades into chores or sleep. This sitting joins both fixes at once: phones go in another room first, then you pick or confirm one fixed night and sit for your short indoor slot before logging it.",
+    "steps": [
+     {
+      "because": "At bedtime you grab phones before agreeing a night, so the slot drifts and your log stays empty.",
+      "do": "After bedtime, leave your phone in [another room]. Go back empty-handed: Mine is in [another room], put yours with it for 20 minutes? Sit indoors and ask: Keeping [chosen night] at [early time], or switch to [other free night]? If he keeps his phone or shrugs, sit 10 minutes anyway. Log the night, phones away yes/no, and minutes.",
+      "rightWhen": "Your log shows one chosen night, phones away yes or no, and minutes sat (yes or no).",
+      "tip": "Put your own phone away before you speak; asking while holding yours makes it easy for him to keep his too.",
+      "title": "Lock the night with both phones away",
+      "on": ""
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 42320,
+   "usd": 0.026643,
+   "tokensIn": 2292,
+   "tokensOut": 3094,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Asking whether to keep the chosen night or switch reopens a slot already taped to the fridge, and if he shrugs you are left unsure which night counts in your log.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room",
+      "mine": "Phones away first, lock a fixed night, sit 10 minutes anyway",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "me and my husband to be a couple again not just two people running a daycare. one evening a week thats ours and we actually talk",
+  "reason": "its 10 years married in september and i realised i couldnt tell you one thing hes looking forward to",
+  "level": "we get on fine, we're just tired. tried date night, lasted 2 goes",
+  "limits": "2 little kids. he's up at 4.30 for work. no sitter really. too hot and wet to be outside half the year. he'll hate anything that sounds like counselling",
+  "hoursPerWeek": 1.5,
+  "daysPerWeek": 3,
+  "weekdays": [
+   3,
+   5,
+   7
+  ],
+  "answers": []
+ },
+ "frame": {
+  "kind": "LIFE",
+  "theme": "Other",
+  "name": "Weekly couple evening",
+  "activity": "",
+  "result": "Mark ten years married in September with your own evening, and by 31 December keep one evening a week together where you really talk.",
+  "because": "You know what he is looking forward to and feel like a couple again, starting from your ten-year anniversary.",
+  "proof": "In your log of the last 12 weeks, at least 10 weeks show an evening with phones away, no kid or chore talk, and one thing you wrote down afterwards that your husband is looking forward to.",
+  "unit": "weeks of the last 12",
+  "startFigure": null,
+  "yearFigure": 10,
+  "hardPart": "Treating it as a big night out that dies the second someone is tired, then slipping straight into talking about kids and chores.",
+  "changed": "Set the pass mark at 10 of the last 12 weeks instead of 12, so a sick kid or rough week does not wipe out the year.",
+  "material": [
+   {
+    "name": "Weekly evening slot at home",
+    "known": false
+   },
+   {
+    "name": "Your husband",
+    "known": true
+   },
+   {
+    "name": "Simple log of each evening",
+    "known": true
+   },
+   {
+    "name": "Indoor evening ideas",
+    "known": true
+   },
+   {
+    "name": "Plain, everyday questions that do not sound like counselling",
+    "known": true
+   }
+  ],
+  "watch": [
+   "He enjoys the evenings and opens up on his own",
+   "You both feel closer and less like co-workers running a house"
+  ],
+  "limits": [
+   "Two little kids at home and no regular babysitter",
+   "He wakes at 4:30am for work, so evenings must be short and early",
+   "Too hot and wet to be outside for half the year",
+   "Nothing that sounds like counselling",
+   "10th wedding anniversary in September",
+   "1.5 hours a week total across Wednesday, Friday, and Sunday only"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Fix slot and start two evenings",
+    "result": "You have a fixed weekly slot on Wednesday, Friday, or Sunday and two logged short, early indoor evenings at home with phones away.",
+    "proof": "In your log of the last 4 weeks, your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room.",
+    "because": "Without a fixed early indoor slot, you wait for big nights out that die the moment you are tired.",
+    "figure": 2
+   },
+   {
+    "quarter": 2,
+    "title": "Hold evenings through tired weeks",
+    "result": "You hold short, early indoor evenings through tired weeks with phones away, kid or chore talk caught, and one log note.",
+    "proof": "In your log of the last 6 weeks, 5 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no unrecovered kid or chore talk, one thing he looks forward to, and 2 tired weeks.",
+    "because": "Without holding tired weeks and catching household talk together, the habit drops off before your September rehearsal.",
+    "figure": 5
+   },
+   {
+    "quarter": 3,
+    "title": "Mark ten years with evenings",
+    "result": "You mark ten years married with your own early indoor evening and keep eight of ten weeks logged.",
+    "proof": "In your log of the last 10 weeks, 8 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing he looks forward to, including your anniversary evening.",
+    "because": "Without holding your real evening rules through September, the anniversary fades into a one-off that fails in October.",
+    "figure": 8
+   },
+   {
+    "quarter": 4,
+    "title": "Keep ten of your last twelve",
+    "result": "By 31 December you keep one evening a week together where you really talk and know what he looks forward to.",
+    "proof": "In your log of the last 12 weeks, at least 10 weeks show an evening with phones away, no kid or chore talk, and one thing you wrote down afterwards that your husband is looking forward to.",
+    "because": "Without keeping ten of the last twelve, you drift back into running a daycare together with no evening of your own.",
+    "figure": 10
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Fix slot and start two evenings",
+    "result": "You have a fixed weekly slot on Wednesday, Friday, or Sunday and two logged short, early indoor evenings at home with phones away.",
+    "proof": "In your log of the last 4 weeks, your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room.",
+    "because": "Without a fixed early indoor slot, you wait for big nights out that die the moment you are tired.",
+    "figure": 2
+   },
+   {
+    "no": 4,
+    "title": "Steer back from household talk",
+    "result": "You catch kid and chore talk on your early indoor evening and steer back to plain everyday questions across three weeks.",
+    "proof": "In your log of the last 4 weeks, 3 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, plain questions used, and a note each time you caught kid or chore talk and steered back.",
+    "because": "Without catching both kid and chore talk now, household planning swallows evenings before M5 can build real conversation.",
+    "figure": 3
+   },
+   {
+    "no": 5,
+    "title": "Note what he looks forward to",
+    "result": "You ask plain, non-counselling questions and write down one thing he looks forward to across four weeks.",
+    "proof": "In your log of the last 6 weeks, 4 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, kid or chore talk caught and steered back, ordinary questions used, and one thing he looks forward to.",
+    "because": "Without ordinary questions and notes on what he looks forward to, evenings stay polite surface chat with nothing new learned.",
+    "figure": 4
+   },
+   {
+    "no": 6,
+    "title": "Hold evenings through tired weeks",
+    "result": "You hold short, early indoor evenings through tired weeks with phones away, kid or chore talk caught, and one log note.",
+    "proof": "In your log of the last 6 weeks, 5 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no unrecovered kid or chore talk, one thing he looks forward to, and 2 tired weeks.",
+    "because": "Without holding tired weeks and catching household talk together, the habit drops off before your September rehearsal.",
+    "figure": 5
+   },
+   {
+    "no": 7,
+    "title": "Save slipped evenings with backups",
+    "result": "When an evening slips, you move it to another allowed day and keep six of eight weeks logged.",
+    "proof": "In your log of the last 8 weeks, 6 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no unrecovered kid or chore talk, and one thing he looks forward to, with 1 moved day.",
+    "because": "Without a backup day and full log rules, one rough week breaks the run before your August rehearsal.",
+    "figure": 6
+   },
+   {
+    "no": 8,
+    "title": "Rehearse your September anniversary evening",
+    "result": "You rehearse your September anniversary evening on a real allowed night and keep seven of eight weeks logged.",
+    "proof": "In your log of the last 8 weeks, 7 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing he looks forward to, including 1 full anniversary rehearsal.",
+    "because": "Without rehearsing the anniversary under your real rules, September turns into a stiff one-off you both avoid.",
+    "figure": 7
+   },
+   {
+    "no": 9,
+    "title": "Mark ten years with evenings",
+    "result": "You mark ten years married with your own early indoor evening and keep eight of ten weeks logged.",
+    "proof": "In your log of the last 10 weeks, 8 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing he looks forward to, including your anniversary evening.",
+    "because": "Without holding your real evening rules through September, the anniversary fades into a one-off that fails in October.",
+    "figure": 8
+   },
+   {
+    "no": 10,
+    "title": "Keep ordinary evenings after September",
+    "result": "You keep simple indoor evenings going after September with two fresh indoor ideas across nine of twelve weeks.",
+    "proof": "In your log of the last 12 weeks, 9 weeks show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, and one thing he looks forward to, including 2 new indoor ideas.",
+    "because": "Without keeping kid and chore talk out in October, those weeks cannot count toward M12's final twelve.",
+    "figure": 9
+   },
+   {
+    "no": 11,
+    "title": "Shorten evenings when you are tired",
+    "result": "You shorten tired evenings to keep the habit going and keep nine of your last twelve weeks logged.",
+    "proof": "In your log of the last 12 weeks, 9 show an early indoor evening on Wednesday, Friday, or Sunday with phones away, no kid or chore talk, one thing he looks forward to, and 2 shortened.",
+    "because": "Without keeping clean shortened evenings in November, M12 misses ten weeks of the last twelve.",
+    "figure": 9
+   },
+   {
+    "no": 12,
+    "title": "Keep ten of your last twelve",
+    "result": "By 31 December you keep one evening a week together where you really talk and know what he looks forward to.",
+    "proof": "In your log of the last 12 weeks, at least 10 weeks show an evening with phones away, no kid or chore talk, and one thing you wrote down afterwards that your husband is looking forward to.",
+    "because": "Without keeping ten of the last twelve, you drift back into running a daycare together with no evening of your own.",
+    "figure": 10
+   }
+  ]
+ },
+ "month": {
+  "title": "Start two short evenings at home",
+  "result": "You pick one fixed weekly slot on Wednesday, Friday, or Sunday and finish two short, early indoor evenings at home with phones in another room.",
+  "proof": "In your log of the last 4 weeks, your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room.",
+  "because": "Without a fixed weekly night and two short home evenings logged, the quarter proof has nothing to count.",
+  "figure": 2,
+  "bottleneck": "You pick no fixed night and treat it like a big date night, so when you are both tired it gets skipped before you even put the phones away.",
+  "method": "Pick one exact Wednesday, Friday or Sunday half-hour together with one plain ask. Put both phones in another room before you sit down. Keep one easy indoor thing ready so tired nights still happen. When it goes well, tell him one thing you enjoyed before bed and write the night down.",
+  "parts": [
+   "Pick one fixed weekly night together",
+   "Put both phones in another room first",
+   "Do one short, early indoor thing",
+   "Tell him one thing you enjoyed afterwards"
+  ],
+  "measure": "How many short, phone-free indoor evenings are logged so far?",
+  "topics": [
+   {
+    "name": "Low-energy home evenings",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "The 20-minute floor",
+      "fact": "On tired nights, spend at least twenty minutes instead of cancelling."
+     },
+     {
+      "name": "Phone door rule",
+      "fact": "Both phones stay charging in another room before you sit down together."
+     },
+     {
+      "name": "Plain ask rule",
+      "fact": "Ask for [day] at [time] for a drink, never for a relationship talk."
+     },
+     {
+      "name": "Early finish cut-off",
+      "fact": "End before [bedtime] so his 4:30am wake-up never makes the night feel costly."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Set your weekly night with one text",
+   "do": "Write down Wednesday, Friday, or Sunday and one early start time after the kids are in bed. Send him one plain message: want to sit together on [day] at [time] with our phones in the kitchen? Keep your log open to mark what he says.",
+   "rightWhen": "One day and time are chosen and written down in your log.",
+   "because": "Picking no exact night lets tired weeks swallow the plan before you even start.",
+   "tip": "Keep it under half an hour so saying yes feels easy after a long day."
+  }
+ },
+ "slots": [
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 30,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Fri 5 Mar",
+   "minutes": 30,
+   "part": "Pick one fixed weekly night together"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 30,
+   "part": "Pick one fixed weekly night together"
+  },
+  {
+   "day": "Wed 10 Mar",
+   "minutes": 30,
+   "part": "Put both phones in another room first"
+  },
+  {
+   "day": "Fri 12 Mar",
+   "minutes": 30,
+   "part": "joined: Pick one fixed weekly night together + Put both phones in another room first"
+  },
+  {
+   "day": "Sun 14 Mar",
+   "minutes": 30,
+   "part": "joined: Pick one fixed weekly night together + Put both phones in another room first"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Remove phones before the tired slump",
+   "do": "Leave your phone charging in [another room] before you pour drinks or sit down. Hand him the same line: Leaving both on charge in [another room] for 20 minutes. Sit indoors together 20 minutes. If either of you reaches for a phone or needs the time, check the cooker clock and stay seated until the 20 minutes are up.",
+   "rightWhen": "Twenty minutes pass indoors without either phone entering the room once.",
+   "because": "Once you drop onto the sofa tired, moving phones feels like effort, so screens stay out and the evening vanishes.",
+   "tip": "",
+   "part": "Put both phones in another room first",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Start two short evenings at home",
+   "result": "You pick one fixed weekly slot on Wednesday, Friday, or Sunday and finish two short, early indoor evenings at home with phones in another room.",
+   "proof": "In your log of the last 4 weeks, your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room.",
+   "because": "Without a fixed weekly night and two short home evenings logged, the quarter proof has nothing to count.",
+   "figure": 2,
+   "bottleneck": "You pick no fixed night and treat it like a big date night, so when you are both tired it gets skipped before you even put the phones away.",
+   "method": "Pick one exact Wednesday, Friday or Sunday half-hour together with one plain ask. Put both phones in another room before you sit down. Keep one easy indoor thing ready so tired nights still happen. When it goes well, tell him one thing you enjoyed before bed and write the night down.",
+   "parts": [
+    "Pick one fixed weekly night together",
+    "Put both phones in another room first",
+    "Do one short, early indoor thing",
+    "Tell him one thing you enjoyed afterwards"
+   ],
+   "measure": "How many short, phone-free indoor evenings are logged so far?",
+   "topics": [
+    {
+     "name": "Low-energy home evenings",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "The 20-minute floor",
+       "fact": "On tired nights, spend at least twenty minutes instead of cancelling."
+      },
+      {
+       "name": "Phone door rule",
+       "fact": "Both phones stay charging in another room before you sit down together."
+      },
+      {
+       "name": "Plain ask rule",
+       "fact": "Ask for [day] at [time] for a drink, never for a relationship talk."
+      },
+      {
+       "name": "Early finish cut-off",
+       "fact": "End before [bedtime] so his 4:30am wake-up never makes the night feel costly."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Set your weekly night with one text",
+    "do": "Write down Wednesday, Friday, or Sunday and one early start time after the kids are in bed. Send him one plain message: want to sit together on [day] at [time] with our phones in the kitchen? Keep your log open to mark what he says.",
+    "rightWhen": "One day and time are chosen and written down in your log.",
+    "because": "Picking no exact night lets tired weeks swallow the plan before you even start.",
+    "tip": "Keep it under half an hour so saying yes feels easy after a long day."
+   }
+  },
+  "aim": "In your log of the last 4 weeks, your chosen Wednesday, Friday, or Sunday slot is written down and 2 weeks show a short, early indoor evening at home with phones in another room.",
+  "daysToProof": 12,
+  "slots": [
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 30,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Fri 5 Mar",
+    "minutes": 30,
+    "part": "Pick one fixed weekly night together"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 30,
+    "part": "Pick one fixed weekly night together"
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 30,
+    "part": "Put both phones in another room first"
+   },
+   {
+    "day": "Fri 12 Mar",
+    "minutes": 30,
+    "part": "Put both phones in another room first"
+   },
+   {
+    "day": "Sun 14 Mar",
+    "minutes": 30,
+    "part": "joined: Pick one fixed weekly night together + Put both phones in another room first"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Run one raw indoor evening trial",
+   "do": "Once the kids are down, ask your husband to sit inside with you for 20 minutes before his 4:30 bedtime. Say: Can we sit here 20 minutes with phones in [another room]? Do not tidy first. If he declines, note why. After, write in your log: minutes lasted and the first thing that stopped it.",
+   "rightWhen": "Your log shows minutes lasted (even zero) and the exact moment or excuse that ended it.",
+   "because": "Without one raw run, you guess at the fix and never see whether tiredness, the kids, or phones break it first.",
+   "tip": "Do not change anything to make it nicer. An awkward, tired night shows the real leak far better than a good one.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Ask for one fixed weekly half-hour",
+   "do": "Catch your husband in the kitchen before either of you sits down. If the last step missed, start fresh. Say: I want one half-hour indoors a week before your early bedtime. Is [option A] or [option B] better? Pick from your three free nights. Wait quietly for him to answer. If he shrugs, leave it for the next step.",
+   "rightWhen": "You heard him name one of your three nights or clearly say why neither worked.",
+   "because": "If no single night is picked together, every week resets to guessing and tired evenings quietly slide past unbooked.",
+   "tip": "",
+   "part": "Pick one fixed weekly night together",
+   "load": null
+  },
+  {
+   "title": "Lock and post the weekly time",
+   "do": "Take the night from the last step. If none was picked, say: Let us test [your third night] at [early time] for two weeks. Once agreed, confirm: So [chosen night] at [early time], indoors, half an hour? Write that exact night and time in your log and on a scrap of paper taped to the fridge.",
+   "rightWhen": "Both the night and start time sit written in your log and taped on the fridge.",
+   "because": "A night without a start time drifts later until his 4:30 alarm makes you both cancel the whole evening.",
+   "tip": "",
+   "part": "Pick one fixed weekly night together",
+   "load": null
+  },
+  {
+   "title": "Move both phones to another room",
+   "do": "Before sitting indoors for 15 minutes, put your phone face down in [another room]. Walk back empty-handed and say: Mine is in [another room] for 15 minutes, stick yours next to it? Do not grab his phone. If he keeps it, sit down anyway for the 15 minutes and note whether his stayed out.",
+   "rightWhen": "You can see your phone absent from the room and count whether his was too.",
+   "because": "If phones stay within arm's reach, one ping pulls you both straight back to chores and the evening dies silent.",
+   "tip": "Put your own phone away first, without making a speech. People copy what you just did far faster than what you ask them to do.",
+   "part": "Put both phones in another room first",
+   "load": null
+  },
+  {
+   "title": "Run the fixed phone-free indoor evening",
+   "do": "At the time written on the fridge, put your phone in [another room] before sitting down. Say: Our half-hour is on, mine is in [another room]. Sit indoors together for 20 to 30 minutes with no chores. If one of you is wiped out, do 10 minutes instead of skipping. Afterwards, write the night, phones away yes/no, and minutes in your log.",
+   "rightWhen": "Your log shows the fixed night written down plus one completed early phone-free indoor evening.",
+   "because": "Unless the chosen night and phone rule run together on a real evening, the month's log stays empty and unproven.",
+   "tip": "",
+   "part": "joined: Pick one fixed weekly night together + Put both phones in another room first",
+   "load": null
+  },
+  {
+   "title": "Lock the night with both phones away",
+   "do": "After bedtime, leave your phone in [another room]. Go back empty-handed: Mine is in [another room], put yours with it for 20 minutes? Sit indoors and ask: Keeping [chosen night] at [early time], or switch to [other free night]? If he keeps his phone or shrugs, sit 10 minutes anyway. Log the night, phones away yes/no, and minutes.",
+   "rightWhen": "Your log shows one chosen night, phones away yes or no, and minutes sat (yes or no).",
+   "because": "At bedtime you grab phones before agreeing a night, so the slot drifts and your log stays empty.",
+   "tip": "Put your own phone away before you speak; asking while holding yours makes it easy for him to keep his too.",
+   "part": "joined: Pick one fixed weekly night together + Put both phones in another room first",
+   "load": null
+  }
+ ]
+}
