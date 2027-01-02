@@ -287,3 +287,5 @@
 {"id":"3c1e0ecf-2732-40f5-bb1c-afaed3d7efef","kind":"settle","usd":0.0051,"at":"2027-01-01T18:17:43.846Z"}
 {"id":"5c2e6b0f-9219-4a4f-a959-a0dc60463ede","kind":"reserve","usd":0.088803,"work":"exam-B b-life STEPS","at":"2027-01-01T18:17:43.848Z"}
 {"id":"5c2e6b0f-9219-4a4f-a959-a0dc60463ede","kind":"settle","usd":0.0855645,"at":"2027-01-01T18:19:04.141Z"}
+{"id":"aa02219e-4cd5-4fa0-82d4-10f198e72184","kind":"reserve","usd":0.00201,"work":"ping: is the project's spending cap lifted","at":"2027-01-02T00:33:23.612Z"}
+{"id":"aa02219e-4cd5-4fa0-82d4-10f198e72184","kind":"settle","usd":0.000018,"at":"2027-01-02T00:33:25.141Z"}
