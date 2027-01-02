@@ -1,4 +1,4 @@
-# A goal that is too big is said to be, and split over years (design, 2027-01-02, NOT built)
+# A goal that is too big is said to be, and split over years (design, 2027-01-02; built the same day on the branch year-goals-exam-c, free tests only, not live)
 
 The user: "i suspect that the issue is how the llm rate difficulty of the issue, if the goal is too complex it should not be force to the same goal frame but notify the user and split it accordingly, it can span multiple years. review this". And: a low mark after half a year is right for a goal of 5-6 years.
 

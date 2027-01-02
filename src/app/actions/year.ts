@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/user";
 import { anotherStep, answerProof, clearHurt, nextStepNow, sayStep, yearStands, type AnotherWhy, type ProofAnswer, type YearResult } from "@/lib/year-goal-day";
 import { sendYear } from "@/lib/year-goal-send";
-import { answerYearGoal, bringBack, changeYearGoal, confirmYearGoal, createYearGoal, putAway, setAway, type FrameEdit, type YearChange, type YearForm } from "@/lib/year-goal-server";
+import { answerYearGoal, bringBack, changeYearGoal, chooseYearGoal, confirmYearGoal, createYearGoal, putAway, setAway, type FrameEdit, type YearChange, type YearChoice, type YearForm } from "@/lib/year-goal-server";
 
 const LOST: { ok: false; error: string } = { ok: false, error: "That didn't save. Try again." };
 async function run<T>(what: string, work: (userId: string) => Promise<YearResult<T>>): Promise<YearResult<T>> {
@@ -33,6 +33,10 @@ export async function createYear(form: YearForm): Promise<YearResult<{ id: strin
 }
 export async function answerYear(id: string, answers: string[]): Promise<YearResult> {
   return on(id, "the answers", (userId, goal) => answerYearGoal(userId, goal, answers));
+}
+/** A goal too big for the year: this year's part or all of it, with the time it gets; AGAIN goes back to that choice. */
+export async function chooseYear(id: string, choice: YearChoice): Promise<YearResult> {
+  return on(id, "the choice", (userId, goal) => chooseYearGoal(userId, goal, choice && typeof choice === "object" ? choice : {}));
 }
 /** "Start my year". An older plan that had the day is paused, kept as it is. */
 export async function startYear(id: string, edit: FrameEdit): Promise<YearResult> {

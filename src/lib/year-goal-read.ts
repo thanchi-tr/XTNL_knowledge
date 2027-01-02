@@ -134,7 +134,7 @@ export async function loadYear(userId: string, now = new Date()): Promise<YearPa
         return {
           slot, year,
           live: on ? card(on) : null, next: after ? card(after) : null,
-          draft: draft ? draftOf(draft) : null,
+          draft: draft ? draftOf(draft, today) : null,
           open: !draft && !taken(slot, year),
           days: Y.proposeDays(slot, null, slot === 0 ? 7 : 2, slot === 0 ? [] : daysOf(0), slot === 0 ? [] : daysOf(slot === 1 ? 2 : 1)),
         };

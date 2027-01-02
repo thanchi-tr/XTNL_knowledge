@@ -4,7 +4,7 @@
  *   npx tsx scripts/year-goal-life-exam.ts <readers.json> <exam.json> <run dir>
  */
 import "./_no-model";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { intervalOf, retrievability, stabilityOf } from "../src/lib/forgetting";
 import { riseStep } from "../src/lib/xp";
 
@@ -13,11 +13,12 @@ interface Reader { months: { no: number; minutes: { skill: string; share: number
 const json = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const readers: Reader[] = json(readersAt).readers;
 const exam = json(examAt);
-const NOS = [7, 8, 9, 10, 11, 12];
+// The months that were lived. An exam of a year's own part says in `target` how many hours each skill takes to get there; without it, to a junior's job.
+const NOS = readdirSync(dir).flatMap((f) => /^plan-(\d+)\.json$/.exec(f)?.[1] ?? []).map(Number).sort((a, b) => a - b);
 const plan = Object.fromEntries(NOS.map((n) => [n, json(`${dir}/plan-${n}.json`)]));
 const LAST = Date.UTC(2027, 11, 31);
 const day = (no: number, d: number) => (LAST - Date.UTC(2027, no - 1, d)) / 86_400_000;
-const JUNIOR: Record<string, number> = { construction: 375, perspective: 250, gesture: 200, anatomy: 400, value: 225, colour: 225, composition: 225, line: 200, software: 250, character: 375, props_env: 375, layout: 100, brief: 80, portfolio: 120 };
+const JUNIOR: Record<string, number> = exam.target ?? { construction: 375, perspective: 250, gesture: 200, anatomy: 400, value: 225, colour: 225, composition: 225, line: 200, software: 250, character: 375, props_env: 375, layout: 100, brief: 80, portfolio: 120 };
 const BROUGHT: Record<string, number> = { line: 12, character: 12, anatomy: 6, construction: 6, colour: 6, software: 9, perspective: 6, gesture: 3 };
 const TASK = 0.85;
 
@@ -42,11 +43,12 @@ function cardAtExam(age: number): number {
 }
 cardAtExam.seconds = 0;
 
-const planned = NOS.map((n) => (plan[n].days * plan[n].minutes) / 60);
-const real = NOS.map((n) => (plan[n].days * 120) / 60);
+// Each day at its own length; a run from before days had theirs, at the one they all had.
+const planned = NOS.map((n) => plan[n].hours ?? (plan[n].days * plan[n].minutes) / 60);
+const real = NOS.map((n) => plan[n].hours ?? (plan[n].days * 120) / 60);
 let revise = 0, cards = 0;
 for (const n of NOS) for (const t of plan[n].month.topics) { const c = t.items.length + 2; cardAtExam(day(n, 12)); cards += c; revise += (c * cardAtExam.seconds) / 3600; }
-console.log(`practice ${planned.reduce((a, b) => a + b, 0)} h planned, ${real.reduce((a, b) => a + b, 0)} h by her own 8 h a week; revision of ${cards} cards ${revise.toFixed(1)} h`);
+console.log(`practice ${planned.reduce((a, b) => a + b, 0)} h planned, ${real.reduce((a, b) => a + b, 0)} h by the hours they said; revision of ${cards} cards ${revise.toFixed(1)} h`);
 
 for (const [name, scale, half, k] of [["low", 1.33, 6.5, 1], ["centre", 1, 9, 0.8], ["high", 0.67, 13, 0.6]] as const) {
   const totals = readers.map((r) => {

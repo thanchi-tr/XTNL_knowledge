@@ -200,6 +200,8 @@ export const minutesOn = (goal: { hoursPerWeek: number; days: readonly number[];
   return own ? Math.min(LONGEST_SITTING, Math.max(10, Math.round(own / 5) * 5)) : minutesOf(goal.hoursPerWeek, goal.days.length);
 };
 
+/** A day this many times the shortest one is for a step of its own. */
+export const WIDE = 1.5;
 /** Minutes of one day's step, in fives. */
 export const minutesOf = (hoursPerWeek: number, days: number): number => Math.min(120, Math.max(10, Math.round((hoursPerWeek * 60) / Math.max(1, days) / 5) * 5));
 

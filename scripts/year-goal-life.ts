@@ -2,6 +2,7 @@
  * One person lives a whole goal: its year planned, then each month planned from how the last one went, on the system as it is.
  * Before each next month it waits for <dir>/lived-<no>.json (the March format of year-goal-exam.ts), written by whoever plays the person.
  * Six steps a month are really written; the days after them are the same month's practice. Paid: the same stop as year-goal-lab.ts.
+ * It stops after the count (<dir>/road.json) until <dir>/exam.json is there: the exam is of this year's end, and written before the plan.
  * LIFE names the run: a name that has files already is gone on with, so the same person again takes another (LIFE=life2).
  *   npx tsx scripts/year-goal-life.ts <sealed.json> <set> <start day> <dir>
  */
@@ -12,24 +13,29 @@ import * as Y from "../src/lib/year-goal";
 import { spentUsd, SPEND_CAP_USD } from "./_year-spend";
 import { FROZEN, promptHash } from "./_year-prompts";
 import { fakeModel } from "./_year-fake";
-import { file, frameAndYear, lab, monthAndSteps, one, secondReader, pacedOf, periodsOf, save, type LabRun } from "./year-goal-lab";
+import { file, frameAndYear, lab, monthAndSteps, one, secondReader, pacedOf, periodsOf, save, sizeOnly, withTimes, type LabRun } from "./year-goal-lab";
 import type { LabGoal } from "./_year-goals-visible";
 import { trainedOf } from "../src/lib/year-goal-view";
 import type { March } from "./year-goal-exam";
 
 async function main() {
   const [, , path, set, start, dir] = process.argv;
-  if (readFileSync(FROZEN, "utf8").trim() !== promptHash()) throw new Error("The prompts are not the frozen ones.");
+  if (!process.env.FAKE && readFileSync(FROZEN, "utf8").trim() !== promptHash()) throw new Error("The prompts are not the frozen ones.");
   if (process.env.FAKE) {
     lab.dir = process.env.FAKE;
     lab.fake = fakeModel({ kind: "SKILL" }).ask;
   }
   const s = JSON.parse(readFileSync(path, "utf8"))[set][0];
-  const g: LabGoal = { id: s.id, days: s.days, says: s.person, input: { slot: 0, words: s.words, reason: s.reason, level: s.level, limits: s.limits, hoursPerWeek: s.hoursPerWeek, daysPerWeek: s.days.length, weekdays: s.days, times: s.times ?? null, answers: [] } };
+  const g: LabGoal = withTimes({ id: s.id, days: s.days, says: s.person, input: { slot: 0, words: s.words, reason: s.reason, level: s.level, limits: s.limits, hoursPerWeek: s.hoursPerWeek, daysPerWeek: s.days.length, weekdays: s.days, times: s.times ?? null, answers: [] } });
   const open = (tag: string, from: string, more: Partial<LabRun> = {}): LabRun => (existsSync(file(tag, g.id)) ? (JSON.parse(readFileSync(file(tag, g.id), "utf8")) as LabRun) : { id: g.id, tag, start: from, calls: [], input: g.input, ...more });
   const named = process.env.LIFE ?? "life";
   const first = open(`${named}-0`, start);
   delete first.stopped;
+  // The exam is written for what this year is to end with, by someone who has seen no plan: it stops here until that exam is there.
+  await sizeOnly(first, g);
+  save(first);
+  writeFileSync(`${dir}/road.json`, JSON.stringify({ road: first.road ?? null, uncounted: first.uncounted ?? false }, null, 1) + "\n");
+  if (!existsSync(`${dir}/exam.json`)) return console.log(`counted; write ${dir}/exam.json for the year's own end, then run it again. US$${spentUsd().toFixed(3)} of ${SPEND_CAP_USD}`);
   await frameAndYear(first, g);
   save(first);
   if (!first.year || !first.months || !first.frame) throw new Error(`no year: ${first.stopped}`);
@@ -58,7 +64,7 @@ async function main() {
     if (!run.steps) await monthAndSteps(run, g, at === 0 ? undefined : { c: structuredClone(c), own: [], had: [...had], facts: [...facts] });
     save(run);
     const days = Y.practiceDays(m, p);
-    writeFileSync(`${dir}/plan-${m.no}.json`, JSON.stringify({ no: m.no, days: days.length, minutes, slots: run.slots, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart, changed: frame.changed, needs: frame.needs }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: run.steps }, null, 1));
+    writeFileSync(`${dir}/plan-${m.no}.json`, JSON.stringify({ no: m.no, days: days.length, minutes, hours: days.reduce((a, d) => a + Y.minutesOn({ hoursPerWeek: first.input.hoursPerWeek, days: g.days, times: first.input.times }, d), 0) / 60, slots: run.slots, road: first.road ?? null, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart, changed: frame.changed, needs: frame.needs }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: run.steps }, null, 1));
     console.log(`month ${m.no}: ${days.length} days of ${minutes} min, ${run.steps!.length} steps, US$${spentUsd().toFixed(3)} of ${SPEND_CAP_USD}`);
     if (at === months.length - 1) break;
     const told = `${dir}/lived-${m.no}.json`;

@@ -29,8 +29,8 @@ import { checkpointRowKey, milestoneRowKey } from "./momentum";
 import * as Y from "./year-goal";
 import { awayNow, keysOf, lineOf, servedOn, type Line, type LineFacts, type Tick, type Want } from "./year-goal-line";
 import { frameOf, monthAim, pacedOf, SAIDS, spanOf, stepOf, timesOf, triedOf, type GoalRow, type MonthRow, type Said, type StepRow } from "./year-goal-view";
-import type { StepDraft } from "./year-goal-plan";
-import { othersOf, recentSteps } from "./year-goal-work";
+import { achesIn, type StepDraft } from "./year-goal-plan";
+import { othersOf, recentSteps, tooLong } from "./year-goal-work";
 
 export type YearResult<T = null> = { ok: true; value: T } | { ok: false; error: string };
 export const YEAR_GONE = "That goal isn't there any more. Reload the page.";
@@ -316,7 +316,11 @@ export async function sayStep(userId: string, goalId: string, n: number, a: { sa
     if (step.doneDay === null) return { ok: false, error: YEAR_STALE };
     await tx.yearStep.update({ where: { id: step.id }, data: { ...(said ? { said } : {}), ...(a.recorded === undefined ? {} : { recorded }) } });
     // Only a word that says the plan is off writes the waiting steps again; a figure is read by the next ones anyway.
-    const off = said !== null && said !== "RIGHT" && said !== step.said;
+    // So does a wrist that aches, told for the first time of this step, when a day that waits is too long for it. The next ones hear of it anyway.
+    const kind = frameOf(goal)?.kind;
+    const sore = (words: string): boolean => achesIn([{ n, title: "", do: "", state: "DONE", said: null, recorded: words, note: "" }]).length > 0;
+    const aches = a.recorded !== undefined && kind !== "BODY" && kind !== undefined && sore(recorded) && !sore(step.recorded) && tooLong(goal, await recentSteps(goalId, tx), [recorded]);
+    const off = (said !== null && said !== "RIGHT" && said !== step.said) || aches;
     if (off || said === "HURT") await tx.yearGoal.update({ where: { id: goalId }, data: { ...(off ? { staleAt: now } : {}), ...(said === "HURT" ? { hurtAt: now } : {}) } });
     return { ok: true, value: null };
   }, TX);

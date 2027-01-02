@@ -11,7 +11,7 @@ import { YEAR_SYSTEM, type YearCall, type YearRequest } from "./year-goal-plan";
 export const YEAR_MODEL = "gemini-helium";
 export const modelOf = (call: YearCall): string => (call === "CARDS" ? GOAL_PLAN_MODEL : YEAR_MODEL);
 /** What is planned once and lived with for a month or more gets more thought than what is asked while the user waits. */
-export const YEAR_THINKING: Record<YearCall, ThinkingLevel> = { FRAME: ThinkingLevel.MEDIUM, YEAR: ThinkingLevel.MEDIUM, QUARTER: ThinkingLevel.MEDIUM, PLAN: ThinkingLevel.MEDIUM, MONTH: ThinkingLevel.MEDIUM, FACTS: ThinkingLevel.MEDIUM, STEPS: ThinkingLevel.MEDIUM, CHECK: ThinkingLevel.MEDIUM, CARDS: ThinkingLevel.LOW };
+export const YEAR_THINKING: Record<YearCall, ThinkingLevel> = { SIZE: ThinkingLevel.MEDIUM, FRAME: ThinkingLevel.MEDIUM, YEAR: ThinkingLevel.MEDIUM, QUARTER: ThinkingLevel.MEDIUM, PLAN: ThinkingLevel.MEDIUM, MONTH: ThinkingLevel.MEDIUM, FACTS: ThinkingLevel.MEDIUM, STEPS: ThinkingLevel.MEDIUM, CHECK: ThinkingLevel.MEDIUM, CARDS: ThinkingLevel.LOW };
 /** Google took 100 s for three thousand tokens on a bad evening (2027-01-02): an answer already paid for is waited for. */
 export const YEAR_TIMEOUT_MS = 150_000;
 

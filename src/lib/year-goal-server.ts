@@ -3,6 +3,7 @@
  *
  *   createYearGoal(…)    the user's own words in a free place; Gemini then asks or frames it (year-goal-work.ts)
  *   answerYearGoal(…)    the answers to its questions
+ *   chooseYearGoal(…)    it is too big for the year: this year's part, or all of it anyway, and the time it gets
  *   confirmYearGoal(…)   "Start my year": its months are made, its days begin tomorrow, and the older main goal and roadmap
  *                        leave the day, kept as they are
  *   changeYearGoal(…)    days and hours at once; its words or its proof, and what is still to come is planned again
@@ -20,7 +21,8 @@ import { awayNow, servedOn } from "./year-goal-line";
 import { isPlanned, refigured, type Frame } from "./year-goal-plan";
 import { GOAL_NEEDS_PEOPLE } from "./goal-own";
 import { needsPeople } from "./mind-support";
-import { answersOf, askedOf, timesOf, awayOf, frameOf, questionsOf, spanOf, type GoalRow } from "./year-goal-view";
+import { chooseAnew, dayGone, goneBy, lookAt, longDays, roadFor, roadOf, type Choice, type Road } from "./year-goal-size";
+import { answersOf, askedOf, timesOf, awayOf, frameOf, questionsOf, spanOf, startOf, timeIn, yearOf as yearFrom, type GoalRow } from "./year-goal-view";
 
 const json = (v: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
 const TX = { maxWait: 10_000, timeout: 20_000 } as const;
@@ -44,6 +46,7 @@ export const LINE_MAX = 400;
 export const HOURS = { least: 0.5, most: 40 } as const;
 /** Days off in one go, in days. */
 export const AWAY_MOST = 92;
+const UNKNOWN = "I don't know.";
 export const PLACE_TAKEN = "That place has a goal already. Put it away first.";
 export interface YearForm { slot: number; words: string; reason: string; level: string; limits: string; hoursPerWeek: number; days: number[]; /** Minutes by weekday, where the days differ. */ times?: Y.DayTimes | null }
 const text = (v: unknown, n: number): string => (typeof v === "string" ? v.replace(/[^\S\n]+/g, " ").trim() : "").slice(0, n);
@@ -51,7 +54,8 @@ const daysFrom = (v: unknown): number[] => [...new Set((Array.isArray(v) ? v : [
 const TIMES_WRONG = `Say how long you have on each day you chose, between 10 minutes and ${Y.LONGEST_SITTING / 60} hours.`;
 /** Each chosen day's own minutes; null when none were given, or they are what the week's hours come to anyway. An error when a day has none: dropped in silence, a Saturday would become an evening. */
 function timesFrom(v: unknown, days: readonly number[], hoursPerWeek: number | null): { times: Y.DayTimes | null } | { error: string } {
-  if (!v || typeof v !== "object") return { times: null };
+  // More than two hours a day without a word on each: they are as long as the week's hours make them, and none is lost.
+  if (!v || typeof v !== "object") return { times: hoursPerWeek === null ? null : longDays(hoursPerWeek, days) };
   const own = days.map((d) => Math.round(Number((v as Record<string, unknown>)[d]) / 5) * 5);
   if (own.some((n) => !Number.isFinite(n) || n < 10 || n > Y.LONGEST_SITTING)) return { error: TIMES_WRONG };
   if (!own.length || (hoursPerWeek !== null && own.every((n) => n === Y.minutesOf(hoursPerWeek, days.length)))) return { times: null };
@@ -90,16 +94,60 @@ export async function createYearGoal(userId: string, raw: unknown, now = new Dat
     // Sent twice: the same goal, when every line of it is the same.
     const { times, ...lines } = f.value;
     const answers = timesRow(times ?? null);
-    const same = had && had.year === year && had.phase === "FRAME" && (["words", "reason", "level", "limits", "hoursPerWeek"] as const).every((k) => had[k] === f.value[k]) && had.days.join() === f.value.days.join() && JSON.stringify(timesOf(had)) === JSON.stringify(times ?? null);
+    const same = had && had.year === year && ["SIZE", "FRAME", "CHOOSE"].includes(had.phase) && (["words", "reason", "level", "limits", "hoursPerWeek"] as const).every((k) => had[k] === f.value[k]) && had.days.join() === f.value.days.join() && JSON.stringify(timesOf(had)) === JSON.stringify(times ?? null);
     if (same) return { ok: true, value: { id: had.id } };
     // A draft is written over: nothing has been planned on it.
     if (had) {
-      const { count } = await prisma.yearGoal.updateMany({ where: { id: had.id, state: "DRAFT" }, data: { ...lines, year, answers, questions: Prisma.DbNull, frame: Prisma.DbNull, phase: "FRAME", rev: { increment: 1 } } });
+      // The same wish in the same words keeps what was asked and answered of it; where nothing it was counted from changed, the count as well.
+      // "on guitar" and "on piano" are other wishes: an answer stays only with the very words it was given to.
+      const line = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const kept = line(had.words) === line(f.value.words) && line(had.level) === line(f.value.level) ? askedOf(had).filter((x) => x.a !== UNKNOWN) : [];
+      const counted = (["words", "reason", "level", "limits"] as const).every((k) => had[k] === f.value[k]) ? roadOf(had) : null;
+      const next = { ...had, ...lines, year, answers: [...answers, ...kept] };
+      const data = counted ? afterCount(next, counted, null, now) : { phase: "SIZE", frame: Prisma.DbNull };
+      const { count } = await prisma.yearGoal.updateMany({ where: { id: had.id, state: "DRAFT" }, data: { ...lines, year, answers: json(next.answers), questions: Prisma.DbNull, ...data, rev: { increment: 1 } } });
       return count ? { ok: true, value: { id: had.id } } : { ok: false, error: PLACE_TAKEN };
     }
-    const row = await prisma.yearGoal.create({ data: { userId, year, ...lines, answers }, select: { id: true } });
+    const row = await prisma.yearGoal.create({ data: { userId, year, ...lines, answers, phase: "SIZE" }, select: { id: true } });
     return { ok: true, value: { id: row.id } };
   });
+}
+
+/** Where a counted goal goes from here: to its frame, or first to the person, when it is too big and nothing was chosen. */
+function afterCount(g: GoalRow, was: Road, choice: Choice, now: Date): { phase: string; frame: Prisma.InputJsonValue } {
+  const [from, year] = [startOf(g, todayKey(now)), yearFrom(g, todayKey(now))];
+  const road = roadFor(was.size, timeIn(g), from, year, choice);
+  return { phase: lookAt(was.size, timeIn(g), from, year).verdict === "BIG" && road.choice === null ? "CHOOSE" : "FRAME", frame: json({ road }) };
+}
+export interface YearChoice { /** AGAIN: back to the choice, from the goal as it was framed. */ choice?: unknown; hoursPerWeek?: unknown; days?: unknown; times?: unknown }
+/** The time is changed in the same go, and worked out by code: nothing is counted again. */
+export async function chooseYearGoal(userId: string, id: string, c: YearChoice, now = new Date()): Promise<YearResult> {
+  const again = c.choice === "AGAIN";
+  if (!again && c.choice !== "PART" && c.choice !== "ALL") return { ok: false, error: NOT_SAVED };
+  return saving("the choice", () =>
+    prisma.$transaction(async (tx): Promise<YearResult> => {
+      await lockGoal(tx, id);
+      const g = await tx.yearGoal.findFirst({ where: { id, userId, state: "DRAFT" } });
+      const was = g && roadOf(g);
+      if (!g || !was) return { ok: false, error: YEAR_GONE };
+      if (again) {
+        if (g.phase === "CONFIRM") await tx.yearGoal.update({ where: { id }, data: { phase: "CHOOSE", frame: json({ road: { ...was, choice: null, part: null } }), rev: { increment: 1 } } });
+        return { ok: true, value: null };
+      }
+      // Sent twice: it is chosen.
+      if (g.phase !== "CHOOSE") return { ok: true, value: null };
+      const days = c.days === undefined ? g.days : daysFrom(c.days);
+      const hours = c.hoursPerWeek === undefined ? g.hoursPerWeek : hoursFrom(c.hoursPerWeek);
+      if (days.length === 0) return { ok: false, error: "Choose at least one day." };
+      if (hours === null) return { ok: false, error: `Between ${HOURS.least} and ${HOURS.most} hours a week.` };
+      const given = c.times === undefined && days.join() === g.days.join() && hours === g.hoursPerWeek ? { times: timesOf(g) } : timesFrom(c.times, days, hours);
+      if ("error" in given) return { ok: false, error: given.error };
+      const next = { ...g, days, hoursPerWeek: hours, answers: [...timesRow(given.times), ...askedOf(g)] as Prisma.JsonValue };
+      const { phase, frame } = afterCount(next, was, c.choice as Choice, now);
+      await tx.yearGoal.update({ where: { id }, data: { days, hoursPerWeek: hours, answers: json(next.answers), phase, frame, questions: Prisma.DbNull, rev: { increment: 1 } } });
+      return { ok: true, value: null };
+    }, TX)
+  );
 }
 
 /** `answers`: one for each question, in order; one left empty is said to be so, and never asked again. */
@@ -112,8 +160,8 @@ export async function answerYearGoal(userId: string, id: string, answers: unknow
       const g = await tx.yearGoal.findFirst({ where: { id, userId, state: "DRAFT" } });
       if (!g) return { ok: false, error: YEAR_GONE };
       if (g.phase !== "ASK") return { ok: true, value: null };
-      const given = questionsOf(g).map((q, i) => ({ q: q.text, a: said[i] || "I don't know." }));
-      await tx.yearGoal.update({ where: { id }, data: { answers: json([...answersOf(g), ...given]), questions: Prisma.DbNull, phase: "FRAME" } });
+      const given = questionsOf(g).map((q, i) => ({ q: q.text, a: said[i] || UNKNOWN }));
+      await tx.yearGoal.update({ where: { id }, data: { answers: json([...answersOf(g), ...given]), questions: Prisma.DbNull, phase: roadOf(g) ? "FRAME" : "SIZE" } });
       return { ok: true, value: null };
     }, TX)
   );
@@ -131,6 +179,7 @@ function edited(f: Frame, e: FrameEdit): Frame | null {
   const leave = Array.isArray(e.leave) && f.needs?.length ? new Set(e.leave.filter((n): n is number => Number.isInteger(n))) : null;
   if (leave) out.needs = f.needs!.map((n, k) => (n.have === "YES" ? n : { ...n, out: leave.has(k + 1) ? n.out || "you left it out" : "" }));
   if (leave && !out.needs!.some(isPlanned)) return null;
+  if (out.result !== f.result && out.road) out.road = { ...out.road, edited: true };
   return out.result && out.because && out.proof && out.name ? refigured(out, f) : null;
 }
 /** The same words the first form stops at are stopped here. */
@@ -153,6 +202,23 @@ export async function confirmYearGoal(userId: string, id: string, e: FrameEdit =
       const held = await tx.yearGoal.findMany({ where: { userId, slot: g.slot, state: { in: ["LIVE", "CLOSED"] } }, select: { year: true } });
       const { year } = Y.yearFor(today, (y) => held.some((h) => h.year === y));
       if (held.some((h) => h.year === year)) return { ok: false, error: PLACE_TAKEN };
+      const road = roadOf(g);
+      if (road) {
+        // A draft that lay a while, or is for another year now: what has stopped fitting is chosen once more, and the person is told
+        // why. Anything else starts as it was framed.
+        const moved = { ...g, year } as GoalRow;
+        const from = startOf(moved, today);
+        // …unless they wrote the year's end themselves just now: what they typed is never thrown away.
+        const gone = dayGone(road, lookAt(road.size, timeIn(moved), from, year));
+        if (!(road.year === year && frame.road?.edited && !gone) && chooseAnew(road, timeIn(moved), from, year)) {
+          // Anything else they typed is for a year that will be framed anew: said, and left standing in the form.
+          if (JSON.stringify(frame) !== JSON.stringify(was)) return { ok: false, error: road.year === year && gone ? "The day this was for has passed. Choose again first, or change your words." : road.year === year ? "Less of the year is left than when this was counted. Choose again first, or write a smaller result." : `This is a goal for ${year} now. Choose again first.` };
+          const again = roadFor(road.size, timeIn(moved), from, year, null);
+          await tx.yearGoal.update({ where: { id }, data: { year, phase: "CHOOSE", frame: json({ road: again, moved: road.year !== year ? "YEAR" : gone ? "DAY" : "LESS" }), questions: Prisma.DbNull, rev: { increment: 1 } } });
+          return { ok: true, value: { started: false } };
+        }
+        if (road.year !== year) frame.road = { ...roadFor(road.size, timeIn(moved), from, year, road.choice), ...(frame.road?.edited ? { edited: true as const } : {}) };
+      }
       const before = held.some((h) => h.year === year - 1);
       // It starts when it is started, not when it was written; next year's goal waits for that year when this one's place is in use.
       const tomorrow = addDays(today, 1);
@@ -199,9 +265,10 @@ export async function changeYearGoal(userId: string, id: string, c: YearChange, 
       const cards = frame.result !== was.result || frame.proof !== was.proof ? { cardsAt: null, cardIds: [] } : {};
       // Times given for other days or other hours are those no more.
       const moved = (days !== null && days.join() !== g.days.join()) || (hours !== undefined && hours !== g.hoursPerWeek);
-      const times = given ? given.times : moved ? null : timesOf(g);
+      const times = given ? given.times : moved ? longDays(nowHours, nowDays) : timesOf(g);
       const retimed = JSON.stringify(times) !== JSON.stringify(timesOf(g));
       const pace = retimed || (days !== null && days.join() !== g.days.join()) || (hours !== undefined && hours !== g.hoursPerWeek);
+      if (pace && frame.road && g.fromDay && today > g.fromDay) frame.road = { ...frame.road, done: { hours: goneBy(frame.road, timeIn(g), g.fromDay, today), to: today } };
       await tx.yearGoal.update({
         where: { id },
         data: {

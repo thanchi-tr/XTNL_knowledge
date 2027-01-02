@@ -7,7 +7,7 @@ import { spawn } from "node:child_process";
 import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { costOf, reserveUsd, settleUsd, spentUsd, startSpend } from "./_year-spend";
+import { costOf, reserveUsd, settleUsd, spentUsd, startSpend, SPEND_CAP_USD } from "./_year-spend";
 
 const [, , child, file, lock] = process.argv;
 if (child === "child") {
@@ -61,7 +61,7 @@ async function main() {
     check("…and at its cost once it has answered", Math.abs(spentUsd(f) - 0.02) < 1e-9);
     reserveUsd("never answered", 2, f);
     check("one that never answered stays at its most", Math.abs(spentUsd(f) - 2.02) < 1e-9);
-    check("the cap is a wall: just under goes, just over doesn't, and a refused one costs nothing", throws(() => reserveUsd("x", 1.99, f)) && Math.abs(spentUsd(f) - 2.02) < 1e-9 && !throws(() => reserveUsd("x", 1.98, f)) && throws(() => reserveUsd("x", 0.001, f)));
+    check("the cap is a wall: just under goes, just over doesn't, and a refused one costs nothing", throws(() => reserveUsd("x", SPEND_CAP_USD - 2.01, f)) && Math.abs(spentUsd(f) - 2.02) < 1e-9 && !throws(() => reserveUsd("x", SPEND_CAP_USD - 2.021, f)) && throws(() => reserveUsd("x", 0.01, f)));
     check("a call for nothing is a mistake", throws(() => reserveUsd("x", 0, f)) && throws(() => reserveUsd("x", NaN, f)));
     const g = join(dir, "b.jsonl");
     startSpend(g);

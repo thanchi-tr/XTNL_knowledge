@@ -16,12 +16,13 @@ import { dayName, shortDate, weekdayName } from "@/lib/today-board";
 import type { DayKey } from "@/lib/life-day";
 import type { GoalCard, MonthView, PartState, QuarterView } from "@/lib/year-goal-page";
 import type { SentView, YearPageView, YearPlace } from "@/lib/year-goal-read";
-import { Days, Field, Hours, leftOf, noneLeft, placeName, Takes, YearDraft, YearForm } from "./YearSetup";
+import { Days, Field, Hours, leftOf, noneLeft, placeName, RoadList, Takes, YearDraft, YearForm } from "./YearSetup";
 import { PROOF_MAX } from "@/lib/year-goal";
 import { needsPeople } from "@/lib/mind-support";
 import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { Mornings } from "./Mornings";
 import { useYearRunner } from "./useYearRunner";
+import { longDays, shortBy } from "@/lib/year-goal-size";
 import { lower, outWords, timeOf, timesAsTyped, timesFor, WRITTEN_BY_AI } from "./year-draft";
 
 type Did = { ok: true } | { ok: false; error: string };
@@ -154,6 +155,14 @@ function Goal({ goal: g, today, mornings }: { goal: GoalCard; today: DayKey; /**
                 <div className="gl-in"><p className="gl-text">{g.proof}</p>{g.hardPart && <p className="gl-text"><b>Where people get stuck</b> {g.hardPart}</p>}{g.watch.length > 0 && <p className="gl-text"><b>Not in your hands</b></p>}{g.watch.length > 0 && <ul className="gl-bul">{g.watch.map((w) => <li key={w}>{w}</li>)}</ul>}</div>
               </details>
             </li>
+            {g.road.length > 1 && (
+              <li>
+                <details className="gl-topic">
+                  <summary><span>Where this leads <span className="gl-meta yr-sub">The years after this one</span></span><Icon name="chev" /></summary>
+                  <div className="gl-in"><RoadList road={g.road.slice(1)} /></div>
+                </details>
+              </li>
+            )}
             {g.needs.length > 0 && (
               <li>
                 <details className="gl-topic">
@@ -239,7 +248,7 @@ function Manage({ goal: g, today }: { goal: GoalCard; today: DayKey }) {
           <Button variant="quiet" onClick={() => setOpen("put")}>Put away</Button>
         </div>
       )}
-      {open === "change" && <Change goal={g} onClose={close} />}
+      {open === "change" && <Change goal={g} today={today} onClose={close} />}
       {open === "away" && <DaysOff goal={g} today={today} onClose={close} />}
       {open === "put" && (
         <div className="gl-form">
@@ -254,7 +263,7 @@ function Manage({ goal: g, today }: { goal: GoalCard; today: DayKey }) {
     </div>
   );
 }
-function Change({ goal: g, onClose }: { goal: GoalCard; onClose: () => void }) {
+function Change({ goal: g, today, onClose }: { goal: GoalCard; today: DayKey; onClose: () => void }) {
   const s = useSave();
   const [v, setV] = useState({ result: g.result, because: g.because, proof: g.proof, limits: g.limits, hours: String(g.hoursPerWeek), times: timesAsTyped(g.times) });
   const [days, setDays] = useState(g.days);
@@ -265,6 +274,9 @@ function Change({ goal: g, onClose }: { goal: GoalCard; onClose: () => void }) {
   const aim = v.result.trim() !== g.result || v.proof.trim() !== g.proof || v.limits.trim() !== g.limits || [...leave].sort().join() !== [...leftOf(g.needs)].sort().join();
   // Sent only when it was touched: 40 minutes are shown as 0.67 hours.
   const timed = v.hours !== String(g.hoursPerWeek) || v.times !== timesAsTyped(g.times) || days.join() !== g.days.join();
+  const t = timeOf(v.hours, v.times, days);
+  // Less time for the same aim is said, and nothing is changed for it.
+  const short = timed && v.result === g.result && days.length > 0 && t.hoursPerWeek > 0 ? shortBy(g.sizing, { hoursPerWeek: g.hoursPerWeek, days: g.days, times: g.times }, { hoursPerWeek: t.hoursPerWeek, days, times: t.times ?? longDays(t.hoursPerWeek, days) }, g.from, today, g.to) : null;
   const box = (k: "result" | "because" | "proof" | "limits", label: string, max: number) => (
     <Field label={label} id={`yr-${g.id}-${k}`}>
       <textarea id={`yr-${g.id}-${k}`} className="input" rows={k === "limits" ? 2 : 3} maxLength={max} value={v[k]} onChange={(e) => setV((x) => ({ ...x, [k]: e.target.value }))} />
@@ -279,6 +291,7 @@ function Change({ goal: g, onClose }: { goal: GoalCard; onClose: () => void }) {
       <Takes needs={g.needs} leave={leave} onLeave={setLeave} />
       <Days value={days} onChange={(d) => { setDays(d); setV((x) => ({ ...x, times: timesFor(x.times, d) })); }} />
       <Hours id={`yr-${g.id}`} days={days} hours={v.hours} times={v.times} onHours={(hours) => setV((x) => ({ ...x, hours }))} onTimes={(times) => setV((x) => ({ ...x, times }))} />
+      {short && <p className="gl-text" role="status">This year&apos;s goal still takes about {short.needs} hours, and with this you have about {short.has} left. Make it smaller above, or give it more time.</p>}
       <div className="yr-switch"><span>Send it each morning</span><Switch label="Send it each morning" checked={!muted} onChange={(on) => setMuted(!on)} /></div>
       <div className="yr-switch"><span>Hide its words on the lock screen</span><Switch label="Hide its words on the lock screen" checked={hide} onChange={setHide} /></div>
       {heavy && <><People /><p className="gl-meta">{PEOPLE_KEPT}</p></>}

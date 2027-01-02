@@ -1,5 +1,6 @@
 /** What is typed of a goal for the year, before it is saved: one draft for each place, on every screen that asks for it (useTyped.ts). */
 import { LONGEST_SITTING, type DayTimes } from "@/lib/year-goal";
+import { LATER, UNSAID } from "@/lib/year-goal-size";
 import { readTyped, writeTyped } from "@/components/goals/useTyped";
 
 export interface YearSpot { slot: number; year: number }
@@ -18,7 +19,7 @@ export const STEP_BY_AI = "Written by an AI. If it looks unsafe or wrong, tap An
 export const lower = (s: string): string => (/^(I\b|[A-Z]{2})/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
 /** Why a part of the goal is left out, as it is read: the planner's reason, or the user's own choice. */
-export const outWords = (out: string): string => (out === "you left it out" ? "You left it out" : `Left out: ${lower(out)}`);
+export const outWords = (out: string): string => (out === "you left it out" ? "You left it out" : out === LATER ? "Kept for a later year" : out === UNSAID ? "Left out, and the plan gives no reason. Tick it to train it" : `Left out: ${lower(out)}`);
 
 /** "1:1.5,6:3.5": the hours of each day as they are typed; null when every day is the same. */
 export function hoursByDay(v: string | undefined): Record<number, string> | null {

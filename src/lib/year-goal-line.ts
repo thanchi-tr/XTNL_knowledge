@@ -10,8 +10,8 @@
  */
 import { addDays, type DayKey } from "./life-day";
 import * as Y from "./year-goal";
-import type { Frame, StepDraft } from "./year-goal-plan";
-import { aimAhead, awayOf, frameOf, fullOf, bodyLoads, monthAim, monthRowOn, pacedOf, SMALL_ENDS, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type StepRow } from "./year-goal-view";
+import { achesIn, sparedMinutes, type Frame, type StepDraft } from "./year-goal-plan";
+import { aimAhead, awayOf, frameOf, fullOf, bodyLoads, monthAim, monthRowOn, pacedOf, pastStep, SMALL_ENDS, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type StepRow } from "./year-goal-view";
 
 /** A task as the board has it: TAKEN was archived by us (its day was cleared with it), GONE by the user's own hand. */
 export interface Tick {
@@ -198,7 +198,7 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
   if (isOpen) aside(isOpen, "its day passed");
   if (why === "LIMIT") goal.staleAt = goal.staleAt ?? now;
   const given = why === "SPARE" ? floorStep(frame, cur, months, steps, own, unit) : { extra: why, body: { ...Y.easyStep(frame.activity || frame.name, unit, own.filter((o) => o.unit === unit).at(-1)?.amount ?? null, why as "OFF" | "HURT" | "LIMIT"), part: "easy" } };
-  const made: NewStep = { n: (steps.at(-1)?.n ?? 0) + 1, monthNo: cur.no, rev: goal.rev, minutes: Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, today), state: "OPEN", extra: given.extra, taskTry: 1, openDay: today, body: withLoad(given.body) };
+  const made: NewStep = { n: (steps.at(-1)?.n ?? 0) + 1, monthNo: cur.no, rev: goal.rev, minutes: sparedMinutes(Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, today), body ? [] : achesIn(steps.flatMap((s) => pastStep(s) ?? []))), state: "OPEN", extra: given.extra, taskTry: 1, openDay: today, body: withLoad(given.body) };
   return out({ kind: "step", key: Y.stepKey(goal.id, made.n, 1), day: today, step: made }, made);
 }
 const skippedOn = (day: DayKey): string => `taken off on ${day}`;

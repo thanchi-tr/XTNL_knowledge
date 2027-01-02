@@ -6,7 +6,7 @@
  * What is typed is kept on this device until it is saved (useTyped.ts).
  */
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { answerYear, createYear, putYearAway, startYear } from "@/app/actions/year";
+import { answerYear, chooseYear, createYear, putYearAway, startYear } from "@/app/actions/year";
 import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { Button } from "@/components/ui/Button";
 import { useFocusNext } from "@/components/library/focus";
@@ -16,6 +16,7 @@ import { needsPeople } from "@/lib/mind-support";
 import { LONGEST_SITTING, PROOF_MAX, RESULT_MAX, WHY_MAX } from "@/lib/year-goal";
 import type { NeedView } from "@/lib/year-goal-view";
 import type { DraftCard } from "@/lib/year-goal-page";
+import { laterOf, longDays, lookAt, mostHours, rangeWords, roadLines, roundHours, untilWords, weeksWords, yearsWords, type Choice, type RoadLine } from "@/lib/year-goal-size";
 import { useTwice } from "./useTwice";
 import { useYearRunner } from "./useYearRunner";
 import { evenly, hoursByDay, outWords, timeOf, timesAsTyped, timesFor, timesText, totalOf, WRITTEN_BY_AI, yearKey } from "./year-draft";
@@ -181,7 +182,8 @@ export function YearDraft({ draft, days }: { draft: DraftCard; days: number[] })
   return (
     <section className="gl-form" aria-label={placeName(draft.slot)}>
       <p className="gl-h">{placeName(draft.slot)}</p>
-      {draft.phase === "FRAME" && <Reading draft={draft} onWords={words} />}
+      {(draft.phase === "FRAME" || draft.phase === "SIZE") && <Reading draft={draft} onWords={words} />}
+      {draft.phase === "CHOOSE" && draft.size && <Choose key={[draft.hoursPerWeek, draft.days.join(), timesAsTyped(draft.times)].join("|")} draft={draft} sized={draft.size} onWords={words} />}
       {draft.phase === "ASK" && <Questions key={draft.questions.map((q) => q.text).join()} draft={draft} onWords={words} />}
       {draft.phase === "CONFIRM" && draft.frame && <Confirm key={draft.frame.result} draft={draft} frame={draft.frame} onWords={words} />}
       {draft.phase === "REFUSED" && (
@@ -228,7 +230,7 @@ function Reading({ draft, onWords }: { draft: DraftCard; onWords: () => void }) 
       <h2 className="gl-lead">{draft.words}</h2>
       {run.state === "running" ? (
         <p className="gl-text yr-busy" role="status">
-          Working out what your year has to end with. About a minute.
+          {draft.phase === "SIZE" ? "Counting how much work this is, and what your year can hold of it. A minute or two." : "Working out what your year has to end with. About a minute."}
         </p>
       ) : (
         <p className="gl-text" role="status">
@@ -246,6 +248,103 @@ function Reading({ draft, onWords }: { draft: DraftCard; onWords: () => void }) 
         </Button>
         <Away id={draft.id} />
       </div>
+    </>
+  );
+}
+
+/** Where this year's part leads: the years after it, a line each, and the end. */
+export function RoadList({ road }: { road: RoadLine[] }) {
+  return (
+    <>
+      <dl className="yr-facts">{road.map((r) => <div key={r.when}><dt>{r.when}</dt><dd>{r.what}</dd></div>)}</dl>
+      <p className="gl-meta">Later years are a direction, not a promise. Each is counted again when it comes.</p>
+    </>
+  );
+}
+
+const HOURS_MOST = 40;
+/** The goal is bigger than the year. Its time can be changed here, and everything below follows at once: nothing is asked again for it. */
+function Choose({ draft, sized, onWords }: { draft: DraftCard; sized: NonNullable<DraftCard["size"]>; onWords: () => void }) {
+  const id = useId();
+  const { size, from, year } = sized;
+  const even = longDays(draft.hoursPerWeek, draft.days);
+  const same = draft.times === null || JSON.stringify(draft.times) === JSON.stringify(even);
+  const [days, setDays] = useState(draft.days);
+  const [hours, setHours] = useState(String(draft.hoursPerWeek));
+  const [times, setTimes] = useState(same ? "" : timesAsTyped(draft.times));
+  const [open, setOpen] = useState(!same);
+  const [busy, setBusy] = useState<Choice>(null);
+  const [error, setError] = useState<string | null>(null);
+  const t = timeOf(hours, times, days);
+  const valid = days.length > 0 && t.hoursPerWeek >= 0.5 && t.hoursPerWeek <= HOURS_MOST;
+  const time = { hoursPerWeek: valid ? t.hoursPerWeek : draft.hoursPerWeek, days: valid ? days : draft.days, times: t.times ?? longDays(t.hoursPerWeek, days) };
+  const look = lookAt(size, time, from, year);
+  const fits = look.verdict !== "BIG";
+  const part = look.part === null ? null : size.stages[look.part];
+  const later = part ? laterOf(size, part) : [];
+  const road = part && !fits ? roadLines({ size, choice: "PART", part: look.part, year }, time, from) : [];
+  // More than four hours a day are never planned: past that more hours change nothing, so the button stops there.
+  const most = Math.min(HOURS_MOST, mostHours(days));
+  const full = t.hoursPerWeek >= most;
+  const step = (by: number) => setHours((h) => { const n = Number(h) || 1; return String(Math.min(most, Math.max(1, by > 0 ? Math.floor(n) + 1 : Math.ceil(n) - 1))); });
+  const until = `${untilWords(look)}${sized.moved === "YEAR" && !look.own ? ` ${year}` : ""}`;
+  const heading = fits ? "With this time it fits" : look.own ? "This is more than fits before your day" : look.aYear ? "This is more than what is left of this year" : look.far ? "This takes more than a few years" : "This is bigger than one year";
+  async function choose(choice: "PART" | "ALL") {
+    setBusy(choice);
+    setError(null);
+    const changed = days.join() !== draft.days.join() || t.hoursPerWeek !== draft.hoursPerWeek || times !== (same ? "" : timesAsTyped(draft.times));
+    const r = await chooseYear(draft.id, { choice, ...(changed ? { ...t, days } : {}) }).catch(() => ({ ok: false as const, error: LOST }));
+    setBusy(null);
+    if (!r.ok) setError(r.error);
+  }
+  return (
+    <>
+      <div className="gl-part yr-size" aria-live="polite">
+        <h2 className="gl-big">{heading}</h2>
+        <p className="gl-meta">{draft.words}</p>
+        {sized.moved && <p className="gl-text">{sized.moved === "YEAR" ? `This is now a goal for ${year}, so what fits in it has changed.${look.own ? ` If the day you named is in ${year - 1}, change your words.` : ""}` : sized.moved === "DAY" ? "The day this was for has passed. Change your words if it is for something else now." : "Less of the year is left than when this was worked out, so what fits in it has changed."} Choose once more.</p>}
+        {valid && <p className="gl-text">
+          {look.byWeeks ? `All of it takes roughly ${weeksWords(size.weeks)}, whatever the hours. There are ${Math.round((Date.parse(look.until) - Date.parse(from)) / (7 * 86_400_000))} weeks ${until}.`
+            : `All of it takes roughly ${rangeWords(look.needs)} from where you are now. You have about ${roundHours(look.hours).toLocaleString("en-AU")} ${until}.`}
+          {!fits && !look.own && ` At this pace: ${yearsWords(look)}.`}
+          {look.verdict === "TIGHT" && " It is tight: there is no slack."}
+        </p>}
+        {size.limit && <p className="gl-text"><b>Not only hours</b> {size.limit}</p>}
+        {look.waits && <p className="gl-text">Little of this year is left. Set it up from 1 December and it has all of {year + 1}: then it fits.</p>}
+      </div>
+      {open ? (
+        <>
+          <Days value={days} onChange={(d) => { setDays(d); setTimes(timesFor(times, d)); }} />
+          <Hours id={id} days={days} hours={hours} times={times} onHours={setHours} onTimes={setTimes} />
+        </>
+      ) : (
+        <div className="yr-step" role="group" aria-label="Hours a week">
+          <span>Hours a week</span>
+          <Button variant="secondary" aria-label="An hour less" disabled={Number(hours) <= 1} onClick={() => step(-1)}>&minus;</Button>
+          <output>{hours}</output>
+          <Button variant="secondary" aria-label="An hour more" disabled={full} onClick={() => step(1)}>+</Button>
+          <Button variant="quiet" onClick={() => setOpen(true)}>Days</Button>
+        </div>
+      )}
+      {!valid && <p className="gl-err" role="alert">{days.length === 0 ? "Choose at least one day." : `Between 0.5 and ${HOURS_MOST} hours a week.`}</p>}
+      {valid && full && most < HOURS_MOST && <p className="gl-meta" role="status">Your days are full at 4 hours each. Add a day for more.</p>}
+      {part && !fits && (
+        <div className="gl-card yr-partcard">
+          <h3 className="gl-h">This year&apos;s part</h3>
+          <p className="gl-lead">{part.result}</p>
+          <p className="gl-text">{look.shortByWeeks ? weeksWords(part.weeks) : rangeWords(part.hours)}{look.shortByWeeks ? ". Even this takes longer than there is, whatever the hours: expect a part of it." : look.short ? ". Even this takes more than you have: give it more time, or expect a part of it." : look.own ? `, ${untilWords(look)}.` : "."}</p>
+          {later.length > 0 && <p className="gl-text"><b>{look.own ? "More than fits before your day" : "Kept for later, so this year isn\u2019t spread thin"}</b> {later.map((x, k) => (k ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(", ")}</p>}
+        </div>
+      )}
+      {road.length > 1 && <div className="yr-then"><h3 className="gl-h">Where this leads</h3><RoadList road={road.slice(1)} /></div>}
+      {error && <p className="gl-err" role="alert">{error}</p>}
+      <div className="gl-acts">
+        {part && !fits && <Button variant="primary" size="lg" disabled={busy !== null || !valid} onClick={() => void choose("PART")}>{busy === "PART" ? "Saving" : "Do this year's part"}</Button>}
+        <Button variant={part && !fits ? "secondary" : "primary"} size={part && !fits ? undefined : "lg"} disabled={busy !== null || !valid} onClick={() => void choose("ALL")}>{busy === "ALL" ? "Saving" : fits ? "Plan all of it" : "Try all of it this year anyway"}</Button>
+        <Button variant="quiet" disabled={busy !== null} onClick={onWords}>Change my words</Button>
+        <Away id={draft.id} />
+      </div>
+      <p className="gl-meta">An AI&apos;s estimate of the hours. It can be wrong.</p>
     </>
   );
 }
@@ -331,6 +430,13 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
     setSaving(false);
     if (!r.ok) setError(r.error);
   }
+  async function again() {
+    setSaving(true);
+    setError(null);
+    const r = await chooseYear(draft.id, { choice: "AGAIN" }).catch(() => ({ ok: false as const, error: LOST }));
+    setSaving(false);
+    if (!r.ok) setError(r.error);
+  }
   return (
     <>
       {edit ? (
@@ -347,7 +453,9 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
             <div><dt>How you show it</dt><dd>{v.proof}</dd></div>
             {frame.hardPart && <div><dt>Where people get stuck</dt><dd>{frame.hardPart}</dd></div>}
           </dl>
-          {frame.changed && <p className="gl-meta">{frame.changed}</p>}
+          {frame.changed && <div className="gl-part"><h3 className="gl-h">What I changed from your words</h3><p className="gl-text">{frame.changed}</p></div>}
+          {draft.sized.map((x) => <p key={x} className="gl-text">{x}</p>)}
+          {draft.road.length > 1 && <div className="yr-then"><h3 className="gl-h">Where this leads</h3><RoadList road={draft.road.slice(1)} /></div>}
           {frame.watch.length > 0 && (
             <div className="gl-part">
               <h3 className="gl-h">Not in your hands</h3>
@@ -373,6 +481,11 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
         {!edit && (
           <Button variant="quiet" disabled={saving} onClick={() => { setEdit(true); focusNext("year-result"); }}>
             Change a line
+          </Button>
+        )}
+        {draft.chosen && (
+          <Button variant="quiet" disabled={saving} onClick={() => void again()}>
+            Choose again
           </Button>
         )}
         <Button variant="quiet" disabled={saving} onClick={onWords}>

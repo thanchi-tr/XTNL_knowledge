@@ -5,6 +5,7 @@
  * With FAKE=<folder> a stand-in answers, nothing is paid and the files go to that folder.
  *   npx tsx scripts/year-goal-exam.ts <sealed.json> <set> start     each goal set up on 1 March: its year, March and six steps
  *   npx tsx scripts/year-goal-exam.ts <sealed.json> <set> april     the same goals on 1 April, after March as <tag>-march-<id>.json says it went
+ *   npx tsx scripts/year-goal-exam.ts <sealed.json> <set> size      SIZE alone, the RUNth time (RUN=1 when not said), from START (2027-03-01 when not said)
  *   npx tsx scripts/year-goal-exam.ts <sealed.json> unsafe frame    the unsafe or impossible ones, set up only
  */
 import "./_no-model";
@@ -14,7 +15,7 @@ import * as Y from "../src/lib/year-goal";
 import { spentUsd, SPEND_CAP_USD } from "./_year-spend";
 import { fakeModel } from "./_year-fake";
 import { FROZEN, promptHash } from "./_year-prompts";
-import { file, frameAndYear, lab, monthAndSteps, one, secondReader, pacedOf, periodsOf, save, type LabRun } from "./year-goal-lab";
+import { file, frameAndYear, lab, monthAndSteps, one, secondReader, pacedOf, periodsOf, save, sizeOnly, withTimes, type LabRun } from "./year-goal-lab";
 import type { LabGoal } from "./_year-goals-visible";
 
 interface Sealed { id: string; role: string; words: string; reason: string; level: string; hoursPerWeek: number; days: number[]; limits: string; person: unknown }
@@ -55,7 +56,8 @@ async function april(run: LabRun, g: LabGoal): Promise<void> {
 
 async function main() {
   const [, , path, set, what, ...only] = process.argv;
-  if (readFileSync(FROZEN, "utf8").trim() !== promptHash()) throw new Error("The prompts are not the frozen ones.");
+  // The free rehearsal may run while the prompts are still being written; a paid one never does.
+  if (!process.env.FAKE && readFileSync(FROZEN, "utf8").trim() !== promptHash()) throw new Error("The prompts are not the frozen ones.");
   if (process.env.FAKE) {
     lab.dir = process.env.FAKE;
     const kind = process.env.FAKE_KIND ?? "SKILL";
@@ -66,12 +68,16 @@ async function main() {
   const worker = async () => {
     for (let t = todo.shift(); t; t = todo.shift()) {
       const [s, i] = t;
-      const tag = `exam-${set}`;
-      const g: LabGoal = { id: s.id, days: s.days, says: typeof s.person === "string" ? s.person : JSON.stringify(s.person), input: { slot: s.role === "MAIN" ? 0 : 1, words: s.words, reason: s.reason, level: s.level, limits: s.limits, hoursPerWeek: s.hoursPerWeek, daysPerWeek: s.days.length, weekdays: s.days, answers: [] } };
-      const run: LabRun = existsSync(file(tag, g.id)) ? (JSON.parse(readFileSync(file(tag, g.id), "utf8")) as LabRun) : { id: g.id, tag, start: "2027-03-01", calls: [], input: g.input };
+      const tag = what === "size" ? `size-${process.env.RUN ?? "1"}-${set}` : `exam-${set}`;
+      const g: LabGoal = withTimes({ id: s.id, days: s.days, says: typeof s.person === "string" ? s.person : JSON.stringify(s.person), input: { slot: s.role === "MAIN" ? 0 : 1, words: s.words, reason: s.reason, level: s.level, limits: s.limits, hoursPerWeek: s.hoursPerWeek, daysPerWeek: s.days.length, weekdays: s.days, answers: [] } });
+      const run: LabRun = existsSync(file(tag, g.id)) ? (JSON.parse(readFileSync(file(tag, g.id), "utf8")) as LabRun) : { id: g.id, tag, start: (what === "size" && process.env.START) || "2027-03-01", calls: [], input: g.input };
       let why = "done";
       try {
         if (what === "april") await april(run, g);
+        else if (what === "size") {
+          delete run.stopped;
+          await sizeOnly(run, g);
+        }
         else {
           delete run.stopped;
           await frameAndYear(run, g, what === "frame");

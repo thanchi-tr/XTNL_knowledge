@@ -145,3 +145,18 @@ Round 2 (42 findings): records no longer trigger rewrites (the year's money woul
 - About one answer in seven of the long calls came back empty, its tokens all thought away. It is asked again at once, thinking less.
 
 Next time the limits allow: three more new people, from the start, then 1 April.
+
+## Goal size and three planner fixes (2027-01-02, free tests only)
+
+Built from goal-size-design-2027-01-02.md: SIZE before FRAME, the verdict by code, the person's choice, this year's part in every later prompt. And: a refused step is written again in its own place; an ache in a step's note makes the next long days shorter; a counted skill the frame forgets is named.
+
+**The prompts changed and were frozen anew WITHOUT an exam on real answers.** SIZE has never been asked of the real model in the app. Nothing here says how good its plans are; the last measured marks (89/93/87, 85/92/92, the artist's 38 of 100) are all from before.
+
+- Reviews: round 1 found 44 faults, round 2 17, three judges 12, a last look 6. All are mended but one: a long step that is open already is not shortened by a note about yesterday's.
+- Free checks: year-goal-size-check, year-goal-check, edges, races, four rehearsals, a simulation of whole years with missed, refused and aching days.
+- Known: a long day stays at two hours for up to a week after an ache is over. At 20 to 30 % of steps refused, writing costs about twice as much.
+- Score by judges who read and ran it, none allowed above 85 before a real run. First three: size 83, screens 82, refused steps 77, sore wrist 70, named skills 80 (average 78); paid test tools 74. Three new ones after 18 more faults were mended: 74, 79, 80, 66, 80 (average 76); paid test tools 67. They found 12 other faults (8 medium, 4 small): days said as "in six weeks" or in another year, ways to say that something hurts, a first step opened before its check, the paid tools. The code was not worse; they looked elsewhere.
+- The whole app's checks: 104 of 105. roadmap-hostile-check fails its two time limits on this busy computer, alone as well; it tests older code this work doesn't touch.
+- year-spend-check had pinned the old US$4 stop and was red since the stop was raised; it follows the stop now.
+
+Next, only with the user's go and an amount (about A$7 to 8): SIZE on the 29 goals several times, with the pass line written first; the artist again with an exam for this year's own part, written before the plan. The artist is no unseen person any more.

@@ -29,9 +29,9 @@ async function main() {
   const T = await import("../src/lib/tasks");
   const { GOAL_NEEDS_PEOPLE } = await import("../src/lib/goal-own");
   const MO = await import("../src/lib/momentum-server");
-  const { dateColumn, addDays } = await import("../src/lib/life-day");
+  const { dateColumn, addDays, todayKey } = await import("../src/lib/life-day");
   const { spanOf, pacedOf } = await import("../src/lib/year-goal-view");
-  const { fakeModel } = await import("./_year-fake");
+  const { fakeModel, sizeAnswer } = await import("./_year-fake");
   const users: string[] = [];
   const at = (day: string, h: number, m = 0) => new Date(Date.parse(`${day}T00:00:00Z`) + (h - 11) * 3_600_000 + m * 60_000);
   const world = (o: Parameters<typeof fakeModel>[0] = { kind: "SKILL" }) => {
@@ -125,6 +125,199 @@ async function main() {
       ok("sent twice is one goal, and a changed line is not lost", a.ok && b.ok && c.ok && a.value.id === b.value.id && rows.length === 1 && rows[0].level === "I did it for ten years" && rows[0].hoursPerWeek === 2, rows.map((r) => [r.level, r.hoursPerWeek]));
     },
 
+    // ── A goal bigger than its year: counted, chosen, chosen again, and never held up by the count ──
+    async size() {
+      const w = world({ kind: "SKILL", size: () => sizeAnswer(20) });
+      const id = await w.draft(0);
+      const calls = (c: string) => w.fake.calls.filter((x) => x.call === c).length;
+      const road = async () => ((await w.goal(id)).frame as { road: { choice: string | null; part: number | null } }).road;
+      eq("counted once, and it waits for the person", [(await w.goal(id)).phase, calls("SIZE"), calls("FRAME")], ["CHOOSE", 1, 0]);
+      const page = (await R.loadYear(w.user, w.clock))!;
+      const draft = page.places.find((p) => p.slot === 0)!.draft!;
+      ok("the page has what the choice needs", draft.phase === "CHOOSE" && draft.size !== null && draft.size.size.stages.length === 3 && draft.size.year === 2027, draft);
+      await w.run(id);
+      eq("waiting costs nothing", w.fake.calls.length, 1);
+      eq("starting it before the choice is refused", (await S.confirmYearGoal(w.user, id, {}, w.clock)).ok, false);
+      eq("nor is a choice that is none", (await S.chooseYearGoal(w.user, id, { choice: "MAYBE" }, w.clock)).ok, false);
+      eq("nor another person's", (await S.chooseYearGoal("someone-else", id, { choice: "PART" }, w.clock)).ok, false);
+      await S.chooseYearGoal(w.user, id, { choice: "PART" }, w.clock);
+      eq("this year's part is taken", [(await w.goal(id)).phase, (await road()).choice], ["FRAME", "PART"]);
+      await w.run(id);
+      const told = w.fake.calls.find((x) => x.call === "FRAME")!.prompt;
+      ok("the plan is for the part", told.includes("What this year ends with: You can do piece") && (await w.goal(id)).phase === "CONFIRM", told.slice(0, 900));
+      const shown = (await R.loadYear(w.user, w.clock))!.places.find((p) => p.slot === 0)!.draft!;
+      ok("…and where it leads is shown before it starts", shown.road.length > 1 && shown.chosen && shown.sized.length === 0, [shown.road, shown.sized]);
+      await S.chooseYearGoal(w.user, id, { choice: "AGAIN" }, w.clock);
+      eq("it can be chosen again", [(await w.goal(id)).phase, calls("SIZE")], ["CHOOSE", 1]);
+      await S.chooseYearGoal(w.user, id, { choice: "ALL", hoursPerWeek: 20 }, w.clock);
+      const all = await w.goal(id);
+      eq("with the time it needs all of it is planned, and nothing is counted again", [all.phase, all.hoursPerWeek, (await road()).choice, calls("SIZE")], ["FRAME", 20, null, 1]);
+      await w.run(id);
+      const c = await S.confirmYearGoal(w.user, id, {}, w.clock);
+      eq("and it starts", [c.ok, (await w.goal(id)).state], [true, "LIVE"]);
+
+      for (const [name, give, n] of [["refused twice", "GARBAGE", 2], ["no answer twice", "TIMEOUT", 2]] as const) {
+        const b = world();
+        b.fake.next.push(...Array.from({ length: n }, () => ({ call: "SIZE", give })));
+        const made = await S.createYearGoal(b.user, b.form(0), b.clock);
+        if (!made.ok) throw new Error(made.error);
+        // In one go, the clock standing still: the person is waiting for it.
+        await b.run(made.value.id);
+        eq(`…after ${name} without a wait`, [b.fake.calls.filter((x) => x.call === "SIZE").length, b.fake.calls.filter((x) => x.call === "FRAME").length], [2, 1]);
+        const g = await b.goal(made.value.id);
+        eq(`a count ${name} holds nothing up`, [g.phase, (g.frame as { road?: unknown }).road ?? null], ["CONFIRM", null]);
+      }
+    },
+
+    // ── It asks, is answered, and counts ──
+    async asked() {
+      let k = 0;
+      const w = world({ kind: "SKILL", size: () => (k++ ? sizeAnswer(20) : { status: "ASK", questions: [{ text: "Which piece?", options: [] }], why: "" }) });
+      const id = await w.draft(0);
+      eq("it may ask before it counts", (await w.goal(id)).phase, "ASK");
+      await S.answerYearGoal(w.user, id, ["The first one"]);
+      eq("…and counts once it is answered", (await w.goal(id)).phase, "SIZE");
+      await w.run(id);
+      eq("two questions to it, and the person's choice", [w.fake.calls.map((x) => x.call), (await w.goal(id)).phase], [["SIZE", "SIZE"], "CHOOSE"]);
+      ok("it was told the answer", w.fake.calls[1].prompt.includes("The first one"));
+      const more = { level: "a beginner" };
+      await S.createYearGoal(w.user, w.form(0, { ...more, words: "The whole other thing 0 by the end of the year" }), w.clock);
+      eq("another wish has none of the old one's answers, and is counted", [(await w.goal(id)).answers, (await w.goal(id)).phase], [[], "SIZE"]);
+    },
+
+    // ── A goal that fitted in March and is started in October ──
+    async late() {
+      const w = world({ kind: "SKILL", size: () => sizeAnswer(5) });
+      w.clock = at("2027-03-01", 20);
+      const id = await w.draft(0);
+      eq("it fits, and nothing is asked", [(await w.goal(id)).phase, w.fake.calls.map((x) => x.call)], ["CONFIRM", ["SIZE", "FRAME"]]);
+      w.clock = at("2027-10-20", 20);
+      const draft = (await R.loadYear(w.user, w.clock))!.places.find((p) => p.slot === 0)!.draft!;
+      ok("the page says what has changed, and not that they chose it", draft.chosen && /Less of the year is left/.test(draft.sized[0] ?? ""), draft.sized);
+      const typed = await S.confirmYearGoal(w.user, id, { because: "My mother will hear it at last." }, w.clock);
+      ok("with another line typed they are told first, and nothing is lost", !typed.ok && /Choose again first/.test(typed.error) && (await w.goal(id)).phase === "CONFIRM", typed);
+      await S.confirmYearGoal(w.user, id, {}, w.clock);
+      const g = await w.goal(id);
+      eq("started too late for it, it is chosen first, and says why", [g.state, g.phase, (g.frame as { moved?: string }).moved], ["DRAFT", "CHOOSE", "LESS"]);
+      await S.chooseYearGoal(w.user, id, { choice: "ALL" }, w.clock);
+      await w.run(id);
+      await S.confirmYearGoal(w.user, id, {}, w.clock);
+      eq("chosen, it starts", (await w.goal(id)).state, "LIVE");
+      // The day it was for is over: a new end for the year doesn't get past that.
+      const o = world({ kind: "SKILL", size: () => ({ ...(sizeAnswer(20) as object), day: "on 18 September", month: 9, date: 18 }) });
+      o.clock = at("2027-06-01", 20);
+      const made = await S.createYearGoal(o.user, o.form(0, { words: "Play the whole thing at the wedding on 18 September" }), o.clock);
+      const wed = made.ok ? made.value.id : "";
+      await o.run(wed);
+      if ((await o.goal(wed)).phase === "CHOOSE") { await S.chooseYearGoal(o.user, wed, { choice: "ALL" }, o.clock); await o.run(wed); }
+      o.clock = at("2027-09-20", 20);
+      const over = await S.confirmYearGoal(o.user, wed, { result: "I play half of it at the wedding." }, o.clock);
+      ok("with its day over they are told that, whatever they typed", !over.ok && /The day this was for has passed/.test(over.error) && (await o.goal(wed)).phase === "CONFIRM", [over, (await o.goal(wed)).phase]);
+      await S.confirmYearGoal(o.user, wed, {}, o.clock);
+      eq("…and asked once more", [(await o.goal(wed)).phase, ((await o.goal(wed)).frame as { moved?: string }).moved], ["CHOOSE", "DAY"]);
+      // The same, but they wrote the year's end themselves before they tapped: it stands.
+      const v = world({ kind: "SKILL", size: () => sizeAnswer(5) });
+      v.clock = at("2027-03-01", 20);
+      const own = await v.draft(0);
+      v.clock = at("2027-10-20", 20);
+      await S.confirmYearGoal(v.user, own, { result: "I do the first page alone." }, v.clock);
+      const kept = await v.goal(own);
+      eq("what they typed on the page is never thrown away", [kept.state, (kept.frame as { result: string }).result], ["LIVE", "I do the first page alone."]);
+    },
+
+    // ── A step that is sent back: another in its place, twice; then it is put right, and its day is never empty ──
+    async placed() {
+      const bad = { objection: "No hall was named.", serious: true, falseIn: "STEP", mend: "Do the first piece once, then the second, and say where you stopped.", mendRight: "You can say at which note you stopped.", mendWhy: "With the stop unknown the proof breaks there again." };
+      const w = world({ kind: "SKILL", judge: (i, n, of) => (n === 1 && i === 1 ? bad : n > 1 && of === 1 ? bad : {}) });
+      const id = await w.begin(0);
+      await w.run(id);
+      const rows = await prisma.yearStep.findMany({ where: { goalId: id, monthNo: 1 }, orderBy: { n: "asc" } });
+      const kept = rows.filter((r) => r.state !== "DROPPED");
+      const day = (r: (typeof rows)[number]) => (r.body as { day?: string }).day ?? "";
+      const back = rows.filter((r) => r.note.startsWith("refused"));
+      ok("the steps are in the order of their days, none missing between them", kept.length > 2 && kept.every((r, k) => r.n === k + 1 && (k === 0 || day(r) >= day(kept[k - 1]))), kept.map((r) => [r.n, day(r)]));
+      ok("the one sent back was written again for the same day, twice", back.length === 2 && back.every((r) => day(r) === day(kept[1]) && r.minutes === kept[1].minutes) && back.every((r) => r.n > kept[kept.length - 1].n || r.n > 2), back.map((r) => [r.n, day(r), r.minutes]));
+      eq("the third time it is put right instead of left out, with what goes with it", (({ do: a, rightWhen: b, because: c }) => [a, b, c])(kept[1].body as { do: string; rightWhen: string; because: string }), [bad.mend, bad.mendRight, bad.mendWhy]);
+      const asks = w.fake.calls.filter((x) => x.call === "STEPS");
+      const again = asks.filter((x) => /No hall was named/.test(x.note ?? ""));
+      const first = (kept[0].body as { title: string; do: string }).do;
+      ok("the writer saw what was said against it, and the steps that stand around it", again.length === 2 && again.every((x) => x.prompt.includes(first)), asks.map((x) => [x.note?.slice(0, 300), x.prompt.includes(first)]));
+    },
+
+    // ── Sent back in one line, and again in the line written anew ──
+    async anew() {
+      const no = { objection: "No hall was named.", serious: true, falseIn: "STEP" };
+      const w = world({ kind: "SKILL", judge: (i, n) => (i === 1 && (n === 1 || n === 3) ? no : {}) });
+      const id = await w.begin(0);
+      await w.run(id);
+      await prisma.yearGoal.update({ where: { id }, data: { staleAt: w.clock, rewroteDay: null } });
+      await w.run(id);
+      // Three times a day is the most steps are written: the place is filled the next morning.
+      w.clock = at(addDays(todayKey(w.clock), 1), 9);
+      await w.run(id);
+      const rows = await prisma.yearStep.findMany({ where: { goalId: id, monthNo: 1 }, orderBy: { n: "asc" } });
+      const kept = rows.filter((r) => r.state !== "DROPPED").map((r) => (r.body as { day: string }).day);
+      ok("the line was written anew", rows.some((r) => r.note === "written anew") && w.fake.calls.filter((x) => x.call === "STEPS").length === 4, w.fake.calls.map((x) => x.call));
+      eq("its steps are in the order of their days, none twice and none lost", kept, [...new Set(kept)].sort());
+      ok("and the day sent back in it has its step", rows.filter((r) => r.note.startsWith("refused")).every((r) => kept.includes((r.body as { day: string }).day)) && rows.some((r) => r.note.startsWith("refused")), rows.map((r) => [r.n, (r.body as { day: string }).day, r.note]));
+    },
+
+    // ── An ache on a goal of short days ──
+    async ached() {
+      const w = world({ kind: "SKILL" });
+      const id = await w.begin(0, { hoursPerWeek: 3, days: [1, 3, 5] });
+      await w.run(id);
+      const one = await prisma.yearStep.findFirstOrThrow({ where: { goalId: id, n: 1 } });
+      await prisma.yearStep.update({ where: { id: one.id }, data: { state: "DONE", doneDay: "2027-01-04" } });
+      await D.sayStep(w.user, id, 1, { said: "RIGHT", recorded: "my wrist was a bit sore" }, w.clock);
+      eq("nothing that waits is too long for it, so nothing is paid for again", (await w.goal(id)).staleAt, null);
+    },
+
+    // ── What the person wrote of a sore wrist makes the next long days shorter, and no other ──
+    async wrist() {
+      const times = { 1: 60, 3: 60, 6: 210 };
+      for (const [name, note, longest] of [["sore", "my wrist was sore after 40 minutes", 120], ["well", "the wrist did not hurt", 210]] as const) {
+        const w = world({ kind: "SKILL" });
+        const id = await w.begin(0, { hoursPerWeek: 5.5, days: [1, 3, 6], times });
+        await w.run(id);
+        const before = await prisma.yearStep.findMany({ where: { goalId: id, monthNo: 1, state: { not: "DROPPED" } }, orderBy: { n: "asc" } });
+        for (const s of before) await prisma.yearStep.update({ where: { id: s.id }, data: { state: "DONE", doneDay: (s.body as { day: string }).day, recorded: note } });
+        const last = (before[before.length - 1].body as { day: string }).day;
+        w.clock = at(addDays(last, 1), 20);
+        await w.run(id);
+        const after = await prisma.yearStep.findMany({ where: { goalId: id, state: "WAITING", n: { gt: before.length } } });
+        const long = after.filter((s) => new Date(`${(s.body as { day?: string }).day}T00:00:00Z`).getUTCDay() === 6);
+        ok(`${name}: the next Saturdays have ${longest} minutes`, long.length > 0 && long.every((s) => s.minutes === longest) && after.every((s) => s.minutes === 60 || long.includes(s)), after.map((s) => [(s.body as { day?: string }).day, s.minutes, s.monthNo]));
+      }
+    },
+
+    // ── …and the long day that is written already, from one word on the first step ──
+    async waiting() {
+      const w = world({ kind: "SKILL" });
+      const id = await w.begin(0, { hoursPerWeek: 5.5, days: [1, 3, 6], times: { 1: 60, 3: 60, 6: 210 } });
+      await w.run(id);
+      const sat = () => prisma.yearStep.findFirst({ where: { goalId: id, state: "WAITING", extra: null, body: { path: ["day"], equals: "2027-01-09" } } });
+      eq("the Saturday is written, at its full length", (await sat())?.minutes, 210);
+      const one = await prisma.yearStep.findFirstOrThrow({ where: { goalId: id, n: 1 } });
+      await prisma.yearStep.update({ where: { id: one.id }, data: { state: "DONE", doneDay: "2027-01-04" } });
+      w.clock = at("2027-01-04", 20);
+      await S.changeYearGoal(w.user, id, { muted: false }, w.clock);
+      await prisma.yearGoal.update({ where: { id }, data: { rewroteDay: "2027-01-03" } });
+      const steps = () => w.fake.calls.filter((x) => x.call === "STEPS").length;
+      const calls = steps();
+      await D.sayStep(w.user, id, 1, { said: "RIGHT", recorded: "done" }, w.clock);
+      await w.run(id);
+      eq("a step that went right writes nothing anew", [steps() - calls, (await sat())?.minutes], [0, 210]);
+      await D.sayStep(w.user, id, 1, { said: "RIGHT", recorded: "stopped because my wrist hurt" }, w.clock);
+      await w.run(id);
+      eq("the wrist makes it shorter, though the line was written the day before", (await sat())?.minutes, 120);
+      const after = steps();
+      eq("…in one rewrite", after - calls, 1);
+      await D.sayStep(w.user, id, 1, { recorded: "stopped because my wrist hurt a lot" }, w.clock);
+      await w.run(id);
+      eq("told once, it is paid for once", steps(), after);
+    },
+
     // ── A draft over New Year, and the December rule ──
     async newYear() {
       const w = world();
@@ -134,6 +327,19 @@ async function main() {
       const c = await S.confirmYearGoal(w.user, id, {}, w.clock);
       const g = await w.goal(id);
       eq("a draft of November started in January is for the new year", [c.ok, g.year, g.fromDay, g.toDay], [true, 2027, "2027-01-03", "2027-12-31"]);
+      // Counted for the year that is over: a part of it, or what no longer fits, is chosen again; the rest starts as it is.
+      for (const [name, times, choice, want] of [["a part", 60, "PART", "CHOOSE"], ["all of it, knowing", 60, "ALL", "LIVE"]] as const) {
+        const b = world({ kind: "SKILL", size: () => sizeAnswer(times) });
+        b.clock = at("2026-06-20", 20);
+        const big = await b.draft(0);
+        eq(`${name}: too big stops for the person, with nothing framed yet`, [(await b.goal(big)).phase, b.fake.calls.filter((x) => x.call === "FRAME").length], ["CHOOSE", 0]);
+        await S.chooseYearGoal(b.user, big, { choice }, b.clock);
+        await b.run(big);
+        b.clock = at("2027-01-02", 20);
+        await S.confirmYearGoal(b.user, big, {}, b.clock);
+        const now = await b.goal(big);
+        eq(`${name}: started a year later`, [now.phase, now.year, (now.frame as { moved?: string }).moved ?? null, (now.frame as { road: { year: number } }).road.year], [want, 2027, want === "CHOOSE" ? "YEAR" : null, 2027]);
+      }
       w.clock = at("2027-12-10", 20);
       const next = await w.draft(0, { words: "Next year's own goal" });
       const d = await S.confirmYearGoal(w.user, next, {}, w.clock);
@@ -654,13 +860,13 @@ async function main() {
       const f = (await W.loadFacts(w.user, id, 0, "2027-01-03"))!;
       const waiting = f.steps.filter((s) => s.state === "WAITING");
       const next = { call: "STEPS" as const, period: "S99", month: f.months[0].no, days: ["2027-01-20" as never], replace: false };
-      const a = W.stepsAskOf(f, f.goal.frame as never, next)!;
+      const a = W.stepsAskOf(f, f.goal.frame as never, next, next.days![0])!;
       const prompt = P.REQUEST.steps(W.contextOf(f, f.goal.frame as never), a).prompt;
       const first = (waiting[0].body as { do: string; title: string });
       ok("the steps still to come are told, and not that these are the first", waiting.length > 0 && a.standing?.length === waiting.length && prompt.includes(first.do) && !prompt.includes("These are my first steps"), a.standing);
       const same = P.readSteps({ steps: [{ because: "In the proof you stop there.", do: first.do, rightWhen: "It came out whole twice.", tip: "", title: "Do it once more" }] }, W.contextOf(f, f.goal.frame as never), a);
       ok("…and one of them over again is sent back", !same.ok && /same work/.test(same.error), same);
-      eq("batches that take their place are told of none", W.stepsAskOf(f, f.goal.frame as never, { ...next, replace: true })!.standing, []);
+      eq("batches that take their place are told of none", W.stepsAskOf(f, f.goal.frame as never, { ...next, replace: true }, next.days![0])!.standing, []);
     },
 
     // ── Reminders are promised only when something runs them ──

@@ -12,8 +12,9 @@ import type { GoalPay } from "./reward-types";
 import { shortDate } from "./today-board";
 import * as Y from "./year-goal";
 import { awayNow, nextPractice, servedOn, type Line } from "./year-goal-line";
-import type { Question } from "./year-goal-plan";
-import { awayOf, frameOf, fullOf, monthAim, monthRowOn, needsOf, timesOf, type NeedView, pacedOf, quartersOf, questionsOf, refusalOf, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type MonthState, type Said, type StepRow } from "./year-goal-view";
+import { achesIn, type Question } from "./year-goal-plan";
+import { chooseAnew, roadLines, roadOf, sizeLine, type Road, type RoadLine, type Size } from "./year-goal-size";
+import { awayOf, frameOf, fullOf, lookOf, pastStep, startOf, timeIn, yearOf, monthAim, monthRowOn, needsOf, timesOf, type NeedView, pacedOf, quartersOf, questionsOf, refusalOf, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type MonthState, type Said, type StepRow } from "./year-goal-view";
 
 export interface YearToday {
   goalId: string;
@@ -82,6 +83,10 @@ export interface GoalCard {
   quarters: QuarterView[];
   stepsDone: number;
   monthsPassed: number;
+  /** This year's part, the years after it and the end; empty for a goal that is whole. */
+  road: RoadLine[];
+  /** Its size, for a change of the time it gets. */
+  sizing: Road | null;
   /** Something is still to be written before the first step can come. */
   planning: "YEAR" | "MONTH" | "STEPS" | null;
 }
@@ -89,7 +94,7 @@ export interface DraftCard {
   id: string;
   slot: number;
   year: number;
-  phase: "FRAME" | "ASK" | "CONFIRM" | "REFUSED";
+  phase: "SIZE" | "CHOOSE" | "FRAME" | "ASK" | "CONFIRM" | "REFUSED";
   words: string;
   reason: string;
   level: string;
@@ -101,6 +106,12 @@ export interface DraftCard {
   frame: { name: string; result: string; because: string; proof: string; hardPart: string; changed: string; watch: string[]; body: boolean; needs: NeedView[] } | null;
   /** Minutes by weekday, where the days differ. */
   times: Y.DayTimes | null;
+  /** CHOOSE: what was counted, for the screen to hold against the time it has. */
+  size: { size: Size; from: DayKey; year: number; /** It was chosen before and has to be once more: for another YEAR, or with LESS of this one left. */ moved: "YEAR" | "LESS" | "DAY" | null } | null;
+  /** CONFIRM: what there is to say of its size, whether that can be chosen again, and where this year's part leads. */
+  sized: string[];
+  chosen: boolean;
+  road: RoadLine[];
 }
 
 /** The main goal at the day's end: this month, how many of its steps are behind it, and what comes next. */
@@ -178,6 +189,16 @@ function lastOf(steps: readonly StepRow[], month: number): string | null {
   return `Last time: ${[s.recorded, s.said && s.said !== "RIGHT" ? SAID_WORDS[s.said as Said] : ""].filter(Boolean).join(", ")}`;
 }
 
+/** A step made for a short day on a long one, with another waiting: the one meant for it was sent back, or the days moved. Never while something aches, or for a body. */
+const ROOM = 1.5;
+/** The step "do the next one now" would open: one kept for another weekday is not taken out of turn. */
+const nextOn = (steps: readonly StepRow[], month: number | undefined, today: DayKey, days: readonly number[]): StepRow | null =>
+  Y.onItsDay(steps.filter((s) => s.monthNo === month && !s.extra && (s.state === "WAITING" || s.state === "OPEN") && s.doneDay !== today), today, (s) => stepOf(s)?.on, days);
+function roomFor(l: Line, step: Extract<Line["want"], { kind: "step" }>["step"], today: DayKey): boolean {
+  const p = pacedOf(l.goal);
+  return p.kind !== "BODY" && p.kind !== "LIFE" && Y.minutesOn({ hoursPerWeek: l.goal.hoursPerWeek, days: p.days, times: p.times }, today) >= step.minutes * ROOM && achesIn(l.steps.flatMap((s) => pastStep(s) ?? [])).length === 0
+    && !l.steps.some((s) => s.doneDay === today) && nextOn(l.steps.filter((s) => s.n !== step.n), step.monthNo, today, l.goal.days) !== null;
+}
 export function todayOf(l: Line, today: DayKey): YearToday | null {
   const { goal, months, steps, want } = l;
   const frame = frameOf(goal);
@@ -189,7 +210,7 @@ export function todayOf(l: Line, today: DayKey): YearToday | null {
     return a && { ...base, kind: "proof", n: want.month.no, title: "Show what you can do", do: a.proof, rightWhen: "", because: a.because, tip: "", extra: triedOf(want.month).length > 0 ? "Once more: last time it was not yet." : null, last: null };
   }
   const s = stepOf(want.step);
-  return s && { ...base, kind: "step", n: want.step.n, title: s.title, do: s.do, rightWhen: s.rightWhen, because: s.because, tip: s.tip, extra: want.step.extra ? (EXTRA_WORDS[want.step.extra as Extra] ?? null) : null, last: lastOf(steps, want.step.monthNo) };
+  return s && { ...base, kind: "step", n: want.step.n, title: s.title, do: s.do, rightWhen: s.rightWhen, because: s.because, tip: s.tip, extra: want.step.extra ? (EXTRA_WORDS[want.step.extra as Extra] ?? null) : roomFor(l, want.step, today) ? "Your day is longer than this step. When it's done there is time for the next one." : null, last: lastOf(steps, want.step.monthNo) };
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -235,22 +256,32 @@ export function cardOf(l: Line, today: DayKey, share: number, counts: { done: nu
     away, muted: goal.muted, hideWords: goal.hideWords, hurt: goal.hurtAt !== null,
     today: now,
     next: now ? null : nextPractice(pacedOf(goal), served ? nextDay(today) : today < goal.fromDay ? goal.fromDay : today, goal.toDay),
-    more: frame.kind !== "BODY" && served && doneToday.length === 1 && !now && !awayNow(goal, today) && steps.some((s) => s.monthNo === on?.no && !s.extra && (s.state === "WAITING" || s.state === "OPEN") && s.doneDay !== today),
+    more: frame.kind !== "BODY" && served && doneToday.length === 1 && !now && !awayNow(goal, today) && nextOn(steps, on?.no, today, goal.days) !== null,
     ask: asked ? { goalId: goal.id, n: asked.n, title: stepOf(asked)?.title ?? "", measure: (on && fullOf(on)?.measure) || "", body: frame.kind === "BODY" } : null,
     month: mv && on ? { ...mv, bottleneck: full?.bottleneck ?? "", parts: full?.parts ?? [], pushed: full?.pushed ?? "", proofDay: on.state === "PASSED" ? null : Y.proofDayOf(spanOf(on), pacedOf(goal), share), cards: on.cardIds.length } : null,
+    road: roadOn(goal, goal.fromDay), sizing: roadOf(goal),
     quarters, stepsDone: counts.done, monthsPassed: months.filter((m) => m.state === "PASSED").length,
     planning: goal.state !== "LIVE" ? null : quarters.length === 0 ? "YEAR" : !full ? "MONTH" : !waits && counts.done === 0 ? "STEPS" : null,
   };
 }
 const nextDay = (d: DayKey): DayKey => new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 
-export function draftOf(g: GoalRow): DraftCard {
+const roadOn = (g: GoalRow, from: DayKey): RoadLine[] => { const r = roadOf(g); return r ? roadLines(r, timeIn(g), from) : []; };
+const PHASES = ["SIZE", "CHOOSE", "ASK", "CONFIRM", "REFUSED"] as const;
+export function draftOf(g: GoalRow, today?: DayKey): DraftCard {
   const f = frameOf(g);
-  const phase = g.phase === "ASK" || g.phase === "CONFIRM" || g.phase === "REFUSED" ? g.phase : "FRAME";
+  const road = roadOf(g);
+  const look = lookOf(g, today);
+  const from = startOf(g, today);
+  const phase = PHASES.find((x) => x === g.phase && (x !== "CHOOSE" || road)) ?? "FRAME";
   return {
     id: g.id, slot: g.slot, year: g.year, phase, words: g.words, reason: g.reason, level: g.level, limits: g.limits, hoursPerWeek: g.hoursPerWeek, days: g.days,
     questions: phase === "ASK" ? questionsOf(g) : [], refusal: phase === "REFUSED" ? refusalOf(g) : "",
     frame: f && phase === "CONFIRM" ? { name: f.name, result: f.result, because: f.because, proof: f.proof, hardPart: f.hardPart, changed: f.changed, watch: f.watch, body: f.kind === "BODY", needs: needsOf(f, []) } : null,
     times: timesOf(g),
+    size: phase === "CHOOSE" && road ? { size: road.size, from, year: yearOf(g, today), moved: (["YEAR", "LESS", "DAY"] as const).find((x) => x === (g.frame as { moved?: unknown } | null)?.moved) ?? null } : null,
+    sized: phase === "CONFIRM" && road && look ? [sizeLine(road, look), road.size.by === "MONEY" || road.size.by === "OTHERS" ? road.size.limit : ""].filter(Boolean) : [],
+    chosen: phase === "CONFIRM" && road !== null && (road.choice !== null || look?.verdict === "BIG" || chooseAnew(road, timeIn(g), from, yearOf(g, today))),
+    road: phase === "CONFIRM" ? roadOn(g, from) : [],
   };
 }

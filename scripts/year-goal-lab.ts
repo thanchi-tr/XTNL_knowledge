@@ -2,6 +2,7 @@
  * The only test code that pays for a model. Every call is held against the stop (scripts/_year-spend.ts) before it is
  * sent, and written down with its answer. The key stays in one local variable: nothing else in this process can use it.
  *   npx tsx scripts/year-goal-lab.ts cost                 what is spent
+ *   npx tsx scripts/year-goal-lab.ts size <tag> <id...>   SIZE alone
  *   npx tsx scripts/year-goal-lab.ts run <tag> <id...>    each goal: FRAME, YEAR, first MONTH, FACTS, STEPS, CHECK
  *   npx tsx scripts/year-goal-lab.ts steps <tag> <id...>  MONTH onward again, on the run's own frame and year
  *   npx tsx scripts/year-goal-lab.ts cards <tag> <id...>  the month's cards, on that run
@@ -12,8 +13,9 @@ import type { GoogleGenAI } from "@google/genai";
 import { geminiClientOrNull } from "../src/lib/gemini";
 import { readCards, retryNote, type CardDraft, type Read } from "../src/lib/goal-plan";
 import * as Y from "../src/lib/year-goal";
-import { periodRow } from "../src/lib/year-goal-view";
+import { periodRow, roadOn } from "../src/lib/year-goal-view";
 import * as P from "../src/lib/year-goal-plan";
+import { longDays, lookAt, roadFor, type Choice, type Road, type Size } from "../src/lib/year-goal-size";
 import { askYear, type YearReply } from "../src/lib/year-goal-model";
 import { costOf, reserveUsd, settleUsd, spentByRound, spentUsd, startSpend, SPEND_CAP_USD, SPEND_FILE } from "./_year-spend";
 import { VISIBLE, type LabGoal } from "./_year-goals-visible";
@@ -36,6 +38,10 @@ export interface LabRun {
   start: string;
   calls: LabCall[];
   input: P.YearInput;
+  size?: Size;
+  /** No count came of two tries. */
+  uncounted?: boolean;
+  road?: Road;
   frame?: P.Frame;
   months?: Y.MonthSpan[];
   year?: P.YearDraft;
@@ -80,24 +86,52 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const dayWords = (d: string): string => `${DAYS[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7]} ${Number(d.slice(8))} ${MON[Number(d.slice(5, 7)) - 1]}`;
 export const pacedOf = (g: LabGoal, kind: Y.YearKind): Y.Paced => ({ slot: g.input.slot, kind, days: g.days, away: [], hoursPerWeek: g.input.hoursPerWeek, times: g.input.times });
+/** As the app keeps it: hours of over two a day are days that long. */
+export const withTimes = (g: LabGoal): LabGoal => { g.input.times ??= longDays(g.input.hoursPerWeek, g.days); return g; };
 export const periodsOf = (months: readonly Y.MonthSpan[], p: Y.Paced, from = 0): P.PeriodRow[] => months.slice(from).map((m) => periodRow(m, p));
 
-export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): Promise<void> {
-  if (run.year) return;
+/** SIZE alone, questions answered: what it counts, and what code makes of it. Null when two answers were no use, or it is no goal to size. */
+export async function sizeOnly(run: LabRun, g: LabGoal, choice: Choice = "PART"): Promise<void> {
   const input = run.input;
   input.from ??= run.start;
   input.year ??= Number(run.start.slice(0, 4));
-  let f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, input.answers.length > 0, last, input.words));
-  if (f.status === "ASK") {
+  input.times ??= longDays(input.hoursPerWeek, g.days);
+  if (run.size || run.uncounted) return;
+  // As the app does it: no answer is asked for once more at once, and after two the goal goes on without a count. Out of money stops.
+  const once = () => one(run, P.REQUEST.size(input), (raw, last) => P.readSize(raw, input, last)).catch((e: Error) => { if (/refused twice/.test(e.message)) return null; if (/^SIZE: /.test(e.message)) return undefined; throw e; });
+  const ask = async () => { const a = await once(); return a === undefined ? ((await once()) ?? null) : a; };
+  let s = await ask();
+  if (s?.status === "ASK") {
     // The tester answers with what this person knows.
-    input.answers = f.questions.map((q, i) => ({ q: q.text, a: i === 0 ? g.says : "See the first answer." }));
-    f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, true, last, input.words));
+    input.answers = s.questions.map((q, i) => ({ q: q.text, a: i === 0 ? g.says : "See the first answer." }));
+    s = await ask();
+  }
+  if (s?.status === "REFUSED") run.stopped = JSON.stringify(s);
+  if (s === null) run.uncounted = true;
+  if (s?.status !== "OK") return;
+  run.size = s.size;
+  const time = { hoursPerWeek: input.hoursPerWeek, days: g.days, times: input.times };
+  // Offered a part, this person takes it, unless the run says otherwise.
+  run.road = roadFor(s.size, time, input.from, input.year, lookAt(s.size, time, input.from, input.year).verdict === "BIG" ? choice : null);
+}
+export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): Promise<void> {
+  if (run.year) return;
+  const input = run.input;
+  await sizeOnly(run, g);
+  if (run.stopped) return;
+  // As the app tells it: the stage before the frame, the framed result after.
+  if (run.road) input.road = roadOn(run.road, null);
+  let f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, input.answers.length > 0, last, input.words, input.road));
+  if (f.status === "ASK") {
+    input.answers = [...input.answers, ...f.questions.map((q, i) => ({ q: q.text, a: i === 0 ? g.says : "See the first answer." }))];
+    f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, true, last, input.words, input.road));
   }
   if (f.status !== "OK") {
     run.stopped = JSON.stringify(f);
     return;
   }
   run.frame = f.frame;
+  if (run.road) input.road = roadOn(run.road, f.frame);
   if (frameOnly) return;
   const p = pacedOf(g, f.frame.kind);
   run.months = Y.makeMonths(2027, run.start, p);
@@ -142,28 +176,37 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
   }
   const days = Y.daysToFill(months[0], p, [], run.start).slice(0, Y.BATCH_MOST);
   const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), session.down ? null : month.figure, false) : [];
-  const minutesFor = (d: string): number => Y.minutesOn({ hoursPerWeek: input.hoursPerWeek, days: g.days, times: input.times }, d);
+  const aches = frame.kind === "BODY" ? [] : P.achesIn(c.steps);
+  const minutesFor = (d: string): number => P.sparedMinutes(Y.minutesOn({ hoursPerWeek: input.hoursPerWeek, days: g.days, times: input.times }, d), aches);
   run.slots = days.map((d, i) => ({ day: dayWords(d), minutes: minutesFor(d), part: Y.partOn(months[0], p, month.parts, d, !past), ...(loads[i] ? { load: loads[i] } : {}) }));
-  // As the app does it: what CHECK sends back is dropped, and only as many are written again, three batches at most.
-  const kept: P.StepDraft[] = [];
-  const back: { title: string; do: string; why: string }[] = [];
+  // As the app does it: what CHECK sends back is written again in its own place, twice at most; then it is put right or its day goes without.
+  const all = run.slots;
+  const practice = Y.practiceDays(months[0], p);
+  const place: (P.StepDraft | null)[] = all.map(() => null);
+  const back: { at: number; title: string; do: string; why: string }[] = [];
   run.firstSteps = [];
-  for (let batch = 0; batch < 3 && kept.length < days.length; batch++) {
-    const sa: P.StepsAsk = { month, aim: month.proof, daysToProof: ask.period.steps, slots: run.slots.slice(kept.length), rehearse: false, standing: kept.map((s) => ({ title: s.title, do: s.do })) };
+  for (let batch = 0; batch <= P.SENT_BACK_MOST; batch++) {
+    const at = place.flatMap((s, i) => (s ? [] : [i]));
+    if (!at.length) break;
+    const standing = place.flatMap((s, i) => (s ? [{ title: s.title, do: s.do, day: all[i].day }] : []));
+    const gaps = standing.length > 0 && place.some((s, i) => s && i > at[0]);
+    const sa: P.StepsAsk = { month, aim: month.proof, daysToProof: practice.filter((d) => d >= days[at[0]] && by !== null && d < by).length || practice.filter((d) => d >= days[at[0]]).length, slots: at.map((i) => all[i]), rehearse: frame.kind !== "BODY" && by !== null && practice[practice.indexOf(by) - 1] === days[at[at.length - 1]], standing, ...(batch > 0 ? { gaps: true } : {}) };
     run.ask ??= sa;
-    const note = back.length ? P.sentBack(back.slice(-P.BATCH_MOST)) : "";
+    const note = back.length ? P.sentBack(back.filter((b) => at.includes(b.at))) : "";
     const made = await one(run, P.REQUEST.steps(c, sa), (raw, last) => P.readSteps(raw, c, sa, last), note);
-    const said = await one(run, P.REQUEST.check(c, sa, made), (raw) => P.readCheck(raw, c, made));
-    for (const [i, s] of made.entries()) {
-      if (!said[i].redo) kept.push(said[i].dropTip ? { ...s, tip: "" } : s);
+    const tries = at.map((i) => back.filter((b) => b.at === i).length);
+    const said = await one(run, P.REQUEST.check(c, { ...sa, gaps }, made), (raw) => P.readCheck(raw, c, made, tries, at.map((x, k) => k > 0 && at[k - 1] !== x - 1)));
+    for (const [k, s] of made.entries()) {
+      if (!said[k].redo) place[at[k]] = said[k].dropTip || said[k].mend ? { ...s, tip: "", ...said[k].mend } : s;
       else {
-        back.push({ title: s.title, do: s.do, why: said[i].redo! });
+        back.push({ at: at[k], title: s.title, do: s.do, why: said[k].redo! });
         run.firstSteps.push(s);
       }
     }
     run.verdicts = [...(run.verdicts ?? []), ...said];
     save(run);
   }
+  const kept = place.flatMap((s) => s ?? []);
   // On the days the app would serve them: one tied to its weekday waits for it.
   const line = [...kept];
   const served: { step: P.StepDraft; day: string; minutes: number }[] = [];
@@ -173,7 +216,7 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
     line.splice(line.indexOf(step), 1);
     served.push({ step, day: dayWords(d), minutes: minutesFor(d) });
   }
-  run.slots = [...served.map((s) => ({ day: s.day, minutes: s.minutes, part: s.step.part, ...(s.step.load ? { load: s.step.load } : {}) })), ...run.slots.slice(served.length)];
+  run.slots = [...served.map((s) => ({ day: s.day, minutes: s.minutes, part: s.step.part, ...(s.step.load ? { load: s.step.load } : {}) })), ...all.slice(served.length)];
   run.steps = served.map((s) => s.step);
 }
 
@@ -185,13 +228,14 @@ async function main() {
     return console.log(`US$${spentUsd().toFixed(4)} of ${SPEND_CAP_USD.toFixed(2)}, ${(SPEND_CAP_USD - spentUsd()).toFixed(4)} left`);
   }
   mkdirSync(RUNS, { recursive: true });
-  const goals = ids.map((id) => VISIBLE.find((g) => g.id === id) ?? (() => { throw new Error(`No goal ${id}`); })());
+  const goals = ids.map((id) => VISIBLE.find((g) => g.id === id) ?? (() => { throw new Error(`No goal ${id}`); })()).map(withTimes);
   await Promise.all(
     goals.map(async (g) => {
-      const run: LabRun = what === "run" && !existsSync(file(tag, g.id)) ? { id: g.id, tag, start: "2027-01-04", calls: [], input: structuredClone(g.input) } : (JSON.parse(readFileSync(file(tag, g.id), "utf8")) as LabRun);
+      const run: LabRun = (what === "run" || what === "size") && !existsSync(file(tag, g.id)) ? { id: g.id, tag, start: "2027-01-04", calls: [], input: structuredClone(g.input) } : (JSON.parse(readFileSync(file(tag, g.id), "utf8")) as LabRun);
       delete run.stopped;
       if (what === "steps") for (const k of ["month", "steps", "firstSteps", "verdicts"] as const) delete run[k];
       try {
+        if (what === "size") await sizeOnly(run, g);
         if (what === "run") await frameAndYear(run, g);
         if (what === "run" || what === "steps") await monthAndSteps(run, g);
         if (what === "cards") {

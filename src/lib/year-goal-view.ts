@@ -4,11 +4,13 @@
  */
 import { yearFor, inSpan, makeMonths, minutesOn, monthOn, practiceDays, timesIn, TIMES_ASKED, type DayTimes, proofDayOf, sessionUnit, type Aim, type Load, type MonthSpan, type Paced, type Span, type StepText, type Tried, type YearKind, YEAR_KINDS } from "./year-goal";
 import { homeless, isPlanned, type Cover } from "./year-goal-plan";
+import { lookAt, partOf, roadOf, type Look, type Road, type Time } from "./year-goal-size";
 import type { AimDraft, Frame, MonthFull, PastMonth, PastStep, PeriodRow, Question, StepDraft, YearDraft, YearInput } from "./year-goal-plan";
 import type { DayKey } from "./life-day";
 
 export type YearState = "DRAFT" | "LIVE" | "CLOSED" | "AWAY";
-export type YearPhase = "FRAME" | "ASK" | "CONFIRM" | "REFUSED" | "LIVE";
+/** SIZE: it is being counted. CHOOSE: too big for the year, and the user says what this one takes on. */
+export type YearPhase = "SIZE" | "CHOOSE" | "FRAME" | "ASK" | "CONFIRM" | "REFUSED" | "LIVE";
 export type MonthState = "PLANNED" | "OPEN" | "PASSED" | "NOT_YET" | "UNTESTED";
 export type StepState = "WAITING" | "OPEN" | "DONE" | "SKIPPED" | "DROPPED";
 export const SAIDS = ["EASY", "RIGHT", "HARD", "HURT"] as const;
@@ -40,9 +42,9 @@ export const askedOf = (g: { answers: unknown }): { q: string; a: string }[] => 
 /** Minutes by weekday, where the user said that their days differ. */
 export const timesOf = (g: { answers: unknown }): DayTimes | null => timesIn(answersOf(g).find((x) => x.q === TIMES_ASKED)?.a ?? "");
 /** The year a goal that hasn't started would be for if it did today: in December, the next one. */
-const yearOf = (g: GoalRow, today?: DayKey): number => (g.fromDay || !today ? g.year : Math.max(g.year, yearFor(today, () => false).year));
+export const yearOf = (g: GoalRow, today?: DayKey): number => (g.fromDay || !today ? g.year : Math.max(g.year, yearFor(today, () => false).year));
 /** The first day of a goal: its own once it is started, before that the day after this one, or its year's first. */
-const startOf = (g: GoalRow, today?: DayKey): DayKey => { const next = new Date((today ? Date.parse(`${today}T00:00:00Z`) : g.createdAt.getTime()) + 86_400_000).toISOString().slice(0, 10); return g.fromDay ?? (next.startsWith(`${yearOf(g, today)}-`) ? next : `${yearOf(g, today)}-01-01`); };
+export const startOf = (g: GoalRow, today?: DayKey): DayKey => { const next = new Date((today ? Date.parse(`${today}T00:00:00Z`) : g.createdAt.getTime()) + 86_400_000).toISOString().slice(0, 10); return g.fromDay ?? (next.startsWith(`${yearOf(g, today)}-`) ? next : `${yearOf(g, today)}-01-01`); };
 export const questionsOf = (g: { questions: unknown }): Question[] => arr(g.questions).map((x) => ({ text: str(rec(x).text), options: arr(rec(x).options).map(str).filter(Boolean) })).filter((x) => x.text);
 /** REFUSED keeps its reason where the questions would be. */
 export const refusalOf = (g: { questions: unknown }): string => str(rec(g.questions).why);
@@ -51,8 +53,25 @@ export function frameOf(g: { frame: unknown }): Frame | null {
   const f = rec(g.frame);
   return YEAR_KINDS.includes(f.kind as YearKind) && str(f.result) && str(f.because) ? (g.frame as Frame) : null;
 }
+const plain = (s: string): string => s.toLowerCase().replace(/\s+/g, " ").trim();
+/** As the person left it: a part they ticked back in is this year's after all, and a result they wrote is what it ends with. */
+const roadIn = (g: GoalRow): YearInput["road"] => { const r = roadOf(g); return r && roadOn(r, frameOf(g)); };
+/** What a call is told of it: once the goal is framed, this year's part ends with the framed result and has the parts taken back in. */
+export function roadOn(r: Road, f: Pick<Frame, "needs" | "result"> | null): YearInput["road"] {
+  const part = partOf(r);
+  const planned = new Set((f?.needs ?? []).filter(isPlanned).map((n) => plain(n.name)));
+  const held = new Set((f?.needs ?? []).filter(isPlanned).flatMap((n) => n.from ?? []));
+  const back = part?.parts.length ? r.size.parts.flatMap((p, k) => (planned.has(plain(p.name)) || held.has(k + 1) ? [k + 1] : [])) : [];
+  return { ...(r.own ? { own: true as const } : {}), size: r.size, part: part && f ? { ...part, result: f.result, parts: [...new Set([...part.parts, ...back])].sort((a, b) => a - b) } : part, all: r.choice === "ALL" };
+}
+export const timeIn = (g: GoalRow): Time => ({ hoursPerWeek: g.hoursPerWeek, days: g.days, times: timesOf(g) });
+/** How the goal's size stands against the time it has, from its first day on. Null for one that was never counted. */
+export function lookOf(g: GoalRow, today?: DayKey): Look | null {
+  const r = roadOf(g);
+  return r && lookAt(r.size, timeIn(g), startOf(g, today), yearOf(g, today));
+}
 /** `today`: for a goal that hasn't started, whose first day is the one after it. */
-export const inputOf = (g: GoalRow, today?: DayKey): YearInput => ({ slot: g.slot, words: g.words, reason: g.reason, level: g.level, limits: g.limits, hoursPerWeek: g.hoursPerWeek, daysPerWeek: g.days.length, weekdays: g.days, answers: askedOf(g), times: timesOf(g), from: startOf(g, today), year: yearOf(g, today) });
+export const inputOf = (g: GoalRow, today?: DayKey): YearInput => ({ road: roadIn(g), slot: g.slot, words: g.words, reason: g.reason, level: g.level, limits: g.limits, hoursPerWeek: g.hoursPerWeek, daysPerWeek: g.days.length, weekdays: g.days, answers: askedOf(g), times: timesOf(g), from: startOf(g, today), year: yearOf(g, today) });
 export const pacedOf = (g: GoalRow): Paced => ({ slot: g.slot, kind: frameOf(g)?.kind ?? "KNOW", days: g.days, away: awayOf(g), hoursPerWeek: g.hoursPerWeek, times: timesOf(g) });
 export const spanOf = (m: Pick<MonthRow, "no" | "quarter" | "closes" | "fromDay" | "toDay">): MonthSpan => ({ no: m.no, quarter: m.quarter, closes: m.closes as MonthSpan["closes"], from: m.fromDay, to: m.toDay });
 

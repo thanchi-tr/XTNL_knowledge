@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import * as P from "../src/lib/year-goal-plan";
 import * as Y from "../src/lib/year-goal";
+import type { Size } from "../src/lib/year-goal-size";
 import type { LabRun } from "./year-goal-lab";
 
 export const FROZEN = "docs/life-plan/year-goal-runs/prompts.sha256";
@@ -28,6 +29,16 @@ export function promptHash(): string {
     Object.assign(past, { owed: [2], had: [1], moved: ["month 1: the last verse"] });
     r.year.months.forEach((m, k) => { m.covers = [{ need: 1 + (k % 2), share: 100 }]; });
     const fresh: P.YearContext = { input: r.input, frame: r.frame, months: [], steps: [] };
+    const size: Size = { parts: [{ name: "The songs", hours: { low: 40, high: 80 } }, { name: "Changes", hours: { low: 20, high: 50 } }, { name: "Solos", hours: { low: 90, high: 200 } }], total: { low: 160, high: 340 }, by: "HOURS", weeks: { low: 0, high: 0 }, limit: "You have no teacher.", day: null, stages: [{ result: "You play two songs for friends.", uses: "songs", hours: { low: 50, high: 90 }, weeks: { low: 0, high: 0 }, parts: [1, 2] }], end: "You play a whole evening." };
+    const dated = (month: number, date: number): Size => ({ ...size, day: { words: "my day", month, date } });
+    const habit: Size = { ...size, by: "HABIT", like: "HABIT", weeks: { low: 8, high: 12 }, stages: [] } as Size;
+    h.update(JSON.stringify(P.REQUEST.frame({ ...r.input, hoursPerWeek: 30, daysPerWeek: 5, weekdays: [1, 2, 3, 4, 5], times: { 1: 240, 2: 240, 3: 240, 4: 240, 5: 240 } })));
+    for (const road of [{ size, part: null, all: false }, { size, part: null, all: true }, { size, part: size.stages[0], all: false }, { size: dated(9, 18), part: size.stages[0], all: false }, { size: dated(12, 19), part: size.stages[0], all: false }, { size: dated(12, 19), part: null, all: true }, { size: habit, part: null, all: false }]) {
+      const input = { ...r.input, road };
+      const sore: P.YearContext = { ...past, input, steps: past.steps.map((s) => ({ ...s, recorded: "my wrist ached after 40 minutes" })) };
+      const gaps: P.StepsAsk = { ...r.ask, gaps: true, standing: [{ title: "One", do: "Play it.", day: "Mon 11 Jan" }] };
+      for (const q of [P.REQUEST.size(input), P.REQUEST.frame(input), P.REQUEST.year(input, r.frame, rows, 40, sore), P.REQUEST.plan(sore, r.year, rows, 40), P.REQUEST.steps(sore, gaps), P.REQUEST.check(sore, gaps, r.steps)]) h.update(JSON.stringify(q));
+    }
     for (const c of [fresh, past]) {
       const ask: P.MonthAsk = { draft: r.year.months[1], quarter: r.year.quarters[0], period: rows[1], minutes: 40, had: ["Chords"], reach: 7.5 };
       const reqs = [
