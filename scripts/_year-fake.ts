@@ -49,7 +49,7 @@ export function fakeModel(o: { kind: string; unit?: string; start?: number; end?
       }
       case "FACTS": return { wrong: [] };
       case "STEPS": return { attack: "x", steps: Array.from({ length: count(r.schema, "steps") }, step) };
-      case "CHECK": return { steps: Array.from({ length: count(r.schema, "steps") }, () => ({ proofWords: "from start to end", canStill: false, already: 0, falseClaim: "", falseIn: "NONE" })) };
+      case "CHECK": return { steps: Array.from({ length: count(r.schema, "steps") }, () => ({ objection: "", serious: false, falseIn: "NONE", proofWords: "from start to end", canStill: false, already: 0 })) };
       default: return fakeCards(r);
     }
   };

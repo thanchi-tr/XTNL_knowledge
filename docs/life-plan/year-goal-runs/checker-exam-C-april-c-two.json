@@ -1,0 +1,87 @@
+{
+ "id": "exam-C-april-c-two",
+ "tag": "checker",
+ "start": "",
+ "calls": [
+  {
+   "call": "CHECK",
+   "ms": 11277,
+   "usd": 0.026076,
+   "tokensIn": 3109,
+   "tokensOut": 2855,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Standing outside your neighbour's front door whispering a question to yourself and walking away will look bizarre and unsettling if Sanjay opens the door, hears you, or has a camera.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "stay for a ten-minute conversation on his landing",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "You never said you put up a spice rack for Steph or drilled into masonry, so this hands you a made-up line to say to Sanjay.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "stay for a ten-minute conversation on his landing",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "You never mentioned a masonry shelf, and pre-framing the visit as two minutes to leave at three works against holding a ten-minute chat while using up the drill return before Steps 5 and 6.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You never said Sanjay lent you a separate drill bit set or spare battery to leave behind, so you have nothing to bring up on a second trip.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "stay for a ten-minute conversation on his landing",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You already handed the drill back in Step 3 so you cannot take it upstairs again here, and you never said you drilled into brick.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You already returned the drill in earlier steps so you have nothing left to hand back, and you never said you used it to put a spice rack into brick.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "have some actual friends down here",
+  "reason": "been 2 years and everyone i know is really my girlfriends friend",
+  "level": "know a few people to say hi to",
+  "limits": "shift work, roster comes out 4 weeks ahead. not a big drinker. dont want to spend heaps",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "What regular activity or group outside of pubs do you want to use to meet people?",
+    "a": "I'm 33, a radiographer at the hospital in Hobart. I moved from Brisbane in February 2025 with my girlfriend Steph, who grew up here. No kids, one cat. In the last three months I've done something with a friend without Steph exactly twice, both times with Luke from work, both times because he asked. There are three people I'd like to know better. Luke, who fishes. Sanjay in the flat upstairs, who has a toddler and lent me his drill. And Marty from indoor cricket, but the Wednesday team folded in September and I haven't seen him since. I've got all their numbers. What happens is I say we should catch up, they say yeah for sure, and neither of us names a day. Then on a Sunday afternoon I write a message, decide it sounds needy and delete it. I did that with Marty three times. In a group I'm fine once it's going, it's the asking I'm bad at. My two old mates, Damo and Pete, are in Brisbane, we send each other memes, and I haven't rung either one since Pete's wedding in May. I work two weekends in four and some evenings until nine. I can spend about $40 a week. I like cooking, cricket and walking, I have a car and a barbecue. A good result would be two people I could ring if my car broke down, and something that happens every month without me having to be brave each time."
+   },
+   {
+    "q": "How many separate mates of your own do you want to be seeing regularly by the end of the year?",
+    "a": "See the first answer."
+   }
+  ]
+ }
+}

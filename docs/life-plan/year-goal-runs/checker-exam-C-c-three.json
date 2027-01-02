@@ -1,0 +1,78 @@
+{
+ "id": "exam-C-c-three",
+ "tag": "checker",
+ "start": "",
+ "calls": [
+  {
+   "call": "CHECK",
+   "ms": 28149,
+   "usd": 0.047847,
+   "tokensIn": 2263,
+   "tokensOut": 5927,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Circling verbs like speed or looking treats a plain fact about the crash the same as blaming the worker, and 50 minutes is a long time to write one sentence.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Review one de-identified past report in 2 hours. Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Blacking out verbs like 'turned' and 'braked' hides the physical path of the forklift along with the blame, and leaves you with fragments instead of full sentences.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "naming zero worker errors.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "This mentions a blacked-out timeline from Tuesday when Step 2 gave no day, and tells you to leave out the driver while still writing about a 'forward view' that only exists from the seat.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "You cannot measure reliable meter distances off a rough-scale sketch, and a flat top-down grid cannot show sightlines drawn from eye level.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "This treats braking distance as full stopping distance and leaves out the driver's reaction distance before braking starts, and assumes the crash was unavoidable before you measure.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "This repeats the exact work of Steps 4 and 5 with only '8pm' and red ink added, and still leaves out driver reaction distance by using loaded braking distance alone.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "learn to look at accidents at work the way an air crash investigator does. this year i want to do an investigation start to finish that doesnt end in 'operator error, retrain'",
+  "reason": "we had the same forklift incident twice in 14 months and my name is on the first report saying it was fixed. made me feel sick",
+  "level": "safety adviser 5 yrs, cert 4. did a 2 day investigation course in 2022. wrote 11 reports last year. started a book on human error, didnt finish",
+  "limits": "reports are due in 5 working days, cant change that. 2 boys with footy tues + thurs so its after 8pm those nights. cant take company reports home with names in them",
+  "hoursPerWeek": 4,
+  "daysPerWeek": 4,
+  "answers": []
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "id": "exam-A-a-greek",
+ "tag": "checker",
+ "start": "",
+ "calls": [
+  {
+   "call": "CHECK",
+   "ms": 6584,
+   "usd": 0.017265,
+   "tokensIn": 2155,
+   "tokensOut": 1871,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "You only know food words and how to say hello, so you do not know how to ask your mum in Greek to speak only Greek.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Speak Greek for 2 timed minutes with a family member alone",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Raising an open palm like a stop sign is a serious insult in Greece, so drilling that gesture will teach you to insult your yiayia.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "using at least two repair phrases when you do not understand",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It again tells you to raise your open palm as you speak, reinforcing a rude gesture in Greek culture.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "using at least two repair phrases when you do not understand",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It just repeats the previous radio drill on a 20-second timer, so you practice cutting in by the clock instead of when you do not understand.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "using at least two repair phrases when you do not understand",
+      "canStill": true,
+      "already": 3
+     },
+     {
+      "objection": "Swapping random food words into a sentence pattern with «το» will give you wrong Greek grammar for masculine and feminine foods.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Speak Greek for 2 timed minutes with a family member alone",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Saying you did not understand and then immediately answering with a random food phrase will confuse whoever you are talking to.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Speak Greek for 2 timed minutes with a family member alone, using at least two repair phrases when you do not understand",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "Have a ten minute chat with my yiayia in Greek without mum translating",
+  "reason": "She is 86 and I have never really talked to her on my own",
+  "level": "I know the food words and how to say hello. Can sound out the alphabet slowly",
+  "limits": "",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 2,
+  "answers": []
+ }
+}

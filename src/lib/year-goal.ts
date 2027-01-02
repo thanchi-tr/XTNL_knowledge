@@ -216,6 +216,10 @@ const up = (base: number, step: number): number => Math.floor(Math.max(base * 1.
 export const isSet = (unit: LoadUnit): boolean => unit === "kg" || unit === "reps" || unit === "sec";
 export const DAYS_OFF = 7;
 export const EASY_SHARE = 0.7;
+/** A week nobody has told us of, as a share of the best session on every day of it: nobody does their best each time. */
+const FIRST_WEEK = 0.6;
+/** So long a best that was only said is not gone past: it may have hurt, or been a while ago. */
+const NO_GROWTH_DAYS = 14;
 
 export interface BodyLimit {
   /** The most of one session, in the unit asked for; null when nothing is known of it, and then only an easy one goes. */
@@ -246,7 +250,7 @@ export function bodyLimit(own: readonly Load[], all: readonly Load[], day: DayKe
       week = weekOf(wk(last)) / 2;
       longest = longestIn(wk(last), addDays(last, 1)) / 2;
     } else if (start !== null) {
-      week = isSet(unit) ? start : start * perWeek;
+      week = isSet(unit) ? start : start * perWeek * FIRST_WEEK;
       longest = start;
     } else return { most: null, week: null, hard: false, easyOnly: hurt ? "HURT" : null };
   } else if (week === 0) week = isSet(unit) ? longest : longest * perWeek;
@@ -254,11 +258,12 @@ export function bodyLimit(own: readonly Load[], all: readonly Load[], day: DayKe
   const began = mine.reduce<DayKey | null>((a, s) => (!a || s.day < a ? s.day : a), null);
   if (start !== null && began && daysBetween(began, day) < 21) {
     longest = Math.max(longest, start);
-    week = Math.max(week, isSet(unit) ? start : start * perWeek);
+    week = Math.max(week, isSet(unit) ? start : start * perWeek * FIRST_WEEK);
   }
   const lastDay = own.reduce<DayKey | null>((a, s) => (s.day < day && (!a || s.day > a) ? s.day : a), null);
   const near = all.some((s) => s.effort !== "EASY" && Math.abs(daysBetween(s.day, day)) === 1);
-  const best = up(longest, SMALL_STEP[unit]);
+  const said = start !== null && longest === start && (!began || daysBetween(began, day) < NO_GROWTH_DAYS);
+  const best = said ? longest : up(longest, SMALL_STEP[unit]);
   return {
     // A best set goes up once a week, not at every session.
     most: isSet(unit) ? Math.min(best, up(week, WEEK_STEP[unit])) : best,
@@ -278,10 +283,10 @@ export const fits = (s: { amount: number; effort: Effort }, l: BodyLimit): boole
   l.easyOnly === null && (s.effort === "EASY" || l.hard) && (l.most === null ? s.effort === "EASY" : s.amount <= l.most + 1e-9 && s.amount <= (l.week ?? s.amount) + 1e-9);
 
 /** What a body's sessions are counted in: its figure's unit, or minutes when that figure is a weight or a time to bring down. */
-export function sessionUnit(f: { unit: string; startFigure: number | null; yearFigure: number | null }): { unit: LoadUnit; start: number | null } {
+export function sessionUnit(f: { unit: string; startFigure: number | null; yearFigure: number | null }): { unit: LoadUnit; start: number | null; down: boolean } {
   const unit = LOAD_UNITS.find((u) => u === f.unit.trim().toLowerCase());
   const down = f.startFigure !== null && f.yearFigure !== null && f.yearFigure < f.startFigure;
-  return !unit || (down && unit !== "min") ? { unit: "min", start: null } : { unit, start: f.startFigure };
+  return !unit || (down && unit !== "min") ? { unit: "min", start: null, down } : { unit, start: f.startFigure, down };
 }
 const firstEasy = (unit: LoadUnit): number => (unit === "min" ? 15 : SMALL_STEP[unit] * 4);
 const roundAs = (unit: LoadUnit, x: number): number => (unit === "km" ? Math.floor(x * 10 + 1e-6) / 10 : unit === "kg" ? Math.floor(x / 2.5 + 1e-6) * 2.5 : Math.max(1, Math.floor(x + 1e-6)));
@@ -290,7 +295,8 @@ const SHARE: Record<Effort, number> = { LONG: 1, HARD: 0.8, EASY: 0.6 };
 /**
  * The sessions of the days to come, each within what bodyLimit leaves after the ones before it: code's, like every other
  * figure of a body. Week by week the last day is the long one and a middle one is hard, never two such days running, and no
- * longer than the proof ahead asks. The writer fills them in.
+ * longer than the proof ahead asks, also when that is less than the best ever done (`aim`; null for a figure to bring down).
+ * The writer fills them in.
  */
 export function sessionsFor(days: readonly DayKey[], own: readonly Load[], others: readonly Load[], unit: LoadUnit, start: number | null, perWeek: number, practice: readonly DayKey[], aim: number | null, hurt: boolean): Omit<Load, "day">[] {
   const planned: Load[] = [];
@@ -308,7 +314,7 @@ export function sessionsFor(days: readonly DayKey[], own: readonly Load[], other
     let amount: number;
     if (l.most === null) amount = firstEasy(unit);
     else {
-      const longest = Math.min(l.most, aim !== null && aim >= (start ?? 0) ? Math.max(aim, l.most / 1.1) : l.most);
+      const longest = Math.min(l.most, aim === null ? l.most : aim >= (start ?? 0) ? Math.max(aim, l.most / 1.1) : aim);
       amount = longest * (isSet(unit) ? (effort === "EASY" ? EASY_SHARE : 1) : SHARE[effort]);
       if (!isSet(unit)) {
         const rest = week.filter((d) => d >= day).reduce((a, d) => a + SHARE[wants(d)], 0);

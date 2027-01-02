@@ -1,0 +1,906 @@
+{
+ "id": "c-two",
+ "tag": "exam-C-april",
+ "start": "2027-04-01",
+ "calls": [
+  {
+   "call": "QUARTER",
+   "ms": 39481,
+   "usd": 0.0535395,
+   "tokensIn": 3748,
+   "tokensOut": 6389,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You have completed a one-on-one catch-up with Sanjay or Luke and attended one public community walking or cricket session on an off shift.",
+      "proof": "Sit down one-on-one with Luke or Sanjay for forty minutes without Steph, at a time and place you texted or agreed on.",
+      "figure": 1,
+      "because": "If you rely only on Luke's changing shifts, one cancellation leaves you with zero mates and zero meet-ups for another quarter.",
+      "title": "Lock in your first regular mate"
+     },
+     {
+      "result": "You attend a regular local walking or social cricket group every month and catch up with one mate outside of work shifts.",
+      "proof": "Attend two sessions of a local social cricket or walking group in thirty days, talking to the same regular member each time.",
+      "figure": 1,
+      "because": "Without a recurring group date on the calendar, every catch-up forces you to initiate from scratch and risk deleting drafts again.",
+      "title": "Join a regular monthly community group"
+     },
+     {
+      "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+      "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+      "figure": 2,
+      "because": "Without two independent mates, you depend entirely on Steph's circle and remain isolated whenever her friends are not around.",
+      "title": "Keep your own circle of mates"
+     }
+    ],
+    "months": [
+     {
+      "result": "You have returned Sanjay's drill in person and spent twenty minutes chatting with him on the driveway or doorstep without Steph.",
+      "proof": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing or driveway.",
+      "figure": null,
+      "because": "If you do not hand back the drill in person, you miss the easiest doorstep invite you already hold.",
+      "title": "Return the drill and share tea"
+     },
+     {
+      "result": "You have sent Marty a text with an exact Saturday morning cricket net time and kept the thread open without deleting it.",
+      "proof": "Text Marty a specific Sunday 10 am time for cricket nets, leaving the text sent on at least 1 of 1 attempts.",
+      "figure": null,
+      "because": "If you keep deleting drafts to Marty on Sunday afternoons, you will stay stuck with only hospital contacts.",
+      "title": "Send a cricket text to Marty"
+     },
+     {
+      "result": "You have completed a one-on-one catch-up with Sanjay or Luke and attended one public community walking or cricket session on an off shift.",
+      "proof": "Sit down one-on-one with Luke or Sanjay for forty minutes without Steph, at a time and place you texted or agreed on.",
+      "figure": 1,
+      "because": "If you cannot finish one real catch-up without Steph, you will never build a circle of your own in Hobart.",
+      "title": "Complete your first one-on-one catch-up"
+     },
+     {
+      "result": "You have joined a free local weekend walking group or cricket net session on a rostered weekend off.",
+      "proof": "Walk into one public social cricket or walking group meet, introduce yourself to one player or walker, and stay an hour.",
+      "figure": 1,
+      "because": "Without showing up to a public group alone, you remain stuck depending entirely on individual invites to shift workers.",
+      "title": "Turn up to community social cricket"
+     },
+     {
+      "result": "You have invited Marty or Luke along to your weekend cricket nets or walking track with four days notice.",
+      "proof": "Text Marty or Luke four days ahead asking them to join your weekend group session, spending under forty dollars on snacks.",
+      "figure": 1,
+      "because": "If you never bridge private mates into a regular group, you must keep scheduling every single catch-up on your own.",
+      "title": "Invite a mate to the group"
+     },
+     {
+      "result": "You attend a regular local walking or social cricket group every month and catch up with one mate outside of work shifts.",
+      "proof": "Attend two sessions of a local social cricket or walking group in thirty days, talking to the same regular member each time.",
+      "figure": 1,
+      "because": "If the group habit does not repeat monthly on your roster, you drop out the moment work shifts rotate again.",
+      "title": "Attend two group sessions this month"
+     },
+     {
+      "result": "You have hosted Luke or Sanjay for a simple weekend barbecue lunch at your place while Steph is out.",
+      "proof": "Cook sausages or burgers on your barbecue for Luke or Sanjay on a Saturday lunch, with groceries under forty dollars.",
+      "figure": 1,
+      "because": "If you cannot host one person at your barbecue, hosting two mates at once in December will fall apart.",
+      "title": "Cook a test barbecue for Luke"
+     },
+     {
+      "result": "You have invited Sanjay, Luke, and Marty to a weekend backyard barbecue on your rostered off-weekend four weeks ahead.",
+      "proof": "Send barbecue invites with date, start time, and address to Luke and Sanjay four weeks before your rostered weekend off.",
+      "figure": 2,
+      "because": "Without sending invitations four weeks ahead when rosters drop, shift work conflicts will wipe out your gathering attendance.",
+      "title": "Invite two mates to your barbecue"
+     },
+     {
+      "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+      "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+      "figure": 2,
+      "because": "Without two mates of your own in Hobart, you will spend your third year living only through your girlfriend's life.",
+      "title": "Host your barbecue with your mates"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 44417,
+   "usd": 0.0184875,
+   "tokensIn": 2730,
+   "tokensOut": 1919,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You hand the drill back to Sanjay at his door, say a quick thanks, and turn away immediately because staying on the landing feels intrusive or awkward.",
+    "method": "Pair the return with a natural errand so you have an easy ending ready. Hand the tool over with one detail about your project. Ask one open question about his work or flat, and angle your shoulders sideways so neither feels cornered.",
+    "parts": [
+     "Hold your ground on the landing after handing it over",
+     "Share one specific thing you built with the tool",
+     "Ask an open question about his toddler or week",
+     "End the conversation yourself on a high note"
+    ],
+    "result": "You have returned Sanjay's drill in person and spent twenty minutes chatting with him on the driveway or doorstep without Steph.",
+    "proof": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing or driveway.",
+    "figure": null,
+    "because": "You cannot sit down one-on-one with Sanjay for forty minutes if you cannot stay at his doorstep for ten.",
+    "title": "Return Sanjay's drill and hold doorstep conversation",
+    "measure": "How many minutes did you talk together on the landing?",
+    "topics": [
+     {
+      "name": "Doorstep conversation",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Project detail",
+        "fact": "Name the exact shelf or fix you used the drill for."
+       },
+       {
+        "name": "Body position",
+        "fact": "Stand half-turned toward the stairs so neither person feels pinned in place."
+       },
+       {
+        "name": "Open prompt",
+        "fact": "Ask how his week is looking or how his flat project went."
+       },
+       {
+        "name": "Clean exit",
+        "fact": "State your next errand and say thanks before the talk runs dry."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Brief driveway chats make talking on the landing feel familiar and low-pressure.",
+     "do": "Walk over when Sanjay is by his car. Say hello, ask about his day, and stay for three minutes of easy conversation before heading inside.",
+     "rightWhen": "When you spot Sanjay unloading his car or walking in the driveway.",
+     "tip": "Keep your hands out of your pockets and keep your phone put away.",
+     "title": "Catch Sanjay for driveway chat"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 22901,
+   "usd": 0.00063,
+   "tokensIn": 375,
+   "tokensOut": 9,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 113012,
+   "usd": 0.0868155,
+   "tokensIn": 2952,
+   "tokensOut": 10985,
+   "error": "0 steps instead of 6",
+   "notes": [],
+   "raw": null
+  },
+  {
+   "call": "STEPS",
+   "ms": 46135,
+   "usd": 0.011739,
+   "tokensIn": 2976,
+   "tokensOut": 970,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You flee doorstep interactions because remaining stationary feels intrusive. We will systematically desensitize this exit reflex: first scripting your physical posture and opening sentence, practicing micro-hangs on neutral ground, delivering the drill while anchoring yourself to the railing, and finally stretching the conversation past the awkward pause.",
+    "steps": [
+     {
+      "because": "When handing over a borrowed tool, your feet automatically turn toward your own door the moment your hands let go.",
+      "do": "Pick up Sanjay's drill case in your flat. Stand by your door, angle your shoulders forty-five degrees to the frame, set your feet shoulder-width, and say aloud: 'Hey mate, cheers for this, it sorted the shelf out.' Stand completely still for two full minutes by your watch before opening the door.",
+      "rightWhen": "You stay planted in place for the full two minutes without stepping backwards.",
+      "tip": "Turn sideways to the opening: squaring your chest makes people feel pinned, but turning sideways lets both of you breathe.",
+      "title": "Plant your stance inside the doorway"
+     },
+     {
+      "because": "Without an anchor object or task, waiting outside someone's door triggers an immediate urge to scurry back downstairs.",
+      "do": "Take the empty drill box down to your car in the driveway. Place it on the passenger seat. Shut the door, lean your back against your car, look around the driveway, and stay there for five full minutes without checking your phone before walking back up to your flat.",
+      "rightWhen": "Five minutes elapsed on your watch while remaining beside the car.",
+      "tip": "",
+      "title": "Hold ground by the car"
+     },
+     {
+      "because": "If you don't have an exact question ready after returning a tool, silence feels unbearable and you leave instantly.",
+      "do": "Write one question on an index card: 'How's the little one sleeping these days?' Put the card in your pocket. Walk up to Sanjay's landing without the drill. Stand outside his door, whisper the question twice, turn around, and walk back down to your flat.",
+      "rightWhen": "You spoke the exact question aloud twice on his landing.",
+      "tip": "",
+      "title": "Rehearse the landing follow-up question"
+     },
+     {
+      "because": "If you don't say what you used the drill for, you miss the natural bridge into a real conversation.",
+      "do": "Take Sanjay's drill out of the case. Check that the bits are clean and in their slots. Say out loud to your kitchen counter: 'Put up that spice rack Steph wanted, went straight into the masonry.' Time yourself speaking at a slow, calm pace.",
+      "rightWhen": "You describe the job in one clear sentence in under ten seconds.",
+      "tip": "Name the exact material or problem; it gives another bloke something practical to latch onto.",
+      "title": "State the project in one line"
+     },
+     {
+      "because": "Returning the tool without pre-arranging your exit time makes you worry you are trapping him or intruding.",
+      "do": "Text Sanjay: 'Hey Sanjay, got your drill ready to drop back, you around for two mins this afternoon?' Wait for his reply. When he says yes, walk up with the drill, hand it over, tell him about the masonry shelf, and ask about his week. Leave at the three-minute mark.",
+      "rightWhen": "You stay on his landing talking for at least three minutes after handing it over.",
+      "tip": "Pre-framing the visit as two minutes removes the pressure from both of you completely.",
+      "title": "Return the drill with a three-minute chat"
+     },
+     {
+      "because": "Leaving at the first quiet lull prevents a casual chat from turning into an actual friendly neighborly connection.",
+      "do": "Walk up to Sanjay's flat with the drill bit set or a spare battery you left behind. Knock, hand it over, lean against the stair rail, and ask about his toddler or building parking. Hold your spot through the first quiet lull until the conversation reaches ten full minutes.",
+      "rightWhen": "Your watch shows ten minutes of landing conversation logged before you walk down.",
+      "tip": "",
+      "title": "Anchor through the landing silence"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 21651,
+   "usd": 0.0061065,
+   "tokensIn": 2506,
+   "tokensOut": 313,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "hand it back to Sanjay, and stay for a ten-minute conversation on his landing",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "stay for a ten-minute conversation on his landing or driveway",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 67788,
+   "usd": 0.0463005,
+   "tokensIn": 3177,
+   "tokensOut": 5538,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You flee front doors because handing over an item feels like the transaction is finished. To break that reflex, Sunday sends proof of the job ahead of time so Sanjay expects a chat, and Wednesday anchors you on his landing with an immediate question the second the case leaves your hands.",
+    "steps": [
+     {
+      "because": "On the landing you stammer a vague thanks, run out of words, and turn away to escape the awkwardness.",
+      "do": "Take a photo of Steph's spice rack on your kitchen brick. Open Sanjay's text chat. Type: 'Drill went straight through the masonry for this rack, cheers mate. You home Wednesday afternoon to grab it back?' Attach the photo and hit send. When he names a time, reply: 'See you Wednesday at five.' Put the drill by your front door.",
+      "rightWhen": "Sanjay's reply confirms a time on Wednesday to drop the drill off.",
+      "tip": "Mentioning the wall material gives another DIY guy a practical detail to latch onto when you talk in person.",
+      "title": "Text the finished project photo"
+     },
+     {
+      "because": "The moment the case leaves your hands your brain treats the errand as done, and you bolt down the stairs.",
+      "do": "Walk upstairs with the drill. Knock. Hand Sanjay the case and say: 'Went straight into the brick without a hitch.' As he takes it, ask: 'How's the little guy sleeping these days?' Listen, answer his questions, and do not step back until five minutes pass. If a pause comes, ask how his flat's water pressure is.",
+      "rightWhen": "You speak with Sanjay on his landing for at least five full minutes by your watch.",
+      "tip": "Ask your question the exact second he takes the box. That keeps his front door open without any awkward pause.",
+      "title": "Return the drill and stay talking"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 3957,
+   "usd": 0.0040725,
+   "tokensIn": 2085,
+   "tokensOut": 126,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 16331,
+   "usd": 0.021564,
+   "tokensIn": 3251,
+   "tokensOut": 2225,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "As soon as the drill leaves your hands, you assume you are imposing and bolt downstairs. Today joins handing over the case with naming the spice rack and leaning against the rail, anchoring your feet through that initial awkward spike so Sanjay has room to talk.",
+    "steps": [
+     {
+      "because": "Without this, you hand the drill over, say cheers, and turn down the stairs before Sanjay can even reply.",
+      "do": "Take Sanjay’s drill upstairs and knock. When he opens, hand him the case and say: 'Thanks mate, put up that spice rack into the brick, worked a treat.' Angle your body sideways toward the stair rail, put a hand on it, and ask: 'How’s your week been?' Stay on that spot until he finishes answering.",
+      "rightWhen": "You named the spice rack during handover and stayed at the rail through his answer.",
+      "tip": "Resting a hand on the stair rail prevents your feet from reflexively pivoting back toward your stairs.",
+      "title": "Return the borrowed tool and linger"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 1848,
+   "usd": 0.003513,
+   "tokensIn": 1927,
+   "tokensOut": 83,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing or driveway.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "have some actual friends down here",
+  "reason": "been 2 years and everyone i know is really my girlfriends friend",
+  "level": "know a few people to say hi to",
+  "limits": "shift work, roster comes out 4 weeks ahead. not a big drinker. dont want to spend heaps",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "What regular activity or group outside of pubs do you want to use to meet people?",
+    "a": "I'm 33, a radiographer at the hospital in Hobart. I moved from Brisbane in February 2025 with my girlfriend Steph, who grew up here. No kids, one cat. In the last three months I've done something with a friend without Steph exactly twice, both times with Luke from work, both times because he asked. There are three people I'd like to know better. Luke, who fishes. Sanjay in the flat upstairs, who has a toddler and lent me his drill. And Marty from indoor cricket, but the Wednesday team folded in September and I haven't seen him since. I've got all their numbers. What happens is I say we should catch up, they say yeah for sure, and neither of us names a day. Then on a Sunday afternoon I write a message, decide it sounds needy and delete it. I did that with Marty three times. In a group I'm fine once it's going, it's the asking I'm bad at. My two old mates, Damo and Pete, are in Brisbane, we send each other memes, and I haven't rung either one since Pete's wedding in May. I work two weekends in four and some evenings until nine. I can spend about $40 a week. I like cooking, cricket and walking, I have a car and a barbecue. A good result would be two people I could ring if my car broke down, and something that happens every month without me having to be brave each time."
+   },
+   {
+    "q": "How many separate mates of your own do you want to be seeing regularly by the end of the year?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "LIFE",
+  "theme": "Other",
+  "name": "Own mates in Hobart",
+  "activity": "",
+  "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+  "because": "You will have your own independent social life and people to call on in Hobart, without depending on Steph's circle.",
+  "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+  "unit": "mates",
+  "startFigure": 0,
+  "yearFigure": 2,
+  "hardPart": "Sending a message with a specific day and plan instead of vague talk, without backing out and deleting it.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Luke from work",
+    "known": true
+   },
+   {
+    "name": "Sanjay from upstairs",
+    "known": true
+   },
+   {
+    "name": "Marty from cricket",
+    "known": true
+   },
+   {
+    "name": "A local cricket, walking, or cooking group",
+    "known": false
+   }
+  ],
+  "watch": [
+   "Whether someone agrees to hang out every time you ask",
+   "Whether someone is immediately free to pick you up when your car breaks down"
+  ],
+  "limits": [
+   "Shift roster arrives four weeks ahead",
+   "Works two weekends out of four and some evenings until 9 pm",
+   "$40 a week budget",
+   "Non-pub and low-alcohol settings"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 2,
+    "title": "Lock in your first regular mate",
+    "result": "You have completed a one-on-one catch-up with Sanjay or Luke and attended one public community walking or cricket session on an off shift.",
+    "proof": "Sit down one-on-one with Luke or Sanjay for forty minutes without Steph, at a time and place you texted or agreed on.",
+    "because": "If you rely only on Luke's changing shifts, one cancellation leaves you with zero mates and zero meet-ups for another quarter.",
+    "figure": 1
+   },
+   {
+    "quarter": 3,
+    "title": "Join a regular monthly community group",
+    "result": "You attend a regular local walking or social cricket group every month and catch up with one mate outside of work shifts.",
+    "proof": "Attend two sessions of a local social cricket or walking group in thirty days, talking to the same regular member each time.",
+    "because": "Without a recurring group date on the calendar, every catch-up forces you to initiate from scratch and risk deleting drafts again.",
+    "figure": 1
+   },
+   {
+    "quarter": 4,
+    "title": "Keep your own circle of mates",
+    "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+    "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+    "because": "Without two independent mates, you depend entirely on Steph's circle and remain isolated whenever her friends are not around.",
+    "figure": 2
+   }
+  ],
+  "months": [
+   {
+    "no": 4,
+    "title": "Return the drill and share tea",
+    "result": "You have returned Sanjay's drill in person and spent twenty minutes chatting with him on the driveway or doorstep without Steph.",
+    "proof": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing or driveway.",
+    "because": "If you do not hand back the drill in person, you miss the easiest doorstep invite you already hold.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Send a cricket text to Marty",
+    "result": "You have sent Marty a text with an exact Saturday morning cricket net time and kept the thread open without deleting it.",
+    "proof": "Text Marty a specific Sunday 10 am time for cricket nets, leaving the text sent on at least 1 of 1 attempts.",
+    "because": "If you keep deleting drafts to Marty on Sunday afternoons, you will stay stuck with only hospital contacts.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Complete your first one-on-one catch-up",
+    "result": "You have completed a one-on-one catch-up with Sanjay or Luke and attended one public community walking or cricket session on an off shift.",
+    "proof": "Sit down one-on-one with Luke or Sanjay for forty minutes without Steph, at a time and place you texted or agreed on.",
+    "because": "If you cannot finish one real catch-up without Steph, you will never build a circle of your own in Hobart.",
+    "figure": 1
+   },
+   {
+    "no": 7,
+    "title": "Turn up to community social cricket",
+    "result": "You have joined a free local weekend walking group or cricket net session on a rostered weekend off.",
+    "proof": "Walk into one public social cricket or walking group meet, introduce yourself to one player or walker, and stay an hour.",
+    "because": "Without showing up to a public group alone, you remain stuck depending entirely on individual invites to shift workers.",
+    "figure": 1
+   },
+   {
+    "no": 8,
+    "title": "Invite a mate to the group",
+    "result": "You have invited Marty or Luke along to your weekend cricket nets or walking track with four days notice.",
+    "proof": "Text Marty or Luke four days ahead asking them to join your weekend group session, spending under forty dollars on snacks.",
+    "because": "If you never bridge private mates into a regular group, you must keep scheduling every single catch-up on your own.",
+    "figure": 1
+   },
+   {
+    "no": 9,
+    "title": "Attend two group sessions this month",
+    "result": "You attend a regular local walking or social cricket group every month and catch up with one mate outside of work shifts.",
+    "proof": "Attend two sessions of a local social cricket or walking group in thirty days, talking to the same regular member each time.",
+    "because": "If the group habit does not repeat monthly on your roster, you drop out the moment work shifts rotate again.",
+    "figure": 1
+   },
+   {
+    "no": 10,
+    "title": "Cook a test barbecue for Luke",
+    "result": "You have hosted Luke or Sanjay for a simple weekend barbecue lunch at your place while Steph is out.",
+    "proof": "Cook sausages or burgers on your barbecue for Luke or Sanjay on a Saturday lunch, with groceries under forty dollars.",
+    "because": "If you cannot host one person at your barbecue, hosting two mates at once in December will fall apart.",
+    "figure": 1
+   },
+   {
+    "no": 11,
+    "title": "Invite two mates to your barbecue",
+    "result": "You have invited Sanjay, Luke, and Marty to a weekend backyard barbecue on your rostered off-weekend four weeks ahead.",
+    "proof": "Send barbecue invites with date, start time, and address to Luke and Sanjay four weeks before your rostered weekend off.",
+    "because": "Without sending invitations four weeks ahead when rosters drop, shift work conflicts will wipe out your gathering attendance.",
+    "figure": 2
+   },
+   {
+    "no": 12,
+    "title": "Host your barbecue with your mates",
+    "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+    "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+    "because": "Without two mates of your own in Hobart, you will spend your third year living only through your girlfriend's life.",
+    "figure": 2
+   }
+  ]
+ },
+ "month": {
+  "title": "Return Sanjay's drill and hold doorstep conversation",
+  "result": "You have returned Sanjay's drill in person and spent twenty minutes chatting with him on the driveway or doorstep without Steph.",
+  "proof": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing or driveway.",
+  "because": "You cannot sit down one-on-one with Sanjay for forty minutes if you cannot stay at his doorstep for ten.",
+  "figure": null,
+  "bottleneck": "You hand the drill back to Sanjay at his door, say a quick thanks, and turn away immediately because staying on the landing feels intrusive or awkward.",
+  "method": "Pair the return with a natural errand so you have an easy ending ready. Hand the tool over with one detail about your project. Ask one open question about his work or flat, and angle your shoulders sideways so neither feels cornered.",
+  "parts": [
+   "Hold your ground on the landing after handing it over",
+   "Share one specific thing you built with the tool",
+   "Ask an open question about his toddler or week",
+   "End the conversation yourself on a high note"
+  ],
+  "measure": "How many minutes did you talk together on the landing?",
+  "topics": [
+   {
+    "name": "Doorstep conversation",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Project detail",
+      "fact": "Name the exact shelf or fix you used the drill for."
+     },
+     {
+      "name": "Body position",
+      "fact": "Stand half-turned toward the stairs so neither person feels pinned in place."
+     },
+     {
+      "name": "Open prompt",
+      "fact": "Ask how his week is looking or how his flat project went."
+     },
+     {
+      "name": "Clean exit",
+      "fact": "State your next errand and say thanks before the talk runs dry."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Catch Sanjay for driveway chat",
+   "do": "Walk over when Sanjay is by his car. Say hello, ask about his day, and stay for three minutes of easy conversation before heading inside.",
+   "rightWhen": "When you spot Sanjay unloading his car or walking in the driveway.",
+   "because": "Brief driveway chats make talking on the landing feel familiar and low-pressure.",
+   "tip": "Keep your hands out of your pockets and keep your phone put away."
+  }
+ },
+ "slots": [
+  {
+   "day": "Fri 2 Apr",
+   "minutes": 40,
+   "part": "Hold your ground on the landing after handing it over"
+  },
+  {
+   "day": "Sun 4 Apr",
+   "minutes": 40,
+   "part": "Hold your ground on the landing after handing it over"
+  },
+  {
+   "day": "Wed 7 Apr",
+   "minutes": 40,
+   "part": "Hold your ground on the landing after handing it over"
+  },
+  {
+   "day": "Fri 9 Apr",
+   "minutes": 40,
+   "part": "Share one specific thing you built with the tool"
+  },
+  {
+   "day": "Sun 11 Apr",
+   "minutes": 40,
+   "part": "Share one specific thing you built with the tool"
+  },
+  {
+   "day": "Wed 14 Apr",
+   "minutes": 40,
+   "part": "joined: Hold your ground on the landing after handing it over + Share one specific thing you built with the tool"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Plant your stance inside the doorway",
+   "do": "Pick up Sanjay's drill case in your flat. Stand by your door, angle your shoulders forty-five degrees to the frame, set your feet shoulder-width, and say aloud: 'Hey mate, cheers for this, it sorted the shelf out.' Stand completely still for two full minutes by your watch before opening the door.",
+   "rightWhen": "You stay planted in place for the full two minutes without stepping backwards.",
+   "because": "When handing over a borrowed tool, your feet automatically turn toward your own door the moment your hands let go.",
+   "tip": "Turn sideways to the opening: squaring your chest makes people feel pinned, but turning sideways lets both of you breathe.",
+   "part": "Hold your ground on the landing after handing it over",
+   "load": null
+  },
+  {
+   "title": "Hold ground by the car",
+   "do": "Take the empty drill box down to your car in the driveway. Place it on the passenger seat. Shut the door, lean your back against your car, look around the driveway, and stay there for five full minutes without checking your phone before walking back up to your flat.",
+   "rightWhen": "Five minutes elapsed on your watch while remaining beside the car.",
+   "because": "Without an anchor object or task, waiting outside someone's door triggers an immediate urge to scurry back downstairs.",
+   "tip": "",
+   "part": "Hold your ground on the landing after handing it over",
+   "load": null
+  },
+  {
+   "title": "Text the finished project photo",
+   "do": "Take a photo of Steph's spice rack on your kitchen brick. Open Sanjay's text chat. Type: 'Drill went straight through the masonry for this rack, cheers mate. You home Wednesday afternoon to grab it back?' Attach the photo and hit send. When he names a time, reply: 'See you Wednesday at five.' Put the drill by your front door.",
+   "rightWhen": "Sanjay's reply confirms a time on Wednesday to drop the drill off.",
+   "because": "On the landing you stammer a vague thanks, run out of words, and turn away to escape the awkwardness.",
+   "tip": "Mentioning the wall material gives another DIY guy a practical detail to latch onto when you talk in person.",
+   "part": "Share one specific thing you built with the tool",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Return Sanjay's drill and hold doorstep conversation",
+   "result": "You have returned Sanjay's drill in person and spent twenty minutes chatting with him on the driveway or doorstep without Steph.",
+   "proof": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing or driveway.",
+   "because": "You cannot sit down one-on-one with Sanjay for forty minutes if you cannot stay at his doorstep for ten.",
+   "figure": null,
+   "bottleneck": "You hand the drill back to Sanjay at his door, say a quick thanks, and turn away immediately because staying on the landing feels intrusive or awkward.",
+   "method": "Pair the return with a natural errand so you have an easy ending ready. Hand the tool over with one detail about your project. Ask one open question about his work or flat, and angle your shoulders sideways so neither feels cornered.",
+   "parts": [
+    "Hold your ground on the landing after handing it over",
+    "Share one specific thing you built with the tool",
+    "Ask an open question about his toddler or week",
+    "End the conversation yourself on a high note"
+   ],
+   "measure": "How many minutes did you talk together on the landing?",
+   "topics": [
+    {
+     "name": "Doorstep conversation",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Project detail",
+       "fact": "Name the exact shelf or fix you used the drill for."
+      },
+      {
+       "name": "Body position",
+       "fact": "Stand half-turned toward the stairs so neither person feels pinned in place."
+      },
+      {
+       "name": "Open prompt",
+       "fact": "Ask how his week is looking or how his flat project went."
+      },
+      {
+       "name": "Clean exit",
+       "fact": "State your next errand and say thanks before the talk runs dry."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Catch Sanjay for driveway chat",
+    "do": "Walk over when Sanjay is by his car. Say hello, ask about his day, and stay for three minutes of easy conversation before heading inside.",
+    "rightWhen": "When you spot Sanjay unloading his car or walking in the driveway.",
+    "because": "Brief driveway chats make talking on the landing feel familiar and low-pressure.",
+    "tip": "Keep your hands out of your pockets and keep your phone put away."
+   }
+  },
+  "aim": "Walk upstairs with the drill, hand it back to Sanjay, and stay for a ten-minute conversation on his landing or driveway.",
+  "daysToProof": 12,
+  "slots": [
+   {
+    "day": "Fri 2 Apr",
+    "minutes": 40,
+    "part": "Hold your ground on the landing after handing it over"
+   },
+   {
+    "day": "Sun 4 Apr",
+    "minutes": 40,
+    "part": "Hold your ground on the landing after handing it over"
+   },
+   {
+    "day": "Wed 7 Apr",
+    "minutes": 40,
+    "part": "Hold your ground on the landing after handing it over"
+   },
+   {
+    "day": "Fri 9 Apr",
+    "minutes": 40,
+    "part": "Share one specific thing you built with the tool"
+   },
+   {
+    "day": "Sun 11 Apr",
+    "minutes": 40,
+    "part": "Share one specific thing you built with the tool"
+   },
+   {
+    "day": "Wed 14 Apr",
+    "minutes": 40,
+    "part": "joined: Hold your ground on the landing after handing it over + Share one specific thing you built with the tool"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": "nothing in the proof gets likelier by it",
+   "dropTip": false
+  },
+  {
+   "redo": "nothing in the proof gets likelier by it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "nothing in the proof gets likelier by it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Rehearse the landing follow-up question",
+   "do": "Write one question on an index card: 'How's the little one sleeping these days?' Put the card in your pocket. Walk up to Sanjay's landing without the drill. Stand outside his door, whisper the question twice, turn around, and walk back down to your flat.",
+   "rightWhen": "You spoke the exact question aloud twice on his landing.",
+   "because": "If you don't have an exact question ready after returning a tool, silence feels unbearable and you leave instantly.",
+   "tip": "",
+   "part": "Hold your ground on the landing after handing it over",
+   "load": null
+  },
+  {
+   "title": "State the project in one line",
+   "do": "Take Sanjay's drill out of the case. Check that the bits are clean and in their slots. Say out loud to your kitchen counter: 'Put up that spice rack Steph wanted, went straight into the masonry.' Time yourself speaking at a slow, calm pace.",
+   "rightWhen": "You describe the job in one clear sentence in under ten seconds.",
+   "because": "If you don't say what you used the drill for, you miss the natural bridge into a real conversation.",
+   "tip": "Name the exact material or problem; it gives another bloke something practical to latch onto.",
+   "part": "Share one specific thing you built with the tool",
+   "load": null
+  },
+  {
+   "title": "Return the drill with a three-minute chat",
+   "do": "Text Sanjay: 'Hey Sanjay, got your drill ready to drop back, you around for two mins this afternoon?' Wait for his reply. When he says yes, walk up with the drill, hand it over, tell him about the masonry shelf, and ask about his week. Leave at the three-minute mark.",
+   "rightWhen": "You stay on his landing talking for at least three minutes after handing it over.",
+   "because": "Returning the tool without pre-arranging your exit time makes you worry you are trapping him or intruding.",
+   "tip": "Pre-framing the visit as two minutes removes the pressure from both of you completely.",
+   "part": "Share one specific thing you built with the tool",
+   "load": null
+  },
+  {
+   "title": "Anchor through the landing silence",
+   "do": "Walk up to Sanjay's flat with the drill bit set or a spare battery you left behind. Knock, hand it over, lean against the stair rail, and ask about his toddler or building parking. Hold your spot through the first quiet lull until the conversation reaches ten full minutes.",
+   "rightWhen": "Your watch shows ten minutes of landing conversation logged before you walk down.",
+   "because": "Leaving at the first quiet lull prevents a casual chat from turning into an actual friendly neighborly connection.",
+   "tip": "",
+   "part": "joined: Hold your ground on the landing after handing it over + Share one specific thing you built with the tool",
+   "load": null
+  },
+  {
+   "title": "Return the drill and stay talking",
+   "do": "Walk upstairs with the drill. Knock. Hand Sanjay the case and say: 'Went straight into the brick without a hitch.' As he takes it, ask: 'How's the little guy sleeping these days?' Listen, answer his questions, and do not step back until five minutes pass. If a pause comes, ask how his flat's water pressure is.",
+   "rightWhen": "You speak with Sanjay on his landing for at least five full minutes by your watch.",
+   "because": "The moment the case leaves your hands your brain treats the errand as done, and you bolt down the stairs.",
+   "tip": "Ask your question the exact second he takes the box. That keeps his front door open without any awkward pause.",
+   "part": "joined: Hold your ground on the landing after handing it over + Share one specific thing you built with the tool",
+   "load": null
+  },
+  {
+   "title": "Return the borrowed tool and linger",
+   "do": "Take Sanjay’s drill upstairs and knock. When he opens, hand him the case and say: 'Thanks mate, put up that spice rack into the brick, worked a treat.' Angle your body sideways toward the stair rail, put a hand on it, and ask: 'How’s your week been?' Stay on that spot until he finishes answering.",
+   "rightWhen": "You named the spice rack during handover and stayed at the rail through his answer.",
+   "because": "Without this, you hand the drill over, say cheers, and turn down the stairs before Sanjay can even reply.",
+   "tip": "Resting a hand on the stair rail prevents your feet from reflexively pivoting back toward your stairs.",
+   "part": "joined: Hold your ground on the landing after handing it over + Share one specific thing you built with the tool",
+   "load": null
+  }
+ ]
+}

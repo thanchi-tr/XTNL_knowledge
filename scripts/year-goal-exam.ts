@@ -20,7 +20,13 @@ import type { LabGoal } from "./_year-goals-visible";
 interface Sealed { id: string; role: string; words: string; reason: string; level: string; hoursPerWeek: number; days: number[]; limits: string; person: unknown }
 
 /** March as this person lived it, written by someone who read their plan (never by who wrote the prompts). */
-interface March { passed: boolean; figure: string; steps: { state: "DONE" | "SKIPPED"; said: "EASY" | "RIGHT" | "HARD"; recorded: string; note: string }[] }
+export interface March { passed: boolean; figure: string; steps: { state: "DONE" | "SKIPPED"; said: "EASY" | "RIGHT" | "HARD"; recorded: string; note: string }[] }
+/** All that April is told of March. */
+export const lived1 = (run: LabRun, lived: March, before: readonly Y.MonthSpan[]): P.YearContext => ({
+  input: run.input, frame: run.frame!,
+  months: before.map((m) => ({ no: m.no, title: run.month!.title, proof: run.month!.proof, state: lived.passed ? "PASSED" : "NOT_YET", figure: lived.figure })),
+  steps: run.steps!.map((s, i) => ({ n: i + 1, title: s.title, do: s.do, ...lived.steps[i] })),
+});
 async function april(run: LabRun, g: LabGoal): Promise<void> {
   const { frame, months, year, month, steps } = run;
   if (!frame || !months || !year || !steps?.length || !month) throw new Error("no start to go on from");
@@ -33,15 +39,11 @@ async function april(run: LabRun, g: LabGoal): Promise<void> {
   const minutes = Y.minutesOf(run.input.hoursPerWeek, g.days.length);
   const at = months.findIndex((m) => m.from <= "2027-04-01" && "2027-04-01" <= m.to);
   const before = months.slice(0, at);
-  const c: P.YearContext = {
-    input: run.input, frame,
-    months: before.map((m) => ({ no: m.no, title: month.title, proof: month.proof, state: lived.passed ? "PASSED" : "NOT_YET", figure: lived.figure })),
-    steps: steps.map((s, i) => ({ n: i + 1, title: s.title, do: s.do, ...lived.steps[i] })),
-  };
+  const c = lived1(run, lived, before);
   // A body's March as code would have given it, every session done: what April may ask for is counted from it.
   const session = Y.sessionUnit(frame);
   const march = before.flatMap((m) => Y.practiceDays(m, p));
-  const own: Y.Load[] = frame.kind === "BODY" ? Y.sessionsFor(march, [], [], session.unit, session.start, g.days.length, march, month.figure, false).map((l, i) => ({ ...l, day: march[i] })) : [];
+  const own: Y.Load[] = frame.kind === "BODY" ? Y.sessionsFor(march, [], [], session.unit, session.start, g.days.length, march, session.down ? null : month.figure, false).map((l, i) => ({ ...l, day: march[i] })) : [];
   const periods = periodsOf(months, p).filter((x) => x.no >= months[at].no);
   next.months = months.slice(at);
   next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await one(next, P.REQUEST.quarter(c, year, periods, minutes), (raw) => P.readYear(raw, frame, periods, run.input)) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
@@ -85,4 +87,4 @@ async function main() {
   await Promise.all([worker(), worker(), worker()]);
   console.log(`US$${spentUsd().toFixed(4)} of ${SPEND_CAP_USD.toFixed(2)}`);
 }
-void main();
+if (/year-goal-exam\.ts$/.test(process.argv[1] ?? "")) void main();

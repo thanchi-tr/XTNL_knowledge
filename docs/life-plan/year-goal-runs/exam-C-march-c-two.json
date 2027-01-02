@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "figure": "3 dated invites sent, Luke pulled out once, 0 meet-ups",
+  "steps": [
+    { "state": "DONE", "said": "HARD", "recorded": "sent, 47 seconds", "note": "He's on that weekend. Said \"another time for sure\". I left it there." },
+    { "state": "DONE", "said": "EASY", "recorded": "Tue 16th 1pm, Thu 18th 1pm", "note": "" },
+    { "state": "DONE", "said": "RIGHT", "recorded": "1 slot fits us both, Thu 18th", "note": "Luke's on days Tuesday. So no real backup." },
+    { "state": "DONE", "said": "RIGHT", "recorded": "sent, 20 sec. Waterworks Thu 18th 1pm", "note": "He said yeah keen. Easier than I thought." },
+    { "state": "SKIPPED", "said": "RIGHT", "recorded": "not sent", "note": "Already had Thursday locked in, asking again for Saturday felt like too much." },
+    { "state": "DONE", "said": "HARD", "recorded": "sent, 35 sec. wharf Sat 20th 8am", "note": "He'd pulled out of Thursday, covering a shift. Says maybe to this. Wrote a follow up, deleted it." }
+  ]
+}

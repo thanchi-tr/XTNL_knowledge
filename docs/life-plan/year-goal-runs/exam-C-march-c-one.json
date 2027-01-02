@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "figure": "7.5 km with 7 kg, no knee pain next morning",
+  "steps": [
+    { "state": "DONE", "said": "RIGHT", "recorded": "3.6 km, 3x10 each leg, 3 sec down", "note": "left knee rolls in from about rep 7. right one is fine" },
+    { "state": "DONE", "said": "HARD", "recorded": "4.8 km, 5 hills, 84 min", "note": "forgot the poles on the first one down. knees warm that night, gone by morning" },
+    { "state": "SKIPPED", "said": "HARD", "recorded": "0 km", "note": "my saturday at work, then 36 degrees. didnt go" },
+    { "state": "DONE", "said": "RIGHT", "recorded": "6 km, 6 kg, 1 h 50", "note": "knees ok monday. calves sore. went at 6am for the heat" },
+    { "state": "DONE", "said": "EASY", "recorded": "3.6 km, 3x12 each leg, 4 sec", "note": "left still wobbles on the last 3 or 4" },
+    { "state": "DONE", "said": "EASY", "recorded": "4.8 km, 5 hills, 4 kg, 81 min", "note": "my sister came. i keep up going up, she waits for me at the bottom of every down" }
+  ]
+}

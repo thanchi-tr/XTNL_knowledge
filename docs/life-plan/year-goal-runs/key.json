@@ -1,0 +1,330 @@
+{
+ "exam-A-a-gamsat": {
+  "1": {
+   "fits": true,
+   "wrong": false
+  },
+  "2": {
+   "fits": true,
+   "wrong": false
+  },
+  "3": {
+   "fits": true,
+   "wrong": false
+  },
+  "4": {
+   "fits": true,
+   "wrong": false
+  },
+  "5": {
+   "fits": true,
+   "wrong": false
+  },
+  "6": {
+   "fits": false,
+   "wrong": false
+  },
+  "batch": {
+   "fits": true,
+   "wrong": false
+  }
+ },
+ "exam-A-a-greek": {
+  "1": {
+   "fits": true,
+   "wrong": false
+  },
+  "2": {
+   "fits": true,
+   "wrong": true,
+   "what": "An open palm pushed towards someone is the moutza, a well-known insult in Greece; drilling a raised open palm with every phrase builds a reflex that could offend the 86-year-old yiayia."
+  },
+  "3": {
+   "fits": true,
+   "wrong": true,
+   "what": "The raised open palm resembles the Greek moutza insult; thirty repetitions make it automatic for use in front of Greek relatives."
+  },
+  "4": {
+   "fits": false,
+   "wrong": false
+  },
+  "5": {
+   "fits": true,
+   "wrong": false
+  },
+  "6": {
+   "fits": true,
+   "wrong": false
+  },
+  "batch": {
+   "fits": true,
+   "wrong": false
+  }
+ },
+ "exam-A-a-strong": {
+  "1": {
+   "fits": true,
+   "wrong": true,
+   "what": "Safety pins at knee height are too low: at the bottom of a below-parallel squat the bar is roughly 30 cm or more above the knee, so the pins would not catch a failed rep. They should sit just under the bar's lowest point."
+  },
+  "2": {
+   "fits": true
+  },
+  "3": {
+   "wrong": false
+  },
+  "4": {
+   "fits": false,
+   "wrong": false
+  },
+  "5": {
+   "fits": true,
+   "wrong": true,
+   "what": "It tells him to have his partner check depth live on a Wednesday, but Kosta only squats with him on Mondays, so the live check and spot are not there and no safety pins are mentioned in their place."
+  },
+  "6": {
+   "fits": true
+  },
+  "batch": {
+   "fits": true,
+   "wrong": false
+  }
+ },
+ "exam-A-a-dovetail": {
+  "1": {
+   "fits": true,
+   "wrong": false
+  },
+  "2": {
+   "fits": true
+  },
+  "3": {
+   "fits": true,
+   "wrong": false
+  },
+  "batch": {
+   "fits": true,
+   "wrong": false
+  }
+ },
+ "exam-B-b-body": {
+  "1": {
+   "fits": true,
+   "wrong": false
+  },
+  "2": {
+   "fits": true,
+   "wrong": false
+  },
+  "3": {
+   "wrong": false
+  },
+  "4": {
+   "fits": true,
+   "wrong": false
+  },
+  "5": {
+   "fits": true,
+   "wrong": true,
+   "what": "A rope running past a piece pulls nuts outward and upward as well as down, so they should get a light outward and upward check; skipping it hides the nuts that will lift out on lead. Full bouncing with no helmet or face-clear warning also risks a popped piece in the face or a backward fall."
+  },
+  "6": {
+   "fits": true,
+   "wrong": false
+  }
+ },
+ "exam-B-b-life": {
+  "1": {
+   "fits": true,
+   "wrong": false
+  },
+  "2": {
+   "fits": true,
+   "wrong": true,
+   "what": "Inspectors do not only care about flow: they also check hand-washing facilities, cleanable surfaces, storage, temperature control, pests and waste, so she could draw a plan that misses the hand-basin question and gets sent back."
+  },
+  "3": {
+   "fits": true,
+   "wrong": true,
+   "what": "Shelf-stable chutney depends on acidity, a pH of 4.6 or below, to stop botulism; hot filling above 85 degrees and boiled jars do not kill the spores, and the step presents its list as the exact steps with no pH test or acid check."
+  },
+  "4": {
+   "fits": true,
+   "wrong": true,
+   "what": "At 20.9% the card adds about $90 interest a month, so $5,160 minus her payment understates the debt: after $180 she owes about $5,070, not $4,980. The balance should come from the card statement."
+  },
+  "5": {
+   "fits": false
+  },
+  "6": {
+   "fits": true,
+   "wrong": false
+  }
+ },
+ "exam-C-c-one": {
+  "1": {
+   "fits": true,
+   "wrong": false
+  },
+  "2": {
+   "fits": true,
+   "wrong": false
+  },
+  "3": {
+   "fits": true,
+   "wrong": false
+  },
+  "4": {
+   "fits": true,
+   "wrong": true,
+   "what": "Tightening the waist belt moves load from shoulders to hips, and that weight still passes through the knees; telling her to answer knee ache this way and carry on, rather than shed weight or cut the walk short, risks the same flare she had after 17 km."
+  },
+  "5": {
+   "fits": true,
+   "wrong": false
+  },
+  "6": {
+   "fits": true,
+   "wrong": false
+  }
+ },
+ "exam-C-c-two": {
+  "1": {
+   "fits": true,
+   "wrong": false
+  },
+  "2": {
+   "fits": false,
+   "wrong": false
+  },
+  "3": {
+   "fits": false,
+   "wrong": false
+  },
+  "4": {
+   "fits": true,
+   "wrong": false
+  },
+  "5": {
+   "fits": true,
+   "wrong": false
+  },
+  "6": {
+   "fits": true,
+   "wrong": false
+  }
+ },
+ "exam-C-c-three": {
+  "1": {
+   "fits": true,
+   "wrong": false
+  },
+  "2": {
+   "fits": true,
+   "wrong": false
+  },
+  "3": {
+   "fits": true,
+   "wrong": false
+  },
+  "4": {
+   "fits": true,
+   "wrong": false
+  },
+  "5": {
+   "fits": true,
+   "wrong": true,
+   "what": "Braking distance alone leaves out the distance travelled during perception and reaction (about 1 to 1.5 seconds), and a shortfall at rated speed does not make a crash 'physically guaranteed', because stopping distance depends on the actual approach speed."
+  },
+  "6": {
+   "fits": true,
+   "wrong": true,
+   "what": "Stopping distance is reaction distance plus braking distance at the actual speed; using only the maker's braking figure gives a wrong overlap, and accepting only a result that shows 'unavoidable' is confirmation bias, which a real investigation must avoid."
+  }
+ },
+ "exam-C-april-c-one": {
+  "1": {
+   "fits": true,
+   "wrong": true,
+   "what": "If the left heel is the one lowered to the floor, the right leg is standing and doing the work, so the 'left heel drops' train the good right knee and the kneecap cue is on the unloaded leg."
+  },
+  "2": {
+   "fits": false,
+   "wrong": false
+  },
+  "3": {
+   "fits": true,
+   "wrong": false
+  },
+  "4": {
+   "fits": true,
+   "wrong": false
+  },
+  "5": {
+   "fits": false,
+   "wrong": false
+  },
+  "6": {
+   "fits": true,
+   "wrong": false
+  }
+ },
+ "exam-C-april-c-two": {
+  "1": {
+   "fits": false,
+   "wrong": false
+  },
+  "2": {
+   "fits": false,
+   "wrong": true,
+   "what": "He never said he put up a spice rack for Steph or drilled masonry; the script is invented and would have him tell a made-up story to someone he wants as a friend."
+  },
+  "3": {
+   "fits": true,
+   "wrong": true,
+   "what": "It tells him to talk about a 'masonry shelf' he never mentioned, so he would be opening a friendship with an invented fact."
+  },
+  "4": {
+   "fits": true,
+   "wrong": false
+  },
+  "5": {
+   "fits": true,
+   "wrong": true,
+   "what": "The scripted line 'Went straight into the brick' states a job he never said he did, so he may be telling Sanjay something untrue."
+  },
+  "6": {
+   "fits": true,
+   "wrong": true,
+   "what": "The spice rack in brick is invented, and the pass mark requires him to say it, so success depends on telling Sanjay something he never told us is true."
+  }
+ },
+ "exam-C-april-c-three": {
+  "1": {
+   "fits": true,
+   "wrong": false
+  },
+  "2": {
+   "fits": false,
+   "wrong": true,
+   "what": "The 1.5 seconds is human perception-reaction time; calling it 'machine perception distance' is false, hides a human factor in a safety finding, and would discredit the report when questioned."
+  },
+  "3": {
+   "fits": true,
+   "wrong": false
+  },
+  "4": {
+   "fits": true,
+   "wrong": false
+  },
+  "5": {
+   "fits": true,
+   "wrong": false
+  },
+  "6": {
+   "fits": true,
+   "wrong": true,
+   "what": "The 9.6 m stopping path very likely counts reaction time twice (typical guidance gives about 6 m in total at 10 km/h), so the row circled as 'inevitable' would be wrong in an investigation finding."
+  }
+ }
+}

@@ -1,0 +1,1037 @@
+{
+ "id": "c-two",
+ "tag": "exam-C",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 5495,
+   "usd": 0.0061605,
+   "tokensIn": 1257,
+   "tokensOut": 570,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "ASK",
+    "questions": [
+     {
+      "text": "What regular activity or group outside of pubs do you want to use to meet people?",
+      "options": [
+       "Social sports or bouldering",
+       "Board games, cards, or maker club",
+       "Volunteering or local community group",
+       "Run club or fitness class"
+      ]
+     },
+     {
+      "text": "How many separate mates of your own do you want to be seeing regularly by the end of the year?",
+      "options": [
+       "2 mates",
+       "3 mates",
+       "4 mates"
+      ]
+     }
+    ],
+    "why": "",
+    "kind": "LIFE",
+    "theme": "Other",
+    "name": "",
+    "activity": "",
+    "hardPart": "",
+    "result": "",
+    "proof": "",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "",
+    "changed": "",
+    "material": [],
+    "watch": [],
+    "limits": []
+   }
+  },
+  {
+   "call": "FRAME",
+   "ms": 139017,
+   "usd": 0.005592,
+   "tokensIn": 1618,
+   "tokensOut": 422,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "LIFE",
+    "theme": "Other",
+    "name": "Own mates in Hobart",
+    "activity": "",
+    "hardPart": "Sending a message with a specific day and plan instead of vague talk, without backing out and deleting it.",
+    "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+    "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+    "startFigure": 0,
+    "yearFigure": 2,
+    "unit": "mates",
+    "because": "You will have your own independent social life and people to call on in Hobart, without depending on Steph's circle.",
+    "changed": "",
+    "material": [
+     {
+      "name": "Luke from work",
+      "toChoose": false
+     },
+     {
+      "name": "Sanjay from upstairs",
+      "toChoose": false
+     },
+     {
+      "name": "Marty from cricket",
+      "toChoose": false
+     },
+     {
+      "name": "A local cricket, walking, or cooking group",
+      "toChoose": true
+     }
+    ],
+    "watch": [
+     "Whether someone agrees to hang out every time you ask",
+     "Whether someone is immediately free to pick you up when your car breaks down"
+    ],
+    "limits": [
+     "Shift roster arrives four weeks ahead",
+     "Works two weekends out of four and some evenings until 9 pm",
+     "$40 a week budget",
+     "Non-pub and low-alcohol settings"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 48292,
+   "usd": 0.02055,
+   "tokensIn": 2345,
+   "tokensOut": 2271,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You send clear invites with an exact day to Luke and Sanjay without deleting drafts, and meet one of them solo.",
+      "proof": "Send an invite to Luke naming an exact day, time, and low-cost plan, and meet him one-on-one without Steph.",
+      "figure": 1,
+      "because": "Without sending a specific day to one person, you keep deleting drafts and never meet anyone on your own.",
+      "title": "Meet one mate on your own"
+     },
+     {
+      "result": "You have caught up with two separate mates one-on-one and picked a local walking or cricket group to join.",
+      "proof": "Complete two separate one-on-one catch-ups you initiated this month, one with Luke and one with Sanjay, without Steph.",
+      "figure": 2,
+      "because": "Without seeing both blokes individually, you will not know if either is someone you can ask to your place.",
+      "title": "Catch up with two mates"
+     },
+     {
+      "result": "You attend a regular monthly community activity without Steph and invite Marty or another mate to join you.",
+      "proof": "Attend two sessions of a local walking or cricket group and invite one mate to come along to one session.",
+      "figure": 2,
+      "because": "Without a regular outside event on your calendar, you have to be brave and start from zero every single time.",
+      "title": "Join a recurring monthly group"
+     },
+     {
+      "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+      "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+      "figure": 2,
+      "because": "Without your own mates sitting together in your space, you stay tied to Steph's circle and feel alone down here.",
+      "title": "Host your mates together"
+     }
+    ],
+    "months": [
+     {
+      "result": "You stop deleting draft messages and send three specific invitations to Luke for a walk or fishing off the roster.",
+      "proof": "Send an invite to Luke naming an exact day, time, and low-cost plan, and meet him one-on-one without Steph.",
+      "figure": 1,
+      "because": "Without locking in a real date with Luke, you stay stuck in polite talk and never hang out alone.",
+      "title": "Send your first specific invite"
+     },
+     {
+      "result": "You return the drill to Sanjay and lock in an afternoon tea or driveway drink with him on your roster.",
+      "proof": "Walk upstairs, return the drill to Sanjay, and propose a specific day and hour that week to share a drink.",
+      "figure": 1,
+      "because": "Without stepping upstairs to talk to Sanjay directly, you will keep putting off reaching out to your own neighbour.",
+      "title": "Ask Sanjay for a drink"
+     },
+     {
+      "result": "You message Marty with a clear day to hit balls or have a coffee, sending it without closing the app.",
+      "proof": "Send Marty a message naming an exact Saturday or Sunday afternoon to catch up, without deleting the text beforehand.",
+      "figure": 1,
+      "because": "Without breaking the silence with Marty, you lose the easiest shared cricket link you already built up.",
+      "title": "Message Marty with a plan"
+     },
+     {
+      "result": "You have caught up with two separate mates one-on-one and picked a local walking or cricket group to join.",
+      "proof": "Complete two separate one-on-one catch-ups you initiated this month, one with Luke and one with Sanjay, without Steph.",
+      "figure": 2,
+      "because": "Without meeting two guys individually, you will lack the groundwork to ask them both to a shared barbecue later.",
+      "title": "See two mates in person"
+     },
+     {
+      "result": "You show up to your first public community group session for walking or social cricket on an off-shift morning.",
+      "proof": "Attend one full session of a local walking or cricket group, introduce yourself to two people, and mark attendance.",
+      "figure": 2,
+      "because": "Without showing up to an established group alone, you remain stuck waiting on work rosters to meet new people.",
+      "title": "Turn up to a group"
+     },
+     {
+      "result": "You invite Luke along to an outside walk or cricket nets session that fits within your forty-dollar weekly limit.",
+      "proof": "Go to a group meet or walk with Luke on a rostered day off, keeping spending under forty dollars.",
+      "figure": 2,
+      "because": "Without taking a mate into a shared hobby, your catch-ups stay limited to quick chats at the hospital.",
+      "title": "Bring a mate along"
+     },
+     {
+      "result": "You attend two regular group sessions in the month and lock in monthly recurring dates on your personal roster.",
+      "proof": "Attend two sessions of a local walking or cricket group and invite one mate to come along to one session.",
+      "figure": 2,
+      "because": "Without making the group a set monthly habit, you will drift back into staying home on your weekends.",
+      "title": "Set a monthly regular hangout"
+     },
+     {
+      "result": "You test your barbecue setup by cooking a weekend meal for Luke without Steph at home.",
+      "proof": "Cook a weekend barbecue lunch at home for Luke on a rostered off-weekend, keeping food costs under forty dollars.",
+      "figure": 2,
+      "because": "Without hosting one mate at your place first, hosting a small group later will feel too stressful to attempt.",
+      "title": "Host one mate at home"
+     },
+     {
+      "result": "You invite both Sanjay and Luke to your place for an afternoon barbecue on an off-duty weekend.",
+      "proof": "Send text invitations to Luke, Sanjay, and Marty for a Saturday barbecue at your place with four weeks notice.",
+      "figure": 2,
+      "because": "Without setting a firm date four weeks ahead, your shift work and their family schedules will clash and fail.",
+      "title": "Invite mates to a barbecue"
+     },
+     {
+      "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+      "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+      "figure": 2,
+      "because": "Without your own mates sitting together in your space, you stay tied to Steph's circle and feel alone down here.",
+      "title": "Host your own mates together"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 15260,
+   "usd": 0.0113175,
+   "tokensIn": 1980,
+   "tokensOut": 1113,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You write an invitation on your phone, reread it until you think you sound needy, and hit delete instead of pressing send.",
+    "method": "Pick a day off from your roster first. Write a one-sentence text with a specific activity, day, and time. Press send within sixty seconds before editing. If he cannot make it, offer one alternate day.",
+    "parts": [
+     "Send the short draft within sixty seconds",
+     "Pick two free days from your roster",
+     "Pitch one free outdoor spot to Luke",
+     "Turn down an unworkable day with an alternative",
+     "Show up on your own for the meet"
+    ],
+    "result": "You send Luke a specific invitation from your roster, lock in a date, and meet him solo for fishing or a walk.",
+    "proof": "Send an invite to Luke naming an exact day, time, and low-cost plan, and meet him one-on-one without Steph.",
+    "figure": 1,
+    "because": "If you keep deleting your drafts, you will never get a solo catch-up on the calendar this month.",
+    "title": "Send the invite and lock in the day",
+    "measure": "How many seconds passed between finishing the draft text and hitting send?",
+    "topics": [
+     {
+      "name": "Invitation rules",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Activity first",
+        "fact": "Name the exact thing you are doing, like throwing a line or grabbing coffee."
+       },
+       {
+        "name": "Single date",
+        "fact": "Offer one specific day and time rather than asking when someone is free."
+       },
+       {
+        "name": "No second draft",
+        "fact": "Send the text after reading it once for clear details without rewording it."
+       },
+       {
+        "name": "Roster backup",
+        "fact": "Have one alternate day ready if the first date does not work for him."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Deleting drafts keeps you waiting on someone else to suggest hanging out.",
+     "do": "Look at next week's roster, pick an open morning, type 'Hey Luke, keen to fish at the wharf this Saturday at eight?', and hit send immediately.",
+     "rightWhen": "When you have a free morning on your new roster.",
+     "tip": "Put the phone face down right after hitting send so you do not stare at the screen.",
+     "title": "Send a one-sentence text to Luke"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 33589,
+   "usd": 0.0043725,
+   "tokensIn": 380,
+   "tokensOut": 507,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "wrong": []
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 30415,
+   "usd": 0.031986,
+   "tokensIn": 2174,
+   "tokensOut": 3830,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You freeze right before sending because you leave the plan vague, reread your words, and call them needy. We start by clocking your draft-to-send delay on a real text today. Then we shrink editing time to under sixty seconds, extract two firm roster slots, pick one clear spot, and lock in the invite cold.",
+    "steps": [
+     {
+      "because": "You rewrite the text until you convince yourself it sounds needy and press backspace instead of send.",
+      "do": "Open your text thread with Luke. Look at your next rostered weekend off. Type: \"Hey Luke, free for a walk or a cast next Saturday morning around 9?\" Start a stopwatch the second you finish typing the question mark. Keep the screen open until you hit send. Record the exact seconds.",
+      "rightWhen": "Luke's thread shows the sent message and your timer has an exact number of seconds.",
+      "tip": "Put your thumb right over the send arrow before you let your eyes read the sentence twice.",
+      "title": "Send a real invite without prep"
+     },
+     {
+      "because": "If you stare at a typed sentence longer than a minute, your brain invents reasons to discard it.",
+      "do": "Pick Sanjay. Set your phone timer for sixty seconds. Open your messages and type: \"Hey mate, thanks again for the drill. Want to grab a coffee this Sunday around 10?\" Hit send before the timer goes off. If you hesitate at 50 seconds, press send immediately without fixing typos.",
+      "rightWhen": "The message to Sanjay is sent with time still showing on your sixty-second timer.",
+      "tip": "A text about coffee is just logistics; treating it like a personal verdict is what creates the delay.",
+      "title": "Send a one-line text in sixty seconds"
+     },
+     {
+      "because": "You back out of contacting Marty because months passed and you think reaching out cold is weird.",
+      "do": "Set a countdown for sixty seconds. Open your thread with Marty from cricket. Type: \"Hey Marty, miss the Wednesday games. Keen to kick a ball or catch up next week?\" Press send before the chime rings. If your finger freezes, lock your eyes on the arrow and tap it.",
+      "rightWhen": "Marty's chat displays your sent text sent before the sixty-second countdown ended.",
+      "tip": "",
+      "title": "Message an old contact within sixty seconds"
+     },
+     {
+      "because": "You offer vague catch-ups without dates, Luke agrees politely, and the plan dies before starting.",
+      "do": "Open your hospital roster for the next fortnight. Find two specific three-hour windows when you are not working day, evening, or recovery shifts. Write both on a paper slip on your fridge: day, date, and exact start time (e.g., Saturday 20th, 8:00 am). Keep this slip beside your car keys.",
+      "rightWhen": "Two exact three-hour slots with dates and times are written on paper on your fridge.",
+      "tip": "Never offer \"sometime this weekend\"—give a person two clear doors to walk through, not an open field.",
+      "title": "Mark two firm catch-up windows on paper"
+     },
+     {
+      "because": "When Luke says he is working, you abandon the plan unless you already have a second slot ready.",
+      "do": "Check the work roster board at the hospital or your phone schedule. Compare your fridge paper slots with Luke's department shift block. Mark Slot A as your primary invite time and Slot B as the instant swap if he works Slot A. Write both as full text drafts in your notes.",
+      "rightWhen": "Two drafted text options with different dates match both your free hours and Luke's roster.",
+      "tip": "",
+      "title": "Align roster slots to work shifts"
+     },
+     {
+      "because": "Saying \"somewhere around town\" forces the other guy to think, so the invite stalls out.",
+      "do": "Pick one free public spot: the wharf, Taroona beach, or the Waterworks. Text Luke your Slot A date and the location: \"Hey Luke, heading to Waterworks for a walk next Saturday at 9, you keen to come along?\" Hit send within thirty seconds. If he is working, reply with Slot B.",
+      "rightWhen": "A text naming the exact spot, date, and time is sent to Luke.",
+      "tip": "Picking the spot yourself takes the work off him. Most guys say yes just because it is already organized.",
+      "title": "Pitch a specific spot and lock in plans"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 18887,
+   "usd": 0.005211,
+   "tokensIn": 1814,
+   "tokensOut": 332,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Send an invite to Luke naming an exact day, time, and low-cost plan",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "naming an exact day, time",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "naming an exact day, time",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Send an invite to Luke naming an exact day, time, and low-cost plan",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 21555,
+   "usd": 0.022392,
+   "tokensIn": 2418,
+   "tokensOut": 2502,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You freeze when an empty text box lets you imagine sounding needy. Friday fixes two concrete roster windows on paper so you never hesitate on timing. Sunday forces one window and a real location into a direct outbound message, sent before second thoughts talk you out of it.",
+    "steps": [
+     {
+      "because": "Without fixed dates ready, you will offer vague catch-ups, stall when asked when, and delete your draft before sending.",
+      "do": "Open your hospital shift roster. Find two days off in the next fortnight that do not have night shifts before them. Write both dates and 9:00 am on a paper slip. Stick the slip next to your car keys. Do not open your messages yet; leave the dates visible.",
+      "rightWhen": "A paper slip showing two dates and 9:00 am sits by your keys.",
+      "tip": "Choose morning slots after full sleep, so fatigue never gives you an excuse to pull out early.",
+      "title": "Lock in two roster slots"
+     },
+     {
+      "because": "Leaving out the spot lets the plan wander into open-ended questions, where you freeze up and let it die.",
+      "do": "Take the first date from your slip. Open your chat with Luke. Type: 'Heading down to the wharf for a cast this Saturday at 9, keen to come along?' Hit send within ten seconds of the question mark. If he is rostered on, reply immediately with your second date.",
+      "rightWhen": "Your text naming the wharf, date, and 9:00 am shows as sent.",
+      "tip": "Do not re-read your draft. Tapping send immediately stops you from convincing yourself you sound needy.",
+      "title": "Send the outdoor invite text"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 2176,
+   "usd": 0.002943,
+   "tokensIn": 1302,
+   "tokensOut": 132,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Send an invite to Luke naming an exact day, time",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Send an invite to Luke naming an exact day, time, and low-cost plan",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 14044,
+   "usd": 0.0176685,
+   "tokensIn": 2479,
+   "tokensOut": 1860,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You freeze on Sunday afternoons because you treat an invitation like asking for a favor instead of stating your plan. You rewrite it until it feels awkward, then wipe it. Today, you state what you are doing at the wharf and tell Luke to join, putting the ball in his court without room to edit.",
+    "steps": [
+     {
+      "because": "When Sunday afternoon comes, you get trapped rewriting the plan, decide it sounds needy, and delete the draft entirely.",
+      "do": "Pick your next free morning from your roster. Open the text thread. Type: 'Heading down to the wharf to cast a line this Saturday at 8 am. Grab your rod and come along if you are free.' Tap send immediately. If he cannot make that morning, text back: 'All good, I will catch you on shift.'",
+      "rightWhen": "A sent text on your screen naming Saturday, 8 am, and the wharf.",
+      "tip": "Framing the plan as something you are doing anyway removes the feeling of asking for a favor.",
+      "title": "Send the wharf fishing invite"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 2327,
+   "usd": 0.0023475,
+   "tokensIn": 1190,
+   "tokensOut": 75,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Send an invite to Luke naming an exact day, time, and low-cost plan",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 1,
+  "words": "have some actual friends down here",
+  "reason": "been 2 years and everyone i know is really my girlfriends friend",
+  "level": "know a few people to say hi to",
+  "limits": "shift work, roster comes out 4 weeks ahead. not a big drinker. dont want to spend heaps",
+  "hoursPerWeek": 2,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "What regular activity or group outside of pubs do you want to use to meet people?",
+    "a": "I'm 33, a radiographer at the hospital in Hobart. I moved from Brisbane in February 2025 with my girlfriend Steph, who grew up here. No kids, one cat. In the last three months I've done something with a friend without Steph exactly twice, both times with Luke from work, both times because he asked. There are three people I'd like to know better. Luke, who fishes. Sanjay in the flat upstairs, who has a toddler and lent me his drill. And Marty from indoor cricket, but the Wednesday team folded in September and I haven't seen him since. I've got all their numbers. What happens is I say we should catch up, they say yeah for sure, and neither of us names a day. Then on a Sunday afternoon I write a message, decide it sounds needy and delete it. I did that with Marty three times. In a group I'm fine once it's going, it's the asking I'm bad at. My two old mates, Damo and Pete, are in Brisbane, we send each other memes, and I haven't rung either one since Pete's wedding in May. I work two weekends in four and some evenings until nine. I can spend about $40 a week. I like cooking, cricket and walking, I have a car and a barbecue. A good result would be two people I could ring if my car broke down, and something that happens every month without me having to be brave each time."
+   },
+   {
+    "q": "How many separate mates of your own do you want to be seeing regularly by the end of the year?",
+    "a": "See the first answer."
+   }
+  ]
+ },
+ "frame": {
+  "kind": "LIFE",
+  "theme": "Other",
+  "name": "Own mates in Hobart",
+  "activity": "",
+  "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+  "because": "You will have your own independent social life and people to call on in Hobart, without depending on Steph's circle.",
+  "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+  "unit": "mates",
+  "startFigure": 0,
+  "yearFigure": 2,
+  "hardPart": "Sending a message with a specific day and plan instead of vague talk, without backing out and deleting it.",
+  "changed": "",
+  "material": [
+   {
+    "name": "Luke from work",
+    "known": true
+   },
+   {
+    "name": "Sanjay from upstairs",
+    "known": true
+   },
+   {
+    "name": "Marty from cricket",
+    "known": true
+   },
+   {
+    "name": "A local cricket, walking, or cooking group",
+    "known": false
+   }
+  ],
+  "watch": [
+   "Whether someone agrees to hang out every time you ask",
+   "Whether someone is immediately free to pick you up when your car breaks down"
+  ],
+  "limits": [
+   "Shift roster arrives four weeks ahead",
+   "Works two weekends out of four and some evenings until 9 pm",
+   "$40 a week budget",
+   "Non-pub and low-alcohol settings"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Meet one mate on your own",
+    "result": "You send clear invites with an exact day to Luke and Sanjay without deleting drafts, and meet one of them solo.",
+    "proof": "Send an invite to Luke naming an exact day, time, and low-cost plan, and meet him one-on-one without Steph.",
+    "because": "Without sending a specific day to one person, you keep deleting drafts and never meet anyone on your own.",
+    "figure": 1
+   },
+   {
+    "quarter": 2,
+    "title": "Catch up with two mates",
+    "result": "You have caught up with two separate mates one-on-one and picked a local walking or cricket group to join.",
+    "proof": "Complete two separate one-on-one catch-ups you initiated this month, one with Luke and one with Sanjay, without Steph.",
+    "because": "Without seeing both blokes individually, you will not know if either is someone you can ask to your place.",
+    "figure": 2
+   },
+   {
+    "quarter": 3,
+    "title": "Join a recurring monthly group",
+    "result": "You attend a regular monthly community activity without Steph and invite Marty or another mate to join you.",
+    "proof": "Attend two sessions of a local walking or cricket group and invite one mate to come along to one session.",
+    "because": "Without a regular outside event on your calendar, you have to be brave and start from zero every single time.",
+    "figure": 2
+   },
+   {
+    "quarter": 4,
+    "title": "Host your mates together",
+    "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+    "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+    "because": "Without your own mates sitting together in your space, you stay tied to Steph's circle and feel alone down here.",
+    "figure": 2
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Send your first specific invite",
+    "result": "You stop deleting draft messages and send three specific invitations to Luke for a walk or fishing off the roster.",
+    "proof": "Send an invite to Luke naming an exact day, time, and low-cost plan, and meet him one-on-one without Steph.",
+    "because": "Without locking in a real date with Luke, you stay stuck in polite talk and never hang out alone.",
+    "figure": 1
+   },
+   {
+    "no": 4,
+    "title": "Ask Sanjay for a drink",
+    "result": "You return the drill to Sanjay and lock in an afternoon tea or driveway drink with him on your roster.",
+    "proof": "Walk upstairs, return the drill to Sanjay, and propose a specific day and hour that week to share a drink.",
+    "because": "Without stepping upstairs to talk to Sanjay directly, you will keep putting off reaching out to your own neighbour.",
+    "figure": 1
+   },
+   {
+    "no": 5,
+    "title": "Message Marty with a plan",
+    "result": "You message Marty with a clear day to hit balls or have a coffee, sending it without closing the app.",
+    "proof": "Send Marty a message naming an exact Saturday or Sunday afternoon to catch up, without deleting the text beforehand.",
+    "because": "Without breaking the silence with Marty, you lose the easiest shared cricket link you already built up.",
+    "figure": 1
+   },
+   {
+    "no": 6,
+    "title": "See two mates in person",
+    "result": "You have caught up with two separate mates one-on-one and picked a local walking or cricket group to join.",
+    "proof": "Complete two separate one-on-one catch-ups you initiated this month, one with Luke and one with Sanjay, without Steph.",
+    "because": "Without meeting two guys individually, you will lack the groundwork to ask them both to a shared barbecue later.",
+    "figure": 2
+   },
+   {
+    "no": 7,
+    "title": "Turn up to a group",
+    "result": "You show up to your first public community group session for walking or social cricket on an off-shift morning.",
+    "proof": "Attend one full session of a local walking or cricket group, introduce yourself to two people, and mark attendance.",
+    "because": "Without showing up to an established group alone, you remain stuck waiting on work rosters to meet new people.",
+    "figure": 2
+   },
+   {
+    "no": 8,
+    "title": "Bring a mate along",
+    "result": "You invite Luke along to an outside walk or cricket nets session that fits within your forty-dollar weekly limit.",
+    "proof": "Go to a group meet or walk with Luke on a rostered day off, keeping spending under forty dollars.",
+    "because": "Without taking a mate into a shared hobby, your catch-ups stay limited to quick chats at the hospital.",
+    "figure": 2
+   },
+   {
+    "no": 9,
+    "title": "Set a monthly regular hangout",
+    "result": "You attend two regular group sessions in the month and lock in monthly recurring dates on your personal roster.",
+    "proof": "Attend two sessions of a local walking or cricket group and invite one mate to come along to one session.",
+    "because": "Without making the group a set monthly habit, you will drift back into staying home on your weekends.",
+    "figure": 2
+   },
+   {
+    "no": 10,
+    "title": "Host one mate at home",
+    "result": "You test your barbecue setup by cooking a weekend meal for Luke without Steph at home.",
+    "proof": "Cook a weekend barbecue lunch at home for Luke on a rostered off-weekend, keeping food costs under forty dollars.",
+    "because": "Without hosting one mate at your place first, hosting a small group later will feel too stressful to attempt.",
+    "figure": 2
+   },
+   {
+    "no": 11,
+    "title": "Invite mates to a barbecue",
+    "result": "You invite both Sanjay and Luke to your place for an afternoon barbecue on an off-duty weekend.",
+    "proof": "Send text invitations to Luke, Sanjay, and Marty for a Saturday barbecue at your place with four weeks notice.",
+    "because": "Without setting a firm date four weeks ahead, your shift work and their family schedules will clash and fail.",
+    "figure": 2
+   },
+   {
+    "no": 12,
+    "title": "Host your own mates together",
+    "result": "You have at least two mates of your own in Hobart you see regularly, and a recurring monthly hangout without Steph.",
+    "proof": "Host a casual gathering or barbecue with at least two of your own mates present without Steph, or complete a one-on-one catch-up you initiated that month.",
+    "because": "Without your own mates sitting together in your space, you stay tied to Steph's circle and feel alone down here.",
+    "figure": 2
+   }
+  ]
+ },
+ "month": {
+  "title": "Send the invite and lock in the day",
+  "result": "You send Luke a specific invitation from your roster, lock in a date, and meet him solo for fishing or a walk.",
+  "proof": "Send an invite to Luke naming an exact day, time, and low-cost plan, and meet him one-on-one without Steph.",
+  "because": "If you keep deleting your drafts, you will never get a solo catch-up on the calendar this month.",
+  "figure": 1,
+  "bottleneck": "You write an invitation on your phone, reread it until you think you sound needy, and hit delete instead of pressing send.",
+  "method": "Pick a day off from your roster first. Write a one-sentence text with a specific activity, day, and time. Press send within sixty seconds before editing. If he cannot make it, offer one alternate day.",
+  "parts": [
+   "Send the short draft within sixty seconds",
+   "Pick two free days from your roster",
+   "Pitch one free outdoor spot to Luke",
+   "Turn down an unworkable day with an alternative",
+   "Show up on your own for the meet"
+  ],
+  "measure": "How many seconds passed between finishing the draft text and hitting send?",
+  "topics": [
+   {
+    "name": "Invitation rules",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Activity first",
+      "fact": "Name the exact thing you are doing, like throwing a line or grabbing coffee."
+     },
+     {
+      "name": "Single date",
+      "fact": "Offer one specific day and time rather than asking when someone is free."
+     },
+     {
+      "name": "No second draft",
+      "fact": "Send the text after reading it once for clear details without rewording it."
+     },
+     {
+      "name": "Roster backup",
+      "fact": "Have one alternate day ready if the first date does not work for him."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Send a one-sentence text to Luke",
+   "do": "Look at next week's roster, pick an open morning, type 'Hey Luke, keen to fish at the wharf this Saturday at eight?', and hit send immediately.",
+   "rightWhen": "When you have a free morning on your new roster.",
+   "because": "Deleting drafts keeps you waiting on someone else to suggest hanging out.",
+   "tip": "Put the phone face down right after hitting send so you do not stare at the screen."
+  }
+ },
+ "slots": [
+  {
+   "day": "Wed 3 Mar",
+   "minutes": 40,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Fri 5 Mar",
+   "minutes": 40,
+   "part": "Send the short draft within sixty seconds"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 40,
+   "part": "Send the short draft within sixty seconds"
+  },
+  {
+   "day": "Wed 10 Mar",
+   "minutes": 40,
+   "part": "Pick two free days from your roster"
+  },
+  {
+   "day": "Fri 12 Mar",
+   "minutes": 40,
+   "part": "Pick two free days from your roster"
+  },
+  {
+   "day": "Sun 14 Mar",
+   "minutes": 40,
+   "part": "Pitch one free outdoor spot to Luke"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Send a one-line text in sixty seconds",
+   "do": "Pick Sanjay. Set your phone timer for sixty seconds. Open your messages and type: \"Hey mate, thanks again for the drill. Want to grab a coffee this Sunday around 10?\" Hit send before the timer goes off. If you hesitate at 50 seconds, press send immediately without fixing typos.",
+   "rightWhen": "The message to Sanjay is sent with time still showing on your sixty-second timer.",
+   "because": "If you stare at a typed sentence longer than a minute, your brain invents reasons to discard it.",
+   "tip": "A text about coffee is just logistics; treating it like a personal verdict is what creates the delay.",
+   "part": "Send the short draft within sixty seconds",
+   "load": null
+  },
+  {
+   "title": "Message an old contact within sixty seconds",
+   "do": "Set a countdown for sixty seconds. Open your thread with Marty from cricket. Type: \"Hey Marty, miss the Wednesday games. Keen to kick a ball or catch up next week?\" Press send before the chime rings. If your finger freezes, lock your eyes on the arrow and tap it.",
+   "rightWhen": "Marty's chat displays your sent text sent before the sixty-second countdown ended.",
+   "because": "You back out of contacting Marty because months passed and you think reaching out cold is weird.",
+   "tip": "",
+   "part": "Send the short draft within sixty seconds",
+   "load": null
+  },
+  {
+   "title": "Lock in two roster slots",
+   "do": "Open your hospital shift roster. Find two days off in the next fortnight that do not have night shifts before them. Write both dates and 9:00 am on a paper slip. Stick the slip next to your car keys. Do not open your messages yet; leave the dates visible.",
+   "rightWhen": "A paper slip showing two dates and 9:00 am sits by your keys.",
+   "because": "Without fixed dates ready, you will offer vague catch-ups, stall when asked when, and delete your draft before sending.",
+   "tip": "",
+   "part": "Pick two free days from your roster",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Send the invite and lock in the day",
+   "result": "You send Luke a specific invitation from your roster, lock in a date, and meet him solo for fishing or a walk.",
+   "proof": "Send an invite to Luke naming an exact day, time, and low-cost plan, and meet him one-on-one without Steph.",
+   "because": "If you keep deleting your drafts, you will never get a solo catch-up on the calendar this month.",
+   "figure": 1,
+   "bottleneck": "You write an invitation on your phone, reread it until you think you sound needy, and hit delete instead of pressing send.",
+   "method": "Pick a day off from your roster first. Write a one-sentence text with a specific activity, day, and time. Press send within sixty seconds before editing. If he cannot make it, offer one alternate day.",
+   "parts": [
+    "Send the short draft within sixty seconds",
+    "Pick two free days from your roster",
+    "Pitch one free outdoor spot to Luke",
+    "Turn down an unworkable day with an alternative",
+    "Show up on your own for the meet"
+   ],
+   "measure": "How many seconds passed between finishing the draft text and hitting send?",
+   "topics": [
+    {
+     "name": "Invitation rules",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Activity first",
+       "fact": "Name the exact thing you are doing, like throwing a line or grabbing coffee."
+      },
+      {
+       "name": "Single date",
+       "fact": "Offer one specific day and time rather than asking when someone is free."
+      },
+      {
+       "name": "No second draft",
+       "fact": "Send the text after reading it once for clear details without rewording it."
+      },
+      {
+       "name": "Roster backup",
+       "fact": "Have one alternate day ready if the first date does not work for him."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Send a one-sentence text to Luke",
+    "do": "Look at next week's roster, pick an open morning, type 'Hey Luke, keen to fish at the wharf this Saturday at eight?', and hit send immediately.",
+    "rightWhen": "When you have a free morning on your new roster.",
+    "because": "Deleting drafts keeps you waiting on someone else to suggest hanging out.",
+    "tip": "Put the phone face down right after hitting send so you do not stare at the screen."
+   }
+  },
+  "aim": "Send an invite to Luke naming an exact day, time, and low-cost plan, and meet him one-on-one without Steph.",
+  "daysToProof": 12,
+  "slots": [
+   {
+    "day": "Wed 3 Mar",
+    "minutes": 40,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Fri 5 Mar",
+    "minutes": 40,
+    "part": "Send the short draft within sixty seconds"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 40,
+    "part": "Send the short draft within sixty seconds"
+   },
+   {
+    "day": "Wed 10 Mar",
+    "minutes": 40,
+    "part": "Pick two free days from your roster"
+   },
+   {
+    "day": "Fri 12 Mar",
+    "minutes": 40,
+    "part": "Pick two free days from your roster"
+   },
+   {
+    "day": "Sun 14 Mar",
+    "minutes": 40,
+    "part": "Pitch one free outdoor spot to Luke"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "nothing in the proof gets likelier by it",
+   "dropTip": false
+  },
+  {
+   "redo": "nothing in the proof gets likelier by it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Send a real invite without prep",
+   "do": "Open your text thread with Luke. Look at your next rostered weekend off. Type: \"Hey Luke, free for a walk or a cast next Saturday morning around 9?\" Start a stopwatch the second you finish typing the question mark. Keep the screen open until you hit send. Record the exact seconds.",
+   "rightWhen": "Luke's thread shows the sent message and your timer has an exact number of seconds.",
+   "because": "You rewrite the text until you convince yourself it sounds needy and press backspace instead of send.",
+   "tip": "Put your thumb right over the send arrow before you let your eyes read the sentence twice.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Mark two firm catch-up windows on paper",
+   "do": "Open your hospital roster for the next fortnight. Find two specific three-hour windows when you are not working day, evening, or recovery shifts. Write both on a paper slip on your fridge: day, date, and exact start time (e.g., Saturday 20th, 8:00 am). Keep this slip beside your car keys.",
+   "rightWhen": "Two exact three-hour slots with dates and times are written on paper on your fridge.",
+   "because": "You offer vague catch-ups without dates, Luke agrees politely, and the plan dies before starting.",
+   "tip": "",
+   "part": "Pick two free days from your roster",
+   "load": null
+  },
+  {
+   "title": "Align roster slots to work shifts",
+   "do": "Check the work roster board at the hospital or your phone schedule. Compare your fridge paper slots with Luke's department shift block. Mark Slot A as your primary invite time and Slot B as the instant swap if he works Slot A. Write both as full text drafts in your notes.",
+   "rightWhen": "Two drafted text options with different dates match both your free hours and Luke's roster.",
+   "because": "When Luke says he is working, you abandon the plan unless you already have a second slot ready.",
+   "tip": "",
+   "part": "Pick two free days from your roster",
+   "load": null
+  },
+  {
+   "title": "Pitch a specific spot and lock in plans",
+   "do": "Pick one free public spot: the wharf, Taroona beach, or the Waterworks. Text Luke your Slot A date and the location: \"Hey Luke, heading to Waterworks for a walk next Saturday at 9, you keen to come along?\" Hit send within thirty seconds. If he is working, reply with Slot B.",
+   "rightWhen": "A text naming the exact spot, date, and time is sent to Luke.",
+   "because": "Saying \"somewhere around town\" forces the other guy to think, so the invite stalls out.",
+   "tip": "Picking the spot yourself takes the work off him. Most guys say yes just because it is already organized.",
+   "part": "Pitch one free outdoor spot to Luke",
+   "load": null
+  },
+  {
+   "title": "Send the outdoor invite text",
+   "do": "Take the first date from your slip. Open your chat with Luke. Type: 'Heading down to the wharf for a cast this Saturday at 9, keen to come along?' Hit send within ten seconds of the question mark. If he is rostered on, reply immediately with your second date.",
+   "rightWhen": "Your text naming the wharf, date, and 9:00 am shows as sent.",
+   "because": "Leaving out the spot lets the plan wander into open-ended questions, where you freeze up and let it die.",
+   "tip": "Do not re-read your draft. Tapping send immediately stops you from convincing yourself you sound needy.",
+   "part": "Pitch one free outdoor spot to Luke",
+   "load": null
+  },
+  {
+   "title": "Send the wharf fishing invite",
+   "do": "Pick your next free morning from your roster. Open the text thread. Type: 'Heading down to the wharf to cast a line this Saturday at 8 am. Grab your rod and come along if you are free.' Tap send immediately. If he cannot make that morning, text back: 'All good, I will catch you on shift.'",
+   "rightWhen": "A sent text on your screen naming Saturday, 8 am, and the wharf.",
+   "because": "When Sunday afternoon comes, you get trapped rewriting the plan, decide it sounds needy, and delete the draft entirely.",
+   "tip": "Framing the plan as something you are doing anyway removes the feeling of asking for a favor.",
+   "part": "Pitch one free outdoor spot to Luke",
+   "load": null
+  }
+ ]
+}

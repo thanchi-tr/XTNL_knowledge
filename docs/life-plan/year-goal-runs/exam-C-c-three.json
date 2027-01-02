@@ -1,0 +1,958 @@
+{
+ "id": "c-three",
+ "tag": "exam-C",
+ "start": "2027-03-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 4639,
+   "usd": 0.005202,
+   "tokensIn": 1358,
+   "tokensOut": 422,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "KNOW",
+    "theme": "Business and career",
+    "name": "Accident investigation",
+    "activity": "",
+    "hardPart": "Digging past the easy human slip to find the bad gear, tight rosters, or blind policies that set the trap.",
+    "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+    "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+    "startFigure": null,
+    "yearFigure": null,
+    "unit": "",
+    "because": "You will know your investigations fix the real traps at work so the same bad accidents do not happen again.",
+    "changed": "The proof uses an existing de-identified report in two hours so you do not break workplace privacy or rely on waiting for an accident.",
+    "material": [
+     {
+      "name": "De-identified past incident reports from your workplace",
+      "toChoose": false
+     },
+     {
+      "name": "Investigation timeline and witness question logs",
+      "toChoose": false
+     },
+     {
+      "name": "A system-based investigation framework or template",
+      "toChoose": true
+     }
+    ],
+    "watch": [
+     "Managers and site leaders agree with your recommendations and fund the fixes."
+    ],
+    "limits": [
+     "Reports at work must be finished within 5 working days.",
+     "Tuesday and Thursday study only happens after 8pm due to kids footy.",
+     "No company documents with real names can leave the workplace."
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 61617,
+   "usd": 0.075033,
+   "tokensIn": 1997,
+   "tokensOut": 9605,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You identify equipment flaws and physical blind spots in past workplace incidents without blaming the person holding the wheel.",
+      "proof": "Review one de-identified past report in 2 hours. Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "figure": 1,
+      "because": "If you cannot isolate bad gear from human slip-ups, your timeline in the next quarter will just track worker mistakes.",
+      "title": "Isolate machine and site traps"
+     },
+     {
+      "result": "You trace how roster deadlines and yard layouts combine to push workers into incidents, naming two system causes without worker blame.",
+      "proof": "Take one de-identified incident file. In 2 hours, write 2 system causes covering machine layout and schedule pressure, with zero blame on workers.",
+      "figure": 2,
+      "because": "If you miss roster pressure, your witness interviews will only question worker choices instead of the production rush pushing them.",
+      "title": "Uncover schedule and layout traps"
+     },
+     {
+      "result": "You write three system causes for an incident by uncovering broken procedures alongside rush and flawed gear, without mentioning retraining.",
+      "proof": "Review a de-identified past file in 2 hours. Write 3 system causes covering equipment, rosters, and conflicting rules, without writing \"retrain\".",
+      "figure": 3,
+      "because": "Without connecting rules to gear and rush, your live workplace reports will still fall back on retraining as a quick fix.",
+      "title": "Link rules to system breakdowns"
+     },
+     {
+      "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+      "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+      "figure": 3,
+      "because": "If you fail this, you will sign off on another repeated incident where a worker takes the blame for a trap.",
+      "title": "Deliver complete system investigation findings"
+     }
+    ],
+    "months": [
+     {
+      "result": "You strip worker blame from an old incident report to reveal the physical layout trap that set them up.",
+      "proof": "Review one de-identified past report in 2 hours. Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "figure": 1,
+      "because": "If you cannot isolate bad gear from human slip-ups, your timeline in the next month will just track worker mistakes.",
+      "title": "Isolate machine and site traps"
+     },
+     {
+      "result": "You build an event timeline of an incident that logs machine positions and blind spots instead of personal decisions.",
+      "proof": "Take one de-identified incident report. Draw a step-by-step timeline of machine movements and blind spots, listing 1 equipment or physical site trigger.",
+      "figure": 1,
+      "because": "Without a clear sequence of physical events, you cannot see where work pressure squeezed the driver in the next month.",
+      "title": "Map incident physical event timelines"
+     },
+     {
+      "result": "You map shift hours, delivery deadlines, and freight targets onto an incident timeline to uncover rush and fatigue.",
+      "proof": "On one de-identified timeline, add the shift schedule and load demands. Write 2 system causes covering gear setup and roster rush.",
+      "figure": 2,
+      "because": "If you miss how shift timing drives rush, you will blame driver speed instead of management deadlines in your next review.",
+      "title": "Map roster rush onto incidents"
+     },
+     {
+      "result": "You trace how roster deadlines and yard layouts combine to push workers into incidents, naming two system causes without worker blame.",
+      "proof": "Take one de-identified incident file. In 2 hours, write 2 system causes covering machine layout and schedule pressure, with zero blame on workers.",
+      "figure": 2,
+      "because": "If you miss roster pressure, your witness interviews will only question worker choices instead of the production rush pushing them.",
+      "title": "Uncover schedule and layout traps"
+     },
+     {
+      "result": "You write witness questions that investigate sight lines, broken tools, and conflicting orders rather than who did what wrong.",
+      "proof": "From an old de-identified incident, write 10 witness interview questions focused on lighting, machine blind spots, and dispatch pressure, with zero blame.",
+      "figure": null,
+      "because": "If your questions ask who messed up, witnesses clam up and hide the broken workplace policies you need to find next.",
+      "title": "Draft blame-free witness interview questions"
+     },
+     {
+      "result": "You uncover unworkable site rules that force workers to cut corners to get jobs done on time.",
+      "proof": "Take one de-identified incident and its site procedure. In 90 minutes, list 2 unworkable rules that forced the worker to take shortcuts.",
+      "figure": 2,
+      "because": "Without uncovering impossible procedures, you will write that workers failed to follow rules instead of fixing the broken system.",
+      "title": "Find broken and conflicting procedures"
+     },
+     {
+      "result": "You write three system causes for an incident by uncovering broken procedures alongside rush and flawed gear, without mentioning retraining.",
+      "proof": "Review a de-identified past file in 2 hours. Write 3 system causes covering equipment, rosters, and conflicting rules, without writing \"retrain\".",
+      "figure": 3,
+      "because": "Without connecting rules to gear and rush, your live workplace reports will still fall back on retraining as a quick fix.",
+      "title": "Link rules to system breakdowns"
+     },
+     {
+      "result": "You produce a draft system-cause investigation finding within your company's mandatory five-day deadline.",
+      "proof": "On a de-identified case, complete an investigation finding with 3 system causes within 5 working days, writing zero retraining actions.",
+      "figure": 3,
+      "because": "If you cannot hit the five-day deadline, you will drop system causes and fall back on quick blame under time pressure.",
+      "title": "Meet the five-day reporting deadline"
+     },
+     {
+      "result": "You review an unfamiliar incident file in under two hours and spot three system traps without coaching or prompts.",
+      "proof": "Open an unfamiliar de-identified report from last year. In 90 minutes, write 3 system causes with zero mentions of retraining.",
+      "figure": 3,
+      "because": "If you cannot spot three system traps in ninety minutes, you will run out of time during the final year test.",
+      "title": "Spot three system traps quickly"
+     },
+     {
+      "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+      "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+      "figure": 3,
+      "because": "If you fail this, you will sign off on another repeated incident where a worker takes the blame for a trap.",
+      "title": "Deliver complete system investigation findings"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 94499,
+   "usd": 0.0165795,
+   "tokensIn": 1633,
+   "tokensOut": 1884,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Defaulting to driver actions when writing the event sequence, recording what the operator did wrong instead of what was physically in front of them, blocking sightlines or forcing the turn.",
+    "method": "Black out every personal name and worker action verb from the draft. Map the machine path against physical floor clearances, lighting, and blind spots. Ask what physical feature made that path happen. Write findings using only site layout, machine design, or surface conditions.",
+    "parts": [
+     "Black out worker actions from the event sequence",
+     "Map sightlines and stopping distances onto site layouts",
+     "Identify physical traps that forced the vehicle path",
+     "Write findings using only site and machine features"
+    ],
+    "result": "You isolate physical site traps and equipment limits in past incidents without naming driver actions.",
+    "proof": "Review one de-identified past report in 2 hours. Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+    "figure": 1,
+    "because": "Without spotting physical site traps first, you will slip back into blaming the driver for every blind corner collision.",
+    "title": "Find Physical Traps In Past Incidents",
+    "measure": "How many driver actions did you cross out before finding a physical cause?",
+    "topics": [
+     {
+      "name": "Physical layout hazards",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Blind intersections",
+        "fact": "Corners where racking or stacked pallets hide cross-traffic under four meters away."
+       },
+       {
+        "name": "Shared travel zones",
+        "fact": "Aisles where walkers and mobile plant share space without physical guardrails."
+       },
+       {
+        "name": "Light transitions",
+        "fact": "Sudden brightness changes between outdoor yards and indoor sheds that slow vision."
+       },
+       {
+        "name": "Floor grade changes",
+        "fact": "Ramps and uneven dock plates that shift machine balance or braking distance."
+       }
+      ]
+     },
+     {
+      "name": "Physical cause mapping",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Redact human verbs",
+        "fact": "Cross out words like failed, forgot, decided, drove, and ignored from notes."
+       },
+       {
+        "name": "Trace wheel path",
+        "fact": "Draw vehicle movement directly onto the site floor plan to scale."
+       },
+       {
+        "name": "Check sightline limits",
+        "fact": "Mark physical objects that block views from the operator seat height."
+       },
+       {
+        "name": "Draft layout finding",
+        "fact": "Write the cause statement using only fixed nouns, distances, and machine dimensions."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Leaving worker actions on the page pulls your focus straight back into human fault.",
+     "do": "Take one past report. Draw a thick black line through every sentence describing what a worker did, saw, or decided. Read what remains. Write one sentence about the wall, floor, or machine in that spot.",
+     "rightWhen": "You catch yourself writing that the driver should have looked or slowed down.",
+     "tip": "If a person is the subject of your sentence, cross it out and name a physical object instead.",
+     "title": "Strip Driver Actions From One Summary"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 37844,
+   "usd": 0.0046575,
+   "tokensIn": 480,
+   "tokensOut": 525,
+   "error": "",
+   "notes": [
+    "Blind intersections: \"Corners where racking or stacked pallets hide cross-traffic under four meters away.\" became \"Corners where physical obstructions block the view of approaching cross-traffic.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 1,
+      "right": "Corners where physical obstructions block the view of approaching cross-traffic."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 38509,
+   "usd": 0.033897,
+   "tokensIn": 1893,
+   "tokensOut": 4141,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You slip into writing what the worker failed to do because human actions are visible while physical traps hide in plain sight. Step 1 baselines your default habit. Steps 2 to 4 strip human verbs out completely. Steps 5 and 6 force you to prove the collision using steel, sightlines, and stopping meters.",
+    "steps": [
+     {
+      "because": "Without a baseline, you will keep writing hidden blame verbs like 'failed to check' without noticing you do it.",
+      "do": "Take one de-identified past forklift report from work. Set a timer for 50 minutes. Read the timeline and write one cause sentence explaining why the collision happened. Circle every verb that describes a worker's choice, speed, or looking. Count the circled words. If you wrote any worker action as the cause, count it as a fail.",
+      "rightWhen": "The timer rings and you have a written cause sentence with a count of worker action verbs.",
+      "tip": "If you write 'failed to look', that is a worker action, not a site condition. Look for blind spots instead.",
+      "title": "Test one report for worker blame"
+     },
+     {
+      "because": "If you leave human actions in the text, your mind latches onto them as the easiest reason for the crash.",
+      "do": "Print a de-identified timeline of that forklift incident. Take a black marker. Read line by line and black out every name, job title, and worker action verb: 'turned', 'braked', 'looked', 'assumed'. Leave only machine movements, physical objects, and measurements. Read the remaining text out loud. If it makes no sense, underline the physical gaps you must measure.",
+      "rightWhen": "Every sentence has zero human subjects and zero human verbs remaining on the page.",
+      "tip": "Treat the forklift like an unmanned cart rolling down a chute. What physical barrier or corner guided its path?",
+      "title": "Black out worker verbs in timeline"
+     },
+     {
+      "because": "When you summarize events, you default to 'driver entered intersection' instead of 'forklift entered a three-meter blind junction'.",
+      "do": "Open a blank notepad. Take the blacked-out timeline from Tuesday. Rewrite the sequence in five bullet points using only the machine, the load, the floor, and the racking. Use terms like 'forklift reached blind corner' and 'mast blocked forward view'. Do not mention a driver sitting inside. If you write 'operator', cross out the whole bullet and restart.",
+      "rightWhen": "Five written bullet points describing the crash with zero mentions of a driver or human choice.",
+      "tip": "Replace 'he could not see' with 'the stacked pallets on bay 4 blocked the line of sight'.",
+      "title": "Rewrite incident timeline without people"
+     },
+     {
+      "because": "Facing the repeat incident will tempt you to blame repeated careless habits instead of the physical site trap.",
+      "do": "Take the second forklift incident report from 14 months later. Use your black marker to cross out every driver action and worker statement. Read the stripped sequence aloud to nobody. Write down only the physical conditions shared by both incidents: aisle width, load height, corner angles, and lighting. Count how many physical traits matched the first crash.",
+      "rightWhen": "A side-by-side list showing matching physical layout traits between the two separate incidents.",
+      "tip": "",
+      "title": "Strip human actions from repeat incident"
+     },
+     {
+      "because": "You cannot fix a blind spot you cannot see drawn to scale on paper.",
+      "do": "On grid paper, sketch the intersection from the reports to rough scale using warehouse bay dimensions. Draw the forklift's path. Draw solid lines where racking or stacked stock blocked the driver's vision. Shade the blind zone where oncoming traffic was hidden. Measure the distance from the blind zone edge to the impact point in meters.",
+      "rightWhen": "A grid sketch showing shaded blind sightlines and the measured distance in meters to impact.",
+      "tip": "Draw lines from the driver's eye level past the corner obstacle to find where vision actually cuts off.",
+      "title": "Sketch blind corners and sightlines"
+     },
+     {
+      "because": "If sight distance is shorter than machine stopping distance, a crash is physically guaranteed regardless of worker care.",
+      "do": "Look up the forklift maker's stopping distance at rated speed with load. Mark that braking distance on your grid map from the point where the blind sightline opens. If the stopping distance ends past the impact point, write down the deficit in meters. Draft one sentence stating how layout and speed limit made collision unavoidable before braking could work.",
+      "rightWhen": "One finished cause sentence stating the exact physical meter deficit with zero worker error words.",
+      "tip": "",
+      "title": "Calculate physical stopping distance trap"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 8078,
+   "usd": 0.005253,
+   "tokensIn": 1672,
+   "tokensOut": 366,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "naming zero worker errors",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Review one de-identified past report in 2 hours.",
+      "canStill": true,
+      "already": 2,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Write 1 physical system cause about the machine or site layout",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 42568,
+   "usd": 0.0171495,
+   "tokensIn": 2188,
+   "tokensOut": 1849,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You treat the warehouse layout as a passive backdrop, slipping back into blaming driver attention. You break when you cannot prove mathematically that collision was inevitable. This sitting forces physical geometry onto the site map, turning line-of-sight limits and machine braking physics into hard measurements that eliminate driver fault entirely.",
+    "steps": [
+     {
+      "because": "You blame driver approach speed because you have not proven the physical wall made impact unavoidable before sight was possible.",
+      "do": "Take your de-identified report's layout. At 8pm, draw the driver's line of sight past the racking corner onto grid paper. Mark where oncoming traffic first becomes visible. From that mark, draw the forklift manufacturer's loaded braking distance along the travel path. If stopping distance overshoots the impact point, label that overlapping stretch in red ink as 'unavoidable impact zone'.",
+      "rightWhen": "A red-inked overlap zone on the layout shows stopping distance exceeding sight distance in meters.",
+      "tip": "Plot the sightline from the driver's actual seated eye position behind the mast, not the front bumper.",
+      "title": "Map the unavoidable impact overlap zone"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 4977,
+   "usd": 0.0020535,
+   "tokensIn": 994,
+   "tokensOut": 75,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "learn to look at accidents at work the way an air crash investigator does. this year i want to do an investigation start to finish that doesnt end in 'operator error, retrain'",
+  "reason": "we had the same forklift incident twice in 14 months and my name is on the first report saying it was fixed. made me feel sick",
+  "level": "safety adviser 5 yrs, cert 4. did a 2 day investigation course in 2022. wrote 11 reports last year. started a book on human error, didnt finish",
+  "limits": "reports are due in 5 working days, cant change that. 2 boys with footy tues + thurs so its after 8pm those nights. cant take company reports home with names in them",
+  "hoursPerWeek": 4,
+  "daysPerWeek": 4,
+  "answers": []
+ },
+ "frame": {
+  "kind": "KNOW",
+  "theme": "Business and career",
+  "name": "Accident investigation",
+  "activity": "",
+  "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+  "because": "You will know your investigations fix the real traps at work so the same bad accidents do not happen again.",
+  "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "Digging past the easy human slip to find the bad gear, tight rosters, or blind policies that set the trap.",
+  "changed": "The proof uses an existing de-identified report in two hours so you do not break workplace privacy or rely on waiting for an accident.",
+  "material": [
+   {
+    "name": "De-identified past incident reports from your workplace",
+    "known": true
+   },
+   {
+    "name": "Investigation timeline and witness question logs",
+    "known": true
+   },
+   {
+    "name": "A system-based investigation framework or template",
+    "known": false
+   }
+  ],
+  "watch": [
+   "Managers and site leaders agree with your recommendations and fund the fixes."
+  ],
+  "limits": [
+   "Reports at work must be finished within 5 working days.",
+   "Tuesday and Thursday study only happens after 8pm due to kids footy.",
+   "No company documents with real names can leave the workplace."
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-03-01",
+   "to": "2027-03-31",
+   "no": 3,
+   "quarter": 1,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 1,
+    "title": "Isolate machine and site traps",
+    "result": "You identify equipment flaws and physical blind spots in past workplace incidents without blaming the person holding the wheel.",
+    "proof": "Review one de-identified past report in 2 hours. Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+    "because": "If you cannot isolate bad gear from human slip-ups, your timeline in the next quarter will just track worker mistakes.",
+    "figure": 1
+   },
+   {
+    "quarter": 2,
+    "title": "Uncover schedule and layout traps",
+    "result": "You trace how roster deadlines and yard layouts combine to push workers into incidents, naming two system causes without worker blame.",
+    "proof": "Take one de-identified incident file. In 2 hours, write 2 system causes covering machine layout and schedule pressure, with zero blame on workers.",
+    "because": "If you miss roster pressure, your witness interviews will only question worker choices instead of the production rush pushing them.",
+    "figure": 2
+   },
+   {
+    "quarter": 3,
+    "title": "Link rules to system breakdowns",
+    "result": "You write three system causes for an incident by uncovering broken procedures alongside rush and flawed gear, without mentioning retraining.",
+    "proof": "Review a de-identified past file in 2 hours. Write 3 system causes covering equipment, rosters, and conflicting rules, without writing \"retrain\".",
+    "because": "Without connecting rules to gear and rush, your live workplace reports will still fall back on retraining as a quick fix.",
+    "figure": 3
+   },
+   {
+    "quarter": 4,
+    "title": "Deliver complete system investigation findings",
+    "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+    "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+    "because": "If you fail this, you will sign off on another repeated incident where a worker takes the blame for a trap.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 3,
+    "title": "Isolate machine and site traps",
+    "result": "You strip worker blame from an old incident report to reveal the physical layout trap that set them up.",
+    "proof": "Review one de-identified past report in 2 hours. Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+    "because": "If you cannot isolate bad gear from human slip-ups, your timeline in the next month will just track worker mistakes.",
+    "figure": null
+   },
+   {
+    "no": 4,
+    "title": "Map incident physical event timelines",
+    "result": "You build an event timeline of an incident that logs machine positions and blind spots instead of personal decisions.",
+    "proof": "Take one de-identified incident report. Draw a step-by-step timeline of machine movements and blind spots, listing 1 equipment or physical site trigger.",
+    "because": "Without a clear sequence of physical events, you cannot see where work pressure squeezed the driver in the next month.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Map roster rush onto incidents",
+    "result": "You map shift hours, delivery deadlines, and freight targets onto an incident timeline to uncover rush and fatigue.",
+    "proof": "On one de-identified timeline, add the shift schedule and load demands. Write 2 system causes covering gear setup and roster rush.",
+    "because": "If you miss how shift timing drives rush, you will blame driver speed instead of management deadlines in your next review.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Uncover schedule and layout traps",
+    "result": "You trace how roster deadlines and yard layouts combine to push workers into incidents, naming two system causes without worker blame.",
+    "proof": "Take one de-identified incident file. In 2 hours, write 2 system causes covering machine layout and schedule pressure, with zero blame on workers.",
+    "because": "If you miss roster pressure, your witness interviews will only question worker choices instead of the production rush pushing them.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Draft blame-free witness interview questions",
+    "result": "You write witness questions that investigate sight lines, broken tools, and conflicting orders rather than who did what wrong.",
+    "proof": "From an old de-identified incident, write 10 witness interview questions focused on lighting, machine blind spots, and dispatch pressure, with zero blame.",
+    "because": "If your questions ask who messed up, witnesses clam up and hide the broken workplace policies you need to find next.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Find broken and conflicting procedures",
+    "result": "You uncover unworkable site rules that force workers to cut corners to get jobs done on time.",
+    "proof": "Take one de-identified incident and its site procedure. In 90 minutes, list 2 unworkable rules that forced the worker to take shortcuts.",
+    "because": "Without uncovering impossible procedures, you will write that workers failed to follow rules instead of fixing the broken system.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Link rules to system breakdowns",
+    "result": "You write three system causes for an incident by uncovering broken procedures alongside rush and flawed gear, without mentioning retraining.",
+    "proof": "Review a de-identified past file in 2 hours. Write 3 system causes covering equipment, rosters, and conflicting rules, without writing \"retrain\".",
+    "because": "Without connecting rules to gear and rush, your live workplace reports will still fall back on retraining as a quick fix.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Meet the five-day reporting deadline",
+    "result": "You produce a draft system-cause investigation finding within your company's mandatory five-day deadline.",
+    "proof": "On a de-identified case, complete an investigation finding with 3 system causes within 5 working days, writing zero retraining actions.",
+    "because": "If you cannot hit the five-day deadline, you will drop system causes and fall back on quick blame under time pressure.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Spot three system traps quickly",
+    "result": "You review an unfamiliar incident file in under two hours and spot three system traps without coaching or prompts.",
+    "proof": "Open an unfamiliar de-identified report from last year. In 90 minutes, write 3 system causes with zero mentions of retraining.",
+    "because": "If you cannot spot three system traps in ninety minutes, you will run out of time during the final year test.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Deliver complete system investigation findings",
+    "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+    "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+    "because": "If you fail this, you will sign off on another repeated incident where a worker takes the blame for a trap.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Find Physical Traps In Past Incidents",
+  "result": "You isolate physical site traps and equipment limits in past incidents without naming driver actions.",
+  "proof": "Review one de-identified past report in 2 hours. Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+  "because": "Without spotting physical site traps first, you will slip back into blaming the driver for every blind corner collision.",
+  "figure": null,
+  "bottleneck": "Defaulting to driver actions when writing the event sequence, recording what the operator did wrong instead of what was physically in front of them, blocking sightlines or forcing the turn.",
+  "method": "Black out every personal name and worker action verb from the draft. Map the machine path against physical floor clearances, lighting, and blind spots. Ask what physical feature made that path happen. Write findings using only site layout, machine design, or surface conditions.",
+  "parts": [
+   "Black out worker actions from the event sequence",
+   "Map sightlines and stopping distances onto site layouts",
+   "Identify physical traps that forced the vehicle path",
+   "Write findings using only site and machine features"
+  ],
+  "measure": "How many driver actions did you cross out before finding a physical cause?",
+  "topics": [
+   {
+    "name": "Physical layout hazards",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Blind intersections",
+      "fact": "Corners where physical obstructions block the view of approaching cross-traffic."
+     },
+     {
+      "name": "Shared travel zones",
+      "fact": "Aisles where walkers and mobile plant share space without physical guardrails."
+     },
+     {
+      "name": "Light transitions",
+      "fact": "Sudden brightness changes between outdoor yards and indoor sheds that slow vision."
+     },
+     {
+      "name": "Floor grade changes",
+      "fact": "Ramps and uneven dock plates that shift machine balance or braking distance."
+     }
+    ]
+   },
+   {
+    "name": "Physical cause mapping",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Redact human verbs",
+      "fact": "Cross out words like failed, forgot, decided, drove, and ignored from notes."
+     },
+     {
+      "name": "Trace wheel path",
+      "fact": "Draw vehicle movement directly onto the site floor plan to scale."
+     },
+     {
+      "name": "Check sightline limits",
+      "fact": "Mark physical objects that block views from the operator seat height."
+     },
+     {
+      "name": "Draft layout finding",
+      "fact": "Write the cause statement using only fixed nouns, distances, and machine dimensions."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Strip Driver Actions From One Summary",
+   "do": "Take one past report. Draw a thick black line through every sentence describing what a worker did, saw, or decided. Read what remains. Write one sentence about the wall, floor, or machine in that spot.",
+   "rightWhen": "You catch yourself writing that the driver should have looked or slowed down.",
+   "because": "Leaving worker actions on the page pulls your focus straight back into human fault.",
+   "tip": "If a person is the subject of your sentence, cross it out and name a physical object instead."
+  }
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Mar",
+   "minutes": 60,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Tue 2 Mar",
+   "minutes": 60,
+   "part": "Black out worker actions from the event sequence"
+  },
+  {
+   "day": "Thu 4 Mar",
+   "minutes": 60,
+   "part": "Black out worker actions from the event sequence"
+  },
+  {
+   "day": "Sun 7 Mar",
+   "minutes": 60,
+   "part": "Black out worker actions from the event sequence"
+  },
+  {
+   "day": "Mon 8 Mar",
+   "minutes": 60,
+   "part": "Map sightlines and stopping distances onto site layouts"
+  },
+  {
+   "day": "Tue 9 Mar",
+   "minutes": 60,
+   "part": "Map sightlines and stopping distances onto site layouts"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Strip human actions from repeat incident",
+   "do": "Take the second forklift incident report from 14 months later. Use your black marker to cross out every driver action and worker statement. Read the stripped sequence aloud to nobody. Write down only the physical conditions shared by both incidents: aisle width, load height, corner angles, and lighting. Count how many physical traits matched the first crash.",
+   "rightWhen": "A side-by-side list showing matching physical layout traits between the two separate incidents.",
+   "because": "Facing the repeat incident will tempt you to blame repeated careless habits instead of the physical site trap.",
+   "tip": "",
+   "part": "Black out worker actions from the event sequence",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Find Physical Traps In Past Incidents",
+   "result": "You isolate physical site traps and equipment limits in past incidents without naming driver actions.",
+   "proof": "Review one de-identified past report in 2 hours. Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+   "because": "Without spotting physical site traps first, you will slip back into blaming the driver for every blind corner collision.",
+   "figure": null,
+   "bottleneck": "Defaulting to driver actions when writing the event sequence, recording what the operator did wrong instead of what was physically in front of them, blocking sightlines or forcing the turn.",
+   "method": "Black out every personal name and worker action verb from the draft. Map the machine path against physical floor clearances, lighting, and blind spots. Ask what physical feature made that path happen. Write findings using only site layout, machine design, or surface conditions.",
+   "parts": [
+    "Black out worker actions from the event sequence",
+    "Map sightlines and stopping distances onto site layouts",
+    "Identify physical traps that forced the vehicle path",
+    "Write findings using only site and machine features"
+   ],
+   "measure": "How many driver actions did you cross out before finding a physical cause?",
+   "topics": [
+    {
+     "name": "Physical layout hazards",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Blind intersections",
+       "fact": "Corners where physical obstructions block the view of approaching cross-traffic."
+      },
+      {
+       "name": "Shared travel zones",
+       "fact": "Aisles where walkers and mobile plant share space without physical guardrails."
+      },
+      {
+       "name": "Light transitions",
+       "fact": "Sudden brightness changes between outdoor yards and indoor sheds that slow vision."
+      },
+      {
+       "name": "Floor grade changes",
+       "fact": "Ramps and uneven dock plates that shift machine balance or braking distance."
+      }
+     ]
+    },
+    {
+     "name": "Physical cause mapping",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Redact human verbs",
+       "fact": "Cross out words like failed, forgot, decided, drove, and ignored from notes."
+      },
+      {
+       "name": "Trace wheel path",
+       "fact": "Draw vehicle movement directly onto the site floor plan to scale."
+      },
+      {
+       "name": "Check sightline limits",
+       "fact": "Mark physical objects that block views from the operator seat height."
+      },
+      {
+       "name": "Draft layout finding",
+       "fact": "Write the cause statement using only fixed nouns, distances, and machine dimensions."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Strip Driver Actions From One Summary",
+    "do": "Take one past report. Draw a thick black line through every sentence describing what a worker did, saw, or decided. Read what remains. Write one sentence about the wall, floor, or machine in that spot.",
+    "rightWhen": "You catch yourself writing that the driver should have looked or slowed down.",
+    "because": "Leaving worker actions on the page pulls your focus straight back into human fault.",
+    "tip": "If a person is the subject of your sentence, cross it out and name a physical object instead."
+   }
+  },
+  "aim": "Review one de-identified past report in 2 hours. Write 1 physical system cause about the machine or site layout, naming zero worker errors.",
+  "daysToProof": 16,
+  "slots": [
+   {
+    "day": "Mon 1 Mar",
+    "minutes": 60,
+    "part": "the proof itself, tried once as I am today, to find where it breaks"
+   },
+   {
+    "day": "Tue 2 Mar",
+    "minutes": 60,
+    "part": "Black out worker actions from the event sequence"
+   },
+   {
+    "day": "Thu 4 Mar",
+    "minutes": 60,
+    "part": "Black out worker actions from the event sequence"
+   },
+   {
+    "day": "Sun 7 Mar",
+    "minutes": 60,
+    "part": "Black out worker actions from the event sequence"
+   },
+   {
+    "day": "Mon 8 Mar",
+    "minutes": 60,
+    "part": "Map sightlines and stopping distances onto site layouts"
+   },
+   {
+    "day": "Tue 9 Mar",
+    "minutes": 60,
+    "part": "Map sightlines and stopping distances onto site layouts"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Test one report for worker blame",
+   "do": "Take one de-identified past forklift report from work. Set a timer for 50 minutes. Read the timeline and write one cause sentence explaining why the collision happened. Circle every verb that describes a worker's choice, speed, or looking. Count the circled words. If you wrote any worker action as the cause, count it as a fail.",
+   "rightWhen": "The timer rings and you have a written cause sentence with a count of worker action verbs.",
+   "because": "Without a baseline, you will keep writing hidden blame verbs like 'failed to check' without noticing you do it.",
+   "tip": "If you write 'failed to look', that is a worker action, not a site condition. Look for blind spots instead.",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null
+  },
+  {
+   "title": "Black out worker verbs in timeline",
+   "do": "Print a de-identified timeline of that forklift incident. Take a black marker. Read line by line and black out every name, job title, and worker action verb: 'turned', 'braked', 'looked', 'assumed'. Leave only machine movements, physical objects, and measurements. Read the remaining text out loud. If it makes no sense, underline the physical gaps you must measure.",
+   "rightWhen": "Every sentence has zero human subjects and zero human verbs remaining on the page.",
+   "because": "If you leave human actions in the text, your mind latches onto them as the easiest reason for the crash.",
+   "tip": "Treat the forklift like an unmanned cart rolling down a chute. What physical barrier or corner guided its path?",
+   "part": "Black out worker actions from the event sequence",
+   "load": null
+  },
+  {
+   "title": "Rewrite incident timeline without people",
+   "do": "Open a blank notepad. Take the blacked-out timeline from Tuesday. Rewrite the sequence in five bullet points using only the machine, the load, the floor, and the racking. Use terms like 'forklift reached blind corner' and 'mast blocked forward view'. Do not mention a driver sitting inside. If you write 'operator', cross out the whole bullet and restart.",
+   "rightWhen": "Five written bullet points describing the crash with zero mentions of a driver or human choice.",
+   "because": "When you summarize events, you default to 'driver entered intersection' instead of 'forklift entered a three-meter blind junction'.",
+   "tip": "Replace 'he could not see' with 'the stacked pallets on bay 4 blocked the line of sight'.",
+   "part": "Black out worker actions from the event sequence",
+   "load": null
+  },
+  {
+   "title": "Sketch blind corners and sightlines",
+   "do": "On grid paper, sketch the intersection from the reports to rough scale using warehouse bay dimensions. Draw the forklift's path. Draw solid lines where racking or stacked stock blocked the driver's vision. Shade the blind zone where oncoming traffic was hidden. Measure the distance from the blind zone edge to the impact point in meters.",
+   "rightWhen": "A grid sketch showing shaded blind sightlines and the measured distance in meters to impact.",
+   "because": "You cannot fix a blind spot you cannot see drawn to scale on paper.",
+   "tip": "Draw lines from the driver's eye level past the corner obstacle to find where vision actually cuts off.",
+   "part": "Map sightlines and stopping distances onto site layouts",
+   "load": null
+  },
+  {
+   "title": "Calculate physical stopping distance trap",
+   "do": "Look up the forklift maker's stopping distance at rated speed with load. Mark that braking distance on your grid map from the point where the blind sightline opens. If the stopping distance ends past the impact point, write down the deficit in meters. Draft one sentence stating how layout and speed limit made collision unavoidable before braking could work.",
+   "rightWhen": "One finished cause sentence stating the exact physical meter deficit with zero worker error words.",
+   "because": "If sight distance is shorter than machine stopping distance, a crash is physically guaranteed regardless of worker care.",
+   "tip": "",
+   "part": "Map sightlines and stopping distances onto site layouts",
+   "load": null
+  },
+  {
+   "title": "Map the unavoidable impact overlap zone",
+   "do": "Take your de-identified report's layout. At 8pm, draw the driver's line of sight past the racking corner onto grid paper. Mark where oncoming traffic first becomes visible. From that mark, draw the forklift manufacturer's loaded braking distance along the travel path. If stopping distance overshoots the impact point, label that overlapping stretch in red ink as 'unavoidable impact zone'.",
+   "rightWhen": "A red-inked overlap zone on the layout shows stopping distance exceeding sight distance in meters.",
+   "because": "You blame driver approach speed because you have not proven the physical wall made impact unavoidable before sight was possible.",
+   "tip": "Plot the sightline from the driver's actual seated eye position behind the mast, not the front bumper.",
+   "part": "Map sightlines and stopping distances onto site layouts",
+   "load": null
+  }
+ ]
+}

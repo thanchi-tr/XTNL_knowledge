@@ -169,9 +169,18 @@ eq("no hard one the day after a hard one, of any goal", [lim(WEEKS, "2027-01-17"
 eq("after eight days off only an easy one; seven is a normal week", [lim(WEEKS, "2027-01-24").easyOnly, lim(WEEKS, "2027-01-23").easyOnly], ["OFF", null]);
 eq("hurt: only easy, whatever else", lim(WEEKS, "2027-01-18", { hurt: true }).easyOnly, "HURT");
 eq("a month ill: half of the last week, not none and not all", lim(WEEKS, "2027-02-15"), { most: 4.9, week: 11, hard: true, easyOnly: "OFF" });
-eq("never done: from what the person can do now", lim([], "2027-01-18", { start: 3 }), { most: 3.3, week: 13.2, hard: true, easyOnly: null });
+eq("never done: no more than the best they said, and a week of less than their best each day", lim([], "2027-01-18", { start: 3 }), { most: 3, week: 7.9, hard: true, easyOnly: null });
+eq("…for two weeks; then it grows", [lim([run("2027-01-18", 2)], "2027-01-31", { start: 3 }).most, lim([run("2027-01-18", 2)], "2027-02-01", { start: 3 }).most], [3, 3.3]);
+{
+  // The exam of 2027-01-02: 17 km done once, the knees flared, the month's proof is 6 km. 18.7 km were asked for in the first week.
+  const days = ["2027-03-02", "2027-03-04", "2027-03-06", "2027-03-07", "2027-03-09", "2027-03-11", "2027-03-13", "2027-03-14"];
+  const of = (aim: number | null) => Y.sessionsFor(days, [], [], "km", 17, 4, days, aim, false).map((s) => s.amount);
+  eq("a proof below the best ever done: no session is longer than the proof", Math.max(...of(6)), 6);
+  eq("…and with no figure to go by, none is longer than that best", of(null).every((x) => x <= 17), true);
+  eq("a time to bring down is no longest session", [Y.sessionUnit({ unit: "min", startFigure: 30, yearFigure: 25 }).down, Y.sessionUnit({ unit: "km", startFigure: 5, yearFigure: 10 }).down], [true, false]);
+}
 eq("nothing known: only an easy one", [Y.fits({ amount: 3, effort: "EASY" }, lim([], "2027-01-18")), Y.fits({ amount: 3, effort: "HARD" }, lim([], "2027-01-18"))], [true, false]);
-eq("another unit doesn't count as this one", lim([run("2027-01-16", 500, "EASY", "reps")], "2027-01-18", { start: 3 }).most, 3.3);
+eq("another unit doesn't count as this one", lim([run("2027-01-16", 500, "EASY", "reps")], "2027-01-18", { start: 3 }).most, 3);
 eq("a lift's week is its heaviest, not its sum", lim([run("2027-01-11", 100, "HARD", "kg"), run("2027-01-14", 100, "HARD", "kg")], "2027-01-18", { unit: "kg" }), { most: 110, week: 110, hard: true, easyOnly: null });
 eq("fits: at the most, over it, hard beside hard", [Y.fits({ amount: 11, effort: "LONG" }, lim(WEEKS, "2027-01-18")), Y.fits({ amount: 11.1, effort: "EASY" }, lim(WEEKS, "2027-01-18")), Y.fits({ amount: 5, effort: "HARD" }, lim(WEEKS, "2027-01-17"))], [true, false, false]);
 {
@@ -260,6 +269,15 @@ eq("no file reads the older goals without being known to", readers.filter((f) =>
   const periods: P.PeriodRow[] = [{ no: 11, quarter: 4, from: "2027-11-01", to: "2027-11-30", closes: "MONTH", steps: 9 }, { no: 12, quarter: 4, from: "2027-12-01", to: "2027-12-31", closes: "YEAR", steps: 9 }];
   const year = (more: object) => { const r = P.readYear({ quarters: [aim(1)], months: [aim(2, more), aim(3)] }, f, periods, input); return r.ok ? "ok" : r.error; };
   eq("a month whose result is its own test again is sent back", [year({}), /its proof again/.test(year({ result: "Record part 2 once with at most 2 stops." }))], ["ok", true]);
+  {
+    // From 17 km once done to 18, by way of 6: a month of 10 before a quarter of 14 is on the way, one of 15 is past it.
+    const km = { ...f, unit: "km", startFigure: 17, yearFigure: 18 };
+    const rows: P.PeriodRow[] = [{ no: 5, quarter: 2, from: "2027-05-01", to: "2027-05-31", closes: "MONTH", steps: 9 }, { no: 6, quarter: 2, from: "2027-06-01", to: "2027-06-30", closes: "QUARTER", steps: 9 }, { no: 12, quarter: 4, from: "2027-12-01", to: "2027-12-31", closes: "YEAR", steps: 9 }];
+    const plan = (x: number, g = km) => { const r = P.readYear({ quarters: [aim(1, { figure: 14 }), aim(4, { figure: 18 })], months: [aim(5, { figure: x }), aim(6, { figure: 14 }), aim(12, { figure: 18 })] }, g, rows, input); return r.ok ? "ok" : r.error; };
+    eq("who begins again below their best isn't taken for going down", [plan(10), /past its quarter's 14/.test(plan(15)), /past its quarter's 14/.test(plan(10, { ...km, startFigure: 30, yearFigure: 12 }))], ["ok", true, true]);
+    const peak = (x: number) => { const r = P.readYear({ quarters: [aim(1, { figure: 14 }), aim(3, { figure: 12 }), aim(4, { figure: 18 })], months: [aim(6, { figure: 14 }), aim(7, { figure: x }), aim(9, { figure: 12 }), aim(12, { figure: 18 })] }, km, [rows[1], { ...rows[0], no: 7, quarter: 3 }, { ...rows[1], no: 9, quarter: 3 }, rows[2]], input); return r.ok ? "ok" : r.error; };
+    eq("a trip in the middle of the year may ask for more than the quarter's end after it, never for more than the year", [peak(16), /past its year's 18/.test(peak(19))], ["ok", true]);
+  }
   const batch = P.readSteps({ steps: [{ because: "You stop at the second line there.", do: "Say the second line twelve times aloud, then the first two together.", rightWhen: "Both lines came out whole twice.", tip: "Judges only care about how loud you are.", title: "Join the first two lines" }] }, { input, frame: f, months: [], steps: [] }, { month: { title: "", result: "", proof: "", figure: null, bottleneck: "b", method: "", measure: "", parts: [] }, aim: "a", daysToProof: 3, slots: [{ day: "Mon", minutes: 30, part: "p" }], rehearse: false });
   eq("a tip that says there is no other way is left out, and its step stays", [batch.ok, batch.ok && batch.value[0].tip], [true, ""]);
   const told = P.REQUEST.check({ input, frame: { ...f, limits: ["Nothing after 8.30"] }, months: [], steps: [] }, { month: { title: "", result: "", proof: "", figure: null, bottleneck: "b", method: "", measure: "", parts: [] }, aim: "a", daysToProof: 3, slots: [], rehearse: false }, [{ title: "t", do: "d", rightWhen: "r", because: "b", tip: "", part: "p", load: null }]).prompt;

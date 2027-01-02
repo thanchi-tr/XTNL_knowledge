@@ -1,0 +1,1041 @@
+{
+ "id": "c-one",
+ "tag": "exam-C-april",
+ "start": "2027-04-01",
+ "calls": [
+  {
+   "call": "QUARTER",
+   "ms": 50234,
+   "usd": 0.0674205,
+   "tokensIn": 3632,
+   "tokensOut": 8263,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You can hike steep rocky ridges for four hours carrying a 14kg pack and wake ready to work on your feet.",
+      "proof": "Walk 15km on rough rocky trails with steep descents carrying a 14kg pack, and wake next morning with no knee pain.",
+      "figure": 15,
+      "because": "If steep descents with 14kg flare your knees, carrying full 16kg kit across back-to-back Larapinta sections will break your joints down.",
+      "title": "Carry 14kg down steep ridges"
+     },
+     {
+      "result": "You have walked the Larapinta trail with your sister carrying 16kg and can hike home hills without lingering joint ache.",
+      "proof": "Walk 12km on rough hill trails carrying a 12kg pack, and wake the next morning with no knee pain.",
+      "figure": 12,
+      "because": "Without proven post-trip recovery, hidden joint inflammation from the 14-day trek will turn chronic and stop you building to 18km.",
+      "title": "Complete the Larapinta and recover"
+     },
+     {
+      "result": "You can walk 18km on rough mountain trails carrying a 16kg pack without any knee pain or holding anyone up.",
+      "proof": "Walk 18km on rough trails with steep climbs and descents carrying a 16kg pack, and wake the next morning with no joint pain.",
+      "figure": 18,
+      "because": "Your knees must handle 18km with full weight so you know you can do long wilderness treks without reinjuring your joints.",
+      "title": "Hike 18km with full pack"
+     }
+    ],
+    "months": [
+     {
+      "result": "You can hike steep trails with a 9kg pack keeping pace on descents without knee heat or next-day pharmacy fatigue.",
+      "proof": "Walk 10km on rough trails with steep climbs and descents carrying a 9kg pack, with no knee ache next morning.",
+      "figure": 10,
+      "because": "If 9kg overworks your knees downhill, stepping up to 12kg on rough climbs will trigger joint inflammation.",
+      "title": "Hike downhills with 9kg pack"
+     },
+     {
+      "result": "You can hike steep rocky trails for three hours carrying 12kg while keeping your knees aligned on every step down.",
+      "proof": "Walk 12km on rough rocky trails with steep descents carrying a 12kg pack, and wake next morning with zero knee pain.",
+      "figure": 12,
+      "because": "If your left knee buckles under 12kg, the heavier 14kg pack will force uneven impact and strain your joints.",
+      "title": "Descend rocky paths with 12kg"
+     },
+     {
+      "result": "You can hike steep rocky ridges for four hours carrying a 14kg pack and wake ready to work on your feet.",
+      "proof": "Walk 15km on rough rocky trails with steep descents carrying a 14kg pack, and wake next morning with no knee pain.",
+      "figure": 15,
+      "because": "If steep descents with 14kg flare your knees, carrying full 16kg kit across back-to-back Larapinta sections will break your joints down.",
+      "title": "Carry 14kg down steep ridges"
+     },
+     {
+      "result": "You can hike rough trails carrying your full 16kg trek pack without your sister waiting for you on downhills.",
+      "proof": "Walk 16km on rough trails with steep descents carrying a 16kg pack, and wake next morning with zero knee pain.",
+      "figure": 16,
+      "because": "If 16kg hurts on a single long day, you will hold your sister up and face knee failure on Larapinta.",
+      "title": "Trek with full 16kg pack"
+     },
+     {
+      "result": "You have walked all 14 sections of the Larapinta trail carrying your 16kg pack alongside your sister.",
+      "proof": "Walk all 14 sections of the Larapinta trail carrying your 16kg pack, finishing alongside your sister without knee pain.",
+      "figure": null,
+      "because": "If you cannot complete each section carrying your own gear, you will get stranded or hold your sister back.",
+      "title": "Walk the whole Larapinta trail"
+     },
+     {
+      "result": "You can hike steep home trails carrying 12kg a month after Larapinta without lingering swelling or knee stiffness.",
+      "proof": "Walk 12km on rough hill trails carrying a 12kg pack, and wake the next morning with no knee pain.",
+      "figure": 12,
+      "because": "Without proven post-trip recovery, hidden joint inflammation from the 14-day trek will turn chronic and stop you building to 18km.",
+      "title": "Hike smoothly after the trek"
+     },
+     {
+      "result": "You can hike steep trails carrying a 15kg pack on your weekend and work Monday on your feet pain-free.",
+      "proof": "Walk 14km on rough trails with steep climbs carrying a 15kg pack, and wake the next morning with no knee stiffness.",
+      "figure": 14,
+      "because": "If 15kg strains your knees over 14km, adding distance to 16km will trigger severe joint pain.",
+      "title": "Climb rocky hills with 15kg"
+     },
+     {
+      "result": "You can carry your full 16kg pack across 16km of rough mountain tracks without slowing down on steep descents.",
+      "proof": "Walk 16km on rough trails with steep descents carrying a 16kg pack, and wake the next morning with no joint pain.",
+      "figure": 16,
+      "because": "If you cannot finish 16km pain-free with 16kg, pushing to 18km will overload your knees and end your walking season.",
+      "title": "Handle long descents with 16kg"
+     },
+     {
+      "result": "You can walk 18km on rough mountain trails carrying a 16kg pack without any knee pain or holding anyone up.",
+      "proof": "Walk 18km on rough trails with steep climbs and descents carrying a 16kg pack, and wake the next morning with no joint pain.",
+      "figure": 18,
+      "because": "Your knees must handle 18km with full weight so you know you can do long wilderness treks without reinjuring your joints.",
+      "title": "Walk 18km with full pack"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 52935,
+   "usd": 0.023541,
+   "tokensIn": 2549,
+   "tokensOut": 2629,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your left knee rolls inward on downhill steps and step-downs, making you brake hard and lag behind on steep descents so your sister waits.",
+    "method": "Slow your step-downs at home until the knee tracks straight over your shoelaces. On hills, plant both poles downhill ahead of your lead foot. Take short, fast paces down slopes rather than long lunges. Lean your upper body slightly forward so weight drops straight through bent knees.",
+    "parts": [
+     "Lower off a step keeping the knee tracking forward",
+     "Plant poles ahead before each short downhill foot strike",
+     "Walk down steep slopes using short bent-knee paces"
+    ],
+    "result": "You can hike rough steep trails with an 8kg pack keeping up on descents without joint heat or limp.",
+    "proof": "Walk 7.9km on rough trails with steep climbs and descents carrying an 8kg pack, with no knee ache next morning.",
+    "figure": 7.9,
+    "because": "Without stable knees on descents, a 14kg pack over 15km will inflame your joints and leave you limping at work.",
+    "title": "Hold Downhill Pace Without Knee Ache",
+    "measure": "How many step-downs did your left knee stay straight?",
+    "topics": [
+     {
+      "name": "Downhill Step Mechanics",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Pole plant",
+        "fact": "Set both pole tips downhill before moving your front foot."
+       },
+       {
+        "name": "Stride length",
+        "fact": "Cut stride to half normal length on all downward slopes."
+       },
+       {
+        "name": "Knee alignment",
+        "fact": "Keep kneecap pointing in line with your second toe."
+       },
+       {
+        "name": "Weight lean",
+        "fact": "Lean chest forward so pack weight sits over your feet."
+       },
+       {
+        "name": "Heel tap",
+        "fact": "Drop trailing heel without shifting weight onto the floor."
+       }
+      ]
+     },
+     {
+      "name": "Pack Fit On Slopes",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Hip belt",
+        "fact": "Tighten belt so pack weight rests fully on hip bones."
+       },
+       {
+        "name": "Shoulder straps",
+        "fact": "Snug straps just enough to keep pack from swaying."
+       },
+       {
+        "name": "Load lifters",
+        "fact": "Pull straps forward on descents to hug pack to back."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Stops your knee collapsing inwards so you can descend trails without braking and lagging behind.",
+     "do": "Stand on your bottom step at home. Slowly lower your left heel to the floor over four seconds without letting the knee cave inward. Tap the floor lightly and press straight back up. Do three sets of ten.",
+     "rightWhen": "Right after your pharmacy shift when your legs are warm from standing.",
+     "tip": "Watch your knee over your shoe laces in a mirror.",
+     "title": "Single Step Heel Taps"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 6404,
+   "usd": 0.001845,
+   "tokensIn": 465,
+   "tokensOut": 153,
+   "error": "",
+   "notes": [
+    "Pole plant: \"Set both pole tips downhill before moving your front foot.\" became \"Plant one pole at a time with the opposite stepping foot.\"",
+    "Stride length: \"Cut stride to half normal length on all downward slopes.\" became \"Shorten your stride as the slope steepens, not by half on all slopes.\"",
+    "Heel tap: \"Drop trailing heel without shifting weight onto the floor.\" became \"Tap the leading heel down gently while your weight stays on the back foot.\"",
+    "Load lifters: \"Pull straps forward on descents to hug pack to back.\" became \"Loosen load lifters slightly on descents to let your upper body move freely.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 1,
+      "right": "Plant one pole at a time with the opposite stepping foot."
+     },
+     {
+      "number": 2,
+      "right": "Shorten your stride as the slope steepens, not by half on all slopes."
+     },
+     {
+      "number": 5,
+      "right": "Tap the leading heel down gently while your weight stays on the back foot."
+     },
+     {
+      "number": 8,
+      "right": "Loosen load lifters slightly on descents to let your upper body move freely."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 142546,
+   "usd": 0.0442365,
+   "tokensIn": 3071,
+   "tokensOut": 5284,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Your left knee rolls inward under load, dumping descent impact into the joint instead of your glute and quad. That makes you brake hard and lag behind. These six sessions rebuild kneecap tracking on your stairs, force early pole-planting on steep repeats with an increasing pack, and test rapid short steps down rough dirt without knee pain.",
+    "steps": [
+     {
+      "because": "Your left knee collapses inward on descents, twisting the joint and grinding cartilage until pain forces you to a crawl.",
+      "do": "Walk 3.9 km flat at an easy talking pace. At your bottom step, bare feet. Lower your left heel down for 4 slow seconds until it kisses the floor, tracking your kneecap over your middle toe. Press back up. Do 3 sets of 10 on each leg. Rest 60 seconds between sets.",
+      "rightWhen": "All 30 left heel drops touch down without the kneecap drifting inside your big toe.",
+      "tip": "Aim your knee toward your pinky toe as you drop; it feels too far out, but lands dead center.",
+      "title": "Lower off a step with tracking"
+     },
+     {
+      "because": "Without your poles catching bodyweight first on steep drops, your knees take the full shock and flare up on multi-day descents.",
+      "do": "Put 5kg in your pack. Walk 1.6 km flat warm-up. On a steep gravel slope, hike up hard. Coming down, plant both poles downhill ahead of your lead foot, putting heavy weight through the handles on every short step. Repeat the hill 5 times for 2.0 km. Walk 1.6 km flat cool-down.",
+      "rightWhen": "Both poles plant into the dirt before your front foot lands on every single downhill step.",
+      "tip": "",
+      "title": "Plant poles ahead on gravel repeats"
+     },
+     {
+      "because": "Straight-leg heel strikes down steep trails hammer your knee joint directly, forcing you to slow down and lag behind.",
+      "do": "Put 5kg in your pack. Hike 3.9 km on rolling dirt trails with poles. On every downhill, drop into a slight squat, keep both knees soft, and take rapid, half-length steps. Keep your feet under your hips rather than reaching forward. Use poles for balance beside your feet.",
+      "rightWhen": "You hear quick, quiet foot taps going downhill without jarring impacts shooting through your knees.",
+      "tip": "Imagine jogging down stairs in socks: keep your weight forward over bent knees, never leaning back.",
+      "title": "Walk down slopes with bent knees"
+     },
+     {
+      "because": "If your knee wobbles inward under pack weight, carrying gear down slopes will twist the joint and trigger sharp knee ache.",
+      "do": "Put 6kg in your pack. Walk 3.9 km flat at an easy pace. Keep the pack on at your bottom step. Lower your left heel over 3 seconds to touch the floor, keeping your kneecap directly over your laces, then stand. Complete 3 sets of 10 on each leg.",
+      "rightWhen": "Your left knee tracks straight over your shoelaces for every rep of all 3 sets.",
+      "tip": "",
+      "title": "Lower off a step wearing weight"
+     },
+     {
+      "because": "Absorbing steep downhill impact solely through your legs will overload your knees and bring back heat before the trail even begins.",
+      "do": "Put 6kg in your pack. Walk 1.6 km flat warm-up. Find your steep gravel hill. Power up fast for 6 repeats totaling 2.0 km. On each descent, punch both poles out ahead together, leaning your upper body into the straps before your lead foot touches down. Walk 1.6 km flat cool-down.",
+      "rightWhen": "You lean hard into the pole grips on every single descent without your knees feeling hot.",
+      "tip": "",
+      "title": "Hit downhill gravel with loaded poles"
+     },
+     {
+      "because": "Overstriding on rocky descents locks your knee out, jarring the joint until pain forces you to stop and fall behind.",
+      "do": "Put 7kg in your pack. Hike 3.9 km across rough, hilly dirt trails with poles. On every downhill pitch, hinge at your hips, keep knees visibly bent, and take two short steps where you normally take one. Keep your torso leaning down the hill, not fighting it backward.",
+      "rightWhen": "Zero knee twinges or joint stiffness during descents or when you wake up the next morning.",
+      "tip": "",
+      "title": "Descend rough trails with springy knees"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 17131,
+   "usd": 0.0065835,
+   "tokensIn": 2434,
+   "tokensOut": 391,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "no knee ache next morning",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "steep climbs and descents carrying an 8kg pack",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "Walk 7.9km on rough trails with steep climbs and descents",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "carrying an 8kg pack, with no knee ache next morning",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "steep climbs and descents carrying an 8kg pack",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "On a 200m hill, 6 repeats of up and down make 2.4 km, not 2.0 km.",
+      "falseIn": "STEP"
+     },
+     {
+      "proofWords": "Walk 7.9km on rough trails with steep climbs and descents",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 42875,
+   "usd": 0.033363,
+   "tokensIn": 3242,
+   "tokensOut": 3800,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Your left knee caves inward on rocky descents, making you stiffen up and brake on your heels to avoid pain. This slows you down until you lag behind. Tuesday locks in straight knee tracking on slow step-downs. Thursday trains poles taking the impact on steep gravel hill repeats. Saturday drills fast, short bent-knee steps on trail downhills.",
+    "steps": [
+     {
+      "because": "If your left knee collapses inward under pack weight on descents, joint pain starts and halts your hike next morning.",
+      "do": "Walk 3.9 km flat at talking pace. At your bottom step, take off shoes. Stand on your left leg. Take 4 slow seconds to tap your right heel to the floor, watching your left kneecap track over your middle toe. Press up. Do 3 sets of 10. If the knee dives inward, tap your heel 2 inches closer to the riser.",
+      "rightWhen": "Your left kneecap stays pointing over your middle toe for all 10 reps in every set.",
+      "tip": "Film your left knee from the front with your phone propped on the floor to catch any hidden inward wobble.",
+      "title": "Lower off a step tracking straight"
+     },
+     {
+      "because": "Planting poles late leaves your knees absorbing the downhill shock alone, bringing on joint heat that slows your descent pace.",
+      "do": "Put 5kg in your pack. Walk 1.6 km flat. On a 200m gravel hill, hike up hard. Coming down, plant both poles ahead before each step, loading your arms. Do 5 hill laps (2.0 km total). Walk 1.6 km flat. If poles clack behind your feet, stop and reach them half a step downhill.",
+      "rightWhen": "Both pole tips touch the gravel downhill before your front foot lands on every single descent.",
+      "tip": "Push down into the pole straps with the heels of your hands rather than white-knuckling the grips.",
+      "title": "Plant poles downhill on gravel repeats"
+     },
+     {
+      "because": "Overstriding on steep descents locks your knee straight, slamming your joints with your pack weight and forcing you to halt.",
+      "do": "Put 5kg in your pack. Hike a 3.9 km rolling trail at an easy talking pace. On every downhill slope, keep your knees softly bent and take rapid, half-length steps under your hips. Never let your front leg straighten fully. If your knees jar or click, double your step rate and take even shorter paces.",
+      "rightWhen": "Every downhill foot lands under your hips with a bent knee, with zero heel-strike jolt in your joints.",
+      "tip": "Keep your chest leaning slightly down the slope over your toes; leaning back forces your legs to reach and brake.",
+      "title": "Walk down trail slopes with bent knees"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 45337,
+   "usd": 0.0041145,
+   "tokensIn": 2123,
+   "tokensOut": 124,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "no knee ache next morning",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "steep climbs and descents",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "no knee ache next morning",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "walk the whole larapinta trail end to end with my sister, 14 days from 31 july, carrying my own pack the whole way and not being the one who holds us up",
+  "reason": "turning 59 on the trail. we said we'd do it when dad died and thats 6 years ago now. flights are booked",
+  "level": "walk the dog 4km most days, flat. did 17km once in november with a daypack and my knees were cooked the next day. never carried a full pack more than 1 night",
+  "limits": "work in a pharmacy, on my feet mon to fri till 5.30. knees hate going down. only long walks on weekends, and every third saturday i work. its 35+ here till march",
+  "hoursPerWeek": 6,
+  "daysPerWeek": 4,
+  "answers": []
+ },
+ "frame": {
+  "kind": "BODY",
+  "theme": "Sport and games",
+  "name": "Larapinta trek",
+  "activity": "Hike",
+  "result": "You have walked the Larapinta trail end to end with your sister for 14 days, carrying your full pack without holding her up.",
+  "because": "You keep the promise made to your dad, celebrate turning 59 together, and share the full crossing with your sister.",
+  "proof": "Walk 18km on rough trails with steep climbs and descents carrying a 16kg pack, and wake the next morning with no joint pain.",
+  "unit": "km",
+  "startFigure": 17,
+  "yearFigure": 18,
+  "hardPart": "Strengthening knees and hips for long steep downhills with a heavy pack before back-to-back days grind them down",
+  "changed": "The year-end proof tests one tough 18km mountain day with a full 16kg pack rather than repeating the two-week July trip.",
+  "material": [
+   {
+    "name": "Larapinta Trail 14 sections",
+    "known": true
+   },
+   {
+    "name": "Multi-day trekking backpack and 16kg kit",
+    "known": true
+   },
+   {
+    "name": "Sister as walking partner",
+    "known": true
+   },
+   {
+    "name": "Trekking poles and knee rehab routine",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Not being the one who holds my sister up"
+  ],
+  "limits": [
+   "Trip starts 31 July for 14 days; flights already booked",
+   "Heat over 35C until March limits outdoor daytime training",
+   "On feet all day at pharmacy work until 5.30pm",
+   "Knees hurt on downhills and flared after 17km",
+   "Only 6 hours a week across 4 days, with every third Saturday working"
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 2,
+    "title": "Carry 14kg down steep ridges",
+    "result": "You can hike steep rocky ridges for four hours carrying a 14kg pack and wake ready to work on your feet.",
+    "proof": "Walk 15km on rough rocky trails with steep descents carrying a 14kg pack, and wake next morning with no knee pain.",
+    "because": "If steep descents with 14kg flare your knees, carrying full 16kg kit across back-to-back Larapinta sections will break your joints down.",
+    "figure": 15
+   },
+   {
+    "quarter": 3,
+    "title": "Complete the Larapinta and recover",
+    "result": "You have walked the Larapinta trail with your sister carrying 16kg and can hike home hills without lingering joint ache.",
+    "proof": "Walk 12km on rough hill trails carrying a 12kg pack, and wake the next morning with no knee pain.",
+    "because": "Without proven post-trip recovery, hidden joint inflammation from the 14-day trek will turn chronic and stop you building to 18km.",
+    "figure": 12
+   },
+   {
+    "quarter": 4,
+    "title": "Hike 18km with full pack",
+    "result": "You can walk 18km on rough mountain trails carrying a 16kg pack without any knee pain or holding anyone up.",
+    "proof": "Walk 18km on rough trails with steep climbs and descents carrying a 16kg pack, and wake the next morning with no joint pain.",
+    "because": "Your knees must handle 18km with full weight so you know you can do long wilderness treks without reinjuring your joints.",
+    "figure": 18
+   }
+  ],
+  "months": [
+   {
+    "no": 4,
+    "title": "Hike downhills with 9kg pack",
+    "result": "You can hike steep trails with a 9kg pack keeping pace on descents without knee heat or next-day pharmacy fatigue.",
+    "proof": "Walk 10km on rough trails with steep climbs and descents carrying a 9kg pack, with no knee ache next morning.",
+    "because": "If 9kg overworks your knees downhill, stepping up to 12kg on rough climbs will trigger joint inflammation.",
+    "figure": 10
+   },
+   {
+    "no": 5,
+    "title": "Descend rocky paths with 12kg",
+    "result": "You can hike steep rocky trails for three hours carrying 12kg while keeping your knees aligned on every step down.",
+    "proof": "Walk 12km on rough rocky trails with steep descents carrying a 12kg pack, and wake next morning with zero knee pain.",
+    "because": "If your left knee buckles under 12kg, the heavier 14kg pack will force uneven impact and strain your joints.",
+    "figure": 12
+   },
+   {
+    "no": 6,
+    "title": "Carry 14kg down steep ridges",
+    "result": "You can hike steep rocky ridges for four hours carrying a 14kg pack and wake ready to work on your feet.",
+    "proof": "Walk 15km on rough rocky trails with steep descents carrying a 14kg pack, and wake next morning with no knee pain.",
+    "because": "If steep descents with 14kg flare your knees, carrying full 16kg kit across back-to-back Larapinta sections will break your joints down.",
+    "figure": 15
+   },
+   {
+    "no": 7,
+    "title": "Trek with full 16kg pack",
+    "result": "You can hike rough trails carrying your full 16kg trek pack without your sister waiting for you on downhills.",
+    "proof": "Walk 16km on rough trails with steep descents carrying a 16kg pack, and wake next morning with zero knee pain.",
+    "because": "If 16kg hurts on a single long day, you will hold your sister up and face knee failure on Larapinta.",
+    "figure": 16
+   },
+   {
+    "no": 8,
+    "title": "Walk the whole Larapinta trail",
+    "result": "You have walked all 14 sections of the Larapinta trail carrying your 16kg pack alongside your sister.",
+    "proof": "Walk all 14 sections of the Larapinta trail carrying your 16kg pack, finishing alongside your sister without knee pain.",
+    "because": "If you cannot complete each section carrying your own gear, you will get stranded or hold your sister back.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Hike smoothly after the trek",
+    "result": "You can hike steep home trails carrying 12kg a month after Larapinta without lingering swelling or knee stiffness.",
+    "proof": "Walk 12km on rough hill trails carrying a 12kg pack, and wake the next morning with no knee pain.",
+    "because": "Without proven post-trip recovery, hidden joint inflammation from the 14-day trek will turn chronic and stop you building to 18km.",
+    "figure": 12
+   },
+   {
+    "no": 10,
+    "title": "Climb rocky hills with 15kg",
+    "result": "You can hike steep trails carrying a 15kg pack on your weekend and work Monday on your feet pain-free.",
+    "proof": "Walk 14km on rough trails with steep climbs carrying a 15kg pack, and wake the next morning with no knee stiffness.",
+    "because": "If 15kg strains your knees over 14km, adding distance to 16km will trigger severe joint pain.",
+    "figure": 14
+   },
+   {
+    "no": 11,
+    "title": "Handle long descents with 16kg",
+    "result": "You can carry your full 16kg pack across 16km of rough mountain tracks without slowing down on steep descents.",
+    "proof": "Walk 16km on rough trails with steep descents carrying a 16kg pack, and wake the next morning with no joint pain.",
+    "because": "If you cannot finish 16km pain-free with 16kg, pushing to 18km will overload your knees and end your walking season.",
+    "figure": 16
+   },
+   {
+    "no": 12,
+    "title": "Walk 18km with full pack",
+    "result": "You can walk 18km on rough mountain trails carrying a 16kg pack without any knee pain or holding anyone up.",
+    "proof": "Walk 18km on rough trails with steep climbs and descents carrying a 16kg pack, and wake the next morning with no joint pain.",
+    "because": "Your knees must handle 18km with full weight so you know you can do long wilderness treks without reinjuring your joints.",
+    "figure": 18
+   }
+  ]
+ },
+ "month": {
+  "title": "Hold Downhill Pace Without Knee Ache",
+  "result": "You can hike rough steep trails with an 8kg pack keeping up on descents without joint heat or limp.",
+  "proof": "Walk 7.9km on rough trails with steep climbs and descents carrying an 8kg pack, with no knee ache next morning.",
+  "because": "Without stable knees on descents, a 14kg pack over 15km will inflame your joints and leave you limping at work.",
+  "figure": 7.9,
+  "bottleneck": "Your left knee rolls inward on downhill steps and step-downs, making you brake hard and lag behind on steep descents so your sister waits.",
+  "method": "Slow your step-downs at home until the knee tracks straight over your shoelaces. On hills, plant both poles downhill ahead of your lead foot. Take short, fast paces down slopes rather than long lunges. Lean your upper body slightly forward so weight drops straight through bent knees.",
+  "parts": [
+   "Lower off a step keeping the knee tracking forward",
+   "Plant poles ahead before each short downhill foot strike",
+   "Walk down steep slopes using short bent-knee paces"
+  ],
+  "measure": "How many step-downs did your left knee stay straight?",
+  "topics": [
+   {
+    "name": "Downhill Step Mechanics",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Pole plant",
+      "fact": "Plant one pole at a time with the opposite stepping foot."
+     },
+     {
+      "name": "Stride length",
+      "fact": "Shorten your stride as the slope steepens, not by half on all slopes."
+     },
+     {
+      "name": "Knee alignment",
+      "fact": "Keep kneecap pointing in line with your second toe."
+     },
+     {
+      "name": "Weight lean",
+      "fact": "Lean chest forward so pack weight sits over your feet."
+     },
+     {
+      "name": "Heel tap",
+      "fact": "Tap the leading heel down gently while your weight stays on the back foot."
+     }
+    ]
+   },
+   {
+    "name": "Pack Fit On Slopes",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Hip belt",
+      "fact": "Tighten belt so pack weight rests fully on hip bones."
+     },
+     {
+      "name": "Shoulder straps",
+      "fact": "Snug straps just enough to keep pack from swaying."
+     },
+     {
+      "name": "Load lifters",
+      "fact": "Loosen load lifters slightly on descents to let your upper body move freely."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Single Step Heel Taps",
+   "do": "Stand on your bottom step at home. Slowly lower your left heel to the floor over four seconds without letting the knee cave inward. Tap the floor lightly and press straight back up. Do three sets of ten.",
+   "rightWhen": "Right after your pharmacy shift when your legs are warm from standing.",
+   "because": "Stops your knee collapsing inwards so you can descend trails without braking and lagging behind.",
+   "tip": "Watch your knee over your shoe laces in a mirror."
+  }
+ },
+ "slots": [
+  {
+   "day": "Thu 1 Apr",
+   "minutes": 90,
+   "part": "Lower off a step keeping the knee tracking forward",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Sat 3 Apr",
+   "minutes": 90,
+   "part": "Plant poles ahead before each short downhill foot strike",
+   "load": {
+    "amount": 5.2,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "day": "Sun 4 Apr",
+   "minutes": 90,
+   "part": "Walk down steep slopes using short bent-knee paces",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Tue 6 Apr",
+   "minutes": 90,
+   "part": "Lower off a step keeping the knee tracking forward",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "day": "Thu 8 Apr",
+   "minutes": 90,
+   "part": "Plant poles ahead before each short downhill foot strike",
+   "load": {
+    "amount": 5.2,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "day": "Sat 10 Apr",
+   "minutes": 90,
+   "part": "Walk down steep slopes using short bent-knee paces",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Easy hike, 3.9 km",
+   "do": "Put 6kg in your pack. Walk 3.9 km flat at an easy pace. Keep the pack on at your bottom step. Lower your left heel over 3 seconds to touch the floor, keeping your kneecap directly over your laces, then stand. Complete 3 sets of 10 on each leg.",
+   "rightWhen": "Your left knee tracks straight over your shoelaces for every rep of all 3 sets.",
+   "because": "If your knee wobbles inward under pack weight, carrying gear down slopes will twist the joint and trigger sharp knee ache.",
+   "tip": "",
+   "part": "Lower off a step keeping the knee tracking forward",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard hike, 5.2 km",
+   "do": "Put 6kg in your pack. Walk 1.6 km flat warm-up. Find your steep gravel hill. Power up fast for 6 repeats totaling 2.0 km. On each descent, punch both poles out ahead together, leaning your upper body into the straps before your lead foot touches down. Walk 1.6 km flat cool-down.",
+   "rightWhen": "You lean hard into the pole grips on every single descent without your knees feeling hot.",
+   "because": "Absorbing steep downhill impact solely through your legs will overload your knees and bring back heat before the trail even begins.",
+   "tip": "",
+   "part": "Plant poles ahead before each short downhill foot strike",
+   "load": {
+    "amount": 5.2,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Easy hike, 3.9 km",
+   "do": "Put 7kg in your pack. Hike 3.9 km across rough, hilly dirt trails with poles. On every downhill pitch, hinge at your hips, keep knees visibly bent, and take two short steps where you normally take one. Keep your torso leaning down the hill, not fighting it backward.",
+   "rightWhen": "Zero knee twinges or joint stiffness during descents or when you wake up the next morning.",
+   "because": "Overstriding on rocky descents locks your knee out, jarring the joint until pain forces you to stop and fall behind.",
+   "tip": "",
+   "part": "Walk down steep slopes using short bent-knee paces",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Hold Downhill Pace Without Knee Ache",
+   "result": "You can hike rough steep trails with an 8kg pack keeping up on descents without joint heat or limp.",
+   "proof": "Walk 7.9km on rough trails with steep climbs and descents carrying an 8kg pack, with no knee ache next morning.",
+   "because": "Without stable knees on descents, a 14kg pack over 15km will inflame your joints and leave you limping at work.",
+   "figure": 7.9,
+   "bottleneck": "Your left knee rolls inward on downhill steps and step-downs, making you brake hard and lag behind on steep descents so your sister waits.",
+   "method": "Slow your step-downs at home until the knee tracks straight over your shoelaces. On hills, plant both poles downhill ahead of your lead foot. Take short, fast paces down slopes rather than long lunges. Lean your upper body slightly forward so weight drops straight through bent knees.",
+   "parts": [
+    "Lower off a step keeping the knee tracking forward",
+    "Plant poles ahead before each short downhill foot strike",
+    "Walk down steep slopes using short bent-knee paces"
+   ],
+   "measure": "How many step-downs did your left knee stay straight?",
+   "topics": [
+    {
+     "name": "Downhill Step Mechanics",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Pole plant",
+       "fact": "Plant one pole at a time with the opposite stepping foot."
+      },
+      {
+       "name": "Stride length",
+       "fact": "Shorten your stride as the slope steepens, not by half on all slopes."
+      },
+      {
+       "name": "Knee alignment",
+       "fact": "Keep kneecap pointing in line with your second toe."
+      },
+      {
+       "name": "Weight lean",
+       "fact": "Lean chest forward so pack weight sits over your feet."
+      },
+      {
+       "name": "Heel tap",
+       "fact": "Tap the leading heel down gently while your weight stays on the back foot."
+      }
+     ]
+    },
+    {
+     "name": "Pack Fit On Slopes",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Hip belt",
+       "fact": "Tighten belt so pack weight rests fully on hip bones."
+      },
+      {
+       "name": "Shoulder straps",
+       "fact": "Snug straps just enough to keep pack from swaying."
+      },
+      {
+       "name": "Load lifters",
+       "fact": "Loosen load lifters slightly on descents to let your upper body move freely."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Single Step Heel Taps",
+    "do": "Stand on your bottom step at home. Slowly lower your left heel to the floor over four seconds without letting the knee cave inward. Tap the floor lightly and press straight back up. Do three sets of ten.",
+    "rightWhen": "Right after your pharmacy shift when your legs are warm from standing.",
+    "because": "Stops your knee collapsing inwards so you can descend trails without braking and lagging behind.",
+    "tip": "Watch your knee over your shoe laces in a mirror."
+   }
+  },
+  "aim": "Walk 7.9km on rough trails with steep climbs and descents carrying an 8kg pack, with no knee ache next morning.",
+  "daysToProof": 15,
+  "slots": [
+   {
+    "day": "Thu 1 Apr",
+    "minutes": 90,
+    "part": "Lower off a step keeping the knee tracking forward",
+    "load": {
+     "amount": 3.9,
+     "unit": "km",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Sat 3 Apr",
+    "minutes": 90,
+    "part": "Plant poles ahead before each short downhill foot strike",
+    "load": {
+     "amount": 5.2,
+     "unit": "km",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Sun 4 Apr",
+    "minutes": 90,
+    "part": "Walk down steep slopes using short bent-knee paces",
+    "load": {
+     "amount": 3.9,
+     "unit": "km",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Tue 6 Apr",
+    "minutes": 90,
+    "part": "Lower off a step keeping the knee tracking forward",
+    "load": {
+     "amount": 3.9,
+     "unit": "km",
+     "effort": "EASY"
+    }
+   },
+   {
+    "day": "Thu 8 Apr",
+    "minutes": 90,
+    "part": "Plant poles ahead before each short downhill foot strike",
+    "load": {
+     "amount": 5.2,
+     "unit": "km",
+     "effort": "HARD"
+    }
+   },
+   {
+    "day": "Sat 10 Apr",
+    "minutes": 90,
+    "part": "Walk down steep slopes using short bent-knee paces",
+    "load": {
+     "amount": 3.9,
+     "unit": "km",
+     "effort": "EASY"
+    }
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: On a 200m hill, 6 repeats of up and down make 2.4 km, not 2.0 km.",
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Easy hike, 3.9 km",
+   "do": "Walk 3.9 km flat at an easy talking pace. At your bottom step, bare feet. Lower your left heel down for 4 slow seconds until it kisses the floor, tracking your kneecap over your middle toe. Press back up. Do 3 sets of 10 on each leg. Rest 60 seconds between sets.",
+   "rightWhen": "All 30 left heel drops touch down without the kneecap drifting inside your big toe.",
+   "because": "Your left knee collapses inward on descents, twisting the joint and grinding cartilage until pain forces you to a crawl.",
+   "tip": "Aim your knee toward your pinky toe as you drop; it feels too far out, but lands dead center.",
+   "part": "Lower off a step keeping the knee tracking forward",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard hike, 5.2 km",
+   "do": "Put 5kg in your pack. Walk 1.6 km flat warm-up. On a steep gravel slope, hike up hard. Coming down, plant both poles downhill ahead of your lead foot, putting heavy weight through the handles on every short step. Repeat the hill 5 times for 2.0 km. Walk 1.6 km flat cool-down.",
+   "rightWhen": "Both poles plant into the dirt before your front foot lands on every single downhill step.",
+   "because": "Without your poles catching bodyweight first on steep drops, your knees take the full shock and flare up on multi-day descents.",
+   "tip": "",
+   "part": "Plant poles ahead before each short downhill foot strike",
+   "load": {
+    "amount": 5.2,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Easy hike, 3.9 km",
+   "do": "Put 5kg in your pack. Hike 3.9 km on rolling dirt trails with poles. On every downhill, drop into a slight squat, keep both knees soft, and take rapid, half-length steps. Keep your feet under your hips rather than reaching forward. Use poles for balance beside your feet.",
+   "rightWhen": "You hear quick, quiet foot taps going downhill without jarring impacts shooting through your knees.",
+   "because": "Straight-leg heel strikes down steep trails hammer your knee joint directly, forcing you to slow down and lag behind.",
+   "tip": "",
+   "part": "Walk down steep slopes using short bent-knee paces",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Easy hike, 3.9 km",
+   "do": "Walk 3.9 km flat at talking pace. At your bottom step, take off shoes. Stand on your left leg. Take 4 slow seconds to tap your right heel to the floor, watching your left kneecap track over your middle toe. Press up. Do 3 sets of 10. If the knee dives inward, tap your heel 2 inches closer to the riser.",
+   "rightWhen": "Your left kneecap stays pointing over your middle toe for all 10 reps in every set.",
+   "because": "If your left knee collapses inward under pack weight on descents, joint pain starts and halts your hike next morning.",
+   "tip": "Film your left knee from the front with your phone propped on the floor to catch any hidden inward wobble.",
+   "part": "Lower off a step keeping the knee tracking forward",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  },
+  {
+   "title": "Hard hike, 5.2 km",
+   "do": "Put 5kg in your pack. Walk 1.6 km flat. On a 200m gravel hill, hike up hard. Coming down, plant both poles ahead before each step, loading your arms. Do 5 hill laps (2.0 km total). Walk 1.6 km flat. If poles clack behind your feet, stop and reach them half a step downhill.",
+   "rightWhen": "Both pole tips touch the gravel downhill before your front foot lands on every single descent.",
+   "because": "Planting poles late leaves your knees absorbing the downhill shock alone, bringing on joint heat that slows your descent pace.",
+   "tip": "Push down into the pole straps with the heels of your hands rather than white-knuckling the grips.",
+   "part": "Plant poles ahead before each short downhill foot strike",
+   "load": {
+    "amount": 5.2,
+    "unit": "km",
+    "effort": "HARD"
+   }
+  },
+  {
+   "title": "Easy hike, 3.9 km",
+   "do": "Put 5kg in your pack. Hike a 3.9 km rolling trail at an easy talking pace. On every downhill slope, keep your knees softly bent and take rapid, half-length steps under your hips. Never let your front leg straighten fully. If your knees jar or click, double your step rate and take even shorter paces.",
+   "rightWhen": "Every downhill foot lands under your hips with a bent knee, with zero heel-strike jolt in your joints.",
+   "because": "Overstriding on steep descents locks your knee straight, slamming your joints with your pack weight and forcing you to halt.",
+   "tip": "Keep your chest leaning slightly down the slope over your toes; leaning back forces your legs to reach and brake.",
+   "part": "Walk down steep slopes using short bent-knee paces",
+   "load": {
+    "amount": 3.9,
+    "unit": "km",
+    "effort": "EASY"
+   }
+  }
+ ]
+}

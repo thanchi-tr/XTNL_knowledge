@@ -1,0 +1,78 @@
+{
+ "id": "exam-B-b-life",
+ "tag": "checker",
+ "start": "",
+ "calls": [
+  {
+   "call": "CHECK",
+   "ms": 22577,
+   "usd": 0.0431385,
+   "tokensIn": 2234,
+   "tokensOut": 5305,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Writing your guesses in red pen straight onto the blank council form spoils the copy you have to lodge, and nothing here tells you to print a spare first.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Food inspectors do not only care about flow on one bench; they check hand-washing sinks with soap and paper towels, wipeable surfaces, pest proofing, temperature control, and cleaning between steps in a small home kitchen.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Hot-filling chutney above 85 degrees leaves out what actually keeps bottled preserves safe—the acidity and vinegar level of each recipe, plus how you sterilise the lids and keep jars hot so they do not crack.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Subtracting your weekly cash payment straight from $5,160 leaves out the 20.9% monthly interest—about $90 a month—so your notebook closing balance will not match your real card statement.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "your card statement showing at most $5,070, and 4 dated March Sunday ledger entries",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "You never packed a second copy of the application for the officer to stamp and hand back, and putting your whole $800 startup cash reserve in a folder by the front door risks losing all of it for one fee.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "The folder is sitting by your front door at home rather than at the school office when you finish at 3:30pm, and there is no carbon copy in it for the officer to stamp unless you made one.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "stamped council food business lodgement form",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "get my chutneys legal and selling at the saturday market by 7 august, kill the $5,160 credit card by end of nov, and keep the sunday books going every week after that",
+  "reason": "been giving away jars for years while paying 20% interest. want it to be a real little business not another thing i half did",
+  "level": "3 recipes people like, about 40 jars a month, all given away. not registered with council, no abn, no insurance, no proper labels. card $5,160 at 20.9%, paying $180 a month. books = receipts in a shoebox",
+  "limits": "work at the school office till 3.30 mon to fri. mum has dialysis wed + fri and i drive her, thursdays choir. kitchen is small, only 1 big pot. can put in $800 to start, no more, and nothing new on the card",
+  "hoursPerWeek": 7,
+  "daysPerWeek": 4,
+  "answers": []
+ }
+}

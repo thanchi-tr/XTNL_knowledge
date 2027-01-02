@@ -1,0 +1,91 @@
+{
+ "id": "exam-A-a-strong",
+ "tag": "checker",
+ "start": "",
+ "calls": [
+  {
+   "call": "CHECK",
+   "ms": 15791,
+   "usd": 0.029598,
+   "tokensIn": 2572,
+   "tokensOut": 3432,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Setting safety pins at knee height puts them far too low to catch the bar if you fail a squat, since the bar sits much higher than your knees at the bottom of the lift.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Squat 100 kg for 3 sets of 5 below parallel on phone video",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Telling you to narrow your grip one more finger and keep lifting if your right shoulder pinches pushes you through pain instead of stopping the set.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "close-grip bench 75 kg for 3 sets of 5 pain-free",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The instructions tell you to pull the bar to your lower ribs, yet the check says to hit your chest, and warming up for just two minutes before 65 kg close-grip benching is rushed.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "close-grip bench 75 kg for 3 sets of 5 pain-free",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Jumping straight from a 70 kg warm-up to a 115 kg deadlift leaves out an intermediate warm-up set, and deadlifting is not part of your proof.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "Your training partner Kosta only trains with you on Mondays, so telling you to have him check depth live will not work on a Wednesday or Friday session.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "Squat 100 kg for 3 sets of 5 below parallel on phone video",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "If your shoulder aches during the pause, narrowing your grip and continuing the set asks you to lift through pain rather than racking the bar.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "close-grip bench 75 kg for 3 sets of 5 pain-free",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "get properly strong",
+  "reason": "",
+  "level": "",
+  "limits": "",
+  "hoursPerWeek": 5,
+  "daysPerWeek": 3,
+  "answers": [
+   {
+    "q": "What does being strong mean to you here?",
+    "a": "Damien is 35, a locksmith in Geelong, Victoria, 178 cm and 92 kg. By strong Damien means barbell numbers: a 140 kg squat, 100 kg bench press and 180 kg deadlift, done on a platform at a novice powerlifting comp in November that their gym hosts. They trained on and off in their twenties and came back last August. True current bests from December: squat 110 kg, bench 82.5 kg, deadlift 145 kg, all singles that moved slowly. They train at a 24 hour gym with two power racks, a calibrated bar, plates down to 1.25 kg and a belt they own. No coach, but a training partner, Kosta, squats with them on Mondays and will spot and film. Time is Monday, Wednesday and Friday at 5.30 am, about 95 minutes each, never weekends because their two kids, aged 4 and 7, are home. The right shoulder aches with wide grip benching; a physio looked at it in November, found no tear and said to keep elbows tucked and add rowing. No other injury, no medicines, blood pressure normal at the last check. They squat high: on video the hip crease stops about 3 cm above the knee, which would be three red lights. They sleep six and a half hours and eat about 120 g of protein a day, skipping breakfast. They are on the tools all day, so the lower back is tired by Friday. Body weight can go to 93 kg but no further, because they want the 93 kg class. They do not care about looks or running. If asked, they would say their worst habit is testing a max whenever they feel good."
+   },
+   {
+    "q": "What is your lifting experience right now?",
+    "a": "See the first answer."
+   },
+   {
+    "q": "Where are you starting from on the basic lifts or moves?",
+    "a": "See the first answer."
+   }
+  ]
+ }
+}

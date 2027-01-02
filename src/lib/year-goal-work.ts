@@ -245,12 +245,12 @@ export function stepsAskOf(f: YearFacts, frame: P.Frame, w: Work): P.StepsAsk | 
   const proof = Y.proofDayOf(span, p, f.share);
   const ahead = aimAhead(f.months, row.no);
   const practice = Y.practiceDays(span, p);
-  const { unit, start } = Y.sessionUnit(frame);
+  const { unit, start, down } = Y.sessionUnit(frame);
   // Those that stand before these days count as done by then.
   const waiting = f.steps.filter((s) => (s.state === "OPEN" || s.state === "WAITING") && !s.extra && s.monthNo === row.no);
   const before = practice.filter((d) => d < days[0]).slice(-waiting.length || practice.length);
   const own = [...bodyLoads(f.goal, f.months, f.steps), ...(w.replace ? [] : waiting.flatMap((s, i) => { const l = stepOf(s)?.load; return l && before[i] ? [{ day: before[i], ...l }] : []; }))];
-  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, f.others, unit, start, p.days.length, practice, ahead.month ? (monthAim(ahead.month)?.figure ?? null) : null, f.goal.hurtAt !== null) : [];
+  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, f.others, unit, start, p.days.length, practice, ahead.month && !down ? (monthAim(ahead.month)?.figure ?? null) : null, f.goal.hurtAt !== null) : [];
   return {
     month: full,
     aim: ahead.aim,
@@ -330,11 +330,11 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
     const a = stepsAskOf(f, frame, w);
     if (!a) return null;
     const from = Number(w.period.slice(1));
-    const refused = f.steps.filter((s) => s.state === "DROPPED" && s.note.startsWith(REFUSED)).slice(-4);
+    const refused = f.steps.filter((s) => s.state === "DROPPED" && s.note.startsWith(REFUSED)).slice(-P.BATCH_MOST);
     return job<P.StepDraft[]>({
       req: P.REQUEST.steps(c, a),
       read: (raw) => P.readSteps(raw, c, a),
-      note: refused.length ? P.sentBack(refused.map((s) => `"${stepOf(s)?.title ?? ""}" (${s.note.slice(REFUSED.length)})`)) : "",
+      note: refused.length ? P.sentBack(refused.map((s) => ({ title: stepOf(s)?.title ?? "", do: stepOf(s)?.do ?? "", why: s.note.slice(REFUSED.length) }))) : "",
       save: (v) => async (tx, now) => {
         // Another run wrote these days while this one was asking.
         if (!w.replace && (await tx.yearStep.count({ where: { goalId: g.id, monthNo: row.no, state: "WAITING", extra: null, n: { gte: from } } })) > 0) return;
@@ -354,13 +354,13 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
     const batch = f.steps.filter((s) => s.n >= from && s.state === "WAITING" && !s.extra && stepOf(s));
     const drafts = batch.map((s) => stepOf(s)!);
     if (!batch.length) return null;
-    const ask: P.StepsAsk = { month: full, aim: aimAhead(f.months, row.no).aim, daysToProof: 0, slots: [], rehearse: false };
+    const ask: P.StepsAsk = { month: full, aim: aimAhead(f.months, row.no).aim, daysToProof: 0, slots: [], rehearse: false, standing: f.steps.flatMap((s) => { const b = s.n < from && (s.state === "OPEN" || s.state === "WAITING") ? stepOf(s) : null; return b ? [{ title: b.title, do: b.do }] : []; }) };
     return job<P.StepVerdict[]>({
       req: P.REQUEST.check(c, ask, drafts),
       read: (raw) => P.readCheck(raw, c, drafts),
       save: (v) => async (tx) => {
         for (const [i, x] of v.entries()) {
-          if (x.redo) await tx.yearStep.updateMany({ where: { id: batch[i].id, state: "WAITING" }, data: { state: "DROPPED", note: `${REFUSED}${x.redo}`.slice(0, 300) } });
+          if (x.redo) await tx.yearStep.updateMany({ where: { id: batch[i].id, state: "WAITING" }, data: { state: "DROPPED", note: `${REFUSED}${x.redo}`.slice(0, 400) } });
           else if (x.dropTip) await tx.yearStep.updateMany({ where: { id: batch[i].id, state: "WAITING" }, data: { body: json({ ...drafts[i], tip: "" }) } });
         }
       },

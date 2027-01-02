@@ -1,0 +1,78 @@
+{
+ "id": "exam-C-april-c-one",
+ "tag": "checker",
+ "start": "",
+ "calls": [
+  {
+   "call": "CHECK",
+   "ms": 22376,
+   "usd": 0.046767,
+   "tokensIn": 3088,
+   "tokensOut": 5618,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Lowering your left heel works your standing right leg, so watching the knee during left heel drops checks the wrong leg for your left-knee wobble.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "with no knee ache next morning",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Leaning heavy weight into poles planted ahead on loose gravel can make the tips slip out and slow your descent even more.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "steep climbs and descents",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Holding a slight squat on every downhill tires your thighs fast on a long trip, and poles beside your feet give less braking when a slope turns steep.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "with no knee ache next morning",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Doing step-downs only on your left leg skips your right leg, and this step leaves out how long to rest between sets so your knee stays steady.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "with no knee ache next morning",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Planting both poles ahead before every step trains you to brake hard instead of keeping the smoother pace you need so your sister isn't waiting.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "steep climbs and descents",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You cannot realistically double an already rapid step rate on a trail, and if your knees are jarring you should ease off with your poles rather than speed up your feet.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "with no knee ache next morning",
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "walk the whole larapinta trail end to end with my sister, 14 days from 31 july, carrying my own pack the whole way and not being the one who holds us up",
+  "reason": "turning 59 on the trail. we said we'd do it when dad died and thats 6 years ago now. flights are booked",
+  "level": "walk the dog 4km most days, flat. did 17km once in november with a daypack and my knees were cooked the next day. never carried a full pack more than 1 night",
+  "limits": "work in a pharmacy, on my feet mon to fri till 5.30. knees hate going down. only long walks on weekends, and every third saturday i work. its 35+ here till march",
+  "hoursPerWeek": 6,
+  "daysPerWeek": 4,
+  "answers": []
+ }
+}

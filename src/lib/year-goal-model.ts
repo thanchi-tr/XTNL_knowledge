@@ -7,7 +7,9 @@ import { withModelTimeout } from "./gemini";
 import { GOAL_PLAN_MODEL, GOAL_PLAN_SYSTEM } from "./goal-plan";
 import { YEAR_SYSTEM, type YearCall, type YearRequest } from "./year-goal-plan";
 
-export const YEAR_MODEL = GOAL_PLAN_MODEL;
+/** Same price as Gemini 3.8 Flash and newer (Google's page, 2027-01-02). The cards stay with the model their prompt was examined on. */
+export const YEAR_MODEL = "gemini-helium";
+export const modelOf = (call: YearCall): string => (call === "CARDS" ? GOAL_PLAN_MODEL : YEAR_MODEL);
 /** What is planned once and lived with for a month or more gets more thought than what is asked while the user waits. */
 export const YEAR_THINKING: Record<YearCall, ThinkingLevel> = { FRAME: ThinkingLevel.LOW, YEAR: ThinkingLevel.MEDIUM, QUARTER: ThinkingLevel.MEDIUM, MONTH: ThinkingLevel.MEDIUM, FACTS: ThinkingLevel.LOW, STEPS: ThinkingLevel.MEDIUM, CHECK: ThinkingLevel.LOW, CARDS: ThinkingLevel.LOW };
 /** Google took 100 s for three thousand tokens on a bad evening (2027-01-02): an answer already paid for is waited for. */
@@ -22,7 +24,7 @@ export type YearReply = { ok: boolean; raw: unknown; error: string; used: { toke
 export async function askYear(client: GoogleGenAI, r: YearRequest, note: string, seed: number, timeoutMs = YEAR_TIMEOUT_MS): Promise<YearReply> {
   const res = await withModelTimeout(
     client.models.generateContent({
-      model: YEAR_MODEL,
+      model: modelOf(r.call),
       contents: [{ role: "user", parts: [{ text: r.prompt + note }] }],
       config: {
         systemInstruction: r.call === "CARDS" ? GOAL_PLAN_SYSTEM : YEAR_SYSTEM,

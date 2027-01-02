@@ -1,0 +1,78 @@
+{
+ "id": "exam-C-april-c-three",
+ "tag": "checker",
+ "start": "",
+ "calls": [
+  {
+   "call": "CHECK",
+   "ms": 11595,
+   "usd": 0.025497,
+   "tokensIn": 3103,
+   "tokensOut": 2779,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "This asks for a time-distance log but leaves out a time column, and it relies on the 4.2-meter figure from memory rather than a taped measurement.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "write a timeline using tape measurements and machine speeds",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Calling human reaction time 'machine perception distance' is factually wrong on a manual forklift, because the truck cannot perceive hazards on its own.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "using tape measurements and machine speeds, listing one layout trap without worker verbs",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You cannot do this at 8pm because no earlier step asked you to go take the tape measurements at work yet.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "using tape measurements",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "If your tape measurements were not taken at work before this step, you will be back to guessing distances from memory.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs",
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "This repeats step 3 almost word for word, only adding a 1:50 scale and a tip.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "using tape measurements",
+      "canStill": true,
+      "already": 0
+     },
+     {
+      "objection": "This repeats step 1 with an extra column and a longer range from 12 meters to 0 meters.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs",
+      "canStill": true,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "learn to look at accidents at work the way an air crash investigator does. this year i want to do an investigation start to finish that doesnt end in 'operator error, retrain'",
+  "reason": "we had the same forklift incident twice in 14 months and my name is on the first report saying it was fixed. made me feel sick",
+  "level": "safety adviser 5 yrs, cert 4. did a 2 day investigation course in 2022. wrote 11 reports last year. started a book on human error, didnt finish",
+  "limits": "reports are due in 5 working days, cant change that. 2 boys with footy tues + thurs so its after 8pm those nights. cant take company reports home with names in them",
+  "hoursPerWeek": 4,
+  "daysPerWeek": 4,
+  "answers": []
+ }
+}

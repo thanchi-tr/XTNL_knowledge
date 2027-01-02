@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "figure": "1 layout cause, 0 worker errors, 1 h 56 of the 2 h",
+  "steps": [
+    { "state": "DONE", "said": "RIGHT", "recorded": "4 worker verbs in 1 sentence. fail", "note": "Wrote 'failed to sound horn' without even thinking. That was my own report." },
+    { "state": "DONE", "said": "HARD", "recorded": "0 worker verbs left, 3 gaps underlined", "note": "Hardly anything left on the page. We never measured the aisle or the stack height." },
+    { "state": "DONE", "said": "HARD", "recorded": "5 bullets, 3 restarts", "note": "Started 8.40 after footy. 'Operator' kept sneaking back in." },
+    { "state": "DONE", "said": "RIGHT", "recorded": "4.2 m from blind edge to impact", "note": "Bay sizes are from memory, need to tape it at work. Good one though, saw it straight away." },
+    { "state": "DONE", "said": "HARD", "recorded": "5.4 m to stop, 4.2 m sight, 1.2 m short", "note": "Maker's sheet has no stopping distance. Used a general figure at 10 km/h, wouldn't hold up if the boss asked." },
+    { "state": "SKIPPED", "said": "EASY", "recorded": "nothing new", "note": "Footy night, and its the same drawing I did Monday." }
+  ]
+}

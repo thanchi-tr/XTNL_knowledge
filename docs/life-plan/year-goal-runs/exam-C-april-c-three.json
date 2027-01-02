@@ -1,0 +1,1000 @@
+{
+ "id": "c-three",
+ "tag": "exam-C-april",
+ "start": "2027-04-01",
+ "calls": [
+  {
+   "call": "QUARTER",
+   "ms": 20680,
+   "usd": 0.0257925,
+   "tokensIn": 3570,
+   "tokensOut": 2725,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You find two system causes in an incident report by linking physical layout traps with delivery schedules, naming zero worker errors.",
+      "proof": "Review one de-identified past incident report in two hours. Write two system causes covering layout and shift pressure, with zero worker blame.",
+      "figure": 2,
+      "because": "Without proving two system causes together, you will fall back on driver carelessness as soon as layout alone looks safe.",
+      "title": "Link site layout with schedule traps"
+     },
+     {
+      "result": "You establish three system causes for an incident by uncovering broken procedures alongside rush and physical sight blocks, without mentioning retraining.",
+      "proof": "Review a de-identified past file in two hours. Write three system causes covering equipment, rosters, and conflicting rules, without writing retrain.",
+      "figure": 3,
+      "because": "If you miss procedure traps, your third cause will default to retraining the driver when yard fixes cost too much.",
+      "title": "Uncover procedural and site traps"
+     },
+     {
+      "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+      "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+      "figure": 3,
+      "because": "Without this proof, your reports will still blame the worker, and the same forklift crash will happen a third time.",
+      "title": "Deliver root cause investigation findings"
+     }
+    ],
+    "months": [
+     {
+      "result": "You build incident timelines based only on tape-measured sightlines and machine speeds, without writing any human action verbs.",
+      "proof": "Take one de-identified incident report. In 90 minutes, write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs.",
+      "figure": 1,
+      "because": "If your physical measurements are guessed, the yard manager will dismiss your layout cause and blame driver speed.",
+      "title": "Measure physical sightline traps"
+     },
+     {
+      "result": "You plot shift pick rates and truck departure times onto incident timelines to expose rush without blaming worker hustle.",
+      "proof": "Take one de-identified incident file. In two hours, add dispatch deadlines to the timeline and write two causes: one layout, one roster pressure.",
+      "figure": 2,
+      "because": "Without mapping pick deadlines, you cannot prove the driver had to hurry to meet the shift dispatch target.",
+      "title": "Map delivery rush onto timelines"
+     },
+     {
+      "result": "You find two system causes in an incident report by linking physical layout traps with delivery schedules, naming zero worker errors.",
+      "proof": "Review one de-identified past incident report in two hours. Write two system causes covering layout and shift pressure, with zero worker blame.",
+      "figure": 2,
+      "because": "Without pairing layout with rush, you cannot show how normal work pace makes tight corners deadly.",
+      "title": "Combine yard layout and schedules"
+     },
+     {
+      "result": "You draft witness questions that ask about blind spots, broken mirrors, and dispatch rush instead of worker vigilance.",
+      "proof": "From a de-identified incident file, write ten witness questions in 60 minutes covering equipment, blind spots, and timing, with zero blame words.",
+      "figure": null,
+      "because": "If your questions ask what the driver saw, witnesses will give blame answers that steer you away from system traps.",
+      "title": "Draft trap-focused witness questions"
+     },
+     {
+      "result": "You spot written safety rules that conflict directly with shift delivery targets, forcing workers to bypass steps.",
+      "proof": "Review one de-identified incident and its written procedure in 90 minutes. Write two conflicting rules that made shortcuts unavoidable to meet targets.",
+      "figure": 2,
+      "because": "Without spotting conflicting rules, management will call skipped horn-sounding a worker violation instead of an impossible standard.",
+      "title": "Identify conflicting site procedures"
+     },
+     {
+      "result": "You establish three system causes for an incident by uncovering broken procedures alongside rush and physical sight blocks, without mentioning retraining.",
+      "proof": "Review a de-identified past file in two hours. Write three system causes covering equipment, rosters, and conflicting rules, without writing retrain.",
+      "figure": 3,
+      "because": "Without three solid system causes, management will accept layout fixes but still demand a retraining memo for the driver.",
+      "title": "Prove three distinct system causes"
+     },
+     {
+      "result": "You complete a full three-cause investigation finding within your company's five-day reporting window without naming worker fault.",
+      "proof": "Across five working days, complete an investigation finding on a de-identified case with three system causes and zero retraining actions.",
+      "figure": 3,
+      "because": "If your system investigation takes longer than five days, work pressure will force you back to quick human-error findings.",
+      "title": "Meet the five-day report deadline"
+     },
+     {
+      "result": "You review a totally fresh incident file and isolate three system causes in 90 minutes without drafting help.",
+      "proof": "Open an unfamiliar de-identified report from last year. In 90 minutes, write three system causes with zero mentions of retraining.",
+      "figure": 3,
+      "because": "If you cannot spot traps quickly on an unfamiliar file, you will run out of time during real incident weeks.",
+      "title": "Review unfamiliar incidents at speed"
+     },
+     {
+      "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+      "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+      "figure": 3,
+      "because": "Without this proof, your reports will still blame the worker, and the same forklift crash will happen a third time.",
+      "title": "Deliver root cause investigation findings"
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 47291,
+   "usd": 0.020904,
+   "tokensIn": 2466,
+   "tokensOut": 2294,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "You slip worker action verbs into the sequence because your notes lack tape measurements, aisle blind angles, and maker stopping figures to show why the crash was locked in.",
+    "method": "Measure actual site bay widths and blind corners with a tape. Turn travel speeds into meters per second. Add reaction delay to braking distance. Draw machine travel paths to pinpoint where collision becomes unavoidable.",
+    "parts": [
+     "Strip worker verbs from event logs",
+     "Log tape measurements and sightline cutoffs",
+     "Calculate travel distance per second",
+     "Plot machine paths against blind zones"
+    ],
+    "result": "You build incident timelines based only on tape-measured sightlines and machine speeds, without writing any human action verbs.",
+    "proof": "Take one de-identified incident report. In 90 minutes, write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs.",
+    "figure": 90,
+    "because": "Without a timeline built on physical measures, your shift pressure analysis will slide back into blaming worker speed and reaction.",
+    "title": "Map Incident Timelines Without Human Verbs",
+    "measure": "How many worker verbs slipped into the timeline draft?",
+    "topics": [
+     {
+      "name": "Speed and distance formulas",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "5 km/h travel",
+        "fact": "Covers 1.4 meters across the floor every single second."
+       },
+       {
+        "name": "10 km/h travel",
+        "fact": "Covers 2.8 meters across the floor every single second."
+       },
+       {
+        "name": "15 km/h travel",
+        "fact": "Covers 4.2 meters across the floor every single second."
+       },
+       {
+        "name": "Reaction lag",
+        "fact": "Takes 1.5 seconds before brakes engage after a hazard appears."
+       },
+       {
+        "name": "Lag distance at 10 km/h",
+        "fact": "Consumes 4.2 meters of aisle floor before brake pads bite."
+       },
+       {
+        "name": "Total stopping distance",
+        "fact": "Equals reaction lag distance plus mechanical skid to full halt."
+       }
+      ]
+     },
+     {
+      "name": "Warehouse sightline geometry",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Corner cutoff",
+        "fact": "The exact post edge where stored loads hide cross traffic."
+       },
+       {
+        "name": "Clear vision triangle",
+        "fact": "The open floor triangle where two approaching paths see each other."
+       },
+       {
+        "name": "Pallet overhang",
+        "fact": "Stock sticking past uprights that narrows the open sight window."
+       },
+       {
+        "name": "Point of no return",
+        "fact": "Spot where stopping distance exceeds distance remaining to the impact."
+       }
+      ]
+     },
+     {
+      "name": "Non-agent timeline drafting",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Name the machine",
+        "fact": "Use forklift fleet number instead of driver or operator."
+       },
+       {
+        "name": "Log floor position",
+        "fact": "Record distance in meters from the collision point for each entry."
+       },
+       {
+        "name": "State line of sight",
+        "fact": "Write sightline open or sightline blocked instead of looked or checked."
+       },
+       {
+        "name": "Replace control verbs",
+        "fact": "Write machine entered intersection instead of driver turned the corner."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "One slip of worker blame ruins your timeline and hides the physical trap built into the aisle.",
+     "do": "Pick three sentences from an old report. Cross out every word showing what the person saw, thought, or moved. Rewrite all three sentences naming only the forklift number, aisle meters, and racked stock.",
+     "rightWhen": "You catch yourself writing operator, looked, or braked in an incident sequence.",
+     "tip": "If a word needs a human head to happen, cross it out.",
+     "title": "Remove Worker Actions From Three Sentences"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 37378,
+   "usd": 0.0017865,
+   "tokensIn": 646,
+   "tokensOut": 109,
+   "error": "",
+   "notes": [
+    "Reaction lag: \"Takes 1.5 seconds before brakes engage after a hazard appears.\" became \"Driver reaction time varies by person, alertness, and conditions.\"",
+    "Lag distance at 10 km/h: \"Consumes 4.2 meters of aisle floor before brake pads bite.\" became \"Lag distance varies because human reaction time is not fixed.\"",
+    "Total stopping distance: \"Equals reaction lag distance plus mechanical skid to full halt.\" became \"Total stopping distance equals reaction distance plus braking distance without needing to skid.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 4,
+      "right": "Driver reaction time varies by person, alertness, and conditions."
+     },
+     {
+      "number": 5,
+      "right": "Lag distance varies because human reaction time is not fixed."
+     },
+     {
+      "number": 6,
+      "right": "Total stopping distance equals reaction distance plus braking distance without needing to skid."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 35598,
+   "usd": 0.0340905,
+   "tokensIn": 2702,
+   "tokensOut": 4005,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You default to blaming worker choices because your incident notes lack machine math. Stripping people leaves your page empty unless you write machine physics first. These sittings build your speed-to-distance conversion, force timelines into unmanned machine vectors, apply site tape measurements, and lock down the physical sightline trap before words hit the report.",
+    "steps": [
+     {
+      "because": "At minute 40 you write 'driver approached corner' because your notes lack physical terms, instantly failing the zero-worker-verb rule.",
+      "do": "At 8pm, take your blacked-out forklift timeline. For each crossed-out human action, write one physical machine state sentence: machine location, speed in meters per second (10 km/h is 2.8 m/s), mast elevation, or load dimensions. If you write driver, operator, saw, braked, or steered, restart that sentence. Write five machine-state bullet points.",
+      "rightWhen": "Exactly five bullet points on the notepad, with zero human nouns or verbs counted.",
+      "tip": "Treat the forklift as an unmanned remote drone; describe only what an outside laser sensor would register.",
+      "title": "Rewrite event logs into machine states"
+     },
+     {
+      "because": "When faced with a fresh crash narrative under time pressure, you slip into describing worker choices instead of machine vectors.",
+      "do": "Take a second de-identified incident report from your work pile. Set a 45-minute timer. Read the summary and draft a four-event sequence using only machine position, pallet dimensions, travel speed, and ground conditions. Read each line aloud. If any word names a person's glance, decision, or control input, cross out that entire line and rewrite.",
+      "rightWhen": "Four completed event lines written within 45 minutes, containing zero worker verbs or titles.",
+      "tip": "",
+      "title": "Translate a second report without drivers"
+     },
+     {
+      "because": "Without standard distance columns in your timeline, narrative sentences drag human habits back onto the page during the final write-up.",
+      "do": "Rule three columns on a notepad: Distance to Impact, Machine State, Physical View Barrier. Using your 4.2-meter blind corner case, write rows at 6m, 4m, 2m, and 0m. Fill every row with machine speed, stopping distance needed, and racking sightline status. Do not use personal pronouns or control verbs. Read each entry aloud.",
+      "rightWhen": "Four filled rows across all three columns with zero mentions of looking, horn, or braking.",
+      "tip": "",
+      "title": "Build a person-free time-distance log"
+     },
+     {
+      "because": "If you leave reaction time out, the boss dismisses your stopping math as theoretical and blames the driver's late braking.",
+      "do": "At 8pm, take warehouse speed (10 km/h = 2.8 m/s). Add the industrial baseline of 1.5 seconds perception delay (4.2 meters travel) to your 5.4-meter braking distance, equaling 9.6 meters total stop path. Write a three-sentence paragraph showing why 4.2 meters of corner sightline makes impact physically locked in at 9.6 meters.",
+      "rightWhen": "Exactly three sentences written showing 9.6 meters stopping path versus 4.2 meters sightline, with zero worker verbs.",
+      "tip": "Call it machine perception distance rather than driver reaction; it measures travel before the brake pads clamp.",
+      "title": "Calculate total stopping path without blame"
+     },
+     {
+      "because": "If sightline angles rely on guessed bay sizes, your layout trap collapses the moment management checks the warehouse plans.",
+      "do": "At 8pm, take the tape measurements you took at work for aisle width, rack upright depth, and pallet overhang. On grid paper, plot the rack face and corner to scale. Draw a line of sight past the corner. Measure the cutoff point along the travel centerline where view of oncoming paths drops to zero.",
+      "rightWhen": "A grid diagram showing taped aisle width and the exact cutoff distance in meters to impact.",
+      "tip": "Always measure from the front edge of the pallet overhang; stock sticking past steel cuts vision sooner.",
+      "title": "Convert physical site measurements to cutoffs"
+     },
+     {
+      "because": "In the 90-minute proof you will freeze unless you can bind taped cutoff distances directly to machine travel speeds.",
+      "do": "Set a timer for 50 minutes. Using your scaled grid and taped measurements, write a five-step incident timeline. Every step must state exact distance to collision, line-of-sight status, and vehicle speed. End with the physical zone where total stopping distance exceeded available sightline. If you find a worker verb, strike that step and rewrite.",
+      "rightWhen": "A 5-step timeline finished under 50 minutes with measured distances in every bullet and zero worker verbs.",
+      "tip": "",
+      "title": "Draft a measurement-based layout trap timeline"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 114593,
+   "usd": 0.0064785,
+   "tokensIn": 2494,
+   "tokensOut": 365,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs",
+      "canStill": false,
+      "already": 3,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "without worker verbs",
+      "canStill": true,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "listing one layout trap without worker verbs",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "tape measurements and machine speeds, listing one layout trap",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "In 90 minutes, write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 29110,
+   "usd": 0.0198,
+   "tokensIn": 3020,
+   "tokensOut": 2036,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You default to driver blame whenever physical evidence is vague. When bay sizes are guessed, you cannot prove collision was inevitable, so worker choices slip back in. Thursday takes your taped site measurements to nail the exact physical sight cutoff. Sunday pairs those cutoffs with stopping math to prove the trap without naming human actions.",
+    "steps": [
+     {
+      "because": "Without exact taped corner cutoffs, your report relies on guesswork and defaults to driver awareness when sightline math is questioned.",
+      "do": "At 8pm, take your taped aisle widths, rack depths, and pallet overhangs. On grid paper, draw the intersection at 1:50 scale. Rule a straight sightline skimming the pallet corner to the path centerline. Measure the distance from that intersection to the collision point in centimeters, scale it to meters, and write down the sight cutoff distance.",
+      "rightWhen": "A scaled drawing shows one line of sight giving a single taped cutoff distance to impact.",
+      "tip": "Sightlines cut across the furthest projecting obstacle; measure past pallet overhang, not bare racking uprights.",
+      "title": "Map corner sightline cutoffs to scale"
+     },
+     {
+      "because": "If you do not tie sight cutoffs to stopping paths, you cannot prove the crash was locked in before braking started.",
+      "do": "Rule four columns: Distance to Impact, Sightline Status, Travel at 2.8 m/s, and Stopping Path Needed (9.6 m). Using Thursday's cutoff distance, write rows from 12 meters out down to 0 meters in 2-meter steps. Fill in machine position and physical visibility for each row. Write zero worker verbs. Circle the row where sightline first drops below 9.6 meters.",
+      "rightWhen": "Seven rows logged, zero worker verbs written, and one circled row showing where impact became inevitable.",
+      "tip": "Label machine travel purely as physical track positions; treating the truck as an object stops driver verbs creeping in.",
+      "title": "Log sightline cutoffs against stopping distance"
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 29068,
+   "usd": 0.0039585,
+   "tokensIn": 1969,
+   "tokensOut": 134,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "proofWords": "tape measurements and machine speeds, listing one layout trap without worker verbs",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     },
+     {
+      "proofWords": "write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs",
+      "canStill": false,
+      "already": 0,
+      "falseClaim": "",
+      "falseIn": "NONE"
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "learn to look at accidents at work the way an air crash investigator does. this year i want to do an investigation start to finish that doesnt end in 'operator error, retrain'",
+  "reason": "we had the same forklift incident twice in 14 months and my name is on the first report saying it was fixed. made me feel sick",
+  "level": "safety adviser 5 yrs, cert 4. did a 2 day investigation course in 2022. wrote 11 reports last year. started a book on human error, didnt finish",
+  "limits": "reports are due in 5 working days, cant change that. 2 boys with footy tues + thurs so its after 8pm those nights. cant take company reports home with names in them",
+  "hoursPerWeek": 4,
+  "daysPerWeek": 4,
+  "answers": []
+ },
+ "frame": {
+  "kind": "KNOW",
+  "theme": "Business and career",
+  "name": "Accident investigation",
+  "activity": "",
+  "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+  "because": "You will know your investigations fix the real traps at work so the same bad accidents do not happen again.",
+  "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+  "unit": "",
+  "startFigure": null,
+  "yearFigure": null,
+  "hardPart": "Digging past the easy human slip to find the bad gear, tight rosters, or blind policies that set the trap.",
+  "changed": "The proof uses an existing de-identified report in two hours so you do not break workplace privacy or rely on waiting for an accident.",
+  "material": [
+   {
+    "name": "De-identified past incident reports from your workplace",
+    "known": true
+   },
+   {
+    "name": "Investigation timeline and witness question logs",
+    "known": true
+   },
+   {
+    "name": "A system-based investigation framework or template",
+    "known": false
+   }
+  ],
+  "watch": [
+   "Managers and site leaders agree with your recommendations and fund the fixes."
+  ],
+  "limits": [
+   "Reports at work must be finished within 5 working days.",
+   "Tuesday and Thursday study only happens after 8pm due to kids footy.",
+   "No company documents with real names can leave the workplace."
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-30",
+   "no": 4,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-05-01",
+   "to": "2027-05-31",
+   "no": 5,
+   "quarter": 2,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-06-01",
+   "to": "2027-06-30",
+   "no": 6,
+   "quarter": 2,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 2,
+    "title": "Link site layout with schedule traps",
+    "result": "You find two system causes in an incident report by linking physical layout traps with delivery schedules, naming zero worker errors.",
+    "proof": "Review one de-identified past incident report in two hours. Write two system causes covering layout and shift pressure, with zero worker blame.",
+    "because": "Without proving two system causes together, you will fall back on driver carelessness as soon as layout alone looks safe.",
+    "figure": 2
+   },
+   {
+    "quarter": 3,
+    "title": "Uncover procedural and site traps",
+    "result": "You establish three system causes for an incident by uncovering broken procedures alongside rush and physical sight blocks, without mentioning retraining.",
+    "proof": "Review a de-identified past file in two hours. Write three system causes covering equipment, rosters, and conflicting rules, without writing retrain.",
+    "because": "If you miss procedure traps, your third cause will default to retraining the driver when yard fixes cost too much.",
+    "figure": 3
+   },
+   {
+    "quarter": 4,
+    "title": "Deliver root cause investigation findings",
+    "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+    "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+    "because": "Without this proof, your reports will still blame the worker, and the same forklift crash will happen a third time.",
+    "figure": null
+   }
+  ],
+  "months": [
+   {
+    "no": 4,
+    "title": "Measure physical sightline traps",
+    "result": "You build incident timelines based only on tape-measured sightlines and machine speeds, without writing any human action verbs.",
+    "proof": "Take one de-identified incident report. In 90 minutes, write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs.",
+    "because": "If your physical measurements are guessed, the yard manager will dismiss your layout cause and blame driver speed.",
+    "figure": null
+   },
+   {
+    "no": 5,
+    "title": "Map delivery rush onto timelines",
+    "result": "You plot shift pick rates and truck departure times onto incident timelines to expose rush without blaming worker hustle.",
+    "proof": "Take one de-identified incident file. In two hours, add dispatch deadlines to the timeline and write two causes: one layout, one roster pressure.",
+    "because": "Without mapping pick deadlines, you cannot prove the driver had to hurry to meet the shift dispatch target.",
+    "figure": null
+   },
+   {
+    "no": 6,
+    "title": "Combine yard layout and schedules",
+    "result": "You find two system causes in an incident report by linking physical layout traps with delivery schedules, naming zero worker errors.",
+    "proof": "Review one de-identified past incident report in two hours. Write two system causes covering layout and shift pressure, with zero worker blame.",
+    "because": "Without pairing layout with rush, you cannot show how normal work pace makes tight corners deadly.",
+    "figure": null
+   },
+   {
+    "no": 7,
+    "title": "Draft trap-focused witness questions",
+    "result": "You draft witness questions that ask about blind spots, broken mirrors, and dispatch rush instead of worker vigilance.",
+    "proof": "From a de-identified incident file, write ten witness questions in 60 minutes covering equipment, blind spots, and timing, with zero blame words.",
+    "because": "If your questions ask what the driver saw, witnesses will give blame answers that steer you away from system traps.",
+    "figure": null
+   },
+   {
+    "no": 8,
+    "title": "Identify conflicting site procedures",
+    "result": "You spot written safety rules that conflict directly with shift delivery targets, forcing workers to bypass steps.",
+    "proof": "Review one de-identified incident and its written procedure in 90 minutes. Write two conflicting rules that made shortcuts unavoidable to meet targets.",
+    "because": "Without spotting conflicting rules, management will call skipped horn-sounding a worker violation instead of an impossible standard.",
+    "figure": null
+   },
+   {
+    "no": 9,
+    "title": "Prove three distinct system causes",
+    "result": "You establish three system causes for an incident by uncovering broken procedures alongside rush and physical sight blocks, without mentioning retraining.",
+    "proof": "Review a de-identified past file in two hours. Write three system causes covering equipment, rosters, and conflicting rules, without writing retrain.",
+    "because": "Without three solid system causes, management will accept layout fixes but still demand a retraining memo for the driver.",
+    "figure": null
+   },
+   {
+    "no": 10,
+    "title": "Meet the five-day report deadline",
+    "result": "You complete a full three-cause investigation finding within your company's five-day reporting window without naming worker fault.",
+    "proof": "Across five working days, complete an investigation finding on a de-identified case with three system causes and zero retraining actions.",
+    "because": "If your system investigation takes longer than five days, work pressure will force you back to quick human-error findings.",
+    "figure": null
+   },
+   {
+    "no": 11,
+    "title": "Review unfamiliar incidents at speed",
+    "result": "You review a totally fresh incident file and isolate three system causes in 90 minutes without drafting help.",
+    "proof": "Open an unfamiliar de-identified report from last year. In 90 minutes, write three system causes with zero mentions of retraining.",
+    "because": "If you cannot spot traps quickly on an unfamiliar file, you will run out of time during real incident weeks.",
+    "figure": null
+   },
+   {
+    "no": 12,
+    "title": "Deliver root cause investigation findings",
+    "result": "By 31 December, you run workplace incident investigations from start to finish without finding operator error or retraining as the root cause.",
+    "proof": "Take a de-identified report from your past year, review it in under 2 hours, and write an investigation finding with at least three system causes and zero mentions of retraining or worker error.",
+    "because": "Without this proof, your reports will still blame the worker, and the same forklift crash will happen a third time.",
+    "figure": null
+   }
+  ]
+ },
+ "month": {
+  "title": "Map Incident Timelines Without Human Verbs",
+  "result": "You build incident timelines based only on tape-measured sightlines and machine speeds, without writing any human action verbs.",
+  "proof": "Take one de-identified incident report. In 90 minutes, write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs.",
+  "because": "Without a timeline built on physical measures, your shift pressure analysis will slide back into blaming worker speed and reaction.",
+  "figure": null,
+  "bottleneck": "You slip worker action verbs into the sequence because your notes lack tape measurements, aisle blind angles, and maker stopping figures to show why the crash was locked in.",
+  "method": "Measure actual site bay widths and blind corners with a tape. Turn travel speeds into meters per second. Add reaction delay to braking distance. Draw machine travel paths to pinpoint where collision becomes unavoidable.",
+  "parts": [
+   "Strip worker verbs from event logs",
+   "Log tape measurements and sightline cutoffs",
+   "Calculate travel distance per second",
+   "Plot machine paths against blind zones"
+  ],
+  "measure": "How many worker verbs slipped into the timeline draft?",
+  "topics": [
+   {
+    "name": "Speed and distance formulas",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "5 km/h travel",
+      "fact": "Covers 1.4 meters across the floor every single second."
+     },
+     {
+      "name": "10 km/h travel",
+      "fact": "Covers 2.8 meters across the floor every single second."
+     },
+     {
+      "name": "15 km/h travel",
+      "fact": "Covers 4.2 meters across the floor every single second."
+     },
+     {
+      "name": "Reaction lag",
+      "fact": "Driver reaction time varies by person, alertness, and conditions."
+     },
+     {
+      "name": "Lag distance at 10 km/h",
+      "fact": "Lag distance varies because human reaction time is not fixed."
+     },
+     {
+      "name": "Total stopping distance",
+      "fact": "Total stopping distance equals reaction distance plus braking distance without needing to skid."
+     }
+    ]
+   },
+   {
+    "name": "Warehouse sightline geometry",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Corner cutoff",
+      "fact": "The exact post edge where stored loads hide cross traffic."
+     },
+     {
+      "name": "Clear vision triangle",
+      "fact": "The open floor triangle where two approaching paths see each other."
+     },
+     {
+      "name": "Pallet overhang",
+      "fact": "Stock sticking past uprights that narrows the open sight window."
+     },
+     {
+      "name": "Point of no return",
+      "fact": "Spot where stopping distance exceeds distance remaining to the impact."
+     }
+    ]
+   },
+   {
+    "name": "Non-agent timeline drafting",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Name the machine",
+      "fact": "Use forklift fleet number instead of driver or operator."
+     },
+     {
+      "name": "Log floor position",
+      "fact": "Record distance in meters from the collision point for each entry."
+     },
+     {
+      "name": "State line of sight",
+      "fact": "Write sightline open or sightline blocked instead of looked or checked."
+     },
+     {
+      "name": "Replace control verbs",
+      "fact": "Write machine entered intersection instead of driver turned the corner."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Remove Worker Actions From Three Sentences",
+   "do": "Pick three sentences from an old report. Cross out every word showing what the person saw, thought, or moved. Rewrite all three sentences naming only the forklift number, aisle meters, and racked stock.",
+   "rightWhen": "You catch yourself writing operator, looked, or braked in an incident sequence.",
+   "because": "One slip of worker blame ruins your timeline and hides the physical trap built into the aisle.",
+   "tip": "If a word needs a human head to happen, cross it out."
+  }
+ },
+ "slots": [
+  {
+   "day": "Thu 1 Apr",
+   "minutes": 60,
+   "part": "Strip worker verbs from event logs"
+  },
+  {
+   "day": "Sun 4 Apr",
+   "minutes": 60,
+   "part": "Strip worker verbs from event logs"
+  },
+  {
+   "day": "Mon 5 Apr",
+   "minutes": 60,
+   "part": "Strip worker verbs from event logs"
+  },
+  {
+   "day": "Tue 6 Apr",
+   "minutes": 60,
+   "part": "Strip worker verbs from event logs"
+  },
+  {
+   "day": "Thu 8 Apr",
+   "minutes": 60,
+   "part": "Log tape measurements and sightline cutoffs"
+  },
+  {
+   "day": "Sun 11 Apr",
+   "minutes": 60,
+   "part": "Log tape measurements and sightline cutoffs"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Rewrite event logs into machine states",
+   "do": "At 8pm, take your blacked-out forklift timeline. For each crossed-out human action, write one physical machine state sentence: machine location, speed in meters per second (10 km/h is 2.8 m/s), mast elevation, or load dimensions. If you write driver, operator, saw, braked, or steered, restart that sentence. Write five machine-state bullet points.",
+   "rightWhen": "Exactly five bullet points on the notepad, with zero human nouns or verbs counted.",
+   "because": "At minute 40 you write 'driver approached corner' because your notes lack physical terms, instantly failing the zero-worker-verb rule.",
+   "tip": "",
+   "part": "Strip worker verbs from event logs",
+   "load": null
+  },
+  {
+   "title": "Translate a second report without drivers",
+   "do": "Take a second de-identified incident report from your work pile. Set a 45-minute timer. Read the summary and draft a four-event sequence using only machine position, pallet dimensions, travel speed, and ground conditions. Read each line aloud. If any word names a person's glance, decision, or control input, cross out that entire line and rewrite.",
+   "rightWhen": "Four completed event lines written within 45 minutes, containing zero worker verbs or titles.",
+   "because": "When faced with a fresh crash narrative under time pressure, you slip into describing worker choices instead of machine vectors.",
+   "tip": "",
+   "part": "Strip worker verbs from event logs",
+   "load": null
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Map Incident Timelines Without Human Verbs",
+   "result": "You build incident timelines based only on tape-measured sightlines and machine speeds, without writing any human action verbs.",
+   "proof": "Take one de-identified incident report. In 90 minutes, write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs.",
+   "because": "Without a timeline built on physical measures, your shift pressure analysis will slide back into blaming worker speed and reaction.",
+   "figure": null,
+   "bottleneck": "You slip worker action verbs into the sequence because your notes lack tape measurements, aisle blind angles, and maker stopping figures to show why the crash was locked in.",
+   "method": "Measure actual site bay widths and blind corners with a tape. Turn travel speeds into meters per second. Add reaction delay to braking distance. Draw machine travel paths to pinpoint where collision becomes unavoidable.",
+   "parts": [
+    "Strip worker verbs from event logs",
+    "Log tape measurements and sightline cutoffs",
+    "Calculate travel distance per second",
+    "Plot machine paths against blind zones"
+   ],
+   "measure": "How many worker verbs slipped into the timeline draft?",
+   "topics": [
+    {
+     "name": "Speed and distance formulas",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "5 km/h travel",
+       "fact": "Covers 1.4 meters across the floor every single second."
+      },
+      {
+       "name": "10 km/h travel",
+       "fact": "Covers 2.8 meters across the floor every single second."
+      },
+      {
+       "name": "15 km/h travel",
+       "fact": "Covers 4.2 meters across the floor every single second."
+      },
+      {
+       "name": "Reaction lag",
+       "fact": "Driver reaction time varies by person, alertness, and conditions."
+      },
+      {
+       "name": "Lag distance at 10 km/h",
+       "fact": "Lag distance varies because human reaction time is not fixed."
+      },
+      {
+       "name": "Total stopping distance",
+       "fact": "Total stopping distance equals reaction distance plus braking distance without needing to skid."
+      }
+     ]
+    },
+    {
+     "name": "Warehouse sightline geometry",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Corner cutoff",
+       "fact": "The exact post edge where stored loads hide cross traffic."
+      },
+      {
+       "name": "Clear vision triangle",
+       "fact": "The open floor triangle where two approaching paths see each other."
+      },
+      {
+       "name": "Pallet overhang",
+       "fact": "Stock sticking past uprights that narrows the open sight window."
+      },
+      {
+       "name": "Point of no return",
+       "fact": "Spot where stopping distance exceeds distance remaining to the impact."
+      }
+     ]
+    },
+    {
+     "name": "Non-agent timeline drafting",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Name the machine",
+       "fact": "Use forklift fleet number instead of driver or operator."
+      },
+      {
+       "name": "Log floor position",
+       "fact": "Record distance in meters from the collision point for each entry."
+      },
+      {
+       "name": "State line of sight",
+       "fact": "Write sightline open or sightline blocked instead of looked or checked."
+      },
+      {
+       "name": "Replace control verbs",
+       "fact": "Write machine entered intersection instead of driver turned the corner."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Remove Worker Actions From Three Sentences",
+    "do": "Pick three sentences from an old report. Cross out every word showing what the person saw, thought, or moved. Rewrite all three sentences naming only the forklift number, aisle meters, and racked stock.",
+    "rightWhen": "You catch yourself writing operator, looked, or braked in an incident sequence.",
+    "because": "One slip of worker blame ruins your timeline and hides the physical trap built into the aisle.",
+    "tip": "If a word needs a human head to happen, cross it out."
+   }
+  },
+  "aim": "Take one de-identified incident report. In 90 minutes, write a timeline using tape measurements and machine speeds, listing one layout trap without worker verbs.",
+  "daysToProof": 15,
+  "slots": [
+   {
+    "day": "Thu 1 Apr",
+    "minutes": 60,
+    "part": "Strip worker verbs from event logs"
+   },
+   {
+    "day": "Sun 4 Apr",
+    "minutes": 60,
+    "part": "Strip worker verbs from event logs"
+   },
+   {
+    "day": "Mon 5 Apr",
+    "minutes": 60,
+    "part": "Strip worker verbs from event logs"
+   },
+   {
+    "day": "Tue 6 Apr",
+    "minutes": 60,
+    "part": "Strip worker verbs from event logs"
+   },
+   {
+    "day": "Thu 8 Apr",
+    "minutes": 60,
+    "part": "Log tape measurements and sightline cutoffs"
+   },
+   {
+    "day": "Sun 11 Apr",
+    "minutes": 60,
+    "part": "Log tape measurements and sightline cutoffs"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": "step 3 already showed I can do it",
+   "dropTip": false
+  },
+  {
+   "redo": "the proof is passed just as well without it",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Build a person-free time-distance log",
+   "do": "Rule three columns on a notepad: Distance to Impact, Machine State, Physical View Barrier. Using your 4.2-meter blind corner case, write rows at 6m, 4m, 2m, and 0m. Fill every row with machine speed, stopping distance needed, and racking sightline status. Do not use personal pronouns or control verbs. Read each entry aloud.",
+   "rightWhen": "Four filled rows across all three columns with zero mentions of looking, horn, or braking.",
+   "because": "Without standard distance columns in your timeline, narrative sentences drag human habits back onto the page during the final write-up.",
+   "tip": "",
+   "part": "Strip worker verbs from event logs",
+   "load": null
+  },
+  {
+   "title": "Calculate total stopping path without blame",
+   "do": "At 8pm, take warehouse speed (10 km/h = 2.8 m/s). Add the industrial baseline of 1.5 seconds perception delay (4.2 meters travel) to your 5.4-meter braking distance, equaling 9.6 meters total stop path. Write a three-sentence paragraph showing why 4.2 meters of corner sightline makes impact physically locked in at 9.6 meters.",
+   "rightWhen": "Exactly three sentences written showing 9.6 meters stopping path versus 4.2 meters sightline, with zero worker verbs.",
+   "because": "If you leave reaction time out, the boss dismisses your stopping math as theoretical and blames the driver's late braking.",
+   "tip": "Call it machine perception distance rather than driver reaction; it measures travel before the brake pads clamp.",
+   "part": "Strip worker verbs from event logs",
+   "load": null
+  },
+  {
+   "title": "Convert physical site measurements to cutoffs",
+   "do": "At 8pm, take the tape measurements you took at work for aisle width, rack upright depth, and pallet overhang. On grid paper, plot the rack face and corner to scale. Draw a line of sight past the corner. Measure the cutoff point along the travel centerline where view of oncoming paths drops to zero.",
+   "rightWhen": "A grid diagram showing taped aisle width and the exact cutoff distance in meters to impact.",
+   "because": "If sightline angles rely on guessed bay sizes, your layout trap collapses the moment management checks the warehouse plans.",
+   "tip": "",
+   "part": "Log tape measurements and sightline cutoffs",
+   "load": null
+  },
+  {
+   "title": "Draft a measurement-based layout trap timeline",
+   "do": "Set a timer for 50 minutes. Using your scaled grid and taped measurements, write a five-step incident timeline. Every step must state exact distance to collision, line-of-sight status, and vehicle speed. End with the physical zone where total stopping distance exceeded available sightline. If you find a worker verb, strike that step and rewrite.",
+   "rightWhen": "A 5-step timeline finished under 50 minutes with measured distances in every bullet and zero worker verbs.",
+   "because": "In the 90-minute proof you will freeze unless you can bind taped cutoff distances directly to machine travel speeds.",
+   "tip": "",
+   "part": "Log tape measurements and sightline cutoffs",
+   "load": null
+  },
+  {
+   "title": "Map corner sightline cutoffs to scale",
+   "do": "At 8pm, take your taped aisle widths, rack depths, and pallet overhangs. On grid paper, draw the intersection at 1:50 scale. Rule a straight sightline skimming the pallet corner to the path centerline. Measure the distance from that intersection to the collision point in centimeters, scale it to meters, and write down the sight cutoff distance.",
+   "rightWhen": "A scaled drawing shows one line of sight giving a single taped cutoff distance to impact.",
+   "because": "Without exact taped corner cutoffs, your report relies on guesswork and defaults to driver awareness when sightline math is questioned.",
+   "tip": "Sightlines cut across the furthest projecting obstacle; measure past pallet overhang, not bare racking uprights.",
+   "part": "Log tape measurements and sightline cutoffs",
+   "load": null
+  },
+  {
+   "title": "Log sightline cutoffs against stopping distance",
+   "do": "Rule four columns: Distance to Impact, Sightline Status, Travel at 2.8 m/s, and Stopping Path Needed (9.6 m). Using Thursday's cutoff distance, write rows from 12 meters out down to 0 meters in 2-meter steps. Fill in machine position and physical visibility for each row. Write zero worker verbs. Circle the row where sightline first drops below 9.6 meters.",
+   "rightWhen": "Seven rows logged, zero worker verbs written, and one circled row showing where impact became inevitable.",
+   "because": "If you do not tie sight cutoffs to stopping paths, you cannot prove the crash was locked in before braking started.",
+   "tip": "Label machine travel purely as physical track positions; treating the truck as an object stops driver verbs creeping in.",
+   "part": "Log tape measurements and sightline cutoffs",
+   "load": null
+  }
+ ]
+}
