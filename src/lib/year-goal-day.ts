@@ -28,7 +28,7 @@ import { completeInstanceCore, createTemplateCore } from "./tasks";
 import { checkpointRowKey, milestoneRowKey } from "./momentum";
 import * as Y from "./year-goal";
 import { awayNow, keysOf, lineOf, servedOn, type Line, type LineFacts, type Tick, type Want } from "./year-goal-line";
-import { frameOf, monthAim, pacedOf, SAIDS, spanOf, stepOf, triedOf, type GoalRow, type MonthRow, type Said, type StepRow } from "./year-goal-view";
+import { frameOf, monthAim, pacedOf, SAIDS, spanOf, stepOf, timesOf, triedOf, type GoalRow, type MonthRow, type Said, type StepRow } from "./year-goal-view";
 import type { StepDraft } from "./year-goal-plan";
 import { othersOf, recentSteps } from "./year-goal-work";
 
@@ -85,7 +85,7 @@ async function makeTask(goal: GoalRow, months: readonly MonthRow[], w: Want, now
   const note = w.kind === "step" ? (draft ? stepNote(goal, months.find((m) => m.no === w.step.monthNo) ?? null, draft, w.step.extra) : "") : proofNote(goal, w.month);
   const parsed: ParsedCapture = {
     title, mode: "TASK", kind: "TASK", recurrence: null, dueDay: w.day, dueKind: "PLANNED",
-    estMinutes: w.kind === "step" ? w.step.minutes : Math.max(TEST_MINUTES, Y.minutesOf(goal.hoursPerWeek, goal.days.length)),
+    estMinutes: w.kind === "step" ? w.step.minutes : Math.max(TEST_MINUTES, Math.min(120, Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: goal.days, times: timesOf(goal) }, w.day))),
     compulsory: false, compulsoryWarning: null, inbox: false, horizon: null, track: trackOfKind(kind), intrinsic: false,
     mvv: w.kind === "step" ? `${MIN_PRACTICE} minutes of it` : null,
     autoMetric: null, autoTarget: null, doneNow: false, parentHint: null, answer: null, tokens: [],

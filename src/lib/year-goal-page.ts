@@ -13,7 +13,7 @@ import { shortDate } from "./today-board";
 import * as Y from "./year-goal";
 import { awayNow, nextPractice, servedOn, type Line } from "./year-goal-line";
 import type { Question } from "./year-goal-plan";
-import { awayOf, frameOf, fullOf, monthAim, monthRowOn, pacedOf, quartersOf, questionsOf, refusalOf, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type MonthState, type Said, type StepRow } from "./year-goal-view";
+import { awayOf, frameOf, fullOf, monthAim, monthRowOn, needsOf, timesOf, type NeedView, pacedOf, quartersOf, questionsOf, refusalOf, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type MonthState, type Said, type StepRow } from "./year-goal-view";
 
 export interface YearToday {
   goalId: string;
@@ -58,11 +58,15 @@ export interface GoalCard {
   proof: string;
   hardPart: string;
   watch: string[];
+  /** All that the goal takes, and the months that have it. */
+  needs: NeedView[];
   body: boolean;
   from: DayKey;
   to: DayKey;
   days: number[];
   hoursPerWeek: number;
+  /** Minutes by weekday, where the days differ. */
+  times: Y.DayTimes | null;
   limits: string;
   away: Y.Span | null;
   muted: boolean;
@@ -74,7 +78,7 @@ export interface GoalCard {
   /** Done today, and another waits that may be taken now. */
   more: boolean;
   ask: Ask | null;
-  month: (MonthView & { bottleneck: string; parts: string[]; proofDay: DayKey | null; cards: number }) | null;
+  month: (MonthView & { bottleneck: string; parts: string[]; /** Planned for it once and moved on. */ pushed: string; proofDay: DayKey | null; cards: number }) | null;
   quarters: QuarterView[];
   stepsDone: number;
   monthsPassed: number;
@@ -94,7 +98,9 @@ export interface DraftCard {
   days: number[];
   questions: Question[];
   refusal: string;
-  frame: { name: string; result: string; because: string; proof: string; hardPart: string; changed: string; watch: string[]; body: boolean } | null;
+  frame: { name: string; result: string; because: string; proof: string; hardPart: string; changed: string; watch: string[]; body: boolean; needs: NeedView[] } | null;
+  /** Minutes by weekday, where the days differ. */
+  times: Y.DayTimes | null;
 }
 
 /** The main goal at the day's end: this month, how many of its steps are behind it, and what comes next. */
@@ -224,14 +230,14 @@ export function cardOf(l: Line, today: DayKey, share: number, counts: { done: nu
   const waits = steps.some((s) => s.state === "WAITING" || (s.state === "OPEN" && !s.extra));
   return {
     id: goal.id, slot: goal.slot, year: goal.year, state: goal.state === "LIVE" ? "LIVE" : "CLOSED",
-    name: frame.name, words: goal.words, result: frame.result, because: frame.because, proof: frame.proof, hardPart: frame.hardPart, watch: frame.watch, body: frame.kind === "BODY",
-    from: goal.fromDay, to: goal.toDay, days: goal.days, hoursPerWeek: goal.hoursPerWeek, limits: goal.limits,
+    name: frame.name, words: goal.words, result: frame.result, because: frame.because, proof: frame.proof, hardPart: frame.hardPart, watch: frame.watch, needs: needsOf(frame, months), body: frame.kind === "BODY",
+    from: goal.fromDay, to: goal.toDay, days: goal.days, hoursPerWeek: goal.hoursPerWeek, times: timesOf(goal), limits: goal.limits,
     away, muted: goal.muted, hideWords: goal.hideWords, hurt: goal.hurtAt !== null,
     today: now,
     next: now ? null : nextPractice(pacedOf(goal), served ? nextDay(today) : today < goal.fromDay ? goal.fromDay : today, goal.toDay),
     more: frame.kind !== "BODY" && served && doneToday.length === 1 && !now && !awayNow(goal, today) && steps.some((s) => s.monthNo === on?.no && !s.extra && (s.state === "WAITING" || s.state === "OPEN") && s.doneDay !== today),
     ask: asked ? { goalId: goal.id, n: asked.n, title: stepOf(asked)?.title ?? "", measure: (on && fullOf(on)?.measure) || "", body: frame.kind === "BODY" } : null,
-    month: mv && on ? { ...mv, bottleneck: full?.bottleneck ?? "", parts: full?.parts ?? [], proofDay: on.state === "PASSED" ? null : Y.proofDayOf(spanOf(on), pacedOf(goal), share), cards: on.cardIds.length } : null,
+    month: mv && on ? { ...mv, bottleneck: full?.bottleneck ?? "", parts: full?.parts ?? [], pushed: full?.pushed ?? "", proofDay: on.state === "PASSED" ? null : Y.proofDayOf(spanOf(on), pacedOf(goal), share), cards: on.cardIds.length } : null,
     quarters, stepsDone: counts.done, monthsPassed: months.filter((m) => m.state === "PASSED").length,
     planning: goal.state !== "LIVE" ? null : quarters.length === 0 ? "YEAR" : !full ? "MONTH" : !waits && counts.done === 0 ? "STEPS" : null,
   };
@@ -244,6 +250,7 @@ export function draftOf(g: GoalRow): DraftCard {
   return {
     id: g.id, slot: g.slot, year: g.year, phase, words: g.words, reason: g.reason, level: g.level, limits: g.limits, hoursPerWeek: g.hoursPerWeek, days: g.days,
     questions: phase === "ASK" ? questionsOf(g) : [], refusal: phase === "REFUSED" ? refusalOf(g) : "",
-    frame: f && phase === "CONFIRM" ? { name: f.name, result: f.result, because: f.because, proof: f.proof, hardPart: f.hardPart, changed: f.changed, watch: f.watch, body: f.kind === "BODY" } : null,
+    frame: f && phase === "CONFIRM" ? { name: f.name, result: f.result, because: f.because, proof: f.proof, hardPart: f.hardPart, changed: f.changed, watch: f.watch, body: f.kind === "BODY", needs: needsOf(f, []) } : null,
+    times: timesOf(g),
   };
 }

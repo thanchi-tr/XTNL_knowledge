@@ -22,12 +22,17 @@ export function promptHash(): string {
       months: [{ no: 1, title: r.month.title, proof: r.month.proof, state: "NOT_YET", figure: "4 of 14" }],
       steps: r.steps.map((s, i) => ({ n: i + 1, title: s.title, do: s.do, state: "DONE" as const, said: "HARD" as const, recorded: "74 bpm", note: "" })),
     };
+    // A goal as it is framed now: with all that it takes, and days of their own length.
+    r.frame.needs = [{ name: "The songs", weight: 50, have: "NO", out: "" }, { name: "Changes", weight: 30, have: "PART", out: "" }, { name: "Tuning", weight: 10, have: "YES", out: "" }, { name: "Solos", weight: 10, have: "NO", out: "No hours left" }];
+    Object.assign(r.input, { from: "2027-01-04", year: 2027, times: { 1: 30, 3: 30, 6: 90 } });
+    Object.assign(past, { owed: [2], had: [1], moved: ["month 1: the last verse"] });
+    r.year.months.forEach((m, k) => { m.covers = [{ need: 1 + (k % 2), share: 100 }]; });
     const fresh: P.YearContext = { input: r.input, frame: r.frame, months: [], steps: [] };
     for (const c of [fresh, past]) {
       const ask: P.MonthAsk = { draft: r.year.months[1], quarter: r.year.quarters[0], period: rows[1], minutes: 40, had: ["Chords"], reach: 7.5 };
       const reqs = [
-        P.REQUEST.frame(r.input), P.REQUEST.frame({ ...r.input, answers: [{ q: "Which songs?", a: "Two" }] }), P.REQUEST.year(r.input, r.frame, rows, 40), P.REQUEST.quarter(c, r.year, rows.slice(3), 40), P.REQUEST.plan(c, r.year, rows, 40),
-        P.REQUEST.month(c, ask), P.REQUEST.facts(r.frame.name, r.month.topics), P.REQUEST.steps(c, r.ask), P.REQUEST.steps(c, { ...r.ask, rehearse: true }), P.REQUEST.check(c, r.ask, r.steps), P.REQUEST.cards(c, r.month),
+        P.REQUEST.frame(r.input), P.REQUEST.frame({ ...r.input, answers: [{ q: "Which songs?", a: "Two" }] }), P.REQUEST.year(r.input, r.frame, rows, 40, c), P.REQUEST.quarter(c, r.year, rows.slice(3), 40), P.REQUEST.plan(c, r.year, rows, 40),
+        P.REQUEST.month(c, ask), P.REQUEST.facts(r.frame.name, r.month.topics, r.month.method, c === past ? ["Anchor finger: stays down"] : []), P.REQUEST.steps(c, r.ask), P.REQUEST.steps(c, { ...r.ask, rehearse: true }), P.REQUEST.check(c, r.ask, r.steps), P.REQUEST.cards(c, r.month),
       ];
       for (const q of reqs) h.update(JSON.stringify(q));
     }

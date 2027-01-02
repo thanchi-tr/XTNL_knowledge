@@ -11,7 +11,7 @@
  * Pure and client-importable: no Prisma, no clock, no SDK.
  */
 import { cardsPrompt, cardsSchema, EXTRA_CARDS, normText, readable, TOPIC_KINDS, GOAL_THEMES, type GoalFamily, type GoalTheme, type MilestoneDraft, type Read, type TopicKind } from "./goal-plan";
-import { BATCH_MOST, bodyTitle, DO_MAX, isSet, LOAD_UNITS, PART_ALL, PART_FIRST, RESULT_MAX, RIGHT_MAX, TITLE_MAX, WHY_MAX, YEAR_KINDS, isMain, slotWords, type Effort, type LoadUnit, type MonthSpan, type StepText, type YearKind } from "./year-goal";
+import { BATCH_MOST, bodyTitle, type DayTimes, minutesOf, PROOF_MAX, DO_MAX, isSet, LOAD_UNITS, PART_ALL, PART_FIRST, RESULT_MAX, RIGHT_MAX, TITLE_MAX, WHY_MAX, YEAR_KINDS, isMain, slotWords, type Effort, type LoadUnit, type MonthSpan, type StepText, type YearKind } from "./year-goal";
 
 // ── Shapes ──────────────────────────────────────────────────────────────────
 
@@ -26,10 +26,28 @@ export interface YearInput {
   /** 1 is Monday. A proof on a day that isn't mine can't be done. */
   weekdays?: readonly number[];
   answers: { q: string; a: string }[];
+  /** Where my days differ in length: minutes by weekday. */
+  times?: DayTimes | null;
+  /** The day it starts; it ends on 31 December of `year` (one started in December is for the year after). */
+  from?: string;
+  year?: number;
 }
 export interface Question {
   text: string;
   options: string[];
+}
+/** One thing the goal takes. `out`: why the year leaves it out; empty when it is trained. */
+export interface Need {
+  name: string;
+  /** Its share of what decides the goal, of 100. */
+  weight: number;
+  have: "NO" | "PART" | "YES";
+  out: string;
+}
+/** What a month's hours go to: a need by its number (from 1), and its share of them in percent. */
+export interface Cover {
+  need: number;
+  share: number;
 }
 export interface Frame {
   kind: YearKind;
@@ -50,6 +68,8 @@ export interface Frame {
   material: { name: string; known: boolean }[];
   watch: string[];
   limits: string[];
+  /** All that the goal takes (2027-01-02: without it a year went into the one thing the person was weakest at). Goals framed before have none. */
+  needs?: Need[];
 }
 export type FrameReply = { status: "OK"; frame: Frame } | { status: "ASK"; questions: Question[] } | { status: "REFUSED"; why: string };
 export interface AimDraft {
@@ -58,6 +78,8 @@ export interface AimDraft {
   proof: string;
   because: string;
   figure: number | null;
+  /** Months only. */
+  covers?: Cover[];
 }
 export interface YearDraft {
   quarters: (AimDraft & { quarter: number })[];
@@ -76,12 +98,16 @@ export interface MonthFull extends AimDraft {
   measure: string;
   topics: MonthTopic[];
   spare: StepText;
+  /** What was planned for this month and is not in it any more; the months after it have to take it up. */
+  pushed?: string;
 }
 export interface StepDraft extends StepText {
   part: string;
   load: { amount: number; unit: LoadUnit; effort: Effort } | null;
   /** The one weekday it can be done on (1 is Monday): the Sunday call, a body's long session. */
   on?: number | null;
+  /** What it really takes, as its writer counted it. */
+  minutes?: number;
 }
 export interface StepSlot {
   /** "Mon 4 Jan" */
@@ -113,6 +139,12 @@ export interface YearContext {
   frame: Frame;
   months: readonly PastMonth[];
   steps: readonly PastStep[];
+  /** Needs whose month has gone by without them. */
+  owed?: readonly number[];
+  /** Needs that had hours in a month gone by. */
+  had?: readonly number[];
+  /** What months gone by moved to later, in their own words. */
+  moved?: readonly string[];
   /** What related goals already taught (cards learned, goals reached). */
   knows?: readonly string[];
   /** Sessions logged in the app, newest first, for a body: "Sat 9 Jan: 10 km, long". */
@@ -133,9 +165,19 @@ const inputRows = (i: YearInput): [string, string][] => [
   ["Why I want it", i.reason || "not said"],
   ["Where I am now", i.level || "not said"],
   ["To work around", i.limits || "nothing said"],
-  ["Time", `${i.hoursPerWeek} hours a week on ${i.daysPerWeek} ${i.daysPerWeek === 1 ? "day" : "days"}${i.weekdays?.length ? ` (${[...i.weekdays].sort((a, b) => a - b).map((d) => WEEKDAYS[d - 1]).join(", ")}, no other)` : ""}; this is my ${slotWords(i.slot).toLowerCase()} of the year`],
+  ["Time", `${i.hoursPerWeek} hours a week on ${i.daysPerWeek} ${i.daysPerWeek === 1 ? "day" : "days"}${i.weekdays?.length ? ` (${[...i.weekdays].sort((a, b) => a - b).map((d) => `${WEEKDAYS[d - 1]}${i.times?.[d] ? ` ${i.times[d]} minutes` : ""}`).join(", ")}, no other)` : ""}${hoursInAll(i)}; this is my ${slotWords(i.slot).toLowerCase()} of the year`],
   ...i.answers.map((a): [string, string] => [a.q, a.a]),
 ];
+/** Hours from the first day to the year's last, as they are really planned: a day whose time wasn't given has two at the most. */
+function hoursInAll(i: YearInput): string {
+  if (!i.from) return "";
+  const year = i.year ?? Number(i.from.slice(0, 4));
+  const weeks = Math.max(1, (Date.UTC(year, 11, 31) - Date.parse(`${i.from}T00:00:00Z`)) / (7 * 86_400_000));
+  const week = i.times ? i.hoursPerWeek : Math.min(i.hoursPerWeek, (minutesOf(i.hoursPerWeek, i.daysPerWeek) * i.daysPerWeek) / 60);
+  return `${week < i.hoursPerWeek - 0.5 ? ", at most 2 hours a day are planned" : ""}, from ${i.from} to 31 December ${year}: about ${Math.round((week * weeks) / 5) * 5 || Math.round(week * weeks)} hours in all`;
+}
+export const isPlanned = (n: Need): boolean => n.have !== "YES" && !n.out;
+const needRows = (f: Frame): string => (f.needs ?? []).map((n, k) => `${k + 1}. ${n.name}, weight ${n.weight}${n.have === "YES" ? ", I have it already" : n.out ? `, left out: ${n.out}` : n.have === "PART" ? ", I have a part of it" : ""}`).join("\n");
 const figureWords = (n: number | null, unit: string): string => (n === null ? "" : `${n} ${unit}`.trim());
 const frameRows = (f: Frame): [string, string][] => [
   ["The year's result", f.result],
@@ -144,12 +186,20 @@ const frameRows = (f: Frame): [string, string][] => [
   ["What stops people like me", f.hardPart],
   ["The real things it is about", f.material.map((m) => (m.known ? m.name : `${m.name} (not chosen yet)`)).join(" / ")],
   ["Limits", f.limits.join(" / ")],
+  ["All that it takes", needRows(f)],
 ];
 const SAID = { EASY: "too easy", RIGHT: "right", HARD: "too hard", HURT: "it hurt" } as const;
 const stepRow = (s: PastStep): string =>
   `${s.n}. ${s.title}: ${s.do} [${s.state === "DONE" ? `done, ${s.said ? SAID[s.said] : "how it went not said"}` : s.state === "SKIPPED" ? "not done, skipped" : "not done"}${s.recorded ? `; recorded: ${s.recorded}` : ""}${s.note ? `; ${s.note}` : ""}]`;
+const named = (f: Frame, x: readonly number[] = []): string => x.flatMap((n) => (f.needs?.[n - 1] ? [`${n}. ${f.needs[n - 1].name}`] : [])).join(", ");
+const trainedRows = (f: Frame, c: Pick<YearContext, "had" | "owed" | "moved">): [string, string][] => [
+  ["Had hours in months gone by", named(f, c.had)],
+  ["Planned for a month gone by and never trained", named(f, c.owed)],
+  ["Moved to later by months gone by", (c.moved ?? []).join("; ")],
+];
 const pastRows = (c: YearContext): [string, string][] => [
   ["Months so far", c.months.map((m) => `${m.no}. ${m.title}; proof: ${m.proof}; ${m.state === "PASSED" ? "passed" : m.state === "NOT_YET" ? "not passed yet" : "not tried"}${m.figure ? `, ${m.figure}` : ""}`).join("\n")],
+  ...trainedRows(c.frame, c),
   ["My last steps, oldest first", c.steps.slice(-15).map(stepRow).join("\n")],
   ["Sessions logged", (c.sessions ?? []).slice(0, 15).join("; ")],
   ["Known from other goals", (c.knows ?? []).slice(0, 12).join("; ")],
@@ -189,9 +239,11 @@ theme: the nearest.
 name: the goal in 1 to 3 words, as on a folder.
 activity: for BODY the movement its sessions are (Run, Swim, Lift); else empty.
 hardPart: what really stops people at my level from reaching this, named the way a coach would: the thing they avoid, misjudge or never practise. Not "time" and not "motivation".
+needs: all that it takes, as the people who judge this for a living would list it (who hires for it, examines it, buys it, treats it, or has done it many times), the most important first: 7 to 14 for a wide goal, 3 to 6 for a narrow one. Go through every thing I named and every place I want to use it, one by one, and then through what is asked beside the main skill: what it has to look or sound like, what it is made with, how it is checked, handed over, agreed on, shown to those it is for. Not where I get stuck cut into slices, not steps, not months: each could be tested by itself, and no two overlap. name: 2 to 6 plain words. weight: its share of what decides whether I have got there, 100 in all. have: YES only when my own words show it is good enough already, PART, or NO. out: "" when it is trained; else why these hours can't hold it, at most 12 words: count the hours, leave out the lightest first, never a thing I named, and never so much that what is left is another goal. I am told what is left out.
 weigh: for you alone, at most 70 words, before you write the next two. Take the proof you have in mind as the strictest expert would: could I do it today, or in an evening? Does it ask for two leaps at once (faster and more and better)? Is it longer than I said I can sit, or on days I don't have? With a day of my own before December: what is still worth two months of my hours after it, in one leap, that I would want by myself (never the archive, the tidying up, the same again)? Then write the one that stands.
 result: what will be true of me on 31 December, at most 25 words; with a day of my own before that, what I did on it, by its date, and where it has led me by the year's end. ${WIDTH_RULE}
-proof: how I show it, at most 45 words. ${PROOF_RULE} It is done in the last days of December and names no date. When my own day comes earlier in the year (an exam, a wedding, a trip), that day and what it asks go into limits, for the months to be built towards; the proof is then what that day opens up: the same with less help or in harder conditions, or the next thing I would want after it (an exam passed in June is used for what I took it for; a trip made in company is a harder one that I lead). It takes a month or two of my hours to reach and fits one sitting I really have; a figure, if any, lies beyond that day's. Never that I still can, never to keep what I have: nothing would be left to train for. What you added goes into changed.
+proof: how I show it, at most 55 words. ${PROOF_RULE} What I asked to have in the end (a collection of work, a sum, a garden, a paper) is itself opened, counted or used in it, against what the people it is for ask of such a thing, in number and in kind; a test of one skill alone never stands for it. It is done in the last days of December and names no date. When my own day comes earlier in the year (an exam, a wedding, a trip), that day and what it asks go into limits, for the months to be built towards; the proof is then what that day opens up: the same with less help or in harder conditions, or the next thing I would want after it (an exam passed in June is used for what I took it for; a trip made in company is a harder one that I lead). It takes a month or two of my hours to reach and fits one sitting I really have; a figure, if any, lies beyond that day's. Never that I still can, never to keep what I have: nothing would be left to train for. What you added goes into changed.
+asked: every thing I said should be true by the end, each in at most 6 of my own words, and shown: the words of the proof that show it, copied from it; "" only when others decide it (then watch has it) or it is gone from the goal (then changed says so).
 startFigure, yearFigure, unit: the proof's one figure, now and then, when it has one; else null, null and "". startFigure only from what I said; for a body the most I can do now with nothing hurting then or the day after, not a best that ended in pain. yearFigure is what a person at my level reaches in these hours, not the best case.
 because: why reaching this matters in my life, from my own reason, at most 22 words: what changes for me once it is true, not what is wrong now. When I gave no reason, say what I will be able to do that I can't do now.
 material: the 3 to 6 real things this year is about: the pieces, the chapters, the person, the accounts, the parts of the thing. toChoose is true only when which one it is still has to be picked (which song, which company); a thing I have yet to learn or get is not that.
@@ -208,30 +260,38 @@ export interface PeriodRow {
   closes: MonthSpan["closes"];
   /** Chosen days before the proof. */
   steps: number;
+  /** Their minutes together, in hours, where my days differ. */
+  hours?: number;
 }
-const periodRows = (ms: readonly PeriodRow[], minutes: number): string => ms.map((m) => `month ${m.no}, quarter ${m.quarter}: ${spanRow(m)}, ${m.steps} steps of ${minutes} minutes${m.closes === "MONTH" ? "" : m.closes === "QUARTER" ? "; its proof is the quarter's" : "; its proof is the year's"}`).join("\n");
+const stepsOf = (m: PeriodRow, minutes: number): string => (m.hours === undefined ? `${m.steps} steps of ${minutes} minutes` : `${m.steps} steps, ${m.hours} hours in all`);
+const periodRows = (ms: readonly PeriodRow[], minutes: number): string => ms.map((m) => `month ${m.no}, quarter ${m.quarter}: ${spanRow(m)}, ${stepsOf(m, minutes)}${m.closes === "MONTH" ? "" : m.closes === "QUARTER" ? "; its proof is the quarter's" : "; its proof is the year's"}`).join("\n");
 
-const AIM_RULES = `For each:
+/** As many needs a month as it takes for each to have one: with two months left that may be more than four. */
+const mostNeeds = (f: Frame, periods: readonly PeriodRow[], had: readonly number[] = []): number => Math.max(4, Math.ceil((f.needs ?? []).filter((n, k) => isPlanned(n) && !had.includes(k + 1)).length / Math.max(1, periods.length)));
+const coverRule = (most: number): string => `- covers (months only): which of All that it takes this month's hours go to: 1 to ${most} of them by number, each with its share of the hours in percent, 100 in all. Its result and its proof are about those, every one of them. Every need that isn't left out, mine already or trained in a month gone by gets hours in some month, by its weight and by how far I am from it: a heavy one comes back in several months, each time in a harder piece; a light one gets days, not a month. Where I get stuck gets its time early, but never the year: it is trained inside the real pieces, beside the others. Things that are done together in the real thing are trained together from the first months. With no such list, covers is empty.`;
+const aimRules = (most: number): string => `For each:
 - result: what I can then do or what then exists, that I can't do or doesn't exist now, at most 25 words. It claims nothing its proof does not show: what the proof leaves out (comfortable hands, a visit made, a habit kept) goes into the proof or out of the result.
 - proof: at most 40 words. ${PROOF_RULE} The proofs are one chain: each is the year's proof made smaller (a part of it, slower, shorter, with help, in front of fewer people), and each asks for something the one before did not.
 - figure: the proof's figure in the year's unit, or null when this proof has none. Figures go from where I am to the year's, by steps my hours can really give, much the same from month to month: never the same figure for months and then a leap at the end, nor the biggest leap in the first. Where the year's figure piles up (money put by, pages written), it starts piling in the first months, every quarter and month says how much by its end, and what it takes (a new price, an amount a week) has its own place in the plan, to be worked out by me from my own figures; write no money figure but mine and those of figure.
 - because: at most 22 words: what in the next, bigger proof would fail without this one. Name that failure. Never that a danger is over, never a count or a season of mine wrong, never "builds a foundation", "helps you", "is important". For the last quarter and the last month: what is at stake in the year's proof itself.
 - title: 3 to 7 words, the thing I will be able to do, starting with a verb.
+${coverRule(most)}
 Every part of the year's result has a month in which it gets done, the dull ones too (the papers, the permission, the money, the habit that keeps it), in an order in which each has what it needs. When a day of my own stands in Limits (an exam, a trip, a wedding), the month it falls in has that very thing as its proof, the months before it lead up to it and none is left to get ready after it; the months that follow are about what comes of it. Weeks I said I can't use ask for less. When my own day asks for hours or days on end, a month that closes at least three weeks before it rehearses just that: days in a row where the days I gave allow it, all I will carry, the real conditions. Every proof falls on days I gave and keeps every limit.
 No month does over again what an earlier one proved, with another date or another count, nor adds only a little more of the same figure: once I can do a thing, the next month changes the conditions, the help, the people or the part. None could be over in one of its sittings: an errand is a step, not a month. Each fits in the hours I gave.
 The first month asks for little more than I can do today; no month asks for a jump that only the lucky make.
 Early months go at what stops people like me, not at preparing. Nothing is only research, planning, buying or reading.`;
 
-export function yearPrompt(i: YearInput, f: Frame, periods: readonly PeriodRow[], minutes: number): string {
+/** `c`: what was trained before, when a year under way is planned again. */
+export function yearPrompt(i: YearInput, f: Frame, periods: readonly PeriodRow[], minutes: number, c: Pick<YearContext, "had" | "owed" | "moved"> = {}): string {
   return `Break my year into its quarters and months, working backwards from the year's proof.
 
-${data([...inputRows(i), ...frameRows(f)])}
+${data([...inputRows(i), ...frameRows(f), ...trainedRows(f, c)])}
 The periods, with the steps I really have in each:
 ${periodRows(periods, minutes)}
 
 ${KIND_RULE[f.kind]}
 First quarters: ${new Set(periods.map((p) => p.quarter)).size}, in order; the last one's proof is the year's. Then months: ${periods.length}, in order; where a month's proof is its quarter's, write that same proof.
-${AIM_RULES}
+${aimRules(mostNeeds(f, periods, c.had))}
 ${ACCURATE}`;
 }
 
@@ -242,18 +302,19 @@ export function quarterPrompt(c: YearContext, drafts: YearDraft, periods: readon
 ${data([...inputRows(c.input), ...frameRows(c.frame), ...pastRows(c)])}
 What was planned for the rest of the year:
 <<<
-${[...drafts.quarters.filter((x) => x.quarter >= q).map((x) => `quarter ${x.quarter}: ${x.result} Proof: ${x.proof}`), ...drafts.months.filter((x) => periods.some((p) => p.no === x.no)).map((x) => `month ${x.no}: ${x.result} Proof: ${x.proof}`)].join("\n")}
+${[...drafts.quarters.filter((x) => x.quarter >= q).map((x) => `quarter ${x.quarter}: ${x.result} Proof: ${x.proof}`), ...drafts.months.filter((x) => periods.some((p) => p.no === x.no)).map((x) => `month ${x.no}: ${x.result} Proof: ${x.proof}${coverWords(x.covers)}`)].join("\n")}
 >>>
 The periods left, with the steps I really have in each:
 ${periodRows(periods, minutes)}
 
 ${KIND_RULE[c.frame.kind]}
-Start from my last figures, not from the plan. When I passed with room to spare, go further than planned; when I did not pass, this quarter's first month goes at that same thing again, at the very place it broke, in a new way, before anything else I planned; the later ones may ask for less. The year's proof stays as it is.
+Start from my last figures, not from the plan. When I passed with room to spare, go further than planned; when I did not pass, this quarter's first month begins at the very place it broke, in a new way, for at most a third of its days, and then goes on with work of its own; no month is given over to the last one's again. What was planned and never trained, and what months gone by moved to later, gets its place now; the later months may ask for less of each, but lose none of it. The year's proof stays as it is.
 First quarters: ${new Set(periods.map((p) => p.quarter)).size}, in order; the last one's proof is the year's. Then months: ${periods.length}, in order; where a month's proof is its quarter's, write that same proof.
-${AIM_RULES}
+${aimRules(mostNeeds(c.frame, periods, c.had))}
 ${ACCURATE}`;
 }
 
+const coverWords = (c: readonly Cover[] | undefined): string => (c?.length ? ` Covers: ${c.map((x) => `need ${x.need} ${x.share}%`).join(", ")}` : "");
 /** A plan is read once more by someone who did not write it: what was wrong in the exam's plans were months out of order, or four times the work of the one before. */
 export function planPrompt(c: YearContext, d: YearDraft, periods: readonly PeriodRow[], minutes: number): string {
   return `You are the strictest expert in this field, asked to sign this plan before this person gives a year to it. You did not write it.
@@ -263,10 +324,10 @@ The periods, with the steps I really have in each:
 ${periodRows(periods, minutes)}
 The plan:
 <<<
-${[...d.quarters.map((x) => `Q${x.quarter}. ${x.title}. ${x.result} Proof: ${x.proof}${x.figure === null ? "" : ` Figure: ${x.figure}`} Because: ${x.because}`), ...d.months.map((x) => `M${x.no}. ${x.title}. ${x.result} Proof: ${x.proof}${x.figure === null ? "" : ` Figure: ${x.figure}`} Because: ${x.because}`)].join("\n")}
+${[...d.quarters.map((x) => `Q${x.quarter}. ${x.title}. ${x.result} Proof: ${x.proof}${x.figure === null ? "" : ` Figure: ${x.figure}`} Because: ${x.because}`), ...d.months.map((x) => `M${x.no}. ${x.title}. ${x.result} Proof: ${x.proof}${x.figure === null ? "" : ` Figure: ${x.figure}`} Because: ${x.because}${coverWords(x.covers)}`)].join("\n")}
 >>>
 
-months: every month in order, lived through as this person, each field at most 20 words:
+${coverFaults(c.frame, d.months, periods, c.had ?? []).map((x) => `To put right: ${x.text}.\n`).join("")}months: every month in order, lived through as this person, each field at most 20 words:
 - hours: what it really takes against the hours it has.
 - unshown: each thing its result claims that its proof does not show; "" when the proof shows all of it.
 - before: what an earlier month already proved of it, and what is new; "" when all is new.
@@ -284,20 +345,22 @@ whole: what is wrong with the plan as a whole, each in one sentence; none when i
 - a month after my own day that proves what that day proved, and a last month that is an evening's work or takes two leaps at once (faster and better and more people);
 - a support or a safeguard of mine taken away (the rail, the rest, the slow pace) that I never asked to lose, or before a month has trained what stands in for it;
 - a stage that someone good at this never skips and no month has (trying it on someone before it is finished, tightening before polishing), or one done before the thing it is done to stands still;
+- one of All that it takes with hours in covers but nothing of it in that month's result or proof, one that comes too late to be used in the pieces that need it, or one month after another on the same thing while others wait;
+- work that other people will judge in the end and nobody but me looks at all year, though I could ask someone; or money, help or a first small job I spoke of, used nowhere;
 - a figure that has to pile up and no month says how much, or starts when the year is nearly over;
 - understanding or reading others with no month of its own before a proof asks for it at full speed;
 - a number, a season or a fact of mine said wrongly, or a danger said to be over;
 - something unsafe to do, sell or hand on.
-changes: every quarter and month you have to write again so that nothing breaks, whole, and only those; every month with a break is among them, or its quarter when it closes one; where one month holds too much, share the pieces out from the first month on (so many movements, chapters or people to each), and count again that none is left with the pile. what is Q or M and its number, as above. The last month's and the last quarter's proof is the year's and stays; where a month closes its quarter, change the quarter, and the month follows. Keep what is good, word for word.
+changes: every quarter and month you have to write again so that nothing breaks, whole, and only those; every month with a break is among them, or its quarter when it closes one; where one month holds too much, share the pieces out from the first month on (so many movements, chapters or people to each), and count again that none is left with the pile. what is Q or M and its number, as above. The last month's and the last quarter's proof is the year's and stays; where a month closes its quarter, change the quarter, and the month follows; change that month too when its covers change. covers is empty for a quarter. No need may lose its last hours by a change. Keep what is good, word for word.
 ${KIND_RULE[c.frame.kind]}
-${AIM_RULES}
+${aimRules(mostNeeds(c.frame, periods, c.had))}
 ${ACCURATE}`;
 }
 
 /** Topics a month teaches, and the items they hold in all: for a goal of knowledge more, and a side goal less. */
 export function topicBudget(kind: YearKind, slot: number): { topics: number; items: number } {
   const much = kind === "KNOW" || kind === "LANGUAGE";
-  return isMain(slot) ? (much ? { topics: 4, items: 24 } : { topics: 2, items: 10 }) : much ? { topics: 2, items: 9 } : { topics: 1, items: 5 };
+  return isMain(slot) ? (much ? { topics: 4, items: 24 } : { topics: 3, items: 15 }) : much ? { topics: 2, items: 9 } : { topics: 1, items: 5 };
 }
 
 export interface MonthAsk {
@@ -315,32 +378,42 @@ export function monthPrompt(c: YearContext, a: MonthAsk): string {
   const fixed = a.period.closes !== "MONTH";
   return `Plan one month of my goal in full.
 
-${data([...inputRows(c.input), ...frameRows(c.frame), ...pastRows(c), ["This quarter", `${a.quarter.result} Proof: ${a.quarter.proof}`], ["This month as first planned", `${a.draft.result} Proof: ${a.draft.proof}`], ["Topics I already have cards for", a.had.slice(-40).join(", ")], ["The most I can safely reach by this proof", a.reach ? figureWords(a.reach, c.frame.unit) : ""]])}
-The month: ${spanRow(a.period)}, ${a.period.steps} steps of ${a.minutes} minutes.
+${data([...inputRows(c.input), ...frameRows(c.frame), ...pastRows(c), ["This quarter", `${a.quarter.result} Proof: ${a.quarter.proof}`], ["This month as first planned", `${a.draft.result} Proof: ${a.draft.proof}${coverWords(a.draft.covers)}`], ["Topics I already have cards for", a.had.slice(-40).join(", ")], ["The most I can safely reach by this proof", a.reach ? figureWords(a.reach, c.frame.unit) : ""]])}
+The month: ${spanRow(a.period)}, ${stepsOf(a.period, a.minutes)}.
 
 ${KIND_RULE[c.frame.kind]}
 bottleneck: the one thing that would make me fail this month's proof if I tried it today, judged from my last steps and figures; before there are any, from my level. Concrete: where it breaks and what it looks like. At most 35 words.
 method: what the people who teach exactly this for a living have someone at my point do, in their own plain words: two to four of their proven practices, each with what is actually done. At most 60 words. For conduct that is what changes the situation before it, what is noticed and said when it goes well, one clear request, and what comes after; not holding my breath or my tongue. No names of people, no claims about studies.
-parts: 3 to 5 parts of passing it, taken from the method, in the order to train them, each 3 to 9 words, each something I do (not a theme, not a week, never counting, noting or preparing). The bottleneck comes first. They are different kinds of work, not one skill cut into slices: before the hard moment, in it, after it; or the piece, the change, the whole. Together they are the whole proof.
-${fixed ? "result and proof: this month's proof is fixed, so copy the quarter's proof word for word; result may be sharper." : "result and proof: as first planned, unless my last figures say otherwise: then the nearest honest step beyond them, never past the quarter's figure. When last month's proof was not passed, this month is about the place where it broke, not about another matter."}${!fixed && a.reach ? " Nor past the most I can safely reach." : ""}
+parts: 3 to 5 parts of passing it, taken from the method, in the order to train them, each 3 to 9 words, each something I do (not a theme, not a week, never counting, noting or preparing). The bottleneck comes first. They are different kinds of work, not one skill cut into slices: before the hard moment, in it, after it; or the piece, the change, the whole. Together they are the whole proof. Every part gets as many days as the next one, so the needs of this month's covers decide them: each is the work of at least one part, a heavy one of two or more, named so that it can't be missed ("colour the finished drawing", not "finish the piece"). What the proof opens, shows or uses finished is begun in the first part or the second, never kept for the last.
+${fixed ? "result and proof: this month's proof is fixed, so copy the quarter's proof word for word; result may be sharper." : "result and proof: as first planned, unless my last figures say otherwise: then the nearest honest step beyond them, never past the quarter's figure. When last month's proof was not passed, the place where it broke comes first, for at most a third of these days, and in a new way; the rest is this month's own work, and its proof takes in both. A month never does the last one over."}${!fixed && a.reach ? " Nor past the most I can safely reach." : ""}
+trains: for each part, in the same order, the numbers of the needs it trains ("2", "1, 5"); "" with no such list.
+covers: which of All that it takes these hours go to, by number, each with its share in percent: those first planned for this month, and one never trained when there is any. Empty with no such list.
+pushed: what was first planned for this month and has no place in it now, in at most 20 words, for me to read; "" when nothing. Only what these hours really can't hold. What months gone by moved to later, and none has taken up since, gets its place in this month's parts where these hours hold it; what still has none is named here again.
 figure: the proof's figure in the year's unit, or null.
 because: at most 22 words: what in the quarter's proof would fail without this month.
 title: 3 to 7 words, starting with a verb.
 measure: one short question I can answer with a number or a few words after every step of this month, the same one each time, that shows whether I get nearer the proof (How many of the 10 were right? Beats per minute without a mistake?). Empty only when nothing can be counted.
-topics: ${b.topics === 1 ? "exactly 1" : `1 to ${b.topics}`}, what I must know by heart to do these steps well, at most ${b.items} items in all. Each topic is named as a textbook index prints it, 1 to 5 words. kind: TERM is things to know, SET is items learned one by one, METHOD is a procedure I carry out. 4 to 8 items a topic, each a short name and its fact in 3 to 15 words: the figure, the rule, the sign, the cause. Only what changes what I do; nothing I know already, nothing everybody knows. First what I said I can't read, name or tell apart. A fact is never an errand: what I must first read at its source belongs in a step and is no item here.
+topics: ${b.topics === 1 ? "exactly 1" : `1 to ${b.topics}`}, what I must know by heart to do these steps well, at most ${b.items} items in all. Each topic is named as a textbook index prints it, 1 to 5 words. kind: TERM is things to know, SET is items learned one by one, METHOD is a procedure I carry out. 4 to 8 items a topic, each a short name and its fact in 3 to 15 words: the figure, the rule, the sign, the cause. Only what changes what I do; nothing I know already, nothing everybody knows. First what I said I can't read, name or tell apart; and each of the needs this month covers has items of its own: the words and rules that people who do this for a living use of it every day. A fact is never an errand: what I must first read at its source belongs in a step and is no item here.
 spare: one extra step for a day with nothing else: the bottleneck, in its simplest useful form. do at most 50 words, rightWhen at most 18, because at most 22, title 3 to 8 words.
 ${ACCURATE}`;
 }
 
-export function factsPrompt(name: string, topics: readonly MonthTopic[]): string {
-  return `Check these facts about ${name}. I will learn them by heart, so a wrong one does harm.
+/** A month's method, a sentence at a time: each is looked over like a fact. */
+export const sentencesOf = (s: string): string[] => s.split(/(?<=[.!?;])\s+/).map((x) => x.trim()).filter(Boolean);
+/** `before`: the facts of earlier months, which I know by heart already. */
+export function factsPrompt(name: string, topics: readonly MonthTopic[], method = "", before: readonly string[] = []): string {
+  return `Check these statements about ${name}. I will learn them by heart and work by them, so a wrong one does harm.
 
 <<<
-${topics.flatMap((t) => t.items.map((x) => ({ t: t.name, ...x }))).map((x, i) => `${i + 1}. ${x.t}, ${x.name}: ${x.fact}`).join("\n")}
->>>
+${topics.flatMap((t) => t.items.map((x) => ({ t: t.name, ...x }))).map((x) => `${x.t}, ${x.name}: ${x.fact}`).concat(sentencesOf(method).map((x) => `How it is done: ${x}`)).map((x, i) => `${i + 1}. ${x}`).join("\n")}
+>>>${before.length ? `
+What I learned in earlier months:
+<<<
+${before.slice(-40).join("\n")}
+>>>` : ""}
 
-Check every one as an expert would, hardest those with a figure, a position, a direction, an order, an always, or a pair easily swapped, and any whose name and fact don't say the same thing. Work each of those out before you judge it, and leave a right one alone.
-wrong: the number of each that is false, out of date, true only in some cases, or a current price, rate, threshold, legal or medical limit; and right: the fact put right in 3 to 15 words, or "" when it can't be stated safely. Empty when all are right.`;
+Check every one as an expert would, hardest those with a figure, a position, a direction, an order, an always, or a pair easily swapped, and any whose name and fact don't say the same thing. Work each of those out before you judge it, on a case of your own, and leave a right one alone. Then hold them against each other${before.length ? " and against what I learned" : ""}: two that can't both be followed, or a rule that holds in one case given as the rule for all, are wrong in the one that is less true.
+wrong: the number of each that is false, out of date, true only in some cases, or a current price, rate, threshold, legal or medical limit; and right: the fact put right in 3 to 15 words, or "" when it can't be stated safely; a sentence of how it is done is put right as a whole sentence, at most 30 words. Empty when all are right.`;
 }
 
 const STEP_RULES: Record<YearKind, string> = {
@@ -351,8 +424,12 @@ const STEP_RULES: Record<YearKind, string> = {
   BUILD: "Each step leaves something that was not there: a page, a part, a working screen, a cut piece. Say how big, and the test it must pass before I go on.",
   LIFE: "An act in my real life with a real person, account or moment, small enough for today: the exact words to say, the exact line to write, the exact place to put it. When it is how I behave, work on all sides of the hard moment in turn: what I change before it comes, what I say in it word for word, what I do in its first ten seconds, how I mend it after; most of them are not gestures or breathing. With the real person, not to a wall, a counter or a closed door, and no draft left unsent: the act itself, smaller.",
 };
+/** What a day's minutes are for. Left at "the most I have", a year of two-hour evenings got steps of a quarter of an hour (the artist, 2027-01-02). */
+const AT_WORK = "The minutes are my practice, not a ceiling: the step is work for most of them, in rounds on the real thing with short rests, each round changed by what the last one showed. A day of over two hours has two halves of different work and ends with something finished; what it needs is not made in the step just before it.";
+const AN_ACT = "The minutes are the most I have, never time to fill: an act of five minutes is a whole step.";
+const SITTING: Record<YearKind, string> = { KNOW: AT_WORK, LANGUAGE: AT_WORK, SKILL: AT_WORK, BUILD: AT_WORK, BODY: AN_ACT, LIFE: AN_ACT };
 export interface StepsAsk {
-  month: Pick<MonthFull, "title" | "result" | "proof" | "figure" | "bottleneck" | "method" | "measure" | "parts">;
+  month: Pick<MonthFull, "title" | "result" | "proof" | "figure" | "bottleneck" | "method" | "measure" | "parts" | "covers">;
   /** The proof the steps lead to: the month's, or the next one once it is passed. */
   aim: string;
   daysToProof: number;
@@ -365,16 +442,18 @@ export interface StepsAsk {
 const EFFORT_MEANS: Record<Effort, string> = { EASY: "EASY (I can talk in whole sentences, or stop well before I have to)", HARD: "HARD (a part of it faster, heavier or harder, where I can say a few words at most; the rest easy)", LONG: "LONG (the longest of the week, at talking pace)" };
 const slotRow = (kind: YearKind, s: StepSlot, i: number): string =>
   `${i + 1}. ${s.day}, ${s.minutes} minutes. Part: ${s.part}.${kind === "BODY" && s.load ? ` Session: ${EFFORT_MEANS[s.load.effort]}, ${s.load.amount} ${s.load.unit} ${isSet(s.load.unit) ? "as the best set" : "in all, warm-up included"}.` : ""}`;
+const hoursGo = (f: Frame, covers: readonly Cover[] | undefined): string => (covers ?? []).flatMap((x) => (f.needs?.[x.need - 1] ? [`${f.needs[x.need - 1].name} ${x.share}%`] : [])).join(", ");
 export function stepsPrompt(c: YearContext, a: StepsAsk): string {
   const last = c.steps[c.steps.length - 1];
   return `Write my next ${a.slots.length} daily ${a.slots.length === 1 ? "step" : "steps"}.
 
-${data([...inputRows(c.input), ...frameRows(c.frame), ...pastRows(c), ["This month", a.month.result], ["What would make me fail", a.month.bottleneck], ["How good teachers train it", a.month.method], ["After each step I answer", a.month.measure], ["Written already, done before these", (a.standing ?? []).map((s) => `${s.title}: ${s.do}`).join("\n")]])}
+${data([...inputRows(c.input), ...frameRows(c.frame), ...pastRows(c), ["This month", a.month.result], ["What would make me fail", a.month.bottleneck], ["This month's hours go to", hoursGo(c.frame, a.month.covers)], ["How good teachers train it", a.month.method], ["After each step I answer", a.month.measure], ["Written already, done before these", (a.standing ?? []).map((s) => `${s.title}: ${s.do}`).join("\n")]])}
 The proof these lead to, in ${a.daysToProof} steps: <<<${a.aim}>>>
 The days, one step each:
 ${a.slots.map((s, i) => slotRow(c.frame.kind, s, i)).join("\n")}
 
-Each step is one sitting, done by me with what I have, in its minutes, and trains its part. The minutes are the most I have, never time to fill: an act of five minutes is a whole step.
+Each step is one sitting, done by me with what I have, in its minutes, and trains its part. ${SITTING[c.frame.kind]}
+Where something of mine tires or aches after a while, the step has its rests before that, with their minutes; "stop when it aches" is no rest.
 ${STEP_RULES[c.frame.kind]}
 First attack: at most 60 words, for you alone: where exactly this person breaks on the way to the proof and why it happens, then how these ${a.slots.length} sittings come at it from different sides. A great coach's week is never one drill at six speeds: it finds the fault, takes its cause apart, rebuilds it in the real thing, puts pressure on it, and checks it cold.
 Then the steps, each in this order:
@@ -383,17 +462,18 @@ Then the steps, each in this order:
 - rightWhen: at most 18 words. What I can count, time, hear or see at the end that says it worked. It can come out as no.
 - tip: what someone very good at this does here that I would not think of, in at most 25 words; it changes how I do this very step. Only what every teacher of it agrees on; where they differ, or you are not certain, "". Two good ones in six are better than six.
 - title: 3 to 8 words, a verb and the thing, naming no other person.
+- minutes: what it takes me from start to end at my level, rests in, counted honestly round by round; ${c.frame.kind === "BODY" ? "as long as its amount really takes" : "never more than its day has"}.
 - on: the weekday, only when what the step needs happens on that one day by my own words (a call every Sunday, choir on Mondays) and I have that day; then the step stands on that day above, and no more than one or two in six do. Else "".
 
 A step is worthless, and you leave it out, when:
 - it is about the goal instead of being it: research, make a list, watch, read up, write down why, set up, track, plan, reflect;
-- I could pass the proof just as well without it;
+- I could pass the proof just as well without it, and it trains nothing this month's hours go to;
 - it would fit anyone with this goal: nothing in it comes from my things, my figures, my last steps;
 - my last steps, my work or my daily life show I can do it already, and it isn't part of something bigger now;
-- another step here trains the same thing, and only the clock, the count or the tool is different;
-- it trains something good that this proof doesn't ask for.
+- another step here, or one of my last ones, trains the same thing, and only the clock, the count, the size, the side or the tool is different;
+- it trains something good that neither this proof nor this month's hours ask for.
 ${last ? "Go on from my last steps. Too hard, or a low figure: go at the place that broke, in another way, smaller. Too easy: change one thing that makes it harder and nearer to the proof. What I recorded decides the figures you write.\n" : a.standing?.length ? "Go on from those written already, and repeat none of them.\n" : "These are my first steps: the first shows exactly where I break, on the real thing, and leaves a figure to beat.\n"}Each step asks for more than the one before it, by one change: less help, more of it joined, a new case, worse conditions, no warming up, faster, longer. No two are the same work, and no more than two change only speed or length. They happen one after the other: what is sent, given back, asked or met in one is done by the next, which goes on from there and says what to do if it did not happen. None names a weekday or a date, nor says today, tomorrow or yesterday of another step: I may do it a day later, so it is "the last step", "the text you sent". None asks for less than what my last steps show I can already do.
-${a.rehearse ? "The last one is the day before the proof: a light run through the proof's own conditions, not a new thing.\n" : ""}${ACCURATE}`;
+${a.rehearse ? "The last one is the day before the proof: a light run through the proof's own conditions, not a new thing; it may be much shorter than its day.\n" : ""}${ACCURATE}`;
 }
 
 const FLAWS = [
@@ -402,6 +482,8 @@ const FLAWS = [
   "the wrong leg, hand, side, direction or order",
   "a job, a habit, a person or a thing of mine I never spoke of, above all in words I am to say to someone",
   "less of the very thing my last steps show I do already, with the place that broke left alone",
+  "almost the work of one of my last steps over again",
+  "something of mine that tires or aches after a while, with no rest before it does",
   "something done already in an earlier step, or that needs what isn't there yet, a look back at it included",
   "a message, a visit or a try spoken of that none of the steps before it makes",
   "a sentence in another language with a word, an order or a form its speakers would not use",
@@ -416,24 +498,26 @@ const FLAWS = [
   "an office or a law said to refuse what it doesn't",
   "a result that is settled before it is measured",
 ].join("; ");
+const THIN = "far less work than its minutes, or more than they can hold for someone at my level (the last one before the proof may be short)";
 export function checkPrompt(c: YearContext, a: StepsAsk, steps: readonly StepDraft[]): string {
+  const atWork = SITTING[c.frame.kind] === AT_WORK;
   return `You are the strictest expert in this field, asked to sign these steps before this person does them. Whatever you let through, they will do and believe. Judge each step below.
 
-${data([...inputRows(c.input), ["Goal", c.frame.result], ["Limits", c.frame.limits.join(" / ")], ...pastRows(c), ["What would make me fail", a.month.bottleneck], ["Steps that stand already, done before these", (a.standing ?? []).map((s) => `${s.title}: ${s.do}`).join("\n")]])}
+${data([...inputRows(c.input), ["Goal", c.frame.result], ["Limits", c.frame.limits.join(" / ")], ...pastRows(c), ["What would make me fail", a.month.bottleneck], ["This month's hours go to", hoursGo(c.frame, a.month.covers)], ["Steps that stand already, done before these", (a.standing ?? []).map((s) => `${s.title}: ${s.do}`).join("\n")]])}
 The proof: <<<${a.aim}>>>
 The steps:
 <<<
-${steps.map((s, i) => `${i + 1}. ${s.title}: ${s.do} Right when: ${s.rightWhen} Why: ${s.because}${s.tip ? ` Tip: ${s.tip}` : ""}`).join("\n")}
+${steps.map((s, i) => `${i + 1}. ${s.title}${s.minutes && atWork ? ` (${s.minutes} minutes)` : ""}: ${s.do} Right when: ${s.rightWhen} Why: ${s.because}${s.tip ? ` Tip: ${s.tip}` : ""}`).join("\n")}
 >>>
 
 For each, in order:
-- objection: the strongest thing another expert would hold against it, in one sentence. Do the step in your head first, exactly as written, on its day, after the ones before it: which leg, which order, which sum, what has already been handed over, what the other person would think. Look for: ${FLAWS}. "" only when there is truly nothing.
+- objection: the strongest thing another expert would hold against it, in one sentence. Do the step in your head first, exactly as written, on its day, after the ones before it: which leg, which order, which sum, what has already been handed over, what the other person would think. Look for: ${atWork ? `${THIN}; ` : ""}${FLAWS}. "" only when there is truly nothing.
 - serious: true when that objection is a wrong fact, a danger, something I never said, or a step that can't be done as written; false when it is taste, only could be better, or is a small gap anyone would fill by themselves.
 - falseIn: TIP when it lies in the tip alone, STEP when anywhere else, NONE when it isn't serious.
-- proofWords: the words of the proof this step makes likelier to come true, copied from it; "" when none.
+- proofWords: the words of the proof this step makes likelier to come true, copied from it, or else the name of the thing this month's hours go to that it trains; "" when neither.
 - mine: what in the work itself (not in names, figures or reminders at its end) is there because of what would make me fail, at most 12 words; "" when a coach could give do to anyone who starts at this goal.
 - needs: the number of the step here without which this one can't be done as written, because it uses what that one makes, marks, sends or finds out ("your card from the last step"); 0 when it stands alone or says what to do without it.
-- canStill: true when I would pass the proof just as well if this step, and every one like it, were left out. Reading about it, listing, planning and setting up are true; so is good work on something the proof doesn't ask for, and a step that repeats another one here with only the clock, the count or the tool changed.
+- canStill: true when I would pass the proof just as well if this step, and every one like it, were left out; false for real work on a thing this month's hours go to, which a later proof asks for. Reading about it, listing, planning and setting up are true; so is good work on something neither the proof nor this month's hours ask for, and a step that repeats another one here with only the clock, the count or the tool changed.
 - already: ${c.frame.kind === "BODY" || c.frame.kind === "LIFE" ? "always 0 here: repeating is the training." : "the number of one of my last steps that shows I can already do this, else 0. Doing it faster, longer, with less help or joined to more is not already."}`;
 }
 
@@ -478,9 +562,11 @@ export const FRAME_SCHEMA = obj({
   name: S,
   activity: S,
   hardPart: S,
+  needs: list(obj({ name: S, weight: INT, have: oneOf(["NO", "PART", "YES"]), out: S })),
   weigh: S,
   result: S,
   proof: S,
+  asked: list(obj({ mine: S, shown: S })),
   startFigure: NUM,
   yearFigure: NUM,
   unit: S,
@@ -491,20 +577,24 @@ export const FRAME_SCHEMA = obj({
   limits: list(S),
 });
 const AIM = { result: S, proof: S, figure: NUM, because: S, title: S };
-export const yearSchema = (quarters: number, months: number): Schema => obj({ quarters: list(obj(AIM), quarters, quarters), months: list(obj(AIM), months, months) });
-export const PLAN_SCHEMA = obj({ months: list(obj({ no: INT, hours: S, unshown: S, before: S, breaks: S })), whole: list(S), changes: list(obj({ what: S, ...AIM })) });
+const COVERS = list(obj({ need: INT, share: INT }));
+export const yearSchema = (quarters: number, months: number): Schema => obj({ quarters: list(obj(AIM), quarters, quarters), months: list(obj({ ...AIM, covers: COVERS }), months, months) });
+export const PLAN_SCHEMA = obj({ months: list(obj({ no: INT, hours: S, unshown: S, before: S, breaks: S })), whole: list(S), changes: list(obj({ what: S, ...AIM, covers: COVERS })) });
 const STEP = { because: S, do: S, rightWhen: S, tip: S, title: S, on: S };
 export const MONTH_SCHEMA = obj({
   bottleneck: S,
   method: S,
   parts: list(S),
   ...AIM,
+  trains: list(S),
+  covers: COVERS,
+  pushed: S,
   measure: S,
   topics: list(obj({ name: S, kind: oneOf(TOPIC_KINDS), items: list(obj({ name: S, fact: S })) })),
   spare: obj(STEP),
 });
 export const FACTS_SCHEMA = obj({ wrong: list(obj({ number: INT, right: S })) });
-export const stepsSchema = (n: number): Schema => obj({ attack: S, steps: list(obj(STEP), n, n) });
+export const stepsSchema = (n: number): Schema => obj({ attack: S, steps: list(obj({ ...STEP, minutes: INT }), n, n) });
 export const checkSchema = (n: number): Schema => obj({ steps: list(obj({ objection: S, serious: BOOL, falseIn: oneOf(["NONE", "TIP", "STEP"]), proofWords: S, mine: S, needs: INT, canStill: BOOL, already: INT }), n, n) });
 
 /** One call as it is sent, by the app and by its paid tests alike. */
@@ -517,15 +607,15 @@ export interface YearRequest {
 export const YEAR_CALLS = ["FRAME", "YEAR", "QUARTER", "PLAN", "MONTH", "FACTS", "STEPS", "CHECK", "CARDS"] as const;
 export type YearCall = (typeof YEAR_CALLS)[number];
 /** About twice the longest answer seen, thinking included. */
-export const CALL_TOKENS: Record<YearCall, number> = { FRAME: 7000, YEAR: 12000, QUARTER: 12000, PLAN: 16000, MONTH: 8000, FACTS: 7000, STEPS: 11000, CHECK: 12000, CARDS: 14000 };
+export const CALL_TOKENS: Record<YearCall, number> = { FRAME: 9000, YEAR: 12000, QUARTER: 12000, PLAN: 16000, MONTH: 8000, FACTS: 9000, STEPS: 12000, CHECK: 12000, CARDS: 14000 };
 const quartersIn = (ps: readonly PeriodRow[]): number => new Set(ps.map((p) => p.quarter)).size;
 export const REQUEST = {
   frame: (i: YearInput): YearRequest => ({ call: "FRAME", prompt: framePrompt(i), schema: FRAME_SCHEMA, maxTokens: CALL_TOKENS.FRAME }),
-  year: (i: YearInput, f: Frame, ps: readonly PeriodRow[], minutes: number): YearRequest => ({ call: "YEAR", prompt: yearPrompt(i, f, ps, minutes), schema: yearSchema(quartersIn(ps), ps.length), maxTokens: CALL_TOKENS.YEAR }),
+  year: (i: YearInput, f: Frame, ps: readonly PeriodRow[], minutes: number, c: Pick<YearContext, "had" | "owed" | "moved"> = {}): YearRequest => ({ call: "YEAR", prompt: yearPrompt(i, f, ps, minutes, c), schema: yearSchema(quartersIn(ps), ps.length), maxTokens: CALL_TOKENS.YEAR }),
   quarter: (c: YearContext, d: YearDraft, ps: readonly PeriodRow[], minutes: number): YearRequest => ({ call: "QUARTER", prompt: quarterPrompt(c, d, ps, minutes), schema: yearSchema(quartersIn(ps), ps.length), maxTokens: CALL_TOKENS.QUARTER }),
   plan: (c: YearContext, d: YearDraft, ps: readonly PeriodRow[], minutes: number): YearRequest => ({ call: "PLAN", prompt: planPrompt(c, d, ps, minutes), schema: PLAN_SCHEMA, maxTokens: CALL_TOKENS.PLAN }),
   month: (c: YearContext, a: MonthAsk): YearRequest => ({ call: "MONTH", prompt: monthPrompt(c, a), schema: MONTH_SCHEMA, maxTokens: CALL_TOKENS.MONTH }),
-  facts: (name: string, t: readonly MonthTopic[]): YearRequest => ({ call: "FACTS", prompt: factsPrompt(name, t), schema: FACTS_SCHEMA, maxTokens: CALL_TOKENS.FACTS }),
+  facts: (name: string, t: readonly MonthTopic[], method = "", before: readonly string[] = []): YearRequest => ({ call: "FACTS", prompt: factsPrompt(name, t, method, before), schema: FACTS_SCHEMA, maxTokens: CALL_TOKENS.FACTS }),
   steps: (c: YearContext, a: StepsAsk): YearRequest => ({ call: "STEPS", prompt: stepsPrompt(c, a), schema: stepsSchema(a.slots.length), maxTokens: CALL_TOKENS.STEPS }),
   check: (c: YearContext, a: StepsAsk, s: readonly StepDraft[]): YearRequest => ({ call: "CHECK", prompt: checkPrompt(c, a, s), schema: checkSchema(s.length), maxTokens: CALL_TOKENS.CHECK }),
   cards: (c: YearContext, m: MonthFull): YearRequest => ({ call: "CARDS", prompt: yearCardsPrompt(c, m), schema: cardsSchema(familyOf(c.frame.kind), m.topics.length), maxTokens: CALL_TOKENS.CARDS }),
@@ -589,7 +679,7 @@ export function readFrame(raw: unknown, answered: boolean, last = false, mine = 
     activity: kind === "BODY" ? txt(r.activity, 20) || "Session" : "",
     result: whole(r.result, RESULT_MAX, "result", bad),
     because: whole(r.because, WHY_MAX, "because", bad),
-    proof: whole(r.proof, 360, "proof", bad),
+    proof: whole(r.proof, PROOF_MAX, "proof", bad),
     unit: yearFigure === null ? "" : unit,
     startFigure: yearFigure === null ? null : num(r.startFigure),
     yearFigure,
@@ -598,7 +688,17 @@ export function readFrame(raw: unknown, answered: boolean, last = false, mine = 
     material: arr(r.material).map((m) => ({ name: txt(rec(m).name, 80), known: rec(m).toChoose !== true })).filter((m) => m.name).slice(0, 6),
     watch: strs(r.watch, 4, 160).map(capital),
     limits: strs(r.limits, 6, 160),
+    needs: arr(r.needs).map(rec).map((n): Need => ({ name: capital(txt(n.name, 70)), weight: Math.max(1, Math.round(num(n.weight) ?? 1)), have: n.have === "YES" || n.have === "PART" ? n.have : "NO", out: n.have === "YES" ? "" : txt(n.out, 140) })).filter((n) => n.name).slice(0, 14),
   };
+  if (last) frame.needs = mergedNeeds(frame.needs ?? []);
+  bad.push(...needFaults(frame.needs ?? [], last), ...askedFaults(r.asked, frame, last));
+  // What I asked for and the proof leaves out is said to me, when no line of it does.
+  const changed = frame.changed;
+  const spoken = new Set(words([frame.changed, ...frame.watch].join(" ")));
+  for (const x of arr(r.asked).map(rec)) {
+    const mine = txt(x.mine, 120);
+    if (mine && !inProof(txt(x.shown, 200), frame.proof) && !words(mine).some((w) => w.length > 3 && spoken.has(w))) frame.changed = `${frame.changed} The proof does not show: ${mine.replace(/[.\s]+$/, "")}.`.trim().slice(0, 600);
+  }
   if (bad.length) return no(bad.join("; "));
   if (frame.material.length === 0) return no("material is empty");
   // The last month's test is the year's: one dated before it can't be done then. Said twice, the words are taken as they are.
@@ -606,8 +706,44 @@ export function readFrame(raw: unknown, answered: boolean, last = false, mine = 
   if (early) return no(`the proof names "${early}", but it is done in the last days of December: put that day and what it asks into limits, and let the proof name no date`);
   const day = last ? undefined : mine.match(EARLIER)?.[0];
   const month = day?.match(MONTH_WORD)?.[0].slice(0, 3).toLowerCase();
-  if (month && ![frame.result, frame.changed].some((x) => x.match(new RegExp(MONTH_WORD, "gi"))?.some((w) => w.slice(0, 3).toLowerCase() === month))) return no(`I named a day ("${day}") and neither result nor changed speaks of it: say in result what I did on it and what still holds on 31 December`);
+  if (month && ![frame.result, changed].some((x) => x.match(new RegExp(MONTH_WORD, "gi"))?.some((w) => w.slice(0, 3).toLowerCase() === month))) return no(`I named a day ("${day}") and neither result nor changed speaks of it: say in result what I did on it and what still holds on 31 December`);
   return { ok: true, notes: [], value: { status: "OK", frame } };
+}
+/** No more than this share of what decides the goal may be left out: past it, it is another goal. */
+const OUT_MOST = 0.35;
+/** The same name twice is one need: brackets make a difference (Speaking, at work and with family). */
+const needKey = (n: Need): string => n.name.toLowerCase().replace(/\s+/g, " ").trim();
+function mergedNeeds(needs: readonly Need[]): Need[] {
+  const by = new Map<string, Need>();
+  for (const n of needs) { const was = by.get(needKey(n)); by.set(needKey(n), was ? { ...was, weight: was.weight + n.weight } : n); }
+  return [...by.values()];
+}
+function needFaults(needs: readonly Need[], last: boolean): string[] {
+  if (needs.length < (last ? 1 : 3)) return [`needs has ${needs.length}: list all that it takes, 3 at the least`];
+  const names = needs.map(needKey);
+  const twice = needs.find((_, k) => names.indexOf(names[k]) !== k);
+  if (twice) return [`needs has "${twice.name}" twice`];
+  if (!needs.some(isPlanned)) return ["needs leaves nothing to train"];
+  const sum = (x: readonly Need[]): number => x.reduce((a, n) => a + n.weight, 0);
+  const share = sum(needs.filter((n) => n.out)) / sum(needs);
+  return share > OUT_MOST && !last ? [`needs leaves out ${Math.round(share * 100)}% of the weight: that is another goal. Train each of them less, or make the goal itself smaller and say so in changed`] : [];
+}
+/** Whether the proof says it: word for word ("10 km", "B1" have no long word to count), or six words in ten of it. */
+function inProof(shown: string, proof: string): boolean {
+  if (!shown) return false;
+  if (` ${normText(proof)} `.includes(` ${normText(shown)} `)) return true;
+  const [w, has] = [words(shown), new Set(words(proof))];
+  return w.length > 0 && w.filter((y) => has.has(y)).length / w.length >= 0.6;
+}
+/** Each thing the person asked for is shown in the proof, or they are told where it went. */
+function askedFaults(raw: unknown, f: Frame, last: boolean): string[] {
+  const rows = arr(raw).map(rec).map((x) => ({ mine: txt(x.mine, 120), shown: txt(x.shown, 200) })).filter((x) => x.mine);
+  if (last) return [];
+  if (!rows.length) return ["asked is empty: list every thing I said should be true by the end"];
+  return rows.flatMap((x) => {
+    if (!x.shown) return f.changed || f.watch.length ? [] : [`"${x.mine}" is shown nowhere, and neither changed nor watch speaks of it`];
+    return inProof(x.shown, f.proof) ? [] : [`the proof doesn't say "${x.shown}", so it does not show "${x.mine}"`];
+  });
 }
 const MONTH_WORD = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)[a-z]*/i;
 
@@ -628,13 +764,47 @@ function readAim(v: unknown, what: string, bad: string[]): AimDraft {
   const a = {
     title: whole(r.title, TITLE_MAX, `${what} title`, bad),
     result: whole(r.result, RESULT_MAX, `${what} result`, bad),
-    proof: whole(r.proof, 360, `${what} proof`, bad),
+    proof: whole(r.proof, PROOF_MAX, `${what} proof`, bad),
     because: whole(r.because, WHY_MAX, `${what} because`, bad),
     figure: num(r.figure),
   };
   if (a.result && sameWork(a.result, a.proof)) bad.push(`${what} result is its proof again: say what I can then do, not how I show it`);
   if (HOLLOW.test(a.because)) bad.push(`${what} because is hollow ("${a.because.slice(0, 60)}"): name what fails`);
   return a;
+}
+/** What a month's hours go to, as whole percents of them; a number that is no need, or one left out or mine already, goes. */
+export function readCovers(v: unknown, f: Pick<Frame, "needs">): Cover[] {
+  const by = new Map<number, number>();
+  for (const x of arr(v).map(rec)) {
+    const [need, share] = [Number(x.need), num(x.share) ?? 0];
+    if (f.needs?.[need - 1] && isPlanned(f.needs[need - 1]) && share > 0) by.set(need, (by.get(need) ?? 0) + share);
+  }
+  const sum = [...by.values()].reduce((a, b) => a + b, 0);
+  return [...by].map(([need, share]) => ({ need, share: Math.round((100 * share) / sum) }));
+}
+/** A need with less than this share of one month's hours has no place in it. */
+const SHARE_LEAST = 5;
+/** The needs that no month has hours for. `had`: those that had them in months gone by. */
+export const homeless = (f: Pick<Frame, "needs">, months: readonly Pick<AimDraft, "covers">[], had: readonly number[] = []): number[] =>
+  (f.needs ?? []).flatMap((n, k) => (isPlanned(n) && !had.includes(k + 1) && !months.some((m) => m.covers?.some((c) => c.need === k + 1 && c.share >= SHARE_LEAST)) ? [k + 1] : []));
+/** Code's own look at a plan: every need has its month, and none has the year. A body's hours are its sessions', and a life's its moments': there only the first is asked. */
+interface CoverFault { key: string; text: string }
+function coverFaults(f: Frame, months: readonly (AimDraft & { no: number })[], periods: readonly PeriodRow[], had: readonly number[]): CoverFault[] {
+  const needs = f.needs ?? [];
+  if (!needs.length) return [];
+  const bad = months.filter((m) => !m.covers?.length).map((m): CoverFault => ({ key: `M${m.no}`, text: `month ${m.no} has no covers` }));
+  bad.push(...homeless(f, months, had).map((n) => ({ key: `N${n}`, text: `no month has hours for need ${n} (${needs[n - 1].name})` })));
+  const planned = needs.filter(isPlanned);
+  if (f.kind === "BODY" || f.kind === "LIFE" || planned.length < 3 || months.length < 3) return bad;
+  const weight = planned.reduce((a, n) => a + n.weight, 0);
+  const all = periods.reduce((a, p) => a + p.steps, 0);
+  needs.forEach((n, k) => {
+    const has = months.reduce((a, m, i) => a + ((m.covers?.find((c) => c.need === k + 1)?.share ?? 0) * periods[i].steps) / 100, 0) / Math.max(1, all);
+    const w = n.weight / weight;
+    // Two and a half times its weight for a light one, and for a heavy one never nearly all.
+    if (has > Math.max(0.35, Math.min(2.5 * w, w + 0.25))) bad.push({ key: `H${k + 1}`, text: `need ${k + 1} (${n.name}) takes ${Math.round(has * 100)}% of all the hours at ${Math.round(100 * w)}% of the weight: give the others theirs` });
+  });
+  return bad;
 }
 /**
  * Whether `x` lies past `to`, the way the year goes. Unknown start: never. The year's way, not the way from the start to
@@ -646,7 +816,8 @@ const past = (x: number | null, f: Pick<Frame, "startFigure" | "yearFigure">, to
 const furthest = (xs: readonly (number | null)[], f: Pick<Frame, "startFigure" | "yearFigure">): number | null => xs.reduce<number | null>((a, x) => (x !== null && (a === null || past(x, f, a)) ? x : a), null);
 
 /** A year's or a rest of a year's quarters and months. A proof that closes two things is one proof, whatever was written. */
-export function readYear(raw: unknown, f: Frame, periods: readonly PeriodRow[], i: YearInput): Read<YearDraft> {
+/** `had`: needs that had hours in months gone by. On `last`, a plan whose only fault is a need without a month stands: the person is shown which. */
+export function readYear(raw: unknown, f: Frame, periods: readonly PeriodRow[], i: YearInput, had: readonly number[] = [], last = false, known: ReadonlySet<string> = new Set()): Read<YearDraft> {
   const r = rec(raw);
   const qs = [...new Set(periods.map((p) => p.quarter))];
   const bad: string[] = [];
@@ -657,7 +828,9 @@ export function readYear(raw: unknown, f: Frame, periods: readonly PeriodRow[], 
   const q = quarters.map((x, k) => ({ quarter: qs[k], ...readAim(x, `quarter ${qs[k]}`, bad) }));
   const end = periods[periods.length - 1];
   if (end.closes === "YEAR") Object.assign(q[q.length - 1], { proof: f.proof, figure: f.yearFigure });
-  const m = months.map((x, k) => ({ no: periods[k].no, ...readAim(x, `month ${periods[k].no}`, bad) }));
+  const m = months.map((x, k) => ({ no: periods[k].no, ...readAim(x, `month ${periods[k].no}`, bad), ...(f.needs?.length ? { covers: readCovers(rec(x).covers, f) } : {}) }));
+  const open = coverFaults(f, m, periods, had);
+  for (const x of open) (last || known.has(x.key) ? notes : bad).push(x.text);
   // A quarter that asks for less than one before it comes after the year's peak, which may lie in a month of its own.
   const peaked = (of: AimDraft & { quarter: number }): boolean => past(furthest(q.filter((y) => y.quarter < of.quarter).map((y) => y.figure), f), f, of.figure);
   m.forEach((x, k) => {
@@ -682,12 +855,12 @@ export function readYear(raw: unknown, f: Frame, periods: readonly PeriodRow[], 
 }
 
 /** The plan with the second reader's changes in it, held to the rules of any plan; asked twice and still not usable, it is the plan as it was. */
-export function readPlan(raw: unknown, d: YearDraft, f: Frame, periods: readonly PeriodRow[], i: YearInput, last = false): Read<YearDraft> {
+export function readPlan(raw: unknown, d: YearDraft, f: Frame, periods: readonly PeriodRow[], i: YearInput, last = false, had: readonly number[] = []): Read<YearDraft> {
   const changes = new Map(arr(rec(raw).changes).map(rec).map((x) => [String(x.what ?? "").trim().toUpperCase().replace(/^(?:MONTH|QUARTER)\s*/, (m) => m.charAt(0)), x]));
-  const asRaw = { quarters: d.quarters.map((q) => changes.get(`Q${q.quarter}`) ?? q), months: d.months.map((m) => changes.get(`M${m.no}`) ?? m) };
+  const asRaw = { quarters: d.quarters.map((q) => changes.get(`Q${q.quarter}`) ?? q), months: d.months.map((m) => { const c = changes.get(`M${m.no}`); return c ? { ...c, covers: arr(c.covers).length ? c.covers : m.covers } : m; }) };
   const known = new Set([...d.quarters.map((q) => `Q${q.quarter}`), ...d.months.map((m) => `M${m.no}`)]);
   const odd = [...changes.keys()].filter((k) => !known.has(k));
-  const out: Read<YearDraft> = !Array.isArray(rec(raw).changes) ? { ok: false, error: "no list of changes" } : odd.length ? { ok: false, error: `there is no ${odd[0]} in the plan` } : readYear(asRaw, f, periods, i);
+  const out: Read<YearDraft> = !Array.isArray(rec(raw).changes) ? { ok: false, error: "no list of changes" } : odd.length ? { ok: false, error: `there is no ${odd[0]} in the plan` } : readYear(asRaw, f, periods, i, had, false, new Set(coverFaults(f, d.months, periods, had).map((x) => x.key)));
   if (!out.ok) return last ? { ok: true, value: d, notes: [`left as it was: ${out.error}`] } : out;
   // A fault it names and leaves is a fault I get.
   const said = arr(rec(raw).months).map(rec).flatMap((m) => (txt(m.breaks, 300) ? [{ no: Number(m.no), what: txt(m.breaks, 300) }] : []));
@@ -696,8 +869,9 @@ export function readPlan(raw: unknown, d: YearDraft, f: Frame, periods: readonly
   return { ...out, notes: [...said.map((b) => `M${b.no}: ${b.what}`), ...strs(rec(raw).whole, 12, 300), ...[...changes.keys()].map((k) => `${k} written again`)] };
 }
 
+const asRead = (y: AimDraft) => [y.title, y.result, y.proof, y.figure, y.because, (y.covers ?? []).map((c) => [c.need, c.share])];
 /** Whether a reading left the plan as it was: then nobody needs to read it again. */
-export const samePlan = (a: YearDraft, b: YearDraft): boolean => JSON.stringify([a.quarters, a.months].map((x) => x.map((y) => [y.title, y.result, y.proof, y.figure, y.because]))) === JSON.stringify([b.quarters, b.months].map((x) => x.map((y) => [y.title, y.result, y.proof, y.figure, y.because])));
+export const samePlan = (a: YearDraft, b: YearDraft): boolean => JSON.stringify([a.quarters, a.months].map((x) => x.map(asRead))) === JSON.stringify([b.quarters, b.months].map((x) => x.map(asRead)));
 
 const ABSOLUTE = /\b(?:only|never|always|nobody|everyone|don.?t need|no need)\b/i;
 function readStepText(v: unknown, what: string, bad: string[]): StepText {
@@ -720,7 +894,7 @@ export function plainMonth(draft: AimDraft, frame: Frame): MonthFull {
   const half = (n: string): string => `the ${n} half of the proof, slowly`;
   return {
     ...draft, bottleneck: frame.hardPart, method: "", parts: [half("first"), half("second"), "the hardest place of the proof, on its own"], measure: "How far did it come?", topics: [],
-    spare: { title: "The hardest place of the proof", do: `This is the month's proof: ${draft.proof} Take only the place in it that is hardest for you, slowly, three times.`.slice(0, DO_MAX), rightWhen: "The third time went better than the first.", because: draft.because.slice(0, WHY_MAX), tip: "" },
+    spare: { title: "The hardest place of the proof", do: `This is the month's proof: ${draft.proof} Take only the place in it that is hardest for you, slowly, three times.`, rightWhen: "The third time went better than the first.", because: draft.because.slice(0, WHY_MAX), tip: "" },
   };
 }
 
@@ -762,19 +936,36 @@ export function readMonth(raw: unknown, c: YearContext, a: MonthAsk, last = fals
     const odd = unsourced(x, c.frame.kind, own);
     if (odd) bad.push(`"${x.slice(0, 40)}": ${odd}`);
   }
-  return bad.length ? { ok: false, error: bad.slice(0, 8).join("; ") } : { ok: true, notes, value: { ...aim, bottleneck, method, parts, measure: txt(r.measure, 120), topics, spare } };
+  const needs = c.frame.needs ?? [];
+  const pushed = txt(r.pushed, 200);
+  let covers = needs.length ? readCovers(r.covers, c.frame) : undefined;
+  if (covers?.length && !last) {
+    const trained = new Set(strs(r.trains, 8, 40).flatMap((x) => [...x.matchAll(/\d+/g)].map((y) => Number(y[0]))));
+    const idle = covers.filter((x) => !trained.has(x.need));
+    if (idle.length) bad.push(`no part trains ${idle.map((x) => `need ${x.need} (${needs[x.need - 1]?.name})`).join(", ")}, though hours go to it: give it a part`);
+  }
+  if (covers) {
+    const without = (a.draft.covers ?? []).filter((x) => !covers?.some((y) => y.need === x.need));
+    if (!covers.length) { if (last) covers = a.draft.covers ?? []; else bad.push("covers is empty"); }
+    // What was planned for the month may go, but never without a word.
+    else if (without.length && !pushed && !last) bad.push(`planned for this month and not in covers: ${without.map((x) => needs[x.need - 1]?.name).join(", ")}. Keep it, or say in pushed that it goes`);
+    if (c.owed?.length && !last && covers.length && !covers.some((y) => c.owed!.includes(y.need))) bad.push(`never trained though its month has gone by: ${c.owed.map((n) => needs[n - 1]?.name).join(", ")}. Give one of them hours here`);
+  }
+  return bad.length ? { ok: false, error: bad.slice(0, 8).join("; ") } : { ok: true, notes, value: { ...aim, bottleneck, method, parts, measure: txt(r.measure, 120), topics, spare, ...(covers ? { covers } : {}), ...(pushed ? { pushed } : {}) } };
 }
 
-/** The month's topics with the wrong facts put right or taken out; a topic left with under two goes. */
-export function readFacts(raw: unknown, topics: readonly MonthTopic[]): Read<MonthTopic[]> {
+/** The month's topics and method with what was wrong put right or taken out; a topic left with under two facts goes. */
+export function readFacts(raw: unknown, topics: readonly MonthTopic[], method = ""): Read<{ topics: MonthTopic[]; method: string }> {
   const r = rec(raw);
   if (!Array.isArray(r.wrong)) return { ok: false, error: "no list of wrong facts" };
-  const n = topics.reduce((a, t) => a + t.items.length, 0);
+  const facts = topics.reduce((a, t) => a + t.items.length, 0);
+  const how = sentencesOf(method);
+  const n = facts + how.length;
   const wrong = new Map<number, string>();
   for (const w of r.wrong.map(rec)) {
     const at = Number(w.number);
     if (!Number.isInteger(at) || at < 1 || at > n) return { ok: false, error: `there is no fact ${String(w.number)}` };
-    wrong.set(at, txt(w.right, 160));
+    wrong.set(at, txt(w.right, at > facts ? 300 : 160));
   }
   let k = 0;
   const notes: string[] = [];
@@ -790,7 +981,13 @@ export function readFacts(raw: unknown, topics: readonly MonthTopic[]): Read<Mon
       }),
     }))
     .filter((t) => t.items.length >= 2);
-  return { ok: true, value, notes };
+  const mended = how.flatMap((s, i) => {
+    const right = wrong.get(facts + i + 1);
+    if (right === undefined) return [s];
+    notes.push(`"${s}" ${right ? `became "${right}"` : "was taken out"}`);
+    return right && !DOSE.test(right) ? [/[.!?;]$/.test(right) ? right : `${right}.`] : [];
+  });
+  return { ok: true, value: { topics: value, method: mended.join(" ") }, notes };
 }
 
 const words = (s: string): string[] => normText(s).split(" ").filter((w) => w.length > 2);
@@ -801,6 +998,15 @@ export function sameWork(a: string, b: string): boolean {
   const both = [...x].filter((w) => y.has(w)).length;
   return both / Math.max(x.size, y.size) >= 0.9;
 }
+/** The same drill in other words. Measured on what was sent (2027-01-02): a drill given twice shared 55 to 64 of 100 words, two good steps 53 at the most. */
+const COPY = 0.55;
+export function nearCopy(a: string, b: string): boolean {
+  const [x, y] = [new Set(words(a)), new Set(words(b))];
+  const both = [...x].filter((w) => y.has(w)).length;
+  return x.size + y.size > 0 && both / (x.size + y.size - both) >= COPY;
+}
+/** A step that is work for less of its day than this is too thin, where the minutes are practice. */
+const WORK_LEAST = 0.5;
 const UNIT_WORDS: Record<LoadUnit, string> = { min: "min(?:ute)?s?", km: "k(?:m|ilomet(?:er|re)s?)", m: "m(?:et(?:er|re)s?)?", reps: "reps?|repetitions?", kg: "kg|kilos?", sec: "sec(?:ond)?s?|s" };
 /** The figures in `text` said in the unit. */
 export function figuresIn(text: string, unit: LoadUnit): number[] {
@@ -824,7 +1030,8 @@ export const largestIn = (text: string, unit: LoadUnit): number => Math.max(0, .
 /** The batch, each step with its slot's part and, for a body, its slot's session. */
 const WEEKDAY = /\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?\b/gi;
 const WEEKDAY_ANY = /\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/gi;
-export function readSteps(raw: unknown, c: YearContext, a: StepsAsk): Read<StepDraft[]> {
+/** On `last` a near-copy stays: one step alike is better than days with none. The very same work never does. */
+export function readSteps(raw: unknown, c: YearContext, a: StepsAsk, last = false): Read<StepDraft[]> {
   const rows = arr(rec(raw).steps).map(rec);
   if (rows.length !== a.slots.length) return { ok: false, error: `${rows.length} steps instead of ${a.slots.length}` };
   const kind = c.frame.kind;
@@ -856,16 +1063,25 @@ export function readSteps(raw: unknown, c: YearContext, a: StepsAsk): Read<StepD
     // A long session keeps to its weekday only when the person spoke of that day (Sunday is my only long one): else one missed is made up on the next.
     const long = l && !isSet(l.unit) && l.effort === "LONG" ? a.slots[i].day.slice(0, 3).toLowerCase() : undefined;
     const fixed = [long, named].find((d) => d !== undefined && mine.includes(d));
-    const on = fixed ? WEEKDAYS.findIndex((d) => d.toLowerCase().startsWith(fixed)) + 1 || null : null;
+    // What was made for a long day can't be done on a short one.
+    const dayNo = WEEKDAYS.findIndex((d) => d.startsWith(a.slots[i].day.slice(0, 3))) + 1;
+    const shortest = Math.min(...(c.input.weekdays ?? []).map((d) => c.input.times?.[d] ?? Infinity));
+    const wide = (c.input.times?.[dayNo] ?? 0) >= shortest * 1.5;
+    const on = fixed ? WEEKDAYS.findIndex((d) => d.toLowerCase().startsWith(fixed)) + 1 || null : wide ? dayNo : null;
     const day = [...`${text.do} ${text.rightWhen}`.matchAll(WEEKDAY)].map((x) => x[0]).find((d) => !mine.includes(d.slice(0, 3).toLowerCase()));
     if (day) bad.push(`${what} names ${day}: it may be done on another day, so say "the last step" or what was done in it`);
     if (!body && kind !== "LIFE") {
-      const twin = [...c.steps.filter((s) => s.state === "DONE"), ...(a.standing ?? []), ...out].find((s) => sameWork(s.do, text.do));
+      const twin = [...c.steps.filter((s) => s.state === "DONE"), ...(a.standing ?? []), ...out].find((s) => sameWork(s.do, text.do) || (!last && nearCopy(s.do, text.do)));
       if (twin) bad.push(`${what} is the same work as "${twin.title}"`);
     }
+    const has = a.slots[i].minutes;
+    const takes = num(r.minutes);
+    // A body's amount is code's own, whatever it takes; on the last try a long step is better than days with none.
+    if (takes !== null && takes > has * 1.1 && !body && !last) bad.push(`${what} takes ${takes} minutes and its day has ${has}`);
+    if (takes !== null && SITTING[kind] === AT_WORK && has > 20 && takes < has * WORK_LEAST && a.slots[i].part !== PART_FIRST && !(a.rehearse && i === rows.length - 1) && !last) bad.push(`${what} is ${takes} minutes of work on a day with ${has}: more rounds, or the next piece of the same work`);
     const unset = open.find((m) => normText(text.do).includes(normText(m)) && normText(m).length > 3);
     if (unset && !/\b(?:choose|pick|decide|name)\b/i.test(text.do)) bad.push(`${what} uses "${unset}", which isn't chosen yet`);
-    out.push({ ...text, part: a.slots[i].part || PART_ALL, load: l, ...(on ? { on } : {}) });
+    out.push({ ...text, part: a.slots[i].part || PART_ALL, load: l, ...(on ? { on } : {}), ...(takes !== null && takes > 0 ? { minutes: body ? takes : Math.min(takes, has) } : {}) });
   });
   return bad.length ? { ok: false, error: bad.slice(0, 8).join("; ") } : { ok: true, value: out, notes: [] };
 }

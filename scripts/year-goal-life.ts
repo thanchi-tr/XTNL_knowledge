@@ -2,6 +2,7 @@
  * One person lives a whole goal: its year planned, then each month planned from how the last one went, on the system as it is.
  * Before each next month it waits for <dir>/lived-<no>.json (the March format of year-goal-exam.ts), written by whoever plays the person.
  * Six steps a month are really written; the days after them are the same month's practice. Paid: the same stop as year-goal-lab.ts.
+ * LIFE names the run: a name that has files already is gone on with, so the same person again takes another (LIFE=life2).
  *   npx tsx scripts/year-goal-life.ts <sealed.json> <set> <start day> <dir>
  */
 import "./_no-model";
@@ -13,6 +14,7 @@ import { FROZEN, promptHash } from "./_year-prompts";
 import { fakeModel } from "./_year-fake";
 import { file, frameAndYear, lab, monthAndSteps, one, secondReader, pacedOf, periodsOf, save, type LabRun } from "./year-goal-lab";
 import type { LabGoal } from "./_year-goals-visible";
+import { trainedOf } from "../src/lib/year-goal-view";
 import type { March } from "./year-goal-exam";
 
 async function main() {
@@ -23,9 +25,10 @@ async function main() {
     lab.fake = fakeModel({ kind: "SKILL" }).ask;
   }
   const s = JSON.parse(readFileSync(path, "utf8"))[set][0];
-  const g: LabGoal = { id: s.id, days: s.days, says: s.person, input: { slot: 0, words: s.words, reason: s.reason, level: s.level, limits: s.limits, hoursPerWeek: s.hoursPerWeek, daysPerWeek: s.days.length, weekdays: s.days, answers: [] } };
+  const g: LabGoal = { id: s.id, days: s.days, says: s.person, input: { slot: 0, words: s.words, reason: s.reason, level: s.level, limits: s.limits, hoursPerWeek: s.hoursPerWeek, daysPerWeek: s.days.length, weekdays: s.days, times: s.times ?? null, answers: [] } };
   const open = (tag: string, from: string, more: Partial<LabRun> = {}): LabRun => (existsSync(file(tag, g.id)) ? (JSON.parse(readFileSync(file(tag, g.id), "utf8")) as LabRun) : { id: g.id, tag, start: from, calls: [], input: g.input, ...more });
-  const first = open("life-0", start);
+  const named = process.env.LIFE ?? "life";
+  const first = open(`${named}-0`, start);
   delete first.stopped;
   await frameAndYear(first, g);
   save(first);
@@ -36,22 +39,26 @@ async function main() {
   let year = first.year;
   const c: P.YearContext & { months: P.PastMonth[]; steps: P.PastStep[] } = { input: first.input, frame, months: [], steps: [] };
   const had: string[] = [];
+  const facts: string[] = [];
+  const gone: { no: number; draft: unknown; full: unknown }[] = [];
   for (const [at, m] of months.entries()) {
-    const run = open(`life-${m.no}`, m.from, { input: first.input, frame });
+    const run = open(`${named}-${m.no}`, m.from, { input: first.input, frame });
     run.months = months.slice(at);
+    Object.assign(c, trainedOf(frame, [...gone, ...year.months.filter((x) => x.no >= m.no).map((x) => ({ no: x.no, draft: x, full: null }))], m.no));
     const periods = periodsOf(months, p, at);
     if (!run.year) {
       if (at > 0 && m.quarter !== months[at - 1].quarter) {
-        const drafted = await one(run, P.REQUEST.quarter(c, year, periods, minutes), (raw) => P.readYear(raw, frame, periods, first.input));
+        const drafted = await one(run, P.REQUEST.quarter(c, year, periods, minutes), (raw, last) => P.readYear(raw, frame, periods, first.input, c.had, last));
         run.year = await secondReader(run, c, drafted, periods, minutes);
       } else run.year = { quarters: year.quarters.filter((q) => q.quarter >= m.quarter), months: year.months.filter((x) => x.no >= m.no) };
     }
     year = run.year;
     save(run);
-    if (!run.steps) await monthAndSteps(run, g, at === 0 ? undefined : { c: structuredClone(c), own: [], had: [...had] });
+    Object.assign(c, trainedOf(frame, [...gone, ...year.months.map((x) => ({ no: x.no, draft: x, full: null }))], m.no));
+    if (!run.steps) await monthAndSteps(run, g, at === 0 ? undefined : { c: structuredClone(c), own: [], had: [...had], facts: [...facts] });
     save(run);
     const days = Y.practiceDays(m, p);
-    writeFileSync(`${dir}/plan-${m.no}.json`, JSON.stringify({ no: m.no, days: days.length, minutes, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: run.steps }, null, 1));
+    writeFileSync(`${dir}/plan-${m.no}.json`, JSON.stringify({ no: m.no, days: days.length, minutes, slots: run.slots, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart, changed: frame.changed, needs: frame.needs }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: run.steps }, null, 1));
     console.log(`month ${m.no}: ${days.length} days of ${minutes} min, ${run.steps!.length} steps, US$${spentUsd().toFixed(3)} of ${SPEND_CAP_USD}`);
     if (at === months.length - 1) break;
     const told = `${dir}/lived-${m.no}.json`;
@@ -65,6 +72,8 @@ async function main() {
     c.months.push({ no: m.no, title: run.month!.title, proof: run.month!.proof, state: lived.passed ? "PASSED" : "NOT_YET", figure: lived.figure });
     c.steps.push(...run.steps!.map((x, i) => ({ n: c.steps.length + i + 1, title: x.title, do: x.do, ...lived.steps[i] })));
     had.push(...run.month!.topics.map((t) => t.name));
+    facts.push(...run.month!.topics.flatMap((t) => t.items.map((x) => `${x.name}: ${x.fact}`)));
+    gone.push({ no: m.no, draft: year.months[0], full: run.month });
   }
 }
 void main().catch((e) => {

@@ -6,7 +6,7 @@
  */
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
-import { fakeModel } from "./_year-fake";
+import { COVERS, fakeModel, NEEDS } from "./_year-fake";
 import type { YearRequest } from "../src/lib/year-goal-plan";
 
 interface Recorded { input: { words: string }; calls: { call: string; error: string; raw: unknown }[] }
@@ -23,6 +23,12 @@ function callOf(s: Shape): YearRequest["call"] {
   if (p.wrong) return "FACTS";
   if (p.attack) return "STEPS";
   return p.steps ? "CHECK" : "CARDS";
+}
+/** The recorded answers are from before a goal had its list of needs: they get a plain one. */
+function asNow(call: YearRequest["call"], raw: Record<string, unknown>): unknown {
+  if (call === "FRAME" && raw.status !== "ASK" && !raw.needs) return { ...raw, needs: NEEDS, asked: [{ mine: "all of it", shown: raw.proof }] };
+  if (call === "YEAR" && Array.isArray(raw.months)) return { ...raw, months: (raw.months as object[]).map((m) => ({ covers: COVERS, ...m })) };
+  return call === "MONTH" && !raw.covers ? { ...raw, covers: COVERS, trains: ["1, 2, 3, 4"], pushed: "" } : raw;
 }
 export function stubYear(port: number, ms = 300) {
   const seen: string[] = [];
@@ -50,6 +56,7 @@ export function stubYear(port: number, ms = 300) {
         if (!fakes.has(key)) fakes.set(key, fakeModel((run === RUNS[1] ? { kind: "BODY", unit: "km", start: 5, end: 21 } : { kind: "SKILL" }) as never));
         raw = (await fakes.get(key)!.ask({ call, prompt, schema, maxTokens: 8000 } as unknown as YearRequest, "", 1)).raw;
       }
+      raw = asNow(call, raw as Record<string, unknown>);
       console.log(`${call} ${run?.input.words.slice(0, 30) ?? "?"}`);
       setTimeout(() => {
         res.writeHead(200, { "content-type": "application/json" });

@@ -42,6 +42,9 @@ export interface Paced {
   /** Weekdays practised on, 1 is Monday. */
   days: readonly number[];
   away: readonly Span[];
+  hoursPerWeek?: number;
+  /** Minutes by weekday, where the days differ. */
+  times?: DayTimes | null;
 }
 
 // ── The calendar ────────────────────────────────────────────────────────────
@@ -177,6 +180,25 @@ export function partOn(m: Span, goal: Paced, parts: readonly string[], day: DayK
   const since = i - Math.ceil((at * days.length) / (parts.length + 1));
   return since % 3 === 2 && at > 0 ? `joined: ${parts.slice(0, at + 1).join(" + ")}` : parts[at];
 }
+
+/** A day's own time, where the days differ: {6: 210} is three and a half hours on Saturday. Days not in it have the average. */
+export type DayTimes = Partial<Record<number, number>>;
+/** The longest sitting planned on a day whose time was given. */
+export const LONGEST_SITTING = 240;
+/** The time of each day is kept as an answer the user gave, under this question. */
+export const TIMES_ASKED = "How long I have on each day";
+const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const timesWords = (t: DayTimes): string => [1, 2, 3, 4, 5, 6, 7].flatMap((d) => (t[d] ? [`${DAY_SHORT[d - 1]} ${t[d]} min`] : [])).join(", ");
+export function timesIn(words: string): DayTimes | null {
+  const out: DayTimes = {};
+  for (const m of words.matchAll(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,3}) min\b/g)) if (Number(m[2]) > 0) out[DAY_SHORT.indexOf(m[1]) + 1] = Math.min(LONGEST_SITTING, Number(m[2]));
+  return Object.keys(out).length ? out : null;
+}
+/** Minutes of the step of one day: that day's own, else the average of the week's. */
+export const minutesOn = (goal: { hoursPerWeek: number; days: readonly number[]; times?: DayTimes | null }, day: DayKey): number => {
+  const own = goal.times?.[weekday(day)];
+  return own ? Math.min(LONGEST_SITTING, Math.max(10, Math.round(own / 5) * 5)) : minutesOf(goal.hoursPerWeek, goal.days.length);
+};
 
 /** Minutes of one day's step, in fives. */
 export const minutesOf = (hoursPerWeek: number, days: number): number => Math.min(120, Math.max(10, Math.round((hoursPerWeek * 60) / Math.max(1, days) / 5) * 5));
@@ -416,6 +438,8 @@ export const WHY_MAX = 170;
 export const DO_MAX = 420;
 export const RIGHT_MAX = 150;
 export const RESULT_MAX = 190;
+/** The year's own proof: 55 words, and never cut where it is saved. */
+export const PROOF_MAX = 400;
 /** Everything at its longest, so nothing that was let in is ever cut. */
 export const NOTE_MAX = 2200;
 

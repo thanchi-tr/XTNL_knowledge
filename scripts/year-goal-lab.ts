@@ -12,6 +12,7 @@ import type { GoogleGenAI } from "@google/genai";
 import { geminiClientOrNull } from "../src/lib/gemini";
 import { readCards, retryNote, type CardDraft, type Read } from "../src/lib/goal-plan";
 import * as Y from "../src/lib/year-goal";
+import { periodRow } from "../src/lib/year-goal-view";
 import * as P from "../src/lib/year-goal-plan";
 import { askYear, type YearReply } from "../src/lib/year-goal-model";
 import { costOf, reserveUsd, settleUsd, spentByRound, spentUsd, startSpend, SPEND_CAP_USD, SPEND_FILE } from "./_year-spend";
@@ -78,13 +79,14 @@ export async function one<T>(run: LabRun, req: P.YearRequest, read: (raw: unknow
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const dayWords = (d: string): string => `${DAYS[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7]} ${Number(d.slice(8))} ${MON[Number(d.slice(5, 7)) - 1]}`;
-export const pacedOf = (g: LabGoal, kind: Y.YearKind): Y.Paced => ({ slot: g.input.slot, kind, days: g.days, away: [] });
-export const periodsOf = (months: readonly Y.MonthSpan[], p: Y.Paced, from = 0): P.PeriodRow[] =>
-  months.slice(from).map((m) => ({ ...m, steps: Y.practiceDays(m, p).filter((d) => d < (Y.proofDayOf(m, p) ?? "")).length }));
+export const pacedOf = (g: LabGoal, kind: Y.YearKind): Y.Paced => ({ slot: g.input.slot, kind, days: g.days, away: [], hoursPerWeek: g.input.hoursPerWeek, times: g.input.times });
+export const periodsOf = (months: readonly Y.MonthSpan[], p: Y.Paced, from = 0): P.PeriodRow[] => months.slice(from).map((m) => periodRow(m, p));
 
 export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): Promise<void> {
   if (run.year) return;
   const input = run.input;
+  input.from ??= run.start;
+  input.year ??= Number(run.start.slice(0, 4));
   let f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, input.answers.length > 0, last, input.words));
   if (f.status === "ASK") {
     // The tester answers with what this person knows.
@@ -101,12 +103,12 @@ export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): 
   run.months = Y.makeMonths(2027, run.start, p);
   const periods = periodsOf(run.months, p);
   const minutes = Y.minutesOf(input.hoursPerWeek, g.days.length);
-  const first = await one(run, P.REQUEST.year(input, f.frame, periods, minutes), (raw) => P.readYear(raw, f.frame, periods, input));
+  const first = await one(run, P.REQUEST.year(input, f.frame, periods, minutes), (raw, last) => P.readYear(raw, f.frame, periods, input, [], last));
   run.year = await secondReader(run, { input, frame: f.frame, months: [], steps: [] }, first, periods, minutes);
 }
 /** PLAN, after YEAR and after QUARTER. */
 export async function secondReader(run: LabRun, c: P.YearContext, d: P.YearDraft, periods: P.PeriodRow[], minutes: number): Promise<P.YearDraft> {
-  const read = (d: P.YearDraft) => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last));
+  const read = (d: P.YearDraft) => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last, c.had));
   // Up to three times, as in the app: what was mended can break something else.
   let at = d;
   for (let i = 0; i < 3; i++) {
@@ -118,7 +120,7 @@ export async function secondReader(run: LabRun, c: P.YearContext, d: P.YearDraft
 }
 
 /** What the months before left: what was said of their steps, the sessions a body did, the topics it has cards for. */
-export interface Before { c: P.YearContext; own: Y.Load[]; had: string[] }
+export interface Before { c: P.YearContext; own: Y.Load[]; had: string[]; facts?: string[] }
 export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Promise<void> {
   const { frame, months, year, input } = run;
   if (!frame || !months || !year) return;
@@ -135,12 +137,13 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
   if (!month) {
     month = await one(run, P.REQUEST.month(c, ask), (raw, last) => P.readMonth(raw, c, ask, last));
     const had = month.topics;
-    month.topics = await one(run, P.REQUEST.facts(frame.name, had), (raw) => P.readFacts(raw, had));
+    Object.assign(month, await one(run, P.REQUEST.facts(frame.name, had, month.method, past?.facts), (raw) => P.readFacts(raw, had, month!.method)));
     run.month = month;
   }
   const days = Y.daysToFill(months[0], p, [], run.start).slice(0, Y.BATCH_MOST);
   const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), session.down ? null : month.figure, false) : [];
-  run.slots = days.map((d, i) => ({ day: dayWords(d), minutes, part: Y.partOn(months[0], p, month.parts, d, !past), ...(loads[i] ? { load: loads[i] } : {}) }));
+  const minutesFor = (d: string): number => Y.minutesOn({ hoursPerWeek: input.hoursPerWeek, days: g.days, times: input.times }, d);
+  run.slots = days.map((d, i) => ({ day: dayWords(d), minutes: minutesFor(d), part: Y.partOn(months[0], p, month.parts, d, !past), ...(loads[i] ? { load: loads[i] } : {}) }));
   // As the app does it: what CHECK sends back is dropped, and only as many are written again, three batches at most.
   const kept: P.StepDraft[] = [];
   const back: { title: string; do: string; why: string }[] = [];
@@ -149,7 +152,7 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
     const sa: P.StepsAsk = { month, aim: month.proof, daysToProof: ask.period.steps, slots: run.slots.slice(kept.length), rehearse: false, standing: kept.map((s) => ({ title: s.title, do: s.do })) };
     run.ask ??= sa;
     const note = back.length ? P.sentBack(back.slice(-P.BATCH_MOST)) : "";
-    const made = await one(run, P.REQUEST.steps(c, sa), (raw) => P.readSteps(raw, c, sa), note);
+    const made = await one(run, P.REQUEST.steps(c, sa), (raw, last) => P.readSteps(raw, c, sa, last), note);
     const said = await one(run, P.REQUEST.check(c, sa, made), (raw) => P.readCheck(raw, c, made));
     for (const [i, s] of made.entries()) {
       if (!said[i].redo) kept.push(said[i].dropTip ? { ...s, tip: "" } : s);
@@ -163,14 +166,14 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
   }
   // On the days the app would serve them: one tied to its weekday waits for it.
   const line = [...kept];
-  const served: { step: P.StepDraft; day: string }[] = [];
+  const served: { step: P.StepDraft; day: string; minutes: number }[] = [];
   for (const d of Y.practiceDays(months[0], p).filter((x) => x >= run.start)) {
     const step = Y.onItsDay(line, d, (s) => s.on, g.days);
     if (!step) continue;
     line.splice(line.indexOf(step), 1);
-    served.push({ step, day: dayWords(d) });
+    served.push({ step, day: dayWords(d), minutes: minutesFor(d) });
   }
-  run.slots = [...served.map((s) => ({ day: s.day, minutes, part: s.step.part, ...(s.step.load ? { load: s.step.load } : {}) })), ...run.slots.slice(served.length)];
+  run.slots = [...served.map((s) => ({ day: s.day, minutes: s.minutes, part: s.step.part, ...(s.step.load ? { load: s.step.load } : {}) })), ...run.slots.slice(served.length)];
   run.steps = served.map((s) => s.step);
 }
 

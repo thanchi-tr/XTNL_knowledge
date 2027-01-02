@@ -16,12 +16,13 @@ import { dayName, shortDate, weekdayName } from "@/lib/today-board";
 import type { DayKey } from "@/lib/life-day";
 import type { GoalCard, MonthView, PartState, QuarterView } from "@/lib/year-goal-page";
 import type { SentView, YearPageView, YearPlace } from "@/lib/year-goal-read";
-import { Days, Field, placeName, YearDraft, YearForm } from "./YearSetup";
+import { Days, Field, Hours, leftOf, noneLeft, placeName, Takes, YearDraft, YearForm } from "./YearSetup";
+import { PROOF_MAX } from "@/lib/year-goal";
 import { needsPeople } from "@/lib/mind-support";
 import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { Mornings } from "./Mornings";
 import { useYearRunner } from "./useYearRunner";
-import { lower, WRITTEN_BY_AI } from "./year-draft";
+import { lower, outWords, timeOf, timesAsTyped, timesFor, WRITTEN_BY_AI } from "./year-draft";
 
 type Did = { ok: true } | { ok: false; error: string };
 const LOST: Did = { ok: false, error: "That didn't save. Try again." };
@@ -153,6 +154,18 @@ function Goal({ goal: g, today, mornings }: { goal: GoalCard; today: DayKey; /**
                 <div className="gl-in"><p className="gl-text">{g.proof}</p>{g.hardPart && <p className="gl-text"><b>Where people get stuck</b> {g.hardPart}</p>}{g.watch.length > 0 && <p className="gl-text"><b>Not in your hands</b></p>}{g.watch.length > 0 && <ul className="gl-bul">{g.watch.map((w) => <li key={w}>{w}</li>)}</ul>}</div>
               </details>
             </li>
+            {g.needs.length > 0 && (
+              <li>
+                <details className="gl-topic">
+                  <summary><span>All that it takes <span className="gl-meta yr-sub">And when it comes</span></span><Icon name="chev" /></summary>
+                  <div className="gl-in">
+                    <dl className="yr-needs">
+                      {g.needs.map((n) => <div key={n.name}><dt>{n.name}</dt><dd>{n.have ? "You have it" : n.months.length > 0 ? n.months.map((m) => MONTHS[m - 1]).join(", ") : n.left ? outWords(n.out) : "No month has it yet"}</dd></div>)}
+                    </dl>
+                  </div>
+                </details>
+              </li>
+            )}
           </ul>
         </div>
       )}
@@ -162,6 +175,7 @@ function Goal({ goal: g, today, mornings }: { goal: GoalCard; today: DayKey; /**
     </section>
   );
 }
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dateWords = (d: DayKey): string => `${weekdayName(d)} ${shortDate(d)}`;
 const dayWords = (d: DayKey, today: DayKey): string => { const n = dayName(d, today); return n === "today" || n === "tomorrow" ? n : `on ${n.length === 3 ? dateWords(d) : n}`; };
 
@@ -173,6 +187,7 @@ function Month({ goal: g, today }: { goal: GoalCard; today: DayKey }) {
       <p className="gl-lead">{m.title}</p>
       <p className="gl-text">{m.proofDay && m.proofDay >= today ? <b>You show it {dayWords(m.proofDay, today)}</b> : <b>You show it</b>} {m.proof}</p>
       <p className="gl-text"><b>Why</b> {m.because}</p>
+      {m.pushed && <p className="gl-text"><b>Moved to later</b> {m.pushed}</p>}
       {m.bottleneck && (
         <details className="gl-topic">
           <summary><span>What stands in the way</span><Icon name="chev" /></summary>
@@ -241,34 +256,36 @@ function Manage({ goal: g, today }: { goal: GoalCard; today: DayKey }) {
 }
 function Change({ goal: g, onClose }: { goal: GoalCard; onClose: () => void }) {
   const s = useSave();
-  const [v, setV] = useState({ result: g.result, because: g.because, proof: g.proof, limits: g.limits, hours: String(g.hoursPerWeek) });
+  const [v, setV] = useState({ result: g.result, because: g.because, proof: g.proof, limits: g.limits, hours: String(g.hoursPerWeek), times: timesAsTyped(g.times) });
   const [days, setDays] = useState(g.days);
+  const [leave, setLeave] = useState<number[]>(() => leftOf(g.needs));
   const [muted, setMuted] = useState(g.muted);
   const [hide, setHide] = useState(g.hideWords);
   const heavy = useMemo(() => needsPeople([v.result, v.because, v.proof, v.limits].join("\n")), [v]);
-  const aim = v.result.trim() !== g.result || v.proof.trim() !== g.proof || v.limits.trim() !== g.limits;
+  const aim = v.result.trim() !== g.result || v.proof.trim() !== g.proof || v.limits.trim() !== g.limits || [...leave].sort().join() !== [...leftOf(g.needs)].sort().join();
+  // Sent only when it was touched: 40 minutes are shown as 0.67 hours.
+  const timed = v.hours !== String(g.hoursPerWeek) || v.times !== timesAsTyped(g.times) || days.join() !== g.days.join();
   const box = (k: "result" | "because" | "proof" | "limits", label: string, max: number) => (
     <Field label={label} id={`yr-${g.id}-${k}`}>
       <textarea id={`yr-${g.id}-${k}`} className="input" rows={k === "limits" ? 2 : 3} maxLength={max} value={v[k]} onChange={(e) => setV((x) => ({ ...x, [k]: e.target.value }))} />
     </Field>
   );
   return (
-    <form className="gl-form" aria-label="Change the goal" onSubmit={(e) => { e.preventDefault(); if (!heavy) void s.save(() => changeYear(g.id, { result: v.result, because: v.because, proof: v.proof, limits: v.limits, hoursPerWeek: Number(v.hours), days, muted, hideWords: hide })).then((ok) => ok && onClose()); }}>
+    <form className="gl-form" noValidate aria-label="Change the goal" onSubmit={(e) => { e.preventDefault(); if (!heavy) void s.save(() => changeYear(g.id, { result: v.result, because: v.because, proof: v.proof, limits: v.limits, ...(timed ? timeOf(v.hours, v.times, days) : {}), ...(g.needs.length > 0 ? { leave } : {}), days, muted, hideWords: hide })).then((ok) => ok && onClose()); }}>
       {box("result", "By the end of the year", 190)}
       {box("because", "Why", 170)}
-      {box("proof", "How you show it", 330)}
+      {box("proof", "How you show it", PROOF_MAX)}
       {box("limits", "What it must fit around", 400)}
-      <Days value={days} onChange={setDays} />
-      <Field label="Hours a week" id={`yr-${g.id}-h`}>
-        <input id={`yr-${g.id}-h`} className="input yr-hours" type="number" inputMode="decimal" min={0.5} max={40} step={0.5} value={v.hours} onChange={(e) => setV((x) => ({ ...x, hours: e.target.value }))} />
-      </Field>
+      <Takes needs={g.needs} leave={leave} onLeave={setLeave} />
+      <Days value={days} onChange={(d) => { setDays(d); setV((x) => ({ ...x, times: timesFor(x.times, d) })); }} />
+      <Hours id={`yr-${g.id}`} days={days} hours={v.hours} times={v.times} onHours={(hours) => setV((x) => ({ ...x, hours }))} onTimes={(times) => setV((x) => ({ ...x, times }))} />
       <div className="yr-switch"><span>Send it each morning</span><Switch label="Send it each morning" checked={!muted} onChange={(on) => setMuted(!on)} /></div>
       <div className="yr-switch"><span>Hide its words on the lock screen</span><Switch label="Hide its words on the lock screen" checked={hide} onChange={setHide} /></div>
       {heavy && <><People /><p className="gl-meta">{PEOPLE_KEPT}</p></>}
       {aim && !heavy && <p className="gl-meta">The rest of the year is planned again from this. What you did stays.</p>}
       <Said error={s.error} />
       <div className="gl-acts">
-        {!heavy && <Button type="submit" variant="primary" disabled={s.busy || days.length === 0}>{s.busy ? "Saving" : "Save"}</Button>}
+        {!heavy && <Button type="submit" variant="primary" disabled={s.busy || days.length === 0 || noneLeft(g.needs, leave)}>{s.busy ? "Saving" : "Save"}</Button>}
         <Button variant="quiet" disabled={s.busy} onClick={onClose}>Cancel</Button>
       </div>
     </form>

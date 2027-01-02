@@ -7,6 +7,21 @@
   .yr-days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   .yr-days .gl-chip { padding: 8px 0; font-size: 14px; border-radius: 14px; }
   .yr-hours { max-width: 120px; }
+  .yr-times { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; justify-items: start; }
+  .yr-times legend { padding: 0 0 6px; }
+  .yr-times > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; width: 100%; }
+  .yr-times label { display: grid; gap: 4px; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .yr-times input { min-width: 0; width: 100%; }
+  .yr-take { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; }
+  .yr-take legend { padding: 0; }
+  .yr-take > p { margin: 2px 0 6px; }
+  .yr-take label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; font: 400 16px/22px var(--font-ui); color: var(--ink-0); cursor: pointer; }
+  .yr-take label[data-have] { color: var(--ink-2); cursor: default; }
+  .yr-take input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink-0); }
+  .yr-take small { display: block; font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
+  .yr-needs { margin: 0; display: grid; gap: 12px; }
+  .yr-needs dt { font: 400 16px/22px var(--font-ui); color: var(--ink-0); overflow-wrap: anywhere; }
+  .yr-needs dd { margin: 0; font: 400 14px/20px var(--font-ui); color: var(--ink-2); overflow-wrap: anywhere; }
   .yr-facts { margin: 0; display: grid; gap: 16px; }
   .yr-facts dt { font: 400 14px/20px var(--font-ui); color: var(--ink-2); }
   .yr-facts dd { margin: 2px 0 0; font: 400 16px/24px var(--font-ui); color: var(--ink-1); overflow-wrap: anywhere; }

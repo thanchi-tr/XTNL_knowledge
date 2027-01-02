@@ -8,6 +8,9 @@ import "./_no-model";
 import { readFileSync, readdirSync } from "node:fs";
 import * as Y from "../src/lib/year-goal";
 import * as P from "../src/lib/year-goal-plan";
+import { timesFor } from "../src/components/year/year-draft";
+import { readForm } from "../src/lib/year-goal-server";
+import { askedOf, inputOf, needsOf, periodRow, timesOf, trainedOf } from "../src/lib/year-goal-view";
 import { FROZEN, promptHash } from "./_year-prompts";
 
 let passed = 0;
@@ -261,14 +264,14 @@ eq("no file reads the older goals without being known to", readers.filter((f) =>
 
 // ── What the second exam found in real answers (2027-01-02) ──
 {
-  const raw = { status: "OK", kind: "LANGUAGE", theme: "Other", name: "A speech", activity: "", hardPart: "You stop at the first word you forget.", result: "You gave your speech without notes.", because: "You are no longer silent at the table.", unit: "", startFigure: null, yearFigure: null, changed: "", material: [{ name: "The speech", toChoose: false }], watch: [], limits: [] };
-  const of = (proof: string, last = false) => { const r = P.readFrame({ ...raw, proof }, true, last); return r.ok ? "ok" : r.error; };
+  const raw = { status: "OK", kind: "LANGUAGE", theme: "Other", name: "A speech", activity: "", hardPart: "You stop at the first word you forget.", result: "You gave your speech without notes.", because: "You are no longer silent at the table.", unit: "", startFigure: null, yearFigure: null, changed: "", material: [{ name: "The speech", toChoose: false }], watch: [], limits: [], needs: [["The words", 40], ["The voice", 30], ["Standing there", 30]].map(([name, weight]) => ({ name, weight, have: "NO", out: "" })), asked: [{ mine: "give a speech", shown: "Give the whole speech once" }] };
+  const of = (proof: string, last = false) => { const r = P.readFrame({ ...raw, proof, asked: [{ mine: "give a speech", shown: proof }] }, true, last); return r.ok ? "ok" : r.error; };
   check("the year's test can't be dated before December: it is sent back with the day named", ["On 18 September in Chennai, give the speech.", "Give it on September 18 at the party.", "Give it in early June, whole.", "Sit the paper on the 3rd of May."].every((p) => /put that day/.test(of(p))), of("On 18 September in Chennai, give the speech."));
   eq("…December, no date, and words that only look like months go through", ["Give it on 30 December, whole.", "Give it whole, with no notes.", "You may stop once. March on the spot while you say it.", "Give it in Maryland."].map((p) => of(p)), ["ok", "ok", "ok", "ok"]);
-  const low = P.readFrame({ ...raw, proof: "Give it whole.", hardPart: "stopping at the first word", watch: ["they clap"] }, true);
+  const low = P.readFrame({ ...raw, asked: [{ mine: "give a speech", shown: "Give it whole" }], proof: "Give it whole.", hardPart: "stopping at the first word", watch: ["they clap"] }, true);
   eq("a line that began small begins as a sentence", low.ok && low.value.status === "OK" && [low.value.frame.hardPart, low.value.frame.watch], ["Stopping at the first word", ["They clap"]]);
   eq("…and the second time the words are taken as they are", of("On 18 September in Chennai, give the speech.", true), "ok");
-  const f = { ...raw, proof: "Give the whole speech once with no notes.", kind: "LANGUAGE" } as unknown as P.Frame;
+  const f = { ...raw, needs: undefined, proof: "Give the whole speech once with no notes.", kind: "LANGUAGE" } as unknown as P.Frame;
   const input: P.YearInput = { slot: 0, words: "give a speech", reason: "", level: "", limits: "I start work at 5.30", hoursPerWeek: 3, daysPerWeek: 3, answers: [{ q: "When do you finish?", a: "At 3.30 each day" }] };
   const aim = (n: number, more: object = {}) => ({ title: `Say part ${n}`, result: `You can say part ${n} aloud to anyone.`, proof: `Record part ${n} once with at most ${n} stops.`, because: `Without part ${n} the speech stops halfway.`, figure: null, ...more });
   const periods: P.PeriodRow[] = [{ no: 11, quarter: 4, from: "2027-11-01", to: "2027-11-30", closes: "MONTH", steps: 9 }, { no: 12, quarter: 4, from: "2027-12-01", to: "2027-12-31", closes: "YEAR", steps: 9 }];
@@ -316,6 +319,143 @@ eq("no file reads the older goals without being known to", readers.filter((f) =>
   eq("a step that uses what a refused one was to make goes with it, and so does the one that uses that; the others stay", three.ok && three.value.map((v) => v.redo !== null), [true, true, true, false, false]);
   check("the planner is told which weekdays are mine", P.REQUEST.frame({ ...input, daysPerWeek: 2, weekdays: [7, 2] }).prompt.includes("(Tuesday, Sunday, no other)"));
   check("who judges the steps knows what the person said, so their own facts aren't called made up", ["5.30", "At 3.30 each day", "Nothing after 8.30"].every((x) => told.includes(x)));
+}
+
+// ── All that a goal takes, and days of their own length (the artist's half year, 2027-01-02) ──
+{
+  const need = (name: string, weight: number, more: object = {}): P.Need => ({ name, weight, have: "NO", out: "", ...more });
+  const needs = [need("Figures", 30), need("Light", 25), need("Colour", 20), need("Layout", 15), need("Briefs", 10), need("Oil paint", 5, { out: "No hours left" }), need("Old files", 5, { have: "YES" })];
+  const raw = { status: "OK", kind: "BUILD", theme: "Other", name: "A portfolio", activity: "", hardPart: "You stop once the line is down.", result: "You have a portfolio someone pays for.", because: "You can leave the shop.", proof: "Open twelve finished pieces beside three hired artists' pages and count what a client would take.", unit: "", startFigure: null, yearFigure: null, changed: "", material: [{ name: "Pencil", toChoose: false }], watch: [], limits: [] };
+  const mine = { mine: "a portfolio someone pays for", shown: "Open twelve finished pieces" };
+  const frame = (more: object, last = false) => { const r = P.readFrame({ ...raw, needs, asked: [mine], ...more }, true, last); return r.ok ? "ok" : r.error; };
+  eq("a goal without the list of what it takes is sent back; so is one that names a thing twice or has nothing to train", [frame({}), /needs has 2/.test(frame({ needs: needs.slice(0, 2) })), /twice/.test(frame({ needs: [...needs, need("light", 5)] })), /nothing to train/.test(frame({ needs: needs.map((n) => ({ ...n, have: "YES" })) }))], ["ok", true, true, true]);
+  eq("too much left out is another goal; asked again it stands, and the person reads it", [/leaves out 50%/.test(frame({ needs: needs.map((n, k) => (k === 0 || k === 2 ? { ...n, out: "No hours" } : n)) })), frame({ needs: needs.map((n, k) => (k === 0 || k === 2 ? { ...n, out: "No hours" } : n)) }, true)], [true, "ok"]);
+  eq("what I asked for is in the proof, or I am told where it went", [/does not show/.test(frame({ asked: [{ mine: "a portfolio", shown: "draw one cube from memory" }] })), /shown nowhere/.test(frame({ asked: [mine, { mine: "paid work", shown: "" }] })), frame({ asked: [mine, { mine: "paid work", shown: "" }], watch: ["Who hires you"] }), /asked is empty/.test(frame({ asked: [] }))], [true, true, "ok", true]);
+
+  const f = { ...raw, needs } as unknown as P.Frame;
+  const input: P.YearInput = { slot: 0, words: "be an artist", reason: "", level: "", limits: "", hoursPerWeek: 8, daysPerWeek: 4, weekdays: [1, 3, 4, 6], times: { 1: 90, 3: 90, 4: 90, 6: 210 }, from: "2027-10-01", answers: [] };
+  const aim = (n: number, covers: unknown = [], more: object = {}) => ({ title: `Finish piece ${n}`, result: `You have piece ${n} done in colour.`, proof: `Open piece ${n} once beside a hired page and count ${n} gaps.`, because: `Without piece ${n} the set has a hole.`, figure: null, covers, ...more });
+  const periods: P.PeriodRow[] = [10, 11, 12].map((no) => ({ no, quarter: 4, from: `2027-${no}-01`, to: `2027-${no}-30`, closes: no === 12 ? "YEAR" : "MONTH", steps: 15 } as P.PeriodRow));
+  const share = (...x: [number, number][]) => x.map(([need, s]) => ({ need, share: s }));
+  const good = [share([1, 50], [2, 50]), share([1, 30], [3, 40], [2, 30]), share([4, 40], [5, 30], [1, 30])];
+  const plan = (covers: unknown[], had: number[] = [], last = false) => P.readYear({ quarters: [aim(4)], months: covers.map((c, k) => aim(10 + k, c)) }, f, periods, input, had, last);
+  const said = (r: ReturnType<typeof plan>) => (r.ok ? "ok" : r.error);
+  eq("every need has a month, or the plan is sent back with its name", [said(plan(good)), /need 5 \(Briefs\)/.test(said(plan([good[0], good[1], share([4, 60], [1, 40])]))), /month 11 has no covers/.test(said(plan([good[0], [], good[2]])))], ["ok", true, true]);
+  eq("a need that had its hours in a month gone by asks for none", said(plan([good[0], good[1], share([4, 60], [1, 40])], [5])), "ok");
+  check("the one thing I am stuck at can't have the year", /need 2 \(Light\) takes \d+%/.test(said(plan([share([2, 100]), share([2, 80], [1, 10], [3, 10]), share([2, 60], [4, 20], [5, 20])]))), said(plan([share([2, 100]), share([2, 80], [1, 10], [3, 10]), share([2, 60], [4, 20], [5, 20])])));
+  const gap = plan([good[0], good[1], share([4, 60], [1, 40])], [], true);
+  eq("the last time a plan with a gap stands, and the gap is known", [gap.ok, gap.ok && P.homeless(f, gap.value.months)], [true, [5]]);
+  eq("covers are shares of the hours: what is no need, left out or mine already has none", P.readCovers(share([1, 30], [2, 30], [6, 20], [7, 20], [99, 5]), f), share([1, 50], [2, 50]));
+  eq("a sliver is no month", P.homeless(f, [{ covers: share([1, 30], [2, 30], [3, 20], [4, 17], [5, 3]) }]), [5]);
+  {
+    const first = plan(good);
+    if (!first.ok) throw new Error(first.error);
+    const second = (what: string, more: object, last = false) => P.readPlan({ months: [], whole: ["x"], changes: [{ what, ...more }] }, first.value, f, periods, input, last);
+    const kept = second("M12", aim(12, [], { title: "Lay out the set" }));
+    eq("a month changed without a word on its hours keeps them", [kept.ok, kept.ok && kept.value.months[2].covers, kept.ok && P.samePlan(kept.value, first.value)], [true, good[2], false]);
+    const lost = second("M12", aim(12, share([1, 100])));
+    check("no change may take a need's last hours", !lost.ok && /need 4|need 5/.test(lost.error), lost);
+  }
+  {
+    const month = (covers: unknown, pushed: string, ctx: Partial<P.YearContext> = {}, last = false) => P.readMonth({ ...aim(12), bottleneck: "The light is right and the colour is mud.", method: "One small study first, then the piece.", parts: ["Small colour studies", "The piece in full", "The page laid out"], trains: ["1, 3", "4", "5"], measure: "", topics: [{ name: "Colour", kind: "TERM", items: [{ name: "Hue", fact: "the name of a colour" }, { name: "Value", fact: "how light or dark it is" }] }], spare: { title: "Look at one page", do: "Open one hired page and name its three colours.", rightWhen: "Three names.", because: "Your pages stand beside it." }, covers, pushed }, { input, frame: f, months: [], steps: [], ...ctx }, { draft: { no: 12, ...aim(12, good[2]) } as P.MonthAsk["draft"], quarter: { quarter: 4, ...aim(4) } as P.MonthAsk["quarter"], period: periods[2], minutes: 120, had: [], reach: null }, last);
+    const err = (r: ReturnType<typeof month>) => (r.ok ? [r.value.covers, r.value.pushed ?? ""] : r.error);
+    check("what was planned for a month can't vanish without a word", /not in covers: Briefs/.test(String(err(month(share([4, 60], [1, 40]), "")))), err(month(share([4, 60], [1, 40]), "")));
+    eq("…said, it may", err(month(share([4, 60], [1, 40]), "Briefs wait for January.")), [share([4, 60], [1, 40]), "Briefs wait for January."]);
+    check("what was never trained gets hours in the next month", /gone by: Colour/.test(String(err(month(good[2], "", { owed: [3] })))), err(month(good[2], "", { owed: [3] })));
+    eq("…and has them", err(month(share([4, 30], [5, 30], [1, 20], [3, 20]), "", { owed: [3] }))[0], share([4, 30], [5, 30], [1, 20], [3, 20]));
+  }
+  {
+    const row = (no: number, d: unknown, full: unknown = null) => ({ no, draft: { ...aim(no), covers: d }, full: full ? { ...aim(no), bottleneck: "b", method: "m", parts: ["p"], measure: "", topics: [], spare: {}, covers: full } : null });
+    const rows = [row(10, good[0], share([2, 100])), row(11, share([2, 50], [3, 50])), row(12, share([4, 50], [5, 50]))] as never;
+    eq("what a failed month pushed out is owed by the ones after it", trainedOf(f, rows, 11), { had: [2], moved: [], owed: [1] });
+    eq("the person sees each part with its months, and one that fell out as not planned", needsOf(f, rows).map((n) => [n.name, n.months.join(), n.out]), [["Figures", "", "no month has it yet"], ["Light", "10,11", ""], ["Colour", "11", ""], ["Layout", "12", ""], ["Briefs", "12", ""], ["Oil paint", "", "No hours left"], ["Old files", "", ""]]);
+    eq("a goal from before the list shows none and owes none", [needsOf({ ...f, needs: undefined }, rows), trainedOf({ ...f, needs: undefined }, rows, 11)], [[], { had: [], owed: [], moved: [] }]);
+  }
+  {
+    const topics: P.MonthTopic[] = [{ t: "Light", why: "w", items: [{ name: "Core", fact: "the darkest band", example: "" }, { name: "Cast", fact: "always soft", example: "" }] }] as never;
+    const how = "Cast shadows are always soft. Draw the big shape first.";
+    const req = P.REQUEST.facts("Art", topics, how, ["Cast: hard near the thing"]).prompt;
+    check("the month's method is read like its facts, against what was learned before", req.includes("3. How it is done: Cast shadows are always soft.") && req.includes("4. How it is done: Draw the big shape first.") && req.includes("Cast: hard near the thing"));
+    const r = P.readFacts({ wrong: [{ number: 3, right: "Cast shadows are hard near the thing and soften away from it" }] }, topics, how);
+    eq("a wrong sentence of it is put right, the others stay as they were", r.ok && [r.value.method, r.value.topics.length], ["Cast shadows are hard near the thing and soften away from it. Draw the big shape first.", 1]);
+  }
+  {
+    const does = ["Draw the cup from three sides, each with one light from the left, and darken only the core.", "Draw the cup from four sides, each with one light from the right, and darken only the core.", "Mix six greys from two blues and fill the swatch page, lightest at the top."];
+    eq("the same drill in other words is a copy, another drill isn't", [P.nearCopy(does[0], does[1]), P.nearCopy(does[0], does[2]), P.nearCopy("", "")], [true, false, false]);
+    const steps = (rows: { do: string; minutes?: number }[], day = "Sat 2 Oct", minutes = 210, kind = "BUILD", done: P.PastStep[] = []) => P.readSteps({ steps: rows.map((x, i) => ({ because: "Your pieces stop at the colour there.", rightWhen: "All of them are on the page.", tip: "", title: `Make page ${i + 1}`, ...x })) }, { input, frame: { ...f, kind } as P.Frame, months: [], steps: done }, { month: { title: "", result: "", proof: "", figure: null, bottleneck: "b", method: "", measure: "", parts: [] }, aim: "a", daysToProof: 9, slots: rows.map(() => ({ day, minutes, part: "p" })), rehearse: false });
+    const err = (r: ReturnType<typeof steps>) => (r.ok ? "ok" : r.error);
+    eq("two alike in one batch are sent back, and one like a step already done", [/same work/.test(err(steps([{ do: does[0], minutes: 180 }, { do: does[1], minutes: 180 }]))), /same work/.test(err(steps([{ do: does[1], minutes: 180 }], "Sat 2 Oct", 210, "BUILD", [{ n: 1, title: "Cups", do: does[0], state: "DONE", said: "RIGHT", recorded: "", note: "" }]))), err(steps([{ do: does[0], minutes: 180 }, { do: does[2], minutes: 150 }]))], [true, true, "ok"]);
+    {
+      const again = (a: string, b: string) => { const c: P.YearContext = { input, frame: f, months: [], steps: [{ n: 1, title: "Cups", do: a, state: "DONE", said: "RIGHT", recorded: "", note: "" }] }; const r = P.readSteps({ steps: [{ because: "Your pieces stop at the colour there.", rightWhen: "All of them are on the page.", tip: "", title: "Make page 1", do: b, minutes: 180 }] }, c, { month: { title: "", result: "", proof: "", figure: null, bottleneck: "b", method: "", measure: "", parts: [] }, aim: "a", daysToProof: 9, slots: [{ day: "Sat 2 Oct", minutes: 210, part: "p" }], rehearse: false }, true); return r.ok; };
+      eq("the last time a near-copy stays, so no day is left empty; the very same work never does", [again(does[0], does[1]), again(does[0], does[0])], [true, false]);
+    }
+    eq("a step is work for most of its day and never more than it; a life's act may be short", [/is 20 minutes of work/.test(err(steps([{ do: does[0], minutes: 20 }]))), /takes 260 minutes/.test(err(steps([{ do: does[0], minutes: 260 }]))), err(steps([{ do: does[0], minutes: 20 }], "Sat 2 Oct", 210, "LIFE")), err(steps([{ do: does[0] }]))], [true, true, "ok", "ok"]);
+    const day = (d: string, m: number) => { const r = steps([{ do: does[0], minutes: m }], d, m); return r.ok && [r.value[0].on ?? null, r.value[0].minutes]; };
+    eq("work made for the long day waits for it, a short day's goes anywhere", [day("Sat 2 Oct", 210), day("Mon 4 Oct", 90)], [[6, 210], [null, 90]]);
+  }
+  // The time of each day
+  const times = { 1: 90, 3: 90, 4: 90, 6: 210 };
+  eq("each day's time is kept in words and read back the same", [Y.timesIn(Y.timesWords(times)), Y.timesIn("whenever I can"), Y.timesIn("Sat 999 min")], [times, null, { 6: Y.LONGEST_SITTING }]);
+  eq("a day has its own minutes, one not given the week's average", ["2027-07-03", "2027-07-05", "2027-07-06"].map((d) => Y.minutesOn({ hoursPerWeek: 8, days: [1, 3, 4, 6], times }, d)), [210, 90, 120]);
+  const g = { answers: [{ q: Y.TIMES_ASKED, a: Y.timesWords(times) }, { q: "Which songs?", a: "Two" }] };
+  eq("the times are no answer to a question of the planner's", [askedOf(g), timesOf(g), timesOf({ answers: [] })], [[{ q: "Which songs?", a: "Two" }], times, null]);
+  const row = periodRow({ no: 7, quarter: 3, from: "2027-07-01", to: "2027-07-31", closes: "MONTH" }, { slot: 0, kind: "BUILD", days: [1, 3, 4, 6], away: [], hoursPerWeek: 8, times });
+  check("a month's hours are its own days' hours, not the average times their number", row.hours !== undefined && Math.abs(row.hours - 8 * (row.steps / 4)) <= 3, row);
+  check("the planner reads each day's minutes and the hours in all", ["Monday 90 minutes", "Saturday 210 minutes", "from 2027-10-01 to 31 December 2027: about 105 hours in all"].every((x) => P.REQUEST.frame(input).prompt.includes(x)), P.REQUEST.frame(input).prompt.match(/Time.*/)?.[0]);
+  const form = (more: object) => { const r = readForm({ slot: 0, words: "be an artist", reason: "", level: "", limits: "", hoursPerWeek: 8, days: [1, 6], ...more }); return r.ok ? r.value.times ?? null : r.error; };
+  eq("the form takes times for every chosen day, or none", [form({ times: { 1: 90, 6: 210 } }), form({ times: null }), form({}), form({ times: { 1: 120, 6: 120 } }), form({ times: { 1: 180, 6: 180 }, hoursPerWeek: 6 })], [{ 1: 90, 6: 210 }, null, null, null, { 1: 180, 6: 180 }]);
+  check("…and says so when a day has none, or more than one sitting holds, instead of dropping them all", [{ 1: 90 }, { 1: 90, 6: "x" }, { 1: 0, 6: 90 }, { 1: 90, 6: 360 }].every((t) => /how long you have on each day/.test(String(form({ times: t })))), form({ times: { 1: 90 } }));
+  // What the review of 2027-01-02 found
+  const time = (more: Partial<P.YearInput>) => P.REQUEST.frame({ ...input, ...more }).prompt.match(/^Time: .*$/m)?.[0] ?? "";
+  check("a goal started in December is for the year after, and has its hours", /to 31 December 2028: about (?:4[3-6]\d) hours/.test(time({ from: "2027-12-02", year: 2028 })), time({ from: "2027-12-02", year: 2028 }));
+  check("hours no day can hold aren't counted", /at most 2 hours a day are planned, .*about 5[012]\d hours/.test(time({ hoursPerWeek: 20, daysPerWeek: 5, times: null, from: "2027-01-04", year: 2027 })), time({ hoursPerWeek: 20, daysPerWeek: 5, times: null, from: "2027-01-04", year: 2027 }));
+  {
+    const n4 = [need("Scales", 40), need("Songs", 20), need("Ear", 20), need("Stage", 20)];
+    const g4 = { ...f, needs: n4 } as P.Frame;
+    const r = P.readYear({ quarters: [aim(4)], months: [share([1, 100]), share([1, 90], [2, 10]), share([1, 80], [3, 10], [4, 10])].map((c, k) => aim(10 + k, c)) }, g4, periods, input);
+    check("the heaviest need can't have nearly all the year either", !r.ok && /need 1 \(Scales\) takes 90%/.test(r.error), r);
+    const heavy = P.readYear({ quarters: [aim(4)], months: [share([1, 100]), share([1, 90], [2, 10]), share([1, 80], [3, 10], [4, 10])].map((c, k) => aim(10 + k, c)) }, g4, periods, input, [], true);
+    if (!heavy.ok) throw new Error(heavy.error);
+    const mend = P.readPlan({ months: [], whole: [], changes: [{ what: "M10", ...aim(10, [], { title: "Start at the break" }) }] }, heavy.value, g4, periods, input);
+    eq("a mended month isn't thrown away for a fault the plan came with", [mend.ok, mend.ok && mend.value.months[0].title], [true, "Start at the break"]);
+    check("…and the second reader is told of that fault", P.REQUEST.plan({ input, frame: g4, months: [], steps: [] }, heavy.value, periods, 120).prompt.includes("To put right: need 1 (Scales)"));
+  }
+  {
+    const wide = { ...f, needs: Array.from({ length: 12 }, (_, i) => need(`Thing ${i}`, 8)) } as P.Frame;
+    const text = (had?: number[]) => P.REQUEST.year(input, wide, periods.slice(1), 120, { had }).prompt;
+    eq("with two months left each may hold as many needs as it takes", [text().includes("1 to 6 of them"), text([1, 2, 3, 4]).includes("1 to 4 of them"), text([1, 2]).includes("Had hours in months gone by: 1. Thing 0, 2. Thing 1")], [true, true, true]);
+  }
+  eq("a figure quoted from the proof is found in it, and not inside another", [frame({ proof: "You run 10 km without stopping once.", asked: [{ mine: "run", shown: "10 km" }] }), /does not show/.test(frame({ proof: "You run 110 km without stopping once.", asked: [{ mine: "run far", shown: "10 km" }] }))], ["ok", true]);
+  {
+    const r = P.readFrame({ ...raw, needs, asked: [mine, { mine: "teach a class", shown: "" }], watch: ["Who hires you"] }, true);
+    check("what I asked for and the proof leaves out is said to me", r.ok && r.value.status === "OK" && r.value.frame.changed.includes("The proof does not show: teach a class."), r);
+  }
+  {
+    const r = P.readFrame({ ...raw, needs, asked: [mine, { mine: "paint backgrounds", shown: "you paint a whole street" }] }, true, true);
+    check("…also when the second answer claims it does", r.ok && r.value.status === "OK" && r.value.frame.changed.includes("The proof does not show: paint backgrounds."), r);
+    const exam = P.readFrame({ ...raw, needs, asked: [mine, { mine: "pass the exam in June", shown: "" }], watch: ["Who hires you"] }, true, false, "pass the exam on 12 June and then draw for a living");
+    check("…and code's own sentence doesn't stand for the day I named", !exam.ok && /I named a day/.test(exam.error), exam);
+  }
+  {
+    const g = { slot: 0, year: 2027, words: "w", reason: "", level: "", limits: "", hoursPerWeek: 7, days: [1, 2], answers: [], fromDay: null, createdAt: new Date("2027-11-30T01:00:00Z") } as never;
+    eq("a draft framed in December has next year's hours, one framed in September what is left of this year", [inputOf(g, "2027-12-02"), inputOf(g, "2027-09-01")].map((i) => [i.from, i.year]), [["2028-01-01", 2028], ["2027-09-02", 2027]]);
+    eq("the only day moved to another keeps its time, and no day ticked forgets nothing", [timesFor("6:3.5", []), timesFor("6:3.5", [7]), timesFor("1:1,6:3.5", [1, 3, 6]), timesFor("", [1])], ["6:3.5", "7:3.5", "1:1,3:1,6:3.5", ""]);
+  }
+  eq("two needs that differ in brackets are two; the last time one named twice is one", [frame({ needs: [...needs, need("Light (at night)", 5)] }), frame({ needs: [...needs, need("light", 5)] }, true)], ["ok", "ok"]);
+  {
+    const row = (no: number, d: unknown, full: unknown = null) => ({ no, draft: { ...aim(no), covers: d }, full: full ? { ...aim(no), bottleneck: "b", method: "m", parts: ["p"], measure: "", topics: [], spare: {}, covers: full, pushed: "the market stall" } : null });
+    const rows = [row(10, share([5, 100]), share([5, 100])), row(11, share([2, 100])), row(12, share([1, 100]))] as never;
+    eq("a month spent away trained nothing: what it had is owed, and what it moved is told", [trainedOf(f, rows, 11, () => false), trainedOf(f, rows, 11).owed], [{ had: [], moved: ["month 10: the market stall"], owed: [5] }, []]);
+  }
+  {
+    const m = (kind: string, minutes: number, has: number, o: { last?: boolean; rehearse?: boolean } = {}) => { const r = P.readSteps({ steps: [{ because: "Your pieces stop at the colour there.", rightWhen: "All of them are on the page.", tip: "", title: "Make one page", do: "Draw the cup from three sides, each with one light from the left.", minutes }] }, { input, frame: { ...f, kind } as P.Frame, months: [], steps: [] }, { month: { title: "", result: "", proof: "", figure: null, bottleneck: "b", method: "", measure: "", parts: [] }, aim: "a", daysToProof: 1, slots: [{ day: "Sat 2 Oct", minutes: has, part: "p", ...(kind === "BODY" ? { load: { amount: 14, unit: "km", effort: "LONG" } } : {}) }] as P.StepSlot[], rehearse: o.rehearse ?? false }, o.last); return r.ok ? r.value[0].minutes : r.error; };
+    eq("a body's long session may take longer than its day; the last day before the proof may be short; the last try stands, cut to its day", [m("BODY", 95, 60), m("BUILD", 60, 210, { rehearse: true }), m("BUILD", 300, 210, { last: true }), m("BUILD", 20, 210, { last: true })], [95, 60, 210, 20]);
+  }
+  {
+    const ask: P.StepsAsk = { month: { title: "", result: "", proof: "", figure: null, bottleneck: "b", method: "", measure: "", parts: [], covers: share([3, 60], [5, 40]) }, aim: "a", daysToProof: 3, slots: [{ day: "Sat 2 Oct", minutes: 210, part: "p" }], rehearse: false };
+    const c0 = { input, frame: f, months: [], steps: [] };
+    check("who writes the steps and who judges them know what the month's hours go to", [P.REQUEST.steps(c0, ask), P.REQUEST.check(c0, ask, [])].every((q) => q.prompt.includes("This month's hours go to: Colour 60%, Briefs 40%")));
+  }
 }
 
 // ── The prompts that were written down ──

@@ -47,7 +47,7 @@ async function april(run: LabRun, g: LabGoal): Promise<void> {
   const own: Y.Load[] = frame.kind === "BODY" ? Y.sessionsFor(march, [], [], session.unit, session.start, g.days.length, march, session.down ? null : month.figure, false).map((l, i) => ({ ...l, day: march[i] })) : [];
   const periods = periodsOf(months, p).filter((x) => x.no >= months[at].no);
   next.months = months.slice(at);
-  next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await secondReader(next, c, await one(next, P.REQUEST.quarter(c, year, periods, minutes), (raw) => P.readYear(raw, frame, periods, run.input)), periods, minutes) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
+  next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await secondReader(next, c, await one(next, P.REQUEST.quarter(c, year, periods, minutes), (raw, last) => P.readYear(raw, frame, periods, run.input, c.had, last)), periods, minutes) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
   save(next);
   await monthAndSteps(next, g, { c, own, had: month.topics.map((t) => t.name) });
   save(next);

@@ -23,7 +23,7 @@ import * as Y from "./year-goal";
 import * as P from "./year-goal-plan";
 import { askYear, FIRST_SEED, type YearReply } from "./year-goal-model";
 import { servedOn } from "./year-goal-line";
-import { aimAhead, answersOf, bodyLoads, draftsOf, frameOf, fullOf, inputOf, monthAim, pacedOf, pastMonth, pastStep, periodRow, quartersOf, spanOf, stepOf, triedOf, type GoalRow, type MonthPlan, type MonthRow, type StepRow } from "./year-goal-view";
+import { aimAhead, answersOf, askedOf, trainedOf, bodyLoads, draftsOf, frameOf, fullOf, inputOf, monthAim, pacedOf, pastMonth, pastStep, periodRow, quartersOf, spanOf, stepOf, triedOf, type GoalRow, type MonthPlan, type MonthRow, type StepRow } from "./year-goal-view";
 
 // ── Limits ──────────────────────────────────────────────────────────────────
 
@@ -239,9 +239,15 @@ function chosenOf(frame: P.Frame, steps: readonly P.PastStep[]): P.Frame {
     }),
   };
 }
-export function contextOf(f: YearFacts, frame: P.Frame): P.YearContext {
+/** Whether anything was done in a month: its proof was tried or a step of it done. One older than the steps read counts as worked in. */
+const workedIn = (f: YearFacts, no: number): boolean => {
+  const state = f.months.find((m) => m.no === no)?.state;
+  return state === "PASSED" || state === "NOT_YET" || f.steps.some((s) => s.monthNo === no && s.state === "DONE") || (f.steps.length > 0 && no < Math.min(...f.steps.map((s) => s.monthNo)));
+};
+/** `no`: the month that is planned or trained now. */
+export function contextOf(f: YearFacts, frame: P.Frame, no?: number): P.YearContext {
   const steps = f.steps.flatMap((s) => pastStep(s) ?? []);
-  return { input: inputOf(f.goal), frame: chosenOf(frame, [...(f.older ?? []).flatMap((s) => pastStep(s) ?? []), ...steps]), months: f.months.flatMap((m) => pastMonth(m) ?? []), steps };
+  return { input: inputOf(f.goal), frame: chosenOf(frame, [...(f.older ?? []).flatMap((s) => pastStep(s) ?? []), ...steps]), months: f.months.flatMap((m) => pastMonth(m) ?? []), steps, ...(no ? trainedOf(frame, f.months, no, (x) => workedIn(f, x)) : {}) };
 }
 /** How far a body may safely be by the month's proof, when that proof is counted as its sessions are. */
 function reachOf(f: YearFacts, frame: P.Frame, row: MonthRow, today: DayKey): number | null {
@@ -273,7 +279,7 @@ export function stepsAskOf(f: YearFacts, frame: P.Frame, w: Work): P.StepsAsk | 
     month: full,
     aim: ahead.aim,
     daysToProof: practice.filter((d) => d >= days[0] && proof !== null && d < proof).length || practice.filter((d) => d >= days[0]).length,
-    slots: days.map((d, i) => ({ day: dayWords(d), minutes: Y.minutesOf(f.goal.hoursPerWeek, p.days.length), part: Y.partOn(span, p, full.parts, d, veryFirst), ...(loads[i] ? { load: loads[i] } : {}) })),
+    slots: days.map((d, i) => ({ day: dayWords(d), minutes: Y.minutesOn({ hoursPerWeek: f.goal.hoursPerWeek, days: p.days, times: p.times }, d), part: Y.partOn(span, p, full.parts, d, veryFirst), ...(loads[i] ? { load: loads[i] } : {}) })),
     standing: w.replace ? [] : waiting.flatMap((s) => { const b = stepOf(s); return b ? [{ title: b.title, do: b.do }] : []; }),
     rehearse: frame.kind !== "BODY" && proof !== null && practice[practice.indexOf(proof) - 1] === days[days.length - 1],
   };
@@ -292,9 +298,9 @@ const json = (v: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(v)
 
 export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: Save } | null {
   const g = f.goal;
-  const input = inputOf(g);
+  const input = inputOf(g, todayKey(at));
   if (w.call === "FRAME") {
-    const asked = answersOf(g).length > 0;
+    const asked = askedOf(g).length > 0;
     return job<P.FrameReply>({
       req: P.REQUEST.frame(input),
       read: (raw, last) => P.readFrame(raw, asked, last, g.words),
@@ -312,7 +318,8 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
   const p = pacedOf(g);
   const minutes = Y.minutesOf(g.hoursPerWeek, p.days.length);
   const periods = f.months.map((m) => periodRow(spanOf(m), p, f.share));
-  const c = contextOf(f, frame);
+  // A year planned again begins at the month it is in: what the ones before trained is known.
+  const c = contextOf(f, frame, w.month ?? (w.period.startsWith("Y") ? f.months.find((m) => m.toDay >= todayKey(at))?.no : undefined));
   const row = f.months.find((m) => m.no === w.month);
   if (w.call === "YEAR" || w.call === "QUARTER" || w.call === "PLAN") {
     // Asked again after a change, a year starts where it is now.
@@ -326,15 +333,15 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
       const all = draftsOf(g, f.months);
       const d: P.YearDraft = { quarters: all.quarters.filter((q) => left.some((x) => x.quarter === q.quarter)), months: all.months.filter((m) => left.some((x) => x.no === m.no)) };
       if (d.months.length !== left.length) return null;
-      return job<P.YearDraft>({ req: P.REQUEST.plan(c, d, left, minutes), read: (raw, last) => P.readPlan(raw, d, frame, left, input, last), save: (v) => async (tx, now) => {
+      return job<P.YearDraft>({ req: P.REQUEST.plan(c, d, left, minutes), read: (raw, last) => P.readPlan(raw, d, frame, left, input, last, c.had), save: (v) => async (tx, now) => {
         // Nothing changed: another reading would be the same question over again.
         if (P.samePlan(v, d)) await tx.yearWork.createMany({ data: [AGAIN, AGAIN + AGAIN].map((a) => ({ goalId: g.id, call: w.call, period: w.period + a, rev: g.rev, doneAt: now })), skipDuplicates: true });
         await save(v)(tx, now);
       } });
     }
     return job<P.YearDraft>({
-      req: w.call === "YEAR" ? P.REQUEST.year(input, frame, left, minutes) : P.REQUEST.quarter(c, draftsOf(g, f.months), left, minutes),
-      read: (raw) => P.readYear(raw, frame, left, input),
+      req: w.call === "YEAR" ? P.REQUEST.year(input, frame, left, minutes, c) : P.REQUEST.quarter(c, draftsOf(g, f.months), left, minutes),
+      read: (raw, last) => P.readYear(raw, frame, left, input, c.had, last),
       save,
     });
   }
@@ -350,10 +357,10 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
   }
   if (!full) return null;
   if (w.call === "FACTS")
-    return job<P.MonthTopic[]>({
-      req: P.REQUEST.facts(frame.name, full.topics),
-      read: (raw) => P.readFacts(raw, full.topics),
-      save: (topics) => async (tx) => { await tx.yearMonth.update({ where: { id: row.id }, data: { full: json({ ...full, topics, checked: true } satisfies MonthPlan) } }); },
+    return job<{ topics: P.MonthTopic[]; method: string }>({
+      req: P.REQUEST.facts(frame.name, full.topics, full.method, f.months.flatMap((m) => (m.no < row.no ? (fullOf(m)?.topics ?? []).flatMap((t) => t.items.map((x) => `${x.name}: ${x.fact}`)) : []))),
+      read: (raw) => P.readFacts(raw, full.topics, full.method),
+      save: (v) => async (tx) => { await tx.yearMonth.update({ where: { id: row.id }, data: { full: json({ ...full, ...v, checked: true } satisfies MonthPlan) } }); },
     });
   if (w.call === "STEPS") {
     const a = stepsAskOf(f, frame, w);
@@ -362,7 +369,7 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
     const refused = f.steps.filter((s) => s.state === "DROPPED" && s.note.startsWith(REFUSED)).slice(-P.BATCH_MOST);
     return job<P.StepDraft[]>({
       req: P.REQUEST.steps(c, a),
-      read: (raw) => P.readSteps(raw, c, a),
+      read: (raw, last) => P.readSteps(raw, c, a, last),
       note: refused.length ? P.sentBack(refused.map((s) => ({ title: stepOf(s)?.title ?? "", do: stepOf(s)?.do ?? "", why: s.note.slice(REFUSED.length) }))) : "",
       save: (v) => async (tx, now) => {
         // Another run wrote these days while this one was asking.
@@ -371,7 +378,7 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
         // A step of code's own may have been put in meanwhile: no number is used twice.
         const last = await tx.yearStep.aggregate({ where: { goalId: g.id }, _max: { n: true } });
         const n = Math.max(from, (last._max.n ?? 0) + 1);
-        await tx.yearStep.createMany({ data: v.map((s, i) => ({ goalId: g.id, n: n + i, monthNo: row.no, rev: g.rev, body: json(s), minutes })) });
+        await tx.yearStep.createMany({ data: v.map((s, i) => ({ goalId: g.id, n: n + i, monthNo: row.no, rev: g.rev, body: json(s), minutes: a.slots[i]?.minutes ?? minutes })) });
         // Only what this batch was told of is answered by it: a word said meanwhile asks for another.
         if (w.replace) await tx.yearGoal.updateMany({ where: { id: g.id }, data: { rewroteDay: todayKey(now) } });
         if (g.staleAt) await tx.yearGoal.updateMany({ where: { id: g.id, staleAt: g.staleAt }, data: { staleAt: null } });

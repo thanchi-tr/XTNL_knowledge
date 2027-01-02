@@ -4,6 +4,7 @@
  * And then another A$5 ("you can use another $5 AUD of credit"): US$2.85 more.
  * Then "lift the total credit to 25aud (api)": A$25 in all, what was spent before counted in, at the same US$0.57 a dollar.
  * Then a six-month trial of one 2D artist (2027-01-02, after being told it needs more): at most US$2.48 more.
+ * And then the same artist once more after the fixes ("raising the total API limit to A$33", "yes, build the fixes and rerun"): US$18.80 in all.
  * One append-only file, in one place whatever folder or process asks. A call is written down at the most it could cost
  * BEFORE it is sent, and brought down to its real cost after; one that never answered stays at its most, since it may have
  * been billed. No file, a line that can't be read, or a lock that won't come: no call.
@@ -11,7 +12,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
-export const SPEND_CAP_USD = 16.4;
+export const SPEND_CAP_USD = 18.8;
 export const SPEND_FILE = "C:/Users/Thanc/OneDrive/Desktop/XTNL-idea/docs/life-plan/year-goal-runs/spend.jsonl";
 /** US$ a million tokens from 1 January 2027, thinking counted as output (checked on Google's page, 2027-01-02). */
 export const USD_IN = 1.5;

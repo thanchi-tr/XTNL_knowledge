@@ -198,7 +198,7 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
   if (isOpen) aside(isOpen, "its day passed");
   if (why === "LIMIT") goal.staleAt = goal.staleAt ?? now;
   const given = why === "SPARE" ? floorStep(frame, cur, months, steps, own, unit) : { extra: why, body: { ...Y.easyStep(frame.activity || frame.name, unit, own.filter((o) => o.unit === unit).at(-1)?.amount ?? null, why as "OFF" | "HURT" | "LIMIT"), part: "easy" } };
-  const made: NewStep = { n: (steps.at(-1)?.n ?? 0) + 1, monthNo: cur.no, rev: goal.rev, minutes: Y.minutesOf(goal.hoursPerWeek, p.days.length), state: "OPEN", extra: given.extra, taskTry: 1, openDay: today, body: withLoad(given.body) };
+  const made: NewStep = { n: (steps.at(-1)?.n ?? 0) + 1, monthNo: cur.no, rev: goal.rev, minutes: Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, today), state: "OPEN", extra: given.extra, taskTry: 1, openDay: today, body: withLoad(given.body) };
   return out({ kind: "step", key: Y.stepKey(goal.id, made.n, 1), day: today, step: made }, made);
 }
 const skippedOn = (day: DayKey): string => `taken off on ${day}`;
@@ -223,7 +223,7 @@ function floorStep(frame: Pick<Frame, "kind" | "activity" | "name" | "proof">, c
       part: Y.PART_FIRST,
       load: null,
       title: planned ? "Try this month's proof as you are" : "Try the year's proof as you are",
-      do: `${aim} Try it once, as far as it goes today, and write down where it breaks.`.slice(0, Y.DO_MAX),
+      do: `${aim} Try it once, as far as it goes today, and write down where it breaks.`,
       rightWhen: "You can name the first place it broke.",
       because: "The steps after this start at the place it breaks, not at the beginning.",
       tip: "",
