@@ -27,9 +27,9 @@ import { commitGoalPay, momentsAround } from "./momentum-server";
 import { completeInstanceCore, createTemplateCore } from "./tasks";
 import { checkpointRowKey, milestoneRowKey } from "./momentum";
 import * as Y from "./year-goal";
-import { awayNow, keysOf, lineOf, servedOn, type Line, type LineFacts, type Tick, type Want } from "./year-goal-line";
-import { canHurt, frameOf, monthAim, pacedOf, SAIDS, spanOf, stepOf, timesOf, triedOf, type GoalRow, type MonthRow, type Said, type StepRow } from "./year-goal-view";
-import { achesIn, type StepDraft } from "./year-goal-plan";
+import { anotherOn, TOO_HARD, awayNow, keysOf, lineOf, servedOn, type Line, type LineFacts, type Tick, type Want } from "./year-goal-line";
+import { canHurt, earlyOn, frameOf, monthAim, pacedOf, pastStep, SAIDS, spanOf, stepOf, timesOf, triedOf, type GoalRow, type MonthRow, type Said, type StepRow } from "./year-goal-view";
+import { achesIn, fillsItsTime, overfull, type StepDraft } from "./year-goal-plan";
 import { othersOf, recentSteps, tooLong } from "./year-goal-work";
 
 export type YearResult<T = null> = { ok: true; value: T } | { ok: false; error: string };
@@ -79,20 +79,26 @@ export const trackOfKind = (k: Y.YearKind): Track => (k === "BODY" ? "BODY" : "C
 const lines = (...parts: string[]): string => parts.map((p) => p.trim()).filter(Boolean).join("\n");
 
 /** What a step says on Today and on the phone: the goal and its month first, and why it matters last. */
-export function stepNote(goal: GoalRow, month: MonthRow | null, s: StepDraft, extra: string | null): string {
+export function stepNote(goal: GoalRow, month: MonthRow | null, s: StepDraft, extra: string | null, beside = ""): string {
   const from = [frameOf(goal)?.name ?? "", month ? (monthAim(month)?.title ?? "") : ""].filter(Boolean).join(" · ");
-  return lines(from, s.do, s.rightWhen && `Right when: ${s.rightWhen}`, `Why: ${s.because}`, s.tip && `Tip: ${s.tip}`, extra === "AGAIN" ? "You did this one well before. Once more today." : "");
+  return lines(from, s.do, s.rightWhen && `Right when: ${s.rightWhen}`, `Why: ${s.because}`, s.tip && `Tip: ${s.tip}`, extra === "AGAIN" ? "You did this one before. Once more today." : "", beside);
 }
 export function proofNote(goal: GoalRow, month: MonthRow): string {
   const a = monthAim(month);
   return lines([frameOf(goal)?.name ?? "", a?.title ?? ""].filter(Boolean).join(" · "), a?.proof ?? "", a ? `Why: ${a.because}` : "");
 }
 
-async function makeTask(goal: GoalRow, months: readonly MonthRow[], w: Want, now: Date): Promise<void> {
+/** A step as its task tells it on the day it stands on: with the week's small thing on that one day. */
+function noteOn(goal: GoalRow, months: readonly MonthRow[], steps: readonly StepRow[], w: Extract<Want, { kind: "step" }>, share: number): string {
+  const draft = stepOf(w.step);
+  const small = servedOn({ steps, months }, w.day) ? null : earlyOn(goal, months, w.day, share);
+  return draft ? stepNote(goal, months.find((m) => m.no === w.step.monthNo) ?? null, draft, w.step.extra, small ? `Also today, ${small.minutes} minutes: ${small.do}` : "") : "";
+}
+async function makeTask(goal: GoalRow, months: readonly MonthRow[], steps: readonly StepRow[], w: Want, now: Date, share: number): Promise<void> {
   const kind = frameOf(goal)?.kind ?? "KNOW";
   const draft = w.kind === "step" ? stepOf(w.step) : null;
   const title = w.kind === "step" ? (draft?.title ?? "Today's step") : `Show it: ${monthAim(w.month)?.title ?? "this month's proof"}`;
-  const note = w.kind === "step" ? (draft ? stepNote(goal, months.find((m) => m.no === w.step.monthNo) ?? null, draft, w.step.extra) : "") : proofNote(goal, w.month);
+  const note = w.kind === "step" ? noteOn(goal, months, steps, w, share) : proofNote(goal, w.month);
   const parsed: ParsedCapture = {
     title, mode: "TASK", kind: "TASK", recurrence: null, dueDay: w.day, dueKind: "PLANNED",
     estMinutes: w.kind === "step" ? w.step.minutes : Math.max(TEST_MINUTES, Math.min(120, Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: goal.days, times: timesOf(goal) }, w.day))),
@@ -114,14 +120,17 @@ function moveTo(t: TaskRow, w: Want, before: LineFacts, today: DayKey): DayKey |
   const ours = w.kind === "step" ? before.steps.find((s) => s.n === w.step.n)?.openDay : before.months.find((m) => m.no === w.month.no)?.openDay;
   return at === w.day || (at !== null && at >= today && at !== ours) ? null : w.day;
 }
-interface Todo { line: Line; stray: string[]; move: { id: string; day: DayKey } | null; make: boolean }
+/** `renote`: its task stands on the right day already, moved there by hand, with the other day's note. */
+interface Todo { line: Line; stray: string[]; move: { id: string; day: DayKey } | null; renote: string | null; make: boolean }
 function todoOf(f: LineFacts, tasks: readonly TaskRow[], today: DayKey, now: Date, floor: boolean): Todo {
   const line = lineOf(f, tasks.map(tickOf), today, now, floor);
   const mine = line.want && tasks.find((t) => t.captureKey === line.want!.key);
   const day = mine && line.want ? moveTo(mine, line.want, f, today) : null;
-  return { line, stray: tasks.filter((t) => !t.archivedAt && !t.completedAt && t.captureKey !== line.want?.key).map((t) => t.id), move: mine && day ? { id: mine.id, day } : null, make: line.want !== null && !mine };
+  const w = line.want;
+  const renote = mine && !day && !mine.archivedAt && !mine.completedAt && w?.kind === "step" && dayOf(mine) === w.day && f.steps.some((s) => s.n === w.step.n && s.openDay !== null && s.openDay !== w.day) ? mine.id : null;
+  return { line, stray: tasks.filter((t) => !t.archivedAt && !t.completedAt && t.captureKey !== line.want?.key).map((t) => t.id), move: mine && day ? { id: mine.id, day } : null, renote, make: line.want !== null && !mine };
 }
-const idle = (t: Todo): boolean => !t.line.changed.goal && t.line.changed.months.length + t.line.changed.steps.length === 0 && !t.line.made && t.stray.length === 0 && !t.move && !t.make;
+const idle = (t: Todo): boolean => !t.line.changed.goal && t.line.changed.months.length + t.line.changed.steps.length === 0 && !t.line.made && t.stray.length === 0 && !t.move && !t.renote && !t.make;
 
 async function write(tx: Db, t: Todo, now: Date): Promise<void> {
   const { goal, months, steps, changed, made } = t.line;
@@ -129,11 +138,12 @@ async function write(tx: Db, t: Todo, now: Date): Promise<void> {
   for (const m of months.filter((x) => changed.months.includes(x.id))) await tx.yearMonth.update({ where: { id: m.id }, data: { state: m.state, taskTry: m.taskTry, openDay: m.openDay } });
   // What gives up its place first: one step is open at most, and the database holds to it.
   const of = steps.filter((x) => changed.steps.includes(x.id)).sort((a, b) => Number(a.state === "OPEN") - Number(b.state === "OPEN"));
-  for (const s of of) await tx.yearStep.update({ where: { id: s.id }, data: { state: s.state, taskTry: s.taskTry, openDay: s.openDay, doneDay: s.doneDay, small: s.small, said: s.said, note: s.note } });
+  for (const s of of) await tx.yearStep.update({ where: { id: s.id }, data: { state: s.state, taskTry: s.taskTry, openDay: s.openDay, doneDay: s.doneDay, small: s.small, said: s.said, note: s.note, ...(s.state === "OPEN" && s.doneDay === null ? { body: json(s.body) } : {}) } });
   if (made) await tx.yearStep.create({ data: { goalId: goal.id, n: made.n, monthNo: made.monthNo, rev: made.rev, minutes: made.minutes, state: made.state, extra: made.extra, taskTry: made.taskTry, openDay: made.openDay, body: json(made.body) } });
   // Their day is cleared with them: taken off by this, not by hand (tickOf).
   if (t.stray.length) await tx.taskTemplate.updateMany({ where: { id: { in: t.stray }, archivedAt: null, completedAt: null }, data: { archivedAt: now, dueDay: null, planDay: null } });
-  if (t.move) await tx.taskTemplate.updateMany({ where: { id: t.move.id, archivedAt: null, completedAt: null }, data: { dueDay: dateColumn(t.move.day), planDay: null, dueKind: "PLANNED" } });
+  if (t.move) await tx.taskTemplate.updateMany({ where: { id: t.move.id, archivedAt: null, completedAt: null }, data: { dueDay: dateColumn(t.move.day), planDay: null, dueKind: "PLANNED", ...(t.line.want?.kind === "step" ? { note: noteOn(goal, months, steps, t.line.want, t.line.share) } : {}) } });
+  if (t.renote && t.line.want?.kind === "step") await tx.taskTemplate.updateMany({ where: { id: t.renote, archivedAt: null, completedAt: null }, data: { note: noteOn(goal, months, steps, t.line.want, t.line.share) } });
 }
 export const lockGoal = (tx: Db, goalId: string): Promise<unknown> => tx.$queryRaw`SELECT id FROM "YearGoal" WHERE id = ${goalId} FOR UPDATE`;
 const TX = { maxWait: 10_000, timeout: 20_000 } as const;
@@ -165,7 +175,7 @@ export async function syncYearGoal(userId: string, goalId: string, now = new Dat
   }, TX);
   const w = todo.line.want;
   if (todo.make && w) {
-    await makeTask(todo.line.goal, todo.line.months, w, now);
+    await makeTask(todo.line.goal, todo.line.months, todo.line.steps, w, now, todo.line.share);
     // Another run may have moved on while this task was being made: then it stands for nothing.
     const still = w.kind === "step" ? await prisma.yearStep.count({ where: { goalId, n: w.step.n, state: "OPEN", taskTry: w.step.taskTry } }) : await prisma.yearMonth.count({ where: { goalId, no: w.month.no, state: "OPEN", taskTry: w.month.taskTry } });
     if (!still) await prisma.taskTemplate.updateMany({ where: { userId, captureKey: w.key, archivedAt: null, completedAt: null }, data: { archivedAt: now, dueDay: null, planDay: null } });
@@ -315,7 +325,7 @@ function momentOf(goal: GoalRow, month: MonthRow, pay: GoalPay | null): Celebrat
 
 // ── After a step ────────────────────────────────────────────────────────────
 
-export async function sayStep(userId: string, goalId: string, n: number, a: { said?: unknown; recorded?: unknown }, now = new Date()): Promise<YearResult> {
+export async function sayStep(userId: string, goalId: string, n: number, a: { said?: unknown; recorded?: unknown; open?: unknown }, now = new Date()): Promise<YearResult> {
   const said: Said | null = SAIDS.find((s) => s === a.said) ?? null;
   const recorded = clip(a.recorded, FIGURE_MAX);
   return prisma.$transaction(async (tx): Promise<YearResult> => {
@@ -324,13 +334,18 @@ export async function sayStep(userId: string, goalId: string, n: number, a: { sa
     const step = await tx.yearStep.findUnique({ where: { goalId_n: { goalId, n } } });
     if (!goal || !step) return { ok: false, error: YEAR_GONE };
     if (step.doneDay === null) return { ok: false, error: YEAR_STALE };
-    await tx.yearStep.update({ where: { id: step.id }, data: { ...(said ? { said } : {}), ...(a.recorded === undefined ? {} : { recorded }) } });
+    const kind = frameOf(goal)?.kind;
+    const body = stepOf(step);
+    // "Not all of it" is kept with the step: what comes next has less in it once that is said twice.
+    const left = a.open === true && body !== null && kind !== undefined && fillsItsTime(kind) && !body.open;
+    const before = left ? (await recentSteps(goalId, tx)).flatMap((s) => pastStep(s) ?? []) : [];
+    const tooMuch = left && !overfull(before) && overfull(before.map((s) => (s.n === n ? { ...s, open: true } : s)));
+    await tx.yearStep.update({ where: { id: step.id }, data: { ...(said ? { said } : {}), ...(a.recorded === undefined ? {} : { recorded }), ...(left ? { body: json({ ...body, open: true }) } : {}) } });
     // Only a word that says the plan is off writes the waiting steps again; a figure is read by the next ones anyway.
     // So does a wrist that aches, told for the first time of this step, when a day that waits is too long for it. The next ones hear of it anyway.
-    const kind = frameOf(goal)?.kind;
     const sore = (words: string): boolean => achesIn([{ n, title: "", do: "", state: "DONE", said: null, recorded: words, note: "" }]).length > 0;
     const aches = a.recorded !== undefined && kind !== "BODY" && kind !== undefined && sore(recorded) && !sore(step.recorded) && tooLong(goal, await recentSteps(goalId, tx), [recorded]);
-    const off = (said !== null && said !== "RIGHT" && said !== step.said) || aches;
+    const off = (said !== null && said !== "RIGHT" && said !== step.said) || aches || tooMuch;
     if (off || (said === "HURT" && kind === "BODY")) await tx.yearGoal.update({ where: { id: goalId }, data: { ...(off ? { staleAt: now } : {}), ...(said === "HURT" && kind === "BODY" ? { hurtAt: now } : {}) } });
     return { ok: true, value: null };
   }, TX);
@@ -343,8 +358,7 @@ export async function clearHurt(userId: string, goalId: string, now = new Date()
 
 export const WHYS = ["EASY", "HARD", "OTHER"] as const;
 export type AnotherWhy = (typeof WHYS)[number];
-const WHY_WORDS: Record<AnotherWhy, string> = { EASY: "too easy", HARD: "too hard", OTHER: "it doesn't fit my day" };
-const anotherOn = (day: DayKey): string => `another on ${day}`;
+const WHY_WORDS: Record<AnotherWhy, string> = { EASY: "too easy", HARD: TOO_HARD, OTHER: "it doesn't fit my day" };
 export const ONE_ANOTHER = "One other step a day. This one stays, or take five minutes of it.";
 export async function anotherStep(userId: string, goalId: string, n: number, why: AnotherWhy, now = new Date()): Promise<YearResult> {
   const today = todayKey(now);

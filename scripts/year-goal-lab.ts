@@ -13,7 +13,7 @@ import type { GoogleGenAI } from "@google/genai";
 import { geminiClientOrNull } from "../src/lib/gemini";
 import { readCards, retryNote, type CardDraft, type Read } from "../src/lib/goal-plan";
 import * as Y from "../src/lib/year-goal";
-import { periodRow, roadOn } from "../src/lib/year-goal-view";
+import { besideOf, periodRow, roadOn } from "../src/lib/year-goal-view";
 import * as P from "../src/lib/year-goal-plan";
 import { longDays, lookAt, roadFor, type Choice, type Road, type Size } from "../src/lib/year-goal-size";
 import { askYear, type YearReply } from "../src/lib/year-goal-model";
@@ -177,7 +177,7 @@ export async function secondReader(run: LabRun, c: P.YearContext, d: P.YearDraft
 }
 
 /** What the months before left: what was said of their steps, the sessions a body did, the topics it has cards for. */
-export interface Before { c: P.YearContext; own: Y.Load[]; had: string[]; facts?: string[]; /** A body's last step hurt, and nobody said since that it is fine again. */ hurt?: boolean }
+export interface Before { c: P.YearContext; own: Y.Load[]; had: string[]; facts?: string[]; /** The months gone by, as they were planned. */ gone?: { no: number; draft: unknown; full: unknown }[]; /** A body's last step hurt, and nobody said since that it is fine again. */ hurt?: boolean }
 /** A later batch of the same month: the days nothing stands on yet, and what already stands after them. */
 export interface More { days: string[]; standing: { title: string; do: string; day: string }[] }
 export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before, more?: More): Promise<void> {
@@ -191,7 +191,7 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before, more
   // As the app does it (year-goal-work.ts reachOf): only when the proof is counted as the sessions are.
   const by = Y.proofDayOf(months[0], p);
   const reach = frame.kind === "BODY" && by && session.unit === frame.unit.trim().toLowerCase() ? Y.reachBy(own, run.start, by, session.unit, session.start, g.days.length) : null;
-  const ask: P.MonthAsk = { draft: year.months[0], quarter: year.quarters[0], period: periodsOf(months, p)[0], minutes, had: past?.had ?? [], reach };
+  const ask: P.MonthAsk = { draft: year.months[0], quarter: year.quarters[0], period: periodsOf(months, p)[0], minutes, had: past?.had ?? [], reach, beside: besideOf(frame, input.slot, past?.gone ?? [], months[0].no) };
   let month = run.month;
   if (!month) {
     month = await one(run, P.REQUEST.month(c, ask), (raw, last) => P.readMonth(raw, c, ask, last));
@@ -200,10 +200,10 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before, more
     run.month = month;
   }
   const days = (more?.days as ReturnType<typeof Y.daysToFill> | undefined) ?? Y.daysToFill(months[0], p, [], run.start).slice(0, Y.BATCH_MOST);
-  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), session.down ? null : month.figure, past?.hurt ?? false) : [];
-  const aches = frame.kind === "BODY" ? [] : P.achesIn(c.steps);
-  const minutesFor = (d: string): number => P.sparedMinutes(Y.minutesOn({ hoursPerWeek: input.hoursPerWeek, days: g.days, times: input.times }, d), aches);
-  run.slots = days.map((d, i) => ({ day: dayWords(d), minutes: minutesFor(d), part: Y.partOn(months[0], p, month.parts, d, !past && !more), ...(loads[i] ? { load: loads[i] } : {}) }));
+  const timeOn = (d: string): number => Y.minutesOn({ hoursPerWeek: input.hoursPerWeek, days: g.days, times: input.times }, d);
+  const loads = frame.kind === "BODY" ? Y.sessionsFor(days, own, [], session.unit, session.start, g.days.length, Y.practiceDays(months[0], p), Y.sessionAim(frame, month.figure, Math.max(...days.map(timeOn))), past?.hurt ?? false).map((l, i) => Y.withinDay(frame, l, timeOn(days[i]))) : [];
+  const slotFor = (d: string) => P.slotMinutes(Y.minutesOn({ hoursPerWeek: input.hoursPerWeek, days: g.days, times: input.times }, d), frame.kind, c.steps);
+  run.slots = days.map((d, i) => ({ day: dayWords(d), ...slotFor(d), part: Y.partOn(months[0], p, month.parts, d, !past && !more), ...(loads[i] ? { load: loads[i] } : {}) }));
   // As the app does it: what CHECK sends back is written again in its own place, twice at most; then it is put right or its day goes without.
   const all = run.slots;
   const practice = Y.practiceDays(months[0], p);
@@ -221,7 +221,7 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before, more
     const note = back.length ? P.sentBack(back.filter((b) => at.includes(b.at))) : "";
     const made = await one(run, P.REQUEST.steps(c, sa), (raw, last) => P.readSteps(raw, c, sa, last), note);
     const tries = at.map((i) => back.filter((b) => b.at === i).length);
-    const said = await orElse<P.StepVerdict[]>(run, (misses) => one(run, P.REQUEST.check(c, { ...sa, gaps }, made), (raw) => P.readCheck(raw, c, made, tries, at.map((x, k) => k > 0 && at[k - 1] !== x - 1)), "", misses), made.map(() => ({ redo: null, dropTip: false })));
+    const said = await orElse<P.StepVerdict[]>(run, (misses) => one(run, P.REQUEST.check(c, { ...sa, gaps }, made), (raw) => P.readCheck(raw, c, made, tries, at.map((x, k) => k > 0 && at[k - 1] !== x - 1), { rooms: at.map((i) => all[i].minutes) }), "", misses), made.map(() => ({ redo: null, dropTip: false })));
     for (const [k, s] of made.entries()) {
       if (!said[k].redo) place[at[k]] = said[k].dropTip || said[k].mend ? { ...s, tip: "", ...said[k].mend } : s;
       else {
@@ -235,16 +235,16 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before, more
   const kept = place.flatMap((s) => s ?? []);
   // On the days the app would serve them: one tied to its weekday waits for it.
   const line = [...kept];
-  const served: { step: P.StepDraft; day: string; minutes: number }[] = [];
+  const served: { step: P.StepDraft; day: string; slot: ReturnType<typeof slotFor> }[] = [];
   run.servedOn = [];
   for (const d of more ? days : Y.practiceDays(months[0], p).filter((x) => x >= run.start)) {
     const step = Y.onItsDay(line, d, (s) => s.on, g.days);
     if (!step) continue;
     line.splice(line.indexOf(step), 1);
-    served.push({ step, day: dayWords(d), minutes: minutesFor(d) });
+    served.push({ step, day: dayWords(d), slot: slotFor(d) });
     run.servedOn.push(d);
   }
-  run.slots = [...served.map((s) => ({ day: s.day, minutes: s.minutes, part: s.step.part, ...(s.step.load ? { load: s.step.load } : {}) })), ...all.slice(served.length)];
+  run.slots = [...served.map((s) => ({ day: s.day, ...s.slot, part: s.step.part, ...(s.step.load ? { load: s.step.load } : {}) })), ...all.slice(served.length)];
   run.steps = served.map((s) => s.step);
 }
 

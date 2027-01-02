@@ -321,7 +321,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const [closed, setClosed] = useState(false);
   /** A test passed, or tried and not passed yet, on screen until Next: `words` null while it is being saved. */
   /** A step of the year just done: how it was is asked next. */
-  const [yearHow, setYearHow] = useState<{ id: string; of: YearToday } | null>(null);
+  const [yearHow, setYearHow] = useState<{ id: string; of: YearToday; told?: ToldYear } | null>(null);
   const [yearBusy, setYearBusy] = useState(false);
   const [, startYear] = useTransition();
   const [passed, setPassed] = useState<{ id: string; words: PassedWords | null; /** Tried, and not passed yet: nothing bigger plays over it. */ tried?: true } | null>(null);
@@ -1052,7 +1052,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
   const tellYear = (y: YearToday, told: ToldYear | null) => {
     const was = yearHow;
     setYearHow(null);
-    if (told) askYear(() => sayYear(y.goalId, y.n, told), () => say("Kept. What comes next follows it"), () => setYearHow((h) => h ?? (was && unsaved.current.has(was.id) ? null : was)));
+    if (told) askYear(() => sayYear(y.goalId, y.n, told), () => say("Kept. What comes next follows it"), () => setYearHow((h) => h ?? (was && unsaved.current.has(was.id) ? null : was && { ...was, told })));
   };
   const notYet = (row: BoardRow) => {
     if (stale()) return;
@@ -1601,7 +1601,7 @@ export function NowScreen({ data, nowIso, put: putAtRead, settled, lead: sentLea
         ) : stay ? (
           <Task key={stay.item.id} {...frame} item={stay.item} tasks={tasks} mainGoal={data.mainGoal} small={stay.small} done={stay.mvv ? "small" : "all"} yesLine={null} onDone={() => setStay(null)} today={today} />
         ) : yearHow !== null ? (
-          <YearHow key={yearHow.of.key} {...frame} of={yearHow.of} onTell={(t) => armed(() => tellYear(yearHow.of, t))} />
+          <YearHow key={yearHow.of.key} {...frame} of={yearHow.of} was={yearHow.told} onTell={(t) => armed(() => tellYear(yearHow.of, t))} />
         ) : passed !== null ? (
           <Passed {...frame} words={passed.words} quiet={heavy} onNext={() => armed(() => setPassed(null))} />
         ) : reply !== null ? (

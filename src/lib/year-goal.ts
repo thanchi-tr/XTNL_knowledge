@@ -162,6 +162,60 @@ export function batchOf(goal: Paced, days: number, open: number, waiting: number
   return need > 0 && waiting <= refillAt(goal.slot) ? Math.min(BATCH_MOST, need) : 0;
 }
 
+/** What one step cost to write and have read once, in US$, as it did in the exams; and what a month and a quarter cost beside them. */
+const STEP_USD: Record<YearKind, number> = { KNOW: 0.022, SKILL: 0.019, LANGUAGE: 0.016, BUILD: 0.016, BODY: 0.011, LIFE: 0.011 };
+const MONTH_USD = 0.1;
+const QUARTER_USD = 0.3;
+/** Of it, the second and third reading of its plan. */
+const REREAD_USD = 0.15;
+/** What a goal's own steps have cost says more than the exams once there are about this many of them. */
+const STEPS_KNOWN = 24;
+export interface Costs { slot: number; kind: YearKind; /** Days to come that no step is written for. */ days: number; perWeek: number; months: number; /** What was paid for its steps this year, and how many of them it kept. */ paid?: number; kept?: number }
+/** To the end of the year: the steps, if they go on costing what they did; and the months and quarters, which come first. */
+export const stepsUsd = (g: Costs): number => (g.days * (STEP_USD[g.kind] * STEPS_KNOWN + (g.paid ?? 0))) / (STEPS_KNOWN + (g.kept ?? 0));
+export const planUsd = (g: Costs, once = false): number => g.months * MONTH_USD + Math.floor(g.months / 3) * (QUARTER_USD - (once ? REREAD_USD : 0));
+export interface Purse { /** No second writing of what is only dull. */ plain: boolean; /** Days from one batch to the next; 0: as soon as they are wanted. */ every: number; /** A new month has its first steps whatever `every` says: there is enough for one batch in each. */ monthly: boolean; /** A quarter's plan is read over once, not three times: the steps need the money more. */ once: boolean }
+export const FULL_PURSE: Purse = { plain: false, every: 0, monthly: true, once: false };
+/** Of every dollar short, a side goal gives up so much more than the main one. */
+const SIDE_WEIGHT = 0.5;
+/** Steps written for fewer days than this cost as much as six: when money is short they aren't. */
+export const WORTH_WRITING = 3;
+/**
+ * How one goal may spend what the year has left for steps, so that they last to December: a main goal that had its steps
+ * read three times over stood still in August (the manager, 2027-01-02). The months and quarters to come are set aside
+ * first. When the rest doesn't reach for every step, the main goal has one batch in each month before anything else; the
+ * others come further apart, twice as far for a side goal, and the days between them do once more what went well.
+ */
+export function purseOf(left: number, mine: Costs, others: readonly Costs[]): Purse {
+  const full = ratioOf(left, mine, others, false);
+  if (full.ratio >= 1.5) return FULL_PURSE;
+  // Three goals' plans read three times each took as much as all their steps.
+  const once = full.ratio < SHORT;
+  const less = once ? ratioOf(left, mine, others, true) : full;
+  // Never more than with the money for three readings: less money is never more steps.
+  const { ratio, monthly } = { ratio: once ? Math.min(SHORT, less.ratio) : less.ratio, monthly: less.monthly };
+  const week = (BATCH_MOST * 7) / Math.max(1, mine.perWeek);
+  return { plain: true, once, monthly: isMain(mine.slot) && monthly, every: ratio >= 1 ? 0 : Math.min(LONGEST_WAIT, Math.ceil(week / Math.max(ratio, 0.01))) };
+}
+/** Days: past this there is no money for the goal's steps at all. */
+const LONGEST_WAIT = 60;
+/** Under this part of its steps a goal's quarters are read over once. */
+const SHORT = 0.6;
+/** What part of its steps a goal can have: 1 is every one of them. */
+function ratioOf(left: number, mine: Costs, others: readonly Costs[], once: boolean): { ratio: number; monthly: boolean } {
+  const all = [mine, ...others];
+  const sum = (x: readonly Costs[], of: (g: Costs) => number): number => x.reduce((a, g) => a + of(g), 0);
+  const mains = all.filter((g) => isMain(g.slot));
+  const [main, side] = [sum(mains, stepsUsd), sum(all.filter((g) => !isMain(g.slot)), stepsUsd)];
+  const has = Math.max(0, left - sum(all, (g) => planUsd(g, once)));
+  // One batch for each month of the main goal, this one among them.
+  const first = Math.min(main, sum(mains, (g) => (stepsUsd(g) / Math.max(1, g.days)) * BATCH_MOST * (g.months + 1)));
+  const part = Math.max(0, has - first) / Math.max(0.001, main - first + side * SIDE_WEIGHT);
+  // What the main goal has no use for is the side goals'.
+  const ratio = isMain(mine.slot) ? (Math.min(has, first) + part * (main - first)) / Math.max(0.001, main) : part >= 1 ? (has - main) / Math.max(0.001, side) : part * SIDE_WEIGHT;
+  return { ratio: isMain(mine.slot) && main <= 0.001 ? (has > 0 ? 9 : 0) : ratio, monthly: has >= first };
+}
+
 export const PART_ALL = "all parts together, as in the proof";
 export const PART_FIRST = "the proof itself, tried once as I am today, to find where it breaks";
 /**
@@ -230,6 +284,10 @@ export interface Load {
   amount: number;
   unit: LoadUnit;
   effort: Effort;
+  /** One of code's own small ones, in the place of a real one: it says nothing of what the body can do. */
+  guard?: "HURT" | "LIMIT";
+  /** It was said to hurt. */
+  ached?: boolean;
 }
 /** One small step up, where a tenth would be less than anyone can measure. */
 const SMALL_STEP: Record<LoadUnit, number> = { min: 2, km: 0.3, m: 50, reps: 1, kg: 2.5, sec: 5 };
@@ -254,10 +312,45 @@ export interface BodyLimit {
   hard: boolean;
   /** Only the easy step code writes: after a week off, or while something hurts. */
   easyOnly: "OFF" | "HURT" | null;
+  /** So many days since something hurt, while it is led back to what it did before. */
+  back?: number;
+  /** An easy one of this size is no load to speak of, also when the week has had its fill. */
+  small?: number;
+}
+/** As long as it hurt, and a week at the least, it takes to get back to what was done before; eight weeks at the most. */
+const BACK_DAYS = { least: 7, most: 56 } as const;
+/** Where it starts again, as a share of what was done before it hurt. */
+const BACK_FROM = 0.5;
+const SMALL_SHARE = 0.3;
+/** The last time something hurt: its first day and its last. Sessions made small for it count as it, and so does the one that was said to hurt. */
+function acheBefore(own: readonly Load[], day: DayKey): { from: DayKey; to: DayKey } | null {
+  const line = own.filter((s) => s.day < day).sort((a, b) => (a.day < b.day ? -1 : 1));
+  const hurts = (s: Load): boolean => s.guard === "HURT" || s.ached === true;
+  const k = line.findLastIndex(hurts);
+  if (k < 0) return null;
+  let i = k;
+  while (i > 0 && hurts(line[i - 1])) i--;
+  return { from: line[i].day, to: line[k].day };
 }
 /** What a body may do on `day`, from what it has done. `all`: every session of every goal, so two hard days never meet. */
 export function bodyLimit(own: readonly Load[], all: readonly Load[], day: DayKey, unit: LoadUnit, start: number | null, perWeek: number, hurt: boolean): BodyLimit {
-  const mine = own.filter((s) => s.unit === unit && s.day < day);
+  // Weeks of small ones while something hurt are no training, and what was done before them is not where it goes on.
+  const ache = hurt ? null : acheBefore(own, day);
+  const since = ache ? daysBetween(ache.to, day) : 0;
+  const long = ache ? Math.min(BACK_DAYS.most, Math.max(BACK_DAYS.least, daysBetween(ache.from, ache.to) + 1)) : 0;
+  if (ache && since <= long) {
+    const then = bodyLimit(own.filter((s) => s.day < ache.from), [], ache.from, unit, start, perWeek, false);
+    if (then.most !== null) {
+      const share = BACK_FROM + (1 - BACK_FROM) * (since / long);
+      const inWeek = (d: DayKey): number => own.filter((s) => s.unit === unit && s.day < d && weekStartKeyOf(s.day) === weekStartKeyOf(d)).reduce((a, s) => a + s.amount, 0);
+      const one = (x: number): number => Math.round(x * 10) / 10;
+      const most = one(then.most * share);
+      const week = isSet(unit) ? one(then.week! * share) : one(Math.max(0, (then.week! + inWeek(ache.from)) * share - inWeek(day)));
+      const last = own.filter((s) => s.day < day).map((s) => s.day).sort().at(-1)!;
+      return { most, week, hard: since > BACK_DAYS.least && !all.some((s) => s.effort !== "EASY" && Math.abs(daysBetween(s.day, day)) === 1), easyOnly: daysBetween(last, day) > DAYS_OFF ? "OFF" : null, back: since, small: one(most * SMALL_SHARE) };
+    }
+  }
+  const mine = own.filter((s) => s.unit === unit && s.day < day && s.guard !== "HURT");
   const wk = (d: DayKey): DayKey => weekStartKeyOf(d);
   const now = wk(day);
   const sum = (w: DayKey): number => mine.filter((s) => wk(s.day) === w).reduce((a, s) => a + s.amount, 0);
@@ -294,6 +387,7 @@ export function bodyLimit(own: readonly Load[], all: readonly Load[], day: DayKe
     week: isSet(unit) ? up(week, WEEK_STEP[unit]) : Math.max(0, Math.round((up(week, WEEK_STEP[unit]) - sum(now)) * 10) / 10),
     hard: !near,
     easyOnly: hurt ? "HURT" : lastDay && daysBetween(lastDay, day) > DAYS_OFF ? "OFF" : null,
+    ...(isSet(unit) ? {} : { small: Math.round(longest * SMALL_SHARE * 10) / 10 }),
   };
 }
 /** The furthest one session may safely get by `by`, a tenth a week, with one week in hand for what goes wrong. Null: not known. */
@@ -304,7 +398,7 @@ export function reachBy(own: readonly Load[], today: DayKey, by: DayKey, unit: L
 }
 /** Whether a written session may still be given on its day. */
 export const fits = (s: { amount: number; effort: Effort }, l: BodyLimit): boolean =>
-  l.easyOnly === null && (s.effort === "EASY" || l.hard) && (l.most === null ? s.effort === "EASY" : s.amount <= l.most + 1e-9 && s.amount <= (l.week ?? s.amount) + 1e-9);
+  l.easyOnly === null && (s.effort === "EASY" || l.hard) && (l.most === null ? s.effort === "EASY" : s.amount <= l.most + 1e-9 && s.amount <= Math.max(l.week ?? s.amount, s.effort === "EASY" ? (l.small ?? 0) : 0) + 1e-9);
 
 /** What a body's sessions are counted in: its figure's unit, or minutes when that figure is a weight or a time to bring down. */
 export function sessionUnit(f: { unit: string; startFigure: number | null; yearFigure: number | null }): { unit: LoadUnit; start: number | null; down: boolean } {
@@ -312,10 +406,21 @@ export function sessionUnit(f: { unit: string; startFigure: number | null; yearF
   const down = f.startFigure !== null && f.yearFigure !== null && f.yearFigure < f.startFigure;
   return !unit || (down && unit !== "min") ? { unit: "min", start: null, down } : { unit, start: f.startFigure, down };
 }
+/** Whether a proof's figure is a longest session: 21 km is, 80 kg or 24 minutes for the same way is not. */
+const isSession = (f: Figured): boolean => { const s = sessionUnit(f); return !s.down && s.unit === f.unit.trim().toLowerCase(); };
+type Figured = { unit: string; startFigure: number | null; yearFigure: number | null };
+/** A proof's figure as a session is counted, or null where it is counted in something else. */
+export const sessionFigure = (f: Figured, figure: number | null): number | null => (isSession(f) ? figure : null);
+/** The longest session there is any use for: the proof's, or else the time of the longest day. With none it grew a tenth a week for ever, to fourteen hours. */
+export const sessionAim = (f: Figured, figure: number | null, longestDay: number): number | null => (isSession(f) ? (figure ?? f.yearFigure ?? (sessionUnit(f).unit === "min" ? longestDay : null)) : longestDay);
+/** A session counted in minutes only because the goal's figure isn't one has no more of them than its day. */
+export const withinDay = (f: Figured, s: Omit<Load, "day">, minutes: number): Omit<Load, "day"> => (isSession(f) || s.unit !== "min" ? s : { ...s, amount: Math.min(s.amount, minutes) });
 const firstEasy = (unit: LoadUnit): number => (unit === "min" ? 15 : SMALL_STEP[unit] * 4);
 const roundAs = (unit: LoadUnit, x: number): number => (unit === "km" ? Math.floor(x * 10 + 1e-6) / 10 : unit === "kg" ? Math.floor(x / 2.5 + 1e-6) * 2.5 : Math.max(1, Math.floor(x + 1e-6)));
 /** How much of the longest each effort is. */
 const SHARE: Record<Effort, number> = { LONG: 1, HARD: 0.8, EASY: 0.6 };
+/** Under this share of the longest it is no long or hard one, whatever day it is. */
+const EASY_LEAST = 0.5;
 /**
  * The sessions of the days to come, each within what bodyLimit leaves after the ones before it: code's, like every other
  * figure of a body. Week by week the last day is the long one and a middle one is hard, never two such days running, and no
@@ -331,7 +436,7 @@ const CALM_DAYS = 28;
 export const onItsDay = <T>(line: readonly T[], day: DayKey, onOf: (s: T) => number | null | undefined, days: readonly number[]): T | null =>
   line.find((s) => onOf(s) === weekdayOf(day)) ?? line.find((s) => { const on = onOf(s); return !on || !days.includes(on); }) ?? null;
 
-export function sessionsFor(days: readonly DayKey[], own: readonly Load[], others: readonly Load[], unit: LoadUnit, start: number | null, perWeek: number, practice: readonly DayKey[], aim: number | null, hurt: boolean): Omit<Load, "day">[] {
+export function sessionsFor(days: readonly DayKey[], own: readonly Load[], others: readonly Load[], unit: LoadUnit, start: number | null, perWeek: number, practice: readonly DayKey[], aim: number | null, hurt: boolean, test: DayKey | null = null): Omit<Load, "day">[] {
   const planned: Load[] = [];
   for (const day of days) {
     const had = [...own, ...planned];
@@ -340,13 +445,17 @@ export function sessionsFor(days: readonly DayKey[], own: readonly Load[], other
     const calm = !isSet(unit) && daysBetween([...own.map((o) => o.day), days[0]].sort()[0], day) < CALM_DAYS;
     const wants = (d: DayKey): Effort => {
       const k = week.indexOf(d);
+      // The one of the week is its long one: always easy, it only ever got shorter.
+      if (perWeek === 1) return isSet(unit) ? "HARD" : "LONG";
       if (week.length >= 2 && k === week.length - 1) return isSet(unit) ? "HARD" : "LONG";
       return week.length >= 3 && k === Math.floor((week.length - 1) / 2) ? "HARD" : "EASY";
     };
     const nearHard = others.some((o) => o.effort !== "EASY" && Math.abs(daysBetween(o.day, day)) === 1);
+    // Never the long one the day before the test that asks for as much.
+    const beforeTest = test !== null && daysBetween(day, test) === 1;
     // In calm weeks the hard one is run easy and keeps its length: the week is as much, only gentler.
-    const place = l.most === null || !l.hard || nearHard || hurt ? "EASY" : wants(day);
-    const effort: Effort = place === "HARD" && calm ? "EASY" : place;
+    const place = l.most === null || !l.hard || nearHard || hurt || beforeTest ? "EASY" : wants(day);
+    let effort: Effort = place === "HARD" && calm ? "EASY" : place;
     let amount: number;
     if (l.most === null) amount = firstEasy(unit);
     else {
@@ -355,6 +464,13 @@ export function sessionsFor(days: readonly DayKey[], own: readonly Load[], other
       if (!isSet(unit)) {
         const rest = week.filter((d) => d >= day).reduce((a, d) => a + SHARE[wants(d)], 0);
         amount = Math.min(amount, Math.max(0, l.week ?? amount) * (SHARE[place] / Math.max(SHARE[place], rest)));
+        // Never under the shortest of the last four weeks: an easy one measured by easy ones shrinks month by month.
+        const lately = had.filter((o) => o.unit === unit && !o.guard && o.day < day && daysBetween(o.day, day) <= 28).map((o) => o.amount);
+        // What is left of the week is shared with the days after it, or its long one had nothing.
+        const even = Math.max(0, l.week ?? l.most) / Math.max(1, week.filter((d) => d >= day).length);
+        if (lately.length && !hurt && l.back === undefined) amount = Math.max(amount, Math.min(...lately, l.most, even, longest));
+        amount = Math.max(amount, Math.min(l.small ?? 0, longest));
+        if (effort !== "EASY" && amount < longest * EASY_LEAST) effort = "EASY";
       }
     }
     planned.push({ day, unit, effort, amount: roundAs(unit, amount) });
@@ -375,10 +491,18 @@ export interface StepText {
   because: string;
   tip: string;
 }
+/** While it hurts each one is less than the last, down to this share of the last real one: under that it is no session at all. */
+const HURT_LEAST = 0.25;
+/** What an easy step is measured from: the last one done, or, where that was made small for the week's sake, the last real one. */
+export function easyFrom(own: readonly Load[], unit: LoadUnit, why: "OFF" | "HURT" | "LIMIT"): { last: number | null; real: number | null } {
+  const mine = own.filter((o) => o.unit === unit);
+  const real = mine.findLast((o) => !o.guard)?.amount ?? null;
+  return { last: why === "LIMIT" ? (real ?? mine.at(-1)?.amount ?? null) : (mine.at(-1)?.amount ?? null), real };
+}
 /** The easy step, written here from first word to last: a lower figure beside the model's old words would be two doses. */
-export function easyStep(what: string, unit: LoadUnit, last: number | null, why: "OFF" | "HURT" | "LIMIT" | "FIRST"): StepText & { amount: number; effort: Effort; unit: LoadUnit } {
+export function easyStep(what: string, unit: LoadUnit, last: number | null, why: "OFF" | "HURT" | "LIMIT" | "FIRST", real: number | null = null): StepText & { amount: number; effort: Effort; unit: LoadUnit } {
   const round = (x: number): number => (unit === "km" ? Math.round(x * 10) / 10 : Math.max(1, Math.round(x)));
-  const amount = last === null ? round(firstEasy(unit)) : round(last * EASY_SHARE);
+  const amount = last === null ? round(firstEasy(unit)) : round(Math.max(last * EASY_SHARE, (real ?? 0) * HURT_LEAST));
   const s = { amount, unit, effort: "EASY" as const };
   return {
     ...s,
@@ -389,10 +513,32 @@ export function easyStep(what: string, unit: LoadUnit, last: number | null, why:
     tip: "",
   };
 }
+/**
+ * A body's session on a day nobody wrote one for: what its weeks allow (sessionsFor), run easy. An easy step after an easy
+ * step would be seven tenths of seven tenths, and a runner whose batches came weeks apart was down to 100 metres.
+ */
+export function holdStep(what: string, s: Omit<Load, "day">, own: readonly Load[], day: DayKey, back = false): StepText & Omit<Load, "day"> {
+  const sets = isSet(s.unit);
+  // A lift nobody looks over is never more than one done in the last weeks.
+  // On the way back from an ache it is the weeks before that which were looked over, and the limit has them.
+  const most = back ? 0 : Math.max(0, ...own.filter((o) => !o.guard && o.unit === s.unit && o.day < day && daysBetween(o.day, day) <= 28).map((o) => o.amount));
+  const l = { unit: s.unit, effort: s.effort === "HARD" && !sets ? ("EASY" as const) : s.effort, amount: sets && most > 0 ? Math.min(s.amount, most) : s.amount };
+  return {
+    ...l,
+    title: bodyTitle(what, l),
+    do: sets ? `${amountWords(l.amount, l.unit)} as your best set, after two lighter ones. Stop each set while you could still do two more.` : `${amountWords(l.amount, l.unit)} at a pace you could talk at, from start to end.`,
+    rightWhen: sets ? "The last one looked like the first, and nothing hurt." : "You could talk in whole sentences the whole way, and nothing hurt.",
+    because: "It keeps what your last weeks built, and that is what the next harder one stands on.",
+    tip: "",
+  };
+}
 /** Whether a body's proof may be tried: nothing hurts, it has trained lately, and the figure is within what its weeks allow. */
 export function bodyProofFits(own: readonly Load[], day: DayKey, figure: number | null, l: BodyLimit): boolean {
   if (l.easyOnly) return false;
-  if (own.filter((s) => s.day < day && daysBetween(s.day, day) <= 14).length < 2) return false;
+  // Not in the first week after something hurt, and not the day after a hard or long one.
+  if (l.back !== undefined && l.back <= BACK_DAYS.least) return false;
+  if (own.some((s) => s.effort !== "EASY" && daysBetween(s.day, day) === 1)) return false;
+  if (own.filter((s) => !s.guard && s.day < day && daysBetween(s.day, day) <= 14).length < 2) return false;
   return figure === null || l.most === null || figure <= l.most + 1e-9;
 }
 
@@ -443,7 +589,7 @@ export const RESULT_MAX = 190;
 /** The year's own proof: 55 words, and never cut where it is saved. */
 export const PROOF_MAX = 400;
 /** Everything at its longest, so nothing that was let in is ever cut. */
-export const NOTE_MAX = 2200;
+export const NOTE_MAX = 2400;
 
 export interface Aim {
   title: string;

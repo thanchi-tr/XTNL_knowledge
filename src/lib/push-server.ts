@@ -163,7 +163,7 @@ export function safePath(url: string | undefined | null): string {
 }
 
 /** A push message carries 4 KB, encrypted; a letter outside ASCII takes more than one byte. */
-const BODY_MOST = 2200;
+const BODY_MOST = 2400;
 /** The JSON the service worker parses; clipped so it stays far under the 4 KB a push message may carry. */
 export function payloadJson(p: PushPayload): string {
   return JSON.stringify({

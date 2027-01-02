@@ -16,13 +16,13 @@ import { prisma } from "./prisma";
 import { invalidate } from "./cache";
 import { addDays, daysBetween, todayKey, type DayKey } from "./life-day";
 import * as Y from "./year-goal";
-import { isMissingYearTable, lockGoal, syncYearGoal, YEAR_GONE, type YearResult } from "./year-goal-day";
+import { isMissingYearTable, lockGoal, proofNote, syncYearGoal, YEAR_GONE, type YearResult } from "./year-goal-day";
 import { awayNow, servedOn } from "./year-goal-line";
 import { isPlanned, refigured, type Frame } from "./year-goal-plan";
 import { GOAL_NEEDS_PEOPLE } from "./goal-own";
 import { needsPeople } from "./mind-support";
 import { chooseAnew, dayGone, goneBy, lookAt, longDays, roadFor, roadOf, type Choice, type Road } from "./year-goal-size";
-import { answersOf, askedOf, timesOf, awayOf, frameOf, questionsOf, spanOf, startOf, timeIn, yearOf as yearFrom, type GoalRow } from "./year-goal-view";
+import { answersOf, askedOf, fullOf, LEFT_OUT, offerTaken, timesOf, awayOf, frameOf, questionsOf, spanOf, startOf, timeIn, yearOf as yearFrom, type GoalRow, type MonthRow } from "./year-goal-view";
 
 const json = (v: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
 const TX = { maxWait: 10_000, timeout: 20_000 } as const;
@@ -169,7 +169,7 @@ export async function answerYearGoal(userId: string, id: string, answers: unknow
 
 // ── Its frame, and starting ─────────────────────────────────────────────────
 
-export interface FrameEdit { result?: unknown; because?: unknown; proof?: unknown; name?: unknown; /** The needs left out, by number from 1. */ leave?: unknown }
+export interface FrameEdit { result?: unknown; because?: unknown; proof?: unknown; name?: unknown; /** The needs left out, by number from 1. */ leave?: unknown; /** False: nothing small beside the steps. */ early?: unknown }
 /** The user's own hand on a line of it. Null: a line can't be empty. */
 function edited(f: Frame, e: FrameEdit): Frame | null {
   const flat = (s: string): string => s.replace(/\s+/g, " ").trim();
@@ -177,7 +177,8 @@ function edited(f: Frame, e: FrameEdit): Frame | null {
   const line = (v: unknown, was: string, n: number): string => { if (v === undefined) return was; const t = flat(typeof v === "string" ? v : "").slice(0, n).trim(); return t === flat(was) ? was : t; };
   const out = { ...f, result: line(e.result, f.result, Y.RESULT_MAX), because: line(e.because, f.because, Y.WHY_MAX), proof: line(e.proof, f.proof, Y.PROOF_MAX), name: line(e.name, f.name, 40) };
   const leave = Array.isArray(e.leave) && f.needs?.length ? new Set(e.leave.filter((n): n is number => Number.isInteger(n))) : null;
-  if (leave) out.needs = f.needs!.map((n, k) => (n.have === "YES" ? n : { ...n, out: leave.has(k + 1) ? n.out || "you left it out" : "" }));
+  if (leave) out.needs = f.needs!.map((n, k) => (n.have === "YES" ? n : { ...n, out: leave.has(k + 1) ? n.out || LEFT_OUT : "" }));
+  if (e.early === false) delete out.early;
   if (leave && !out.needs!.some(isPlanned)) return null;
   if (out.result !== f.result && out.road) out.road = { ...out.road, edited: true };
   return out.result && out.because && out.proof && out.name ? refigured(out, f) : null;
@@ -290,6 +291,39 @@ export async function changeYearGoal(userId: string, id: string, c: YearChange, 
   );
   if (r.ok) await syncYearGoal(userId, id, now).catch((err) => console.error("year goals: Today was not brought in line with a change.", err));
   return r;
+}
+
+/** Other words for what nobody can meet: taken into every proof ahead that has the old ones, or put aside. The plan stays as it is. */
+export async function answerOffer(userId: string, id: string, no: number, take: boolean): Promise<YearResult> {
+  return saving("the words of a proof", () =>
+    prisma.$transaction(async (tx): Promise<YearResult> => {
+      await lockGoal(tx, id);
+      const g = await tx.yearGoal.findFirst({ where: { id, userId, state: "LIVE" } });
+      const months = g ? await tx.yearMonth.findMany({ where: { goalId: id }, orderBy: { no: "asc" } }) : [];
+      const m = months.find((x) => x.no === no);
+      const full = m && fullOf(m);
+      if (!g || !m || !full) return { ok: false, error: YEAR_GONE };
+      // Answered already, here or on the phone.
+      if (!full.offer) return { ok: true, value: null };
+      if (take) {
+        const to = offerTaken(g, months, no, full.offer);
+        await tx.yearGoal.update({ where: { id }, data: { frame: json(to.frame), quarters: json(to.quarters) } });
+        // What is being planned this minute was asked for with the old words: it is asked for again.
+        await tx.yearWork.updateMany({ where: { goalId: id, doneAt: null, leaseUntil: { not: null }, call: { in: ["YEAR", "QUARTER", "PLAN", "MONTH"] } }, data: { lease: null, leaseUntil: null, tries: { decrement: 1 } } });
+        // A test that stands on Today already says the new ones too.
+        for (const x of months.filter((y) => y.taskTry > 0)) {
+          const now = to.months.find((y) => y.id === x.id);
+          if (now) await tx.taskTemplate.updateMany({ where: { userId, captureKey: Y.proofKey(id, x.no, x.taskTry), archivedAt: null, completedAt: null }, data: { note: proofNote(g, { ...x, full: now.full, draft: now.draft } as MonthRow) } });
+        }
+        for (const x of to.months) await tx.yearMonth.update({ where: { id: x.id }, data: { ...(x.full ? { full: json(x.full) } : {}), ...(x.draft ? { draft: json(x.draft) } : {}) } });
+      }
+      const now = await tx.yearMonth.findUniqueOrThrow({ where: { id: m.id }, select: { full: true } });
+      const rest = { ...fullOf(now)! };
+      delete rest.offer;
+      await tx.yearMonth.update({ where: { id: m.id }, data: { full: json(rest) } });
+      return { ok: true, value: null };
+    }, TX)
+  );
 }
 
 /** `until`: the last day off; null ends it now. */

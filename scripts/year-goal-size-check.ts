@@ -8,8 +8,8 @@ import "./_no-model";
 import * as P from "../src/lib/year-goal-plan";
 import * as Z from "../src/lib/year-goal-size";
 import { gapsIn, jobOf, nextWork, stepsAskOf, stepsDue, type WorkRow, type YearFacts } from "../src/lib/year-goal-work";
-import { inputOf, lookOf, needsOf, roadOn, type GoalRow, type MonthRow, type StepRow } from "../src/lib/year-goal-view";
-import { TIMES_ASKED, timesWords } from "../src/lib/year-goal";
+import { besideOf, earlyOn, inputOf, lookOf, offerOn, offerPlace, offerTaken, needsOf, pacedOf, roadOn, type GoalRow, type MonthRow, type StepRow } from "../src/lib/year-goal-view";
+import { proofDayOf, purseOf, FULL_PURSE, TIMES_ASKED, timesWords, type Costs } from "../src/lib/year-goal";
 import { outWords } from "../src/components/year/year-draft";
 import { tickedOf } from "../src/components/year/YearSetup";
 import { NEEDS, needsFor, sizeAnswer } from "./_year-fake";
@@ -195,7 +195,7 @@ const frameRaw = (needs: object[], more: object = {}) => ({
   const month = { ...aim, bottleneck: "b", method: "m", parts: ["a", "b"], measure: "?", topics: [], spare: { title: "t", do: "d", rightWhen: "r", because: "b", tip: "" } };
   const ask: P.StepsAsk = { month, aim: "P", daysToProof: 5, slots: [{ day: "Mon 4 Oct", minutes: 90, part: "a" }], rehearse: false };
   const all = { frame: P.REQUEST.frame(i), year: P.REQUEST.year(i, f, rows, 60), quarter: P.REQUEST.quarter(c, d, rows, 60), plan: P.REQUEST.plan(c, d, rows, 60), month: P.REQUEST.month(c, { draft: d.months[0], quarter: d.quarters[0], period: rows[0], minutes: 60, had: [] }), steps: P.REQUEST.steps(c, ask), check: P.REQUEST.check(c, ask, [{ title: "t", do: "d", rightWhen: "r", because: "b", tip: "", part: "a", load: null }]) };
-  eq("no prompt of a split goal says that the whole must be true by December", Object.entries(all).filter(([, r]) => r.prompt.includes(`31 December: ${input.words}`) || !r.prompt.includes("What this year ends with: You have one finished character in colour.") || !/not in this one: I want to draw characters/.test(r.prompt) || !r.prompt.includes("Kept for later years, so nothing of this year is for it: Composition, Clients")).map(([k]) => k), []);
+  eq("no prompt of a split goal says that the whole must be true by December", Object.entries(all).filter(([, r]) => r.prompt.includes(`31 December: ${input.words}`) || !r.prompt.includes("What this year ends with: You have one finished character in colour.") || !/not in this one: I want to draw characters/.test(r.prompt) || !r.prompt.includes("Kept for later years: no step, no proof and no part of a month is for it: Composition, Clients")).map(([k]) => k), []);
   check("its frame is for the part, and no longer for every thing that was asked for", !all.frame.prompt.includes("result keeps every part of what I asked for") && all.frame.prompt.includes("1. Figures; 2. Hands") && !all.frame.prompt.includes("3. Composition") && /counted before by number: 1\. Figures; 2\. Hands\n/.test(all.frame.prompt));
   check("a day of their own goes into the limits", P.REQUEST.frame({ ...i, road: { ...part, size: { ...SIZE, day: { words: "18 September", month: 9, date: 18 } } } }).prompt.includes("It is done on my own day, and that day goes into limits"));
   const thing = "What I asked to have in the end";
@@ -287,17 +287,48 @@ const frameRaw = (needs: object[], more: object = {}) => ({
   const s = (text: string): P.StepDraft => ({ title: "t", do: text, rightWhen: "r", because: "b", tip: "a tip", part: "a", load: null });
   const fine = { objection: "", serious: false, falseIn: "NONE", mend: "", mendRight: "", mendWhy: "", proofWords: "the proof", mine: "my place", needs: 0, canStill: false, already: 0 };
   const wrong = { ...fine, objection: "No room was drawn.", serious: true, falseIn: "STEP", mend: "Draw the room first, one wall and a floor, then the bed in it.", mendRight: "The bed stands on the floor.", mendWhy: "With no floor the bed floats in the proof." };
+  const unsafe = { ...wrong, danger: true };
   const put = { do: wrong.mend, rightWhen: wrong.mendRight, because: wrong.mendWhy };
   const read = (rows: object[], steps: string[], back: number[] = [], gaps = false, kind = "SKILL") => { const r = P.readCheck({ steps: rows }, { ...c, frame: { ...f, kind } as P.Frame }, steps.map(s), back, gaps); return r.ok ? r.value : []; };
   const readOf = (rows: object[], steps: string[], apart: boolean[]) => { const r = P.readCheck({ steps: rows }, c, steps.map(s), [], apart); return r.ok ? r.value.map((v) => v.redo !== null) : []; };
-  eq("a step that takes up what the last one made goes with it, though the checker didn't say so", read([wrong, fine, fine], ["Draw it.", "Take the drawing from the last step and ink it.", "Draw a cup."]).map((v) => v.redo !== null), [true, true, false]);
-  eq("…but not when it says what to do without", read([wrong, fine], ["Draw it.", "Open the room from the last step (if missing, block a corner)."]).map((v) => v.redo !== null), [true, false]);
-  eq("…in a place filled again too, but for the one that has another's before it", readOf([wrong, fine, fine], ["Draw it.", "Ink the drawing from the last step.", "Colour the drawing from the last step."], [false, false, true]), [true, true, false]);
-  eq("…nor when the last step is another's", read([wrong, fine], ["Draw it.", "Ink the drawing from the last step."], [], true).map((v) => v.redo !== null), [true, false]);
+  eq("a step that takes up what the last one made goes with it, though the checker didn't say so", read([unsafe, fine, fine], ["Draw it.", "Take the drawing from the last step and ink it.", "Draw a cup."]).map((v) => v.redo !== null), [true, true, false]);
+  eq("…but not when it says what to do without", read([unsafe, fine], ["Draw it.", "Open the room from the last step (if missing, block a corner)."]).map((v) => v.redo !== null), [true, false]);
+  eq("…in a place filled again too, but for the one that has another's before it", readOf([unsafe, fine, fine], ["Draw it.", "Ink the drawing from the last step.", "Colour the drawing from the last step."], [false, false, true]), [true, true, false]);
+  eq("…nor when the last step is another's", read([unsafe, fine], ["Draw it.", "Ink the drawing from the last step."], [], true).map((v) => v.redo !== null), [true, false]);
   eq("sent back twice, it is put right the third time and its tip goes", read([wrong], ["Draw it."], [2]), [{ redo: null, dropTip: true, mend: put }]);
+  eq("what is only wrong is put right at once, and what starts from it stays", read([wrong, fine], ["Draw it.", "Ink the drawing from the last step."]), [{ redo: null, dropTip: true, mend: put }, { redo: null, dropTip: false }]);
+  eq("what could do harm is written again first", read([unsafe], ["Draw it."])[0].redo, "not true or not safe: No room was drawn.");
+  {
+    const dull = { ...fine, canStill: true };
+    const at = (rows: object[], back: number[] = [], more: P.CheckMore = {}) => { const r = P.readCheck({ steps: rows }, c, rows.map((_, i) => s(`Draw cup ${i}.`)), back, false, more); return r.ok ? r.value.map((v) => v.redo !== null) : []; };
+    eq("what is dull goes back once, never twice, never when money is short, and not when a later one starts from it", [at([dull]), at([dull], [1]), at([dull], [], { plain: true }), at([dull, { ...fine, needs: 1 }])], [[true], [false], [false], [false, false]]);
+    eq("…and four of a batch at the most", at(Array(6).fill(dull)).filter(Boolean).length, 4);
+  }
+  {
+    const put1 = (more: object, o: P.CheckMore = { rooms: [60, 60] }, steps = ["Draw the cup on the table.", "Draw the lamp by the bed."], ctx: Partial<P.YearContext> = {}) => { const r = P.readCheck({ steps: steps.map((_, i) => (i ? fine : { ...wrong, ...more })) }, { ...c, ...ctx }, steps.map(s), [], false, o); return r.ok ? (r.value[0].redo ? "REDO" : r.value[0].mend!) : r.error; };
+    const minutes = (m: number) => { const x = put1({ mendMinutes: m }); return typeof x === "string" ? x : (x.minutes ?? null); };
+    eq("a correction keeps to its day: too long goes back, a little over is cut, none said is none", [minutes(120), minutes(64), minutes(55), minutes(0)], ["REDO", 60, 55, null]);
+    eq("…and ten minutes of an hour are no step", minutes(10), "REDO");
+    {
+      const short = (m: number, step: number) => { const r = P.readCheck({ steps: [{ ...wrong, mendMinutes: m }] }, { ...c, frame: { ...f, kind: "KNOW" } }, [{ ...s("Value two firms."), minutes: step }], [], false, { rooms: [120] }); return r.ok ? (r.value[0].redo ? "REDO" : (r.value[0].mend!.minutes ?? null)) : r.error; };
+      eq("it is measured by the step it mends, not by a day that was longer", [short(55, 70), short(10, 70), short(65, 120), short(10, 120)], [55, "REDO", 65, "REDO"]);
+      const did = (open: boolean) => { const r = P.readCheck({ steps: [{ ...fine, already: 1 }] }, { ...c, steps: [{ n: 1, title: "t", do: "Ten questions.", state: "DONE", said: "RIGHT", recorded: "6 of 10", note: "", ...(open ? { open } : {}) }] }, [s("Do the four that are left.")], [], false); return r.ok ? r.value[0].redo !== null : r.error; };
+      eq("a step not got through shows nothing, a finished one does", [did(true), did(false)], [false, true]);
+      const told = (kind: P.Frame["kind"], rehearse: boolean) => { const month = { title: "", result: "", proof: "", figure: null, bottleneck: "", method: "", measure: "", parts: [] }; return P.REQUEST.check({ ...c, frame: { ...f, kind } }, { month, aim: "P", daysToProof: 0, slots: [], rehearse }, [{ ...s("x"), minutes: 30 }, { ...s("y"), minutes: 25 }]).prompt; };
+      check("the reader is told the minutes it has to keep to, of a habit too, and to fill them only where they are for work", told("LIFE", false).includes("(30 minutes)") && !told("LIFE", false).includes("still fills most") && told("KNOW", false).includes("still fills most"));
+      eq("the last run before the proof is marked, and only that one", [told("KNOW", true), told("KNOW", false)].map((x) => x.split("the last run before the proof: short").length - 1), [1, 0]);
+    }
+    const title = (t: string) => { const x = put1({ mendTitle: t }); return typeof x === "string" ? x : (x.title ?? null); };
+    eq("its title goes with it, cut at a word when too long, and never with a weekday", [title("Draw the room first"), (title(`Draw ${"the whole room ".repeat(8)}`) ?? "").length <= 60, title("Draw the room on Monday")], ["Draw the room first", true, null]);
+    eq("one that is another step's work, or the faulty step itself, is none", [put1({ mend: "Draw the lamp by the bed." }), put1({ mend: "Draw the cup on the table.", mendRight: "r", mendWhy: "b" }), put1({}, { rooms: [60, 60] }, undefined, { steps: [{ n: 1, title: "t", do: wrong.mend, state: "DONE", said: "RIGHT", recorded: "", note: "" }] })], ["REDO", "REDO", "REDO"]);
+    eq("nor one that works on what isn't chosen yet", put1({}, { rooms: [60, 60] }, undefined, { frame: { ...f, material: [{ name: "The bed", known: false }] } as unknown as P.Frame }), "REDO");
+    eq("a danger counts though the reader forgot to call it serious", read([{ ...wrong, serious: false, danger: true }], ["Draw it."])[0].redo !== null, true);
+    const p1 = (kind: P.YearContext["frame"]["kind"]) => { const ctx = { ...c, frame: { ...f, kind } }; const month = { title: "", result: "", proof: "", figure: null, bottleneck: "", method: "", measure: "", parts: [] }; const ask: P.StepsAsk = { month, aim: "P", daysToProof: 5, slots: [{ day: "Sat 9 Oct", minutes: 120, part: "a" }], rehearse: false }; return [P.REQUEST.steps(ctx, ask).prompt.includes("asks me to choose or judge"), P.REQUEST.check(ctx, ask, [s("x")]).prompt.includes("nothing said of how it is made")]; };
+    eq("how to judge is asked for where there is something to judge, never of a body or a habit", (["KNOW", "SKILL", "BUILD", "BODY", "LIFE"] as const).map(p1), [[true, true], [true, true], [true, true], [false, false], [false, false]]);
+  }
   eq("…with both lines that speak of it, or not at all", [read([{ ...wrong, mendRight: "" }], ["x"], [2])[0].redo !== null, read([{ ...wrong, mendWhy: "" }], ["x"], [2])[0].redo !== null], [true, true]);
-  eq("…nor when it says so with a don't, and the third time the words alone hold nothing back", [...["Take the drawing from the last step. If you don't have it, draw one.", "Take it from the last step; if you haven't got it, draw one.", "Check the answer of the last one."].map((x) => read([wrong, fine], ["Draw it.", x])[1].redo), read([wrong, fine], ["Draw it.", "Ink the drawing from the last step."], [0, 2])[1].redo], [null, null, null, null]);
-  eq("…a plain one stays, one with no safe way goes, and so does a body's", [read([{ ...fine, canStill: true }], ["x"], [2])[0].redo, read([{ ...wrong, mend: "" }], ["x"], [2])[0].redo !== null, read([{ ...wrong, mend: "On Monday draw the room with one wall and a floor." }], ["x"], [2])[0].redo !== null, read([wrong], ["x"], [2], false, "BODY")[0].redo !== null, read([wrong], ["x"], [1])[0].redo !== null], [null, true, true, true, true]);
+  eq("…nor when it says so with a don't, and the third time the words alone hold nothing back", [...["Take the drawing from the last step. If you don't have it, draw one.", "Take it from the last step; if you haven't got it, draw one.", "Check the answer of the last one."].map((x) => read([unsafe, fine], ["Draw it.", x])[1].redo), read([unsafe, fine], ["Draw it.", "Ink the drawing from the last step."], [0, 2])[1].redo], [null, null, null, null]);
+  eq("…a plain one stays, one with no safe way goes, and so does a body's", [read([{ ...fine, canStill: true }], ["x"], [2])[0].redo, read([{ ...wrong, mend: "" }], ["x"], [2])[0].redo !== null, read([{ ...wrong, mend: "On Monday draw the room with one wall and a floor." }], ["x"], [2])[0].redo !== null, read([wrong], ["x"], [2], false, "BODY")[0].redo !== null, read([unsafe], ["x"], [1])[0].redo !== null], [null, true, true, true, true]);
 
   const row = (n: number, day: string, state: string, note = "", more: Partial<StepRow> = {}): StepRow => ({ id: `s${n}`, goalId: "g", n, monthNo: 10, rev: 1, body: { ...s("do it"), day, batch: 1 }, minutes: 90, state, extra: null, taskTry: 0, openDay: null, doneDay: null, small: 0, said: null, recorded: "", note, ...more });
   const facts = (steps: StepRow[], work: Partial<WorkRow>[] = [], goal: object = {}): YearFacts => ({ goal: { id: "g", rev: 1, state: "LIVE", slot: 0, staleAt: null, answers: [], rewroteDay: null, days: [1, 2, 3, 4, 5, 6, 7], away: [], hoursPerWeek: 7, frame: { kind: "SKILL", result: "r", because: "b", material: [] }, ...goal } as unknown as GoalRow, months: [], steps, work: work as WorkRow[], others: [], share: 0 });
@@ -361,6 +392,130 @@ const frameRaw = (needs: object[], more: object = {}) => ({
   const later = new Date(now.getTime() + 60_000);
   eq("counted, then framed; an older draft is framed at once; one to be chosen asks nothing", [due("SIZE"), due("FRAME"), due("CHOOSE"), due("ASK")], ["SIZE Z0", "FRAME F0", null, null]);
   eq("refused once it is asked again; twice, or with no answer twice, the goal is framed without", [due("SIZE", [z({ tries: 1 })]), due("SIZE", [z({ tries: 2, nextAt: later })]), due("SIZE", [z({ misses: 2, error: "timed out", nextAt: later })]), due("SIZE", [z({ misses: 3, error: "503 overloaded", nextAt: later })]), due("SIZE", [z({ tries: 2, leaseUntil: later })])], ["SIZE Z0", "FRAME F0", "FRAME F0", "WAIT", "WAIT"]);
+}
+
+// ── The five faults of the manager's half year ──
+{
+  const past = (open: string, more: Partial<P.PastStep> = {}): P.PastStep[] => [...open].map((x, n) => ({ n, title: "t", do: "d", state: "DONE", said: "HARD", recorded: "", note: "", ...(x === "x" ? { open: true } : {}), ...more }) as P.PastStep);
+  eq("the days hold too much after two of four not got through, and no longer once two were", ["", "x", ".x", "xx", "x..x", "xx..", "x.x.", "xxxx..", "...."].map((x) => P.overfull(past(x))), [false, false, false, true, true, false, true, false, false]);
+  eq("too hard is another thing", P.overfull(past("....", { said: "HARD" })), false);
+  eq("then a day has seven tenths of its time, never under half an hour, and a short one stays", [120, 60, 45, 40, 30].map((m) => P.slotMinutes(m, "KNOW", past("xx"))), [{ minutes: 85, short: "TIME" }, { minutes: 40, short: "TIME" }, { minutes: 30, short: "TIME" }, { minutes: 30, short: "TIME" }, { minutes: 30 }]);
+  eq("a body's session and a habit's minutes are never cut for it", [P.slotMinutes(120, "BODY", past("xx")), P.slotMinutes(120, "LIFE", past("xx"))], [{ minutes: 120 }, { minutes: 120 }]);
+  eq("an ache comes first, and nothing is taken off twice", P.slotMinutes(120, "SKILL", past("xx", { recorded: "my wrist hurts" })), { minutes: 80 });
+
+  // ── The year's money ──
+  const g = (slot: number, days: number, perWeek: number, more: Partial<Costs> = {}): Costs => ({ slot, kind: "KNOW", days, perWeek, months: 11, ...more });
+  const main = g(0, 360, 7);
+  const sides = [g(1, 150, 3), g(2, 100, 2)];
+  eq("with plenty nothing is held back", purseOf(100, main, sides), FULL_PURSE);
+  check("short of money batches come further apart, a side goal's more than the main one's", (() => { const [a, b] = [purseOf(9, main, sides), purseOf(9, sides[0], [main, sides[1]])]; return a.plain && b.plain && a.every > 6 && b.every > a.every; })(), [purseOf(9, main, sides), purseOf(9, sides[0], [main, sides[1]])]);
+  check("of two goals alike the side one waits twice as long or more", (() => { const [a, b] = [g(0, 200, 4), g(1, 200, 4)]; const [x, y] = [purseOf(7, a, [b]), purseOf(7, b, [a])]; return y.every >= 2 * x.every && y.every < 60; })());
+  check("the plans of the months to come are set aside first", purseOf(9, { ...main, months: 11 }, sides).every > purseOf(9, { ...main, months: 0 }, sides).every, [purseOf(9, { ...main, months: 11 }, sides), purseOf(9, { ...main, months: 0 }, sides)]);
+  check("none left is a wait, never a crash or a day that never comes", [0, -3].every((x) => { const p = purseOf(x, main, sides); return p.plain && p.every > 0 && p.every <= 60; }));
+  check("steps that cost more than thought are seen", purseOf(12, { ...main, paid: 3, kept: 40 }, []).every > purseOf(12, { ...main, paid: 0.9, kept: 40 }, []).every);
+  check("less money never means more often", (() => { let last = 61; for (let x = 0; x <= 40; x += 0.5) { const p = purseOf(x, main, sides); if (p.every > last) return false; last = p.every; } return true; })());
+  eq("a goal alone at its very end wants no money", purseOf(0.5, g(0, 0, 7, { months: 0 }), []), FULL_PURSE);
+
+  const s0 = () => ({ title: "Work the line", do: "Take the line slowly, three times.", rightWhen: "It came out whole.", because: "You stop there.", tip: "" });
+
+  // ── Something small for a later year ──
+  const early = (part: string, more: object = {}, needs = [{ name: "Figures", weight: 60, have: "NO", out: "", from: [1] }, { name: "Hands", weight: 30, have: "NO", out: "", from: [2] }, { name: "Colour", weight: 10, have: "NO", out: "", from: [] }]) => { const r = P.readFrame(frameRaw(needs, { early: { part, what: "one dated guess", do: "Write which of two sketches a stranger will like more, and ask one.", lost: "a year of guesses proved right or wrong", ...more } }), false, false, input.words, part_); if (!r.ok) check("the frame is read", false, r); return r.ok && r.value.status === "OK" ? r.value.frame : null; };
+  const part_ = part;
+  eq("one thing of those kept for later may be begun small", [P.earlyIn(early("Composition")!)?.part, early("Figures")?.early, early("Nothing known")?.early, early("Composition", { lost: "" })?.early, early("Composition", { do: "" })?.early], [3, undefined, undefined, undefined, undefined]);
+  {
+    const f = early("Composition")!;
+    eq("ticked into this year it is no longer small", P.earlyIn({ ...f, needs: f.needs!.map((n) => ({ ...n, out: "" })) }), null);
+    const goal = { slot: 0, frame: f, fromDay: "2027-01-02", toDay: "2027-12-31", days: [1, 3, 6], hoursPerWeek: 5, answers: [], away: [], state: "LIVE", quarters: [] } as unknown as GoalRow;
+    const on = (more: object, from = "2027-03-01", n = 28) => Array.from({ length: n }, (_, k) => new Date(Date.parse(from) + k * 86_400_000).toISOString().slice(0, 10)).filter((d) => earlyOn({ ...goal, ...more } as GoalRow, [], d));
+    eq("once a week, on its last day where all are as long", on({}), ["2027-03-06", "2027-03-13", "2027-03-20", "2027-03-27"]);
+    eq("short days have it too, for five minutes; a body has none, nor one who said no", [on({ hoursPerWeek: 2 }).length, earlyOn({ ...goal, hoursPerWeek: 2 }, [], "2027-03-06")?.minutes, earlyOn(goal, [], "2027-03-06")?.minutes, on({ frame: { ...f, kind: "BODY" } }), on({ frame: { ...f, early: undefined } })], [4, 5, 10, [], []]);
+    eq("not before the goal begins, nor after its end", [on({ fromDay: "2027-03-15" }), on({ toDay: "2027-03-14" })], [["2027-03-20", "2027-03-27"], ["2027-03-06", "2027-03-13"]]);
+    check("every fourth week the last few are looked back at", ["2027-01-09", "2027-01-16", "2027-01-23", "2027-01-30", "2027-02-20"].map((d) => earlyOn(goal, [], d)!.do.includes("look back")).join() === "false,false,true,false,true", ["2027-01-09", "2027-01-16", "2027-01-23", "2027-01-30", "2027-02-20"].map((d) => earlyOn(goal, [], d)!.do));
+    {
+      // The Saturday of the week is the day of the month's own test: that week has it on its Wednesday.
+      const March = (toDay: string) => ({ id: "m3", goalId: "g", no: 3, quarter: 1, closes: "MONTH", fromDay: "2027-03-01", toDay, tries: [], taskTry: 0, state: "OPEN", draft: {}, full: null }) as unknown as MonthRow;
+      const end = Array.from({ length: 12 }, (_, k) => `2027-03-${20 + k}`).find((d) => proofDayOf({ no: 3, from: "2027-03-01", to: d, closes: "MONTH", quarter: 1 } as never, pacedOf(goal)) === "2027-03-20")!;
+      eq("never on the day of a test", Array.from({ length: 7 }, (_, k) => `2027-03-${15 + k}`).filter((d) => earlyOn(goal, [March(end)], d)), ["2027-03-17"]);
+    }
+    eq("nothing with money in it, or a signature, is begun that way", ["Buy one share of a firm a week and keep the note.", "Put $5 on the one you think will win each week.", "Sign one client a week to a small paid piece.", "Each Saturday buy one share of the firm you like best.", "Put 2% of your savings into the firm you like best.", "Ask one client a week to sign for a small piece."].map((x) => early("Composition", { do: x })?.early), Array(6).fill(undefined));
+    {
+      const orders = ["You will buy one share of the firm you like best, and write why.", "Purchase one share of a firm.", "Put twenty dollars into the firm you like.", "Deposit 50 into your trading account.", "Move 50 AUD into the fund you chose.", "Spend 10 on one share and note why.", "Trade one firm in your account.", "Open a position in one firm.", "Lend a small sum to a friend.", "Donate a small sum each week.", "Add one share of it to your account.", "Order one share of the firm.", "Choose the firm you would buy and buy it.", "Once a week, sell one thing you made.", "Ask a friend to buy one share for you.", "Put $5 on the one you think will win.", "Pick one firm, buy one share, and write why."];
+      eq("an order to spend is one in any common words", orders.filter((x) => !P.asksForMoney(x)), []);
+      const fine = ["Put 3 seeds in a small pot, water them, and write the date.", "Place 2 cuttings in water and note the first root.", "Check each leaf for any sign of pests and write down what you see.", "Pay close attention to one leaf for five minutes.", "Sign the same four sentences about your day on camera.", "Write which firm you would buy, hold or sell today, and why.", "Guess whether oil will stand above $80 at the end of the month.", "Write which of two firms you'd buy today.", "Write down whether you would rather buy or sell it.", "Spend ten minutes on one leaf and draw it.", "Guess who will sign the next trade deal, and when.", "Order the notes of the week by date.", "Write one dated guess of next month's share price, such as $41.", "Record one minute of the same song.", "Write what you would be willing to pay for one firm."];
+      eq("what only speaks of money, or not at all, is none", fine.filter((x) => P.asksForMoney(x)), []);
+    }
+    eq("a guess about money is only a guess", ["Write down one firm you would buy today, one reason, and the day you look again.", "Write one dated guess: will its sales grow by more than 5% by the next report?", "Write one dated guess, and the sign that would prove you wrong.", "Write one dated guess of what the firm will pay out this year, and why."].map((x) => Boolean(early("Composition", { do: x })?.early)), [true, true, true, true]);
+    eq("a week off has none", on({ away: [{ from: "2027-03-08", to: "2027-03-14" }] }, "2027-03-08", 7), []);
+    const month = (no: number, full: object | null) => ({ no, draft: {}, full: full && { result: "r", proof: "p", because: "b", figure: null, parts: [], ...full } }) as never;
+    eq("a month has cards for one thing kept for later, each in its turn", [1, 2, 3].map((no) => besideOf(f, 0, [month(1, { title: "a" }), month(2, { title: "b" }), month(3, null)], no)), ["Composition", "Clients", "Composition"]);
+    eq("not for a side goal, a body, or what they took out themselves", [besideOf(f, 1, [], 1), besideOf({ ...f, kind: "BODY" }, 0, [], 1), besideOf({ ...f, needs: f.needs!.map((n) => ({ ...n, out: n.out && "you left it out" })) }, 0, [], 1)], [null, null, null]);
+    eq("nor beside a day of their own, or where someone can't wait", [{ own: { no: 3, date: 1 } }, { size: { ...part_!.size, soon: "my baby comes in May" } }, { size: { ...part_!.size, day: { words: "x", month: 9, date: 1 } } }].map((x) => besideOf({ ...f, road: { ...part_, ...x } as never }, 0, [], 1)), [null, null, null]);
+  }
+
+  // ── What the app asks for and what comes back ──
+  {
+    const f = { ...early("Composition")!, kind: "SKILL" as const };
+    const base = { title: "Hold the line", result: "You can hold it.", because: "The quarter's test breaks there without it.", proof: "Show the margin in the annual report once.", figure: null };
+    const full = { ...base, bottleneck: "b", method: "m", parts: ["a", "b"], measure: "?", topics: [], covers: [], pushed: "", spare: s0(), checked: true };
+    const mrow = (no: number, more: object) => ({ id: `m${no}`, goalId: "g", no, quarter: 1, closes: "MONTH", fromDay: `2027-0${no}-01`, toDay: `2027-0${no}-28`, tries: [], taskTry: 0, openDay: null, state: no === 1 ? "OPEN" : "PLANNED", draft: base, full: null, cardIds: [], cardsAt: null, ...more }) as unknown as MonthRow;
+    const facts = (months: MonthRow[], steps: StepRow[] = [], more: Partial<YearFacts> = {}): YearFacts => ({ goal: { id: "g", rev: 1, state: "LIVE", phase: "LIVE", slot: 0, staleAt: null, hurtAt: null, answers: [], rewroteDay: null, days: [1, 3, 6], away: [], hoursPerWeek: 5, frame: f, year: 2027, fromDay: "2027-01-02", toDay: "2027-12-31", words: "w", reason: "", level: "", limits: "", muted: false, hideWords: false, createdAt: new Date("2027-01-02T00:00:00Z"), quarters: [{ quarter: 1, title: "t", result: "r", because: "b", proof: "Name the margin in the annual report.", figure: null }] } as unknown as GoalRow, months, steps, work: [{ call: "YEAR", period: "Y", doneAt: new Date("2027-01-02T00:00:00Z") }] as WorkRow[], others: [], share: 0, ...more });
+    const monthOf = (no: number, months: MonthRow[]) => jobOf(facts(months), { call: "MONTH", period: `M${no}`, month: no }, new Date(`2027-0${no}-02T02:00:00Z`)) as { req: P.YearRequest; read: (raw: unknown, last: boolean) => unknown };
+    const [jan, feb] = [monthOf(1, [mrow(1, {}), mrow(2, {})]), monthOf(2, [mrow(1, { full, state: "PASSED" }), mrow(2, {})])];
+    eq("the app asks a month for cards on something kept for later, another one the month after", [jan, feb].map((j) => j.req.prompt.match(/\nbeside: one topic more, of 4 or 5 items, from "([^"]+)"/)?.[1]), ["Composition", "Clients"]);
+    const items = (w: string) => [0, 1, 2, 3].map((i) => ({ name: `${w} ${i}`, fact: `It is said before the ${w} of number ${i}.` }));
+    const raw = (cannot: object, more: object = {}) => ({ ...base, bottleneck: "You stop at the margin, for your eyes leave it too early.", method: "Slow work on it, then whole runs, then cold ones with someone watching.", parts: ["Hold the start", "Cross the middle", "Close the end"], trains: ["1", "2", "1, 2"], covers: [{ need: 1, share: 60 }, { need: 2, share: 40 }], pushed: "", measure: "How many?", topics: [{ name: "Margins", kind: "TERM", items: items("line") }], beside: { name: "Arrangement", kind: "TERM", items: items("balance") }, spare: { title: "Work the hard place", do: "Take the hardest line of the report slowly, three times over.", rightWhen: "The third went better than the first.", because: "You stop there in the test.", tip: "" }, cannot, ...more });
+    const good = { words: "the margin in the annual report", instead: "the margin I work out from the annual report", said: "no margin is given in it", why: "NOT_THERE" };
+    const c: P.YearContext = { input, frame: { ...f, proof: "Show the margin in the annual report, 20 words without help, in ten minutes, with no pain." }, months: [], steps: [{ n: 1, title: "t", do: "d", state: "DONE", said: "RIGHT", recorded: "no margin is given in it", note: "" }] };
+    const ask: P.MonthAsk = { draft: { no: 1, ...base, covers: [] } as never, quarter: { quarter: 1, ...base, proof: `${"Name the margin in the annual report. ".repeat(1)}`.trim() } as never, period: { no: 1, from: "2027-01-02", to: "2027-01-31", closes: "MONTH", quarter: 1, days: 12 } as never, minutes: 100, had: [], beside: "Composition" } as never;
+    const read = (cannot: object) => { const r = P.readMonth(raw(cannot), c, ask, true); if (!r.ok) check("a poor offer never costs the month", false, r); return r.ok ? (r.value.offer?.instead ?? null) : "REFUSED"; };
+    const got = P.readMonth(raw(good), c, ask, true);
+    eq("the topic for later is read and marked as such", got.ok && got.value.topics.map((t) => [t.name, t.beside ?? false]), [["Margins", false], ["Arrangement", true]]);
+    eq("other words are offered only where it isn't there, by their own record, in a test that says so", [read(good), read({ ...good, why: "TOO_HARD" }), read({ ...good, why: undefined }), read({ ...good, said: "the book has none at all" }), read({ ...good, words: "the margin in the weekly report" }), read({ ...good, instead: good.words })], [good.instead, null, null, null, null, null]);
+    eq("…never another figure, in digits or in words, nor help, time or pain", [["20 words", "10 words"], ["ten minutes", "a while"], ["20 words without help", "20 words with my notes"], ["with no pain", "as well as it goes"]].map(([words, instead]) => read({ ...good, words, instead })), [null, null, null, null]);
+    eq("…nor what it takes to do it cold, in one go or before others", ["from memory", "by heart", "without notes", "without stopping", "without a stop", "with no mistakes", "at full speed", "in one go", "in front of two people"].map((w) => { const x = P.readMonth(raw({ ...good, words: `the margin ${w}`, instead: "the margin in two people's own way" }), { ...c, frame: { ...c.frame, proof: `Show the margin ${w}.` } }, ask, true); return x.ok ? (x.value.offer ?? null) : x.error; }), Array(9).fill(null));
+    {
+      const timed = (words: string, instead: string) => { const x = P.readMonth(raw({ ...good, words, instead }), { ...c, frame: { ...c.frame, proof: `Show ${words}.` } }, ask, true); return x.ok ? Boolean(x.value.offer) : x.error; };
+      eq("…but a time limit that stays takes nothing from it", [timed("the margin by region in two hours", "the margin of the whole firm in two hours"), timed("the margin by region in two hours", "the margin of the whole firm"), timed("the margin by region in two hours", "the margin of the whole firm in three hours"), timed("what the firm paid each time", "what the firm paid in the years its report names"), timed("the live price of both firms", "the last price of both firms"), timed("the margin without help", "the margin with help")], [true, false, false, true, true, false]);
+      eq("…the whole limit, with what hangs on it, and in other common words", [["the margin in an hour", "the sum in an hour and a half"], ["the margin in two hours", "the sum in two hours or longer"], ["the margin in 45 minutes", "the sum in 45 minutes or as long as it takes"], ["the margin in at most 45 minutes", "the sum in at most 45 minutes"], ["the margin in no more than two hours", "the sum in no more than two hours"]].map(([w, i]) => timed(w, i)), [false, false, false, true, true]);
+      eq("…nor is who helps, the first try, or how often let go in other words", [["it without Kate translating", "it with Kate translating"], ["the margin on your own", "the margin with the book open"], ["the margin by yourself", "the margin with a friend"], ["the margin cold", "the margin once you have looked"], ["the margin twice in a row", "the margin once"], ["twenty margins", "fifteen margins"]].map(([w, i]) => timed(w, i)), Array(6).fill(false));
+    }
+    eq("…and every place it stands in is changed", P.withOffer("Say the page. Then close the page.", { words: "the page", instead: "the leaf", said: "x" }), "Say the leaf. Then close the leaf.");
+    const long = P.readMonth(raw({ ...good, instead: "the margin I work out " + "so ".repeat(50) + "on" }), { ...c, frame: { ...c.frame, proof: `Show the margin in the annual report ${"and more of it ".repeat(21)}.` } }, ask, true);
+    eq("…nor a test longer than there is room for", long.ok && (long.value.offer ?? null), null);
+
+    // ── How often steps are written while money is short ──
+    const WED = "2027-01-20";
+    const made = (n: number) => Array.from({ length: n }, (_, k) => ({ call: "STEPS", period: `S${k + 1}`, doneAt: new Date(`2027-01-${String(4 + k * 3).padStart(2, "0")}T02:00:00Z`) }));
+    const read1 = (n: number) => Array.from({ length: n }, (_, k) => ({ call: "CHECK", period: `S${k + 1}`, doneAt: new Date(`2027-01-${String(4 + k * 3).padStart(2, "0")}T02:10:00Z`) }));
+    const did = (n: number, more: object = {}): StepRow => ({ id: `s${n}`, goalId: "g", n, monthNo: 1, rev: 1, body: { ...s0(), part: "a", load: null, day: "2027-01-04", batch: 1 }, minutes: 100, state: "DONE", extra: null, taskTry: 1, openDay: null, doneDay: "2027-01-18", small: 0, said: "RIGHT", recorded: "", note: "", ...more }) as unknown as StepRow;
+    const next = (day: string, batches: number, purse: object, steps: StepRow[] = [did(30)], wide: object = {}) => { const fx = facts([mrow(1, { full, cardsAt: new Date(), toDay: "2027-02-28" })], steps, { purse: purse as never, work: [{ call: "YEAR", period: "Y", doneAt: new Date("2027-01-02T00:00:00Z") }, ...made(batches), ...read1(batches)] as WorkRow[] }); Object.assign(fx.goal, { days: ALL, ...wide }); const w = nextWork(fx, new Date(`${day}T02:00:00Z`)); return w && w !== "WAIT" ? w.call : w; };
+    const tight = { plain: true, every: 10, monthly: true, once: true };
+    eq("the first ones don't wait, then each waits its days", [next("2027-01-11", 2, tight), next("2027-01-19", 3, tight), next(WED, 3, tight), next("2027-01-11", 3, FULL_PURSE)], ["STEPS", null, "STEPS", "STEPS"]);
+    {
+      const feb = mrow(2, { full, cardsAt: new Date(), state: "OPEN" });
+      const small = (n: number) => did(n, { monthNo: 2, state: "WAITING", extra: "AGAIN", small: 1, doneDay: null });
+      const due = (steps: StepRow[]) => stepsDue({ ...facts([mrow(1, { full, state: "PASSED" }), feb], steps), goal: { ...facts([]).goal, slot: 1 } } as YearFacts, feb, "2027-02-08")?.days?.length ?? 0;
+      eq("two 'five minutes of it' of code's own steps hold no new ones back", [due([did(30)]), due([did(30), small(31), small(32)])], [6, 6]);
+    }
+    eq("a month with nothing of its own yet has its first ones at once, while there is enough for every month", [next("2027-01-11", 3, tight, [did(30, { monthNo: 0 })]), next("2027-01-11", 3, { ...tight, monthly: false }, [did(30, { monthNo: 0 })])], ["STEPS", null]);
+  }
+
+  // ── A test nobody can pass ──
+  {
+    const o = { words: "the margin in the annual report", instead: "the margin I work out from the annual report", said: "no margin is given in it" };
+    const row = (no: number, quarter: number, state: string, full: object | null, proof: string) => ({ id: `m${no}`, no, quarter, state, full: full && { title: "t", result: "r", because: "b", figure: null, parts: [], ...full, proof }, draft: { title: "t", result: "r", because: "b", figure: null, proof } }) as unknown as MonthRow;
+    const goal = { frame: { proof: "Show the margin in the annual report." }, quarters: [{ quarter: 1, proof: "Name the margin in the annual report." }, { quarter: 2, proof: "Name the margin in the annual report twice." }] } as unknown as GoalRow;
+    const rows = [row(3, 1, "PASSED", {}, "Say the margin in the annual report."), row(4, 2, "OPEN", { offer: o }, "Draw a line."), row(5, 2, "AHEAD", null, "Say the margin in the annual report.")];
+    eq("the offer stands while its words do", [offerOn(goal, rows, rows[1])?.instead, offerOn({ frame: { proof: "x" }, quarters: [] } as unknown as GoalRow, [rows[1]], rows[1])], [o.instead, null]);
+    {
+      const last = [row(3, 1, "PASSED", { offer: o }, "Say the margin in the annual report."), row(4, 2, "OPEN", {}, "Draw a line.")];
+      const q1 = { ...goal, frame: { proof: "Draw a cat." } } as unknown as GoalRow;
+      eq("once its test is passed the offer is over, unless the year's own still has the words, and then it says so", [offerOn(q1, last, last[0]), offerOn({ ...goal, frame: { kind: "KNOW", result: "r", because: "b", proof: "Show the margin in the annual report." }, quarters: [(goal.quarters as object[])[0]] } as unknown as GoalRow, last, last[0])?.instead, offerPlace(goal, last, last[0], o)], [null, o.instead, "The test at the end of the year says"]);
+      eq("…and with the last month passed nothing is left to change", offerOn(goal, [{ ...last[0], no: 12, quarter: 4 }], { ...last[0], no: 12, quarter: 4 }), null);
+    }
+    const to = offerTaken(goal, rows, 4, o);
+    eq("taken, every proof ahead has the new words, and what is over stays as it was", [(to.frame as { proof: string }).proof, (to.quarters as { proof: string }[]).map((q) => q.proof), to.months.map((m) => [m.id, (m.draft as { proof: string }).proof])], ["Show the margin I work out from the annual report.", ["Name the margin in the annual report.", "Name the margin I work out from the annual report twice."], [["m4", "Draw a line."], ["m5", "Say the margin I work out from the annual report."]]]);
+  }
 }
 
 // ── A goal's rows ──

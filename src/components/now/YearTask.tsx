@@ -87,6 +87,7 @@ export function YearTask({ of: y, minutes, small, busy, yesLine, onDone, onLater
         <>
           {small && <p className="nw-sub">{MIN_PRACTICE} minutes is enough today. It counts.</p>}
           {y.extra && <p className="nw-sub">{y.extra}</p>}
+          {y.unfinished && !small && <p className="nw-sub">{y.unfinished}</p>}
           {why}
           <p className="nw-sub">{y.do}</p>
           {y.rightWhen && (
@@ -97,6 +98,11 @@ export function YearTask({ of: y, minutes, small, busy, yesLine, onDone, onLater
           {y.tip && (
             <p className="nw-sub">
               <b>Tip</b> {y.tip}
+            </p>
+          )}
+          {y.beside && !small && (
+            <p className="nw-sub">
+              <b>Also, {y.beside.minutes} minutes:</b> {y.beside.do}
             </p>
           )}
           {y.last && <p className="nw-note">{y.last}</p>}
@@ -127,13 +133,16 @@ export function YearTask({ of: y, minutes, small, busy, yesLine, onDone, onLater
   );
 }
 
-export function YearHow({ of: y, onTell, ...frame }: FrameProps & { of: YearToday; /** Nothing: left out. */ onTell: (t: Told | null) => void }) {
-  const [recorded, setRecorded] = useRecorded();
+export function YearHow({ of: y, was, onTell, ...frame }: FrameProps & { of: YearToday; /** What was said and didn't save. */ was?: Told; /** Nothing: left out. */ onTell: (t: Told | null) => void }) {
+  const [recorded, setRecorded] = useRecorded(was?.recorded);
+  const [open, setOpen] = useState(was?.open ?? false);
+  const told: Told = { ...(recorded.trim() ? { recorded } : {}), ...(open ? { open } : {}) };
+  const any = Object.keys(told).length > 0;
   return (
-    <Item {...frame} note={`Done: ${y.title}`} tone="plain" title="How was it?" body={<><p className="nw-sub">What comes next follows your answer.</p><HowWasIt of={y} busy={false} recorded={recorded} onRecorded={setRecorded} onTell={onTell} /></>}>
+    <Item {...frame} note={`Done: ${y.title}`} tone="plain" title="How was it?" body={<><p className="nw-sub">What comes next follows your answer.</p><HowWasIt of={y} busy={false} recorded={recorded} onRecorded={setRecorded} open={open} onOpen={setOpen} onTell={onTell} /></>}>
       <div className="nw-pair nw-one">
-        <button type="button" className="nw-act" onClick={() => onTell(recorded.trim() ? { recorded } : null)}>
-          {recorded.trim() ? "Just keep this" : "Skip"}
+        <button type="button" className="nw-act" onClick={() => onTell(any ? told : null)}>
+          {any ? "Just keep this" : "Skip"}
         </button>
       </div>
     </Item>

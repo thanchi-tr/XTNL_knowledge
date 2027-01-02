@@ -20,7 +20,7 @@ import { getCurrentUserId } from "./user";
 import * as Y from "./year-goal";
 import { isMissingYearTable, lockGoal, payWhatIsOwed, syncYearGoal, yearShares, type Shares } from "./year-goal-day";
 import { awayNow, servedOn, type Line } from "./year-goal-line";
-import { frameOf, monthAim, monthRowOn, quartersOf, stepOf } from "./year-goal-view";
+import { earlyOn, frameOf, monthAim, monthRowOn, quartersOf, stepOf } from "./year-goal-view";
 import { advanceGoal, type YearDeps } from "./year-goal-work";
 
 export const LEVELS = ["DAY", "MONTH", "QUARTER", "YEAR"] as const;
@@ -48,7 +48,8 @@ export function dueOf(l: Line, today: DayKey): Due[] {
   if (want?.day === today && !servedOn({ steps, months }, today)) {
     if (want.kind === "step") {
       const s = stepOf(want.step);
-      if (s) out.push({ level: "DAY", period: today, title: s.title, body: [s.do, s.rightWhen && `Right when: ${s.rightWhen}`].filter(Boolean).join("\n"), because: s.because });
+      const small = earlyOn(goal, months, today, l.share);
+      if (s) out.push({ level: "DAY", period: today, title: s.title, body: [s.do, s.rightWhen && `Right when: ${s.rightWhen}`, small && `Also today, ${small.minutes} minutes: ${small.do}`].filter(Boolean).join("\n"), because: s.because });
     } else {
       const a = monthAim(want.month);
       if (a) out.push({ level: "DAY", period: today, title: PROOF_TODAY, body: `${a.proof}\nThen open the app and say how it went.`, because: a.because });

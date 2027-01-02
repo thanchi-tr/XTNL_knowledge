@@ -24,7 +24,7 @@ import * as P from "./year-goal-plan";
 import { askYear, FIRST_SEED, type YearReply } from "./year-goal-model";
 import { servedOn } from "./year-goal-line";
 import { roadFor, roadOf } from "./year-goal-size";
-import { aimAhead, answersOf, askedOf, trainedOf, bodyLoads, lookOf, startOf, timeIn, yearOf, draftsOf, frameOf, fullOf, inputOf, monthAim, pacedOf, pastMonth, pastStep, periodRow, quartersOf, spanOf, stepOf, triedOf, type GoalRow, type MonthPlan, type MonthRow, type StepRow } from "./year-goal-view";
+import { aimAhead, besideOf, answersOf, askedOf, trainedOf, bodyLoads, lookOf, startOf, timeIn, yearOf, draftsOf, frameOf, fullOf, inputOf, monthAim, pacedOf, pastMonth, pastStep, periodRow, quartersOf, spanOf, stepOf, triedOf, type GoalRow, type MonthPlan, type MonthRow, type StepRow } from "./year-goal-view";
 
 // ── Limits ──────────────────────────────────────────────────────────────────
 
@@ -50,6 +50,7 @@ const ENOUGH = 5;
 /** The count of a goal's size is asked for so often. */
 const SIZE_TRIES = 2;
 const STEPS_A_DAY = 3;
+const FIRST_BATCHES = 3;
 const REWRITE_DAYS = 7;
 
 export interface YearDeps {
@@ -78,6 +79,8 @@ export interface YearFacts {
   others: Y.Load[];
   /** How much sooner each month's proof comes, by the head start. */
   share: number;
+  /** How it may spend what the year has left for steps; not given: freely. */
+  purse?: Y.Purse;
 }
 /** The last steps are all that anything asks of a year's: a body's last month, the month's own line, what the writer is told. */
 const STEPS_READ = 90;
@@ -91,18 +94,50 @@ export async function othersOf(db: Prisma.TransactionClient, userId: string, goa
   });
   return goals.flatMap((g) => bodyLoads(g, g.months, g.steps)).filter((l) => l.day >= since);
 }
+/** A call is begun only when its dearest answer and its reader's fit: the last of the money can't be used. */
+const UNUSABLE_USD = 0.2;
+/** Goals of a year to come, set up in December: what they cost is not this year's steps' money. */
+const nextYears = async (db: Prisma.TransactionClient, userId: string, year: string): Promise<string[]> => (await db.yearGoal.findMany({ where: { userId, year: { gt: Number(year) } }, select: { id: true } })).map((g) => g.id);
+/** What is left for steps this year, and what every goal that is on will still ask of it. */
+async function purseFor(goal: GoalRow, today: DayKey): Promise<Y.Purse> {
+  const year = today.slice(0, 4);
+  const ahead = await nextYears(prisma, goal.userId, year);
+  const later = (id: string): boolean => ahead.includes(id);
+  const [spent, all] = await Promise.all([
+    prisma.yearCall.aggregate({ where: { userId: goal.userId, at: { gte: dayStartOf(`${year}-01-01`) }, goalId: { notIn: ahead } }, _sum: { usd: true } }),
+    prisma.yearGoal.findMany({ where: { userId: goal.userId, state: "LIVE", toDay: { gte: today } }, select: { id: true, slot: true, year: true, frame: true, days: true, away: true, answers: true, fromDay: true, toDay: true } }),
+  ]);
+  // Next year's goals, set up in December, take nothing from this one's.
+  const goals = all.filter((g) => later(g.id) === later(goal.id));
+  const ids = { in: goals.map((g) => g.id) };
+  const [paid, steps] = await Promise.all([
+    prisma.yearCall.groupBy({ by: ["goalId"], where: { goalId: ids, call: { in: ["STEPS", "CHECK"] } }, _sum: { usd: true } }),
+    prisma.yearStep.groupBy({ by: ["goalId", "state"], where: { goalId: ids, extra: null, state: { not: "DROPPED" } }, _count: { _all: true } }),
+  ]);
+  const costs = goals.flatMap((g) => {
+    const mine = steps.filter((s) => s.goalId === g.id);
+    const written = mine.find((s) => s.state === "WAITING")?._count._all ?? 0;
+    const kind = frameOf(g)?.kind;
+    const to = [g.toDay ?? today, `${year}-12-31`].sort()[0];
+    const from = [g.fromDay ?? today, today].sort()[1];
+    return kind && from <= to ? [{ id: g.id, slot: g.slot, kind, perWeek: g.days.length, days: Y.practiceDays({ from, to }, pacedOf(g as unknown as GoalRow)).length - written, paid: paid.find((x) => x.goalId === g.id)?._sum.usd ?? 0, kept: mine.reduce((a, s) => a + s._count._all, 0), months: 12 - Number(from.slice(5, 7)) }] : [];
+  });
+  const mine = costs.find((c) => c.id === goal.id);
+  return mine ? Y.purseOf(YEAR_LIMITS.stepsUsdAYear - UNUSABLE_USD - (later(goal.id) ? 0 : (spent._sum.usd ?? 0)), mine, costs.filter((c) => c !== mine)) : Y.FULL_PURSE;
+}
 export async function loadFacts(userId: string, goalId: string, share = 0, today: DayKey = todayKey()): Promise<YearFacts | null> {
   const goal = await prisma.yearGoal.findFirst({ where: { id: goalId, userId } });
   if (!goal) return null;
-  const [months, steps, work, others] = await Promise.all([
+  const [months, steps, work, others, purse] = await Promise.all([
     prisma.yearMonth.findMany({ where: { goalId }, orderBy: { no: "asc" } }),
     recentSteps(goalId),
     prisma.yearWork.findMany({ where: { goalId, rev: goal.rev } }),
     frameOf(goal)?.kind === "BODY" ? othersOf(prisma, userId, goalId, today) : [],
+    goal.state === "LIVE" ? purseFor(goal, today) : Y.FULL_PURSE,
   ]);
   const open = frameOf(goal)?.material.some((m) => !m.known) && steps.length === STEPS_READ;
   const older = open ? await prisma.yearStep.findMany({ where: { goalId, state: "DONE", n: { lt: steps[0].n } }, orderBy: { n: "asc" } }) : [];
-  return { goal, months, steps, older, work, others, share };
+  return { goal, months, steps, older, work, others, share, purse };
 }
 
 // ── What is due ─────────────────────────────────────────────────────────────
@@ -158,8 +193,22 @@ function tooShort(goal: GoalRow, steps: readonly StepRow[], aches: readonly stri
   return p.kind !== "BODY" && aches.length === 0 && steps.some((s) => {
     const d = stepOf(s)?.day;
     const full = d ? Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, d) : 0;
-    return d !== undefined && d <= addDays(today, NEAR_DAYS) && s.state === "WAITING" && !s.extra && full - s.minutes >= LOST_MIN && s.minutes === P.sparedMinutes(full, ["it ached"]);
+    return d !== undefined && stepOf(s)?.short === undefined && d <= addDays(today, NEAR_DAYS) && s.state === "WAITING" && !s.extra && full - s.minutes >= LOST_MIN && s.minutes === P.sparedMinutes(full, ["it ached"]);
   });
+}
+/** Written for days or hours that are no longer the goal's, or for more than gets done in them: that is no matter of taste, whatever the money. */
+function misfit(f: YearFacts, waiting: readonly StepRow[]): boolean {
+  const p = pacedOf(f.goal);
+  const past = f.steps.flatMap((s) => pastStep(s) ?? []);
+  const room = (d: DayKey): number => P.slotMinutes(Y.minutesOn({ hoursPerWeek: f.goal.hoursPerWeek, days: p.days, times: p.times }, d), p.kind, past).minutes;
+  if (p.kind === "BODY") {
+    const { unit, start } = Y.sessionUnit(frameOf(f.goal)!);
+    const own = bodyLoads(f.goal, f.months, f.steps);
+    const first = waiting.find((s) => !s.extra && stepOf(s)?.load && stepOf(s)?.day);
+    const s = first && stepOf(first);
+    if (s && !Y.fits(s.load!, Y.bodyLimit(own, [...own, ...f.others], s.day!, unit, start, p.days.length, f.goal.hurtAt !== null))) return true;
+  }
+  return waiting.some((s) => { const d = stepOf(s)?.day; return !s.extra && d !== undefined && (!p.days.includes(Y.weekday(d)) || s.minutes > room(d)); });
 }
 /** The steps a month wants written now. */
 export function stepsDue(f: YearFacts, m: MonthRow, today: DayKey): Pick<Work, "days" | "replace"> | null {
@@ -167,13 +216,14 @@ export function stepsDue(f: YearFacts, m: MonthRow, today: DayKey): Pick<Work, "
   const days = daysLeft(f, m, today);
   const mine = f.steps.filter((s) => s.monthNo === m.no);
   const open = mine.filter((s) => s.state === "OPEN");
-  const waiting = mine.filter((s) => s.state === "WAITING");
+  // One of code's own was for its day only.
+  const waiting = mine.filter((s) => s.state === "WAITING" && !s.extra);
   const left = (taken: readonly StepRow[]): DayKey[] => walk(days, p, taken).rest;
   // A long day still written for a well wrist doesn't wait its week to be made shorter.
   const fresh = !f.goal.rewroteDay || daysBetween(f.goal.rewroteDay, today) >= REWRITE_DAYS;
   const aches = P.achesIn(f.steps.flatMap((s) => pastStep(s) ?? []));
   // It is the state that asks for it, not the word: one typed while this batch was being written is heard as well.
-  if (waiting.length > 0 && ((f.goal.staleAt && fresh) || tooLong(f.goal, waiting, aches) || tooShort(f.goal, waiting, aches, today))) {
+  if (waiting.length > 0 && ((f.goal.staleAt && fresh && (misfit(f, waiting) || (!f.purse?.plain && waiting.length > Y.refillAt(f.goal.slot)))) || tooLong(f.goal, waiting, aches) || tooShort(f.goal, waiting, aches, today))) {
     const to = left(open).slice(0, Y.BATCH_MOST);
     return to.length ? { days: to, replace: true } : null;
   }
@@ -184,6 +234,15 @@ export function stepsDue(f: YearFacts, m: MonthRow, today: DayKey): Pick<Work, "
   return to.length ? { days: to, replace: false } : null;
 }
 
+/**
+ * Whether a batch is worth its money now, while there is too little for all: each costs the same, for six days or for one,
+ * so the last days of a month wait for the next one's first. A month with nothing of its own yet goes before the others.
+ */
+function worth(f: YearFacts, m: MonthRow, days: number, since: number): boolean {
+  const none = !f.steps.some((s) => s.monthNo === m.no && !s.extra && s.state !== "DROPPED");
+  if (none && f.purse!.monthly) return days >= Y.WORTH_WRITING || Y.practiceDays(spanOf(m), pacedOf(f.goal)).length <= Y.WORTH_WRITING;
+  return since >= f.purse!.every && days >= (none ? Math.min(Y.WORTH_WRITING, Y.practiceDays(spanOf(m), pacedOf(f.goal)).length) : Y.BATCH_MOST);
+}
 /** A step the person had swapped for another that day (year-goal-day.ts anotherStep): its day has had its step. */
 const ANOTHER = "another on ";
 const isRefused = (s: StepRow): boolean => s.state === "DROPPED" && s.note.startsWith(REFUSED);
@@ -244,7 +303,7 @@ export function nextWork(f: YearFacts, now: Date): Work | "WAIT" | null {
   const unread = (period: string, month?: number): Work | "WAIT" | null => {
     const s = at("PLAN", period);
     // Read again after its changes, three times in all: what was mended can break something else.
-    if (s.status === "DONE" && !period.endsWith(AGAIN + AGAIN)) return unread(period + AGAIN, month);
+    if (s.status === "DONE" && !period.endsWith(AGAIN + AGAIN) && !(f.purse?.once && period.startsWith("Q"))) return unread(period + AGAIN, month);
     return s.status === "DONE" || s.tries >= GIVE_WAY - 1 ? null : (take({ call: "PLAN", period, ...(month ? { month } : {}) }) ?? "WAIT");
   };
   if (at("YEAR", "Y").status === "DONE" && !f.months.some((m) => fullOf(m))) {
@@ -292,8 +351,13 @@ export function nextWork(f: YearFacts, now: Date): Work | "WAIT" | null {
       if (w) return w;
     }
     // What was sent back comes first, in its own place; a plan that is written anew now has no places to keep. One that has to wait its week has.
-    const line = todays < STEPS_A_DAY ? stepsDue(f, m, today) : null;
-    const gaps = todays < STEPS_A_DAY && !line?.replace ? gapsIn(f, m, servedOn(f, today) ? addDays(today, 1) : today) : [];
+    const due = todays < STEPS_A_DAY ? stepsDue(f, m, today) : null;
+    // When the year's money is short the batches come further apart, so that there are some in December. The first ones don't wait.
+    const wrote = batches.flatMap((x) => (x.doneAt ? [todayKey(x.doneAt)] : [])).sort();
+    const line = due && !due.replace && f.purse?.every && wrote.length >= FIRST_BATCHES && !worth(f, m, due.days!.length, daysBetween(wrote[wrote.length - 1], today)) ? null : due;
+    const open = todays < STEPS_A_DAY && !line?.replace ? gapsIn(f, m, servedOn(f, today) ? addDays(today, 1) : today) : [];
+    // One step alone costs as much to write and read as six.
+    const gaps = f.purse?.plain && open.length < Y.WORTH_WRITING - 1 ? [] : open;
     const s = gaps.length ? { days: gaps.map((x) => x.day), gaps: gaps.map((x) => x.n), replace: false } : line;
     // One batch at a time, whatever number it began at: a step of code's own put in meanwhile moves the number on.
     const writing = batches.some((x) => !x.doneAt && ((x.leaseUntil && x.leaseUntil > now) || (x.nextAt && x.nextAt > now)));
@@ -359,10 +423,11 @@ export function stepsAskOf(f: YearFacts, frame: P.Frame, w: Work, today: DayKey)
   const veryFirst = f.steps.length === 0 && row.no === f.months[0].no;
   const proof = Y.proofDayOf(span, p, f.share);
   const ahead = aimAhead(f.months, row.no);
-  const aches = P.achesIn(f.steps.flatMap((s) => pastStep(s) ?? []));
+  const past = f.steps.flatMap((s) => pastStep(s) ?? []);
   const again = (w.gaps ?? []).map((n) => { const s = f.steps.find((x) => x.n === n); return s ? stepOf(s) : null; });
   const practice = Y.practiceDays(span, p);
-  const { unit, start, down } = Y.sessionUnit(frame);
+  const { unit, start } = Y.sessionUnit(frame);
+  const timeOn = (d: DayKey): number => Y.minutesOn({ hoursPerWeek: f.goal.hoursPerWeek, days: p.days, times: p.times }, d);
   // Those that stand before these days count as done by then.
   const waiting = f.steps.filter((s) => (s.state === "OPEN" || s.state === "WAITING") && !s.extra && s.monthNo === row.no);
   // …but for one that keeps its weekday and comes after them: then every one is told with the day it will really have.
@@ -370,12 +435,12 @@ export function stepsAskOf(f: YearFacts, frame: P.Frame, w: Work, today: DayKey)
   const between = Boolean(w.gaps) || (!w.replace && waiting.some((s) => (at.get(s.n) ?? "") > days[0]));
   const before = practice.filter((d) => d < days[0]).slice(-waiting.length || practice.length);
   const own = [...bodyLoads(f.goal, f.months, f.steps), ...(w.replace ? [] : waiting.flatMap((s, i) => { const l = stepOf(s)?.load; return l && before[i] ? [{ day: before[i], ...l }] : []; }))];
-  const loads = frame.kind === "BODY" && !w.gaps ? Y.sessionsFor(days, own, f.others, unit, start, p.days.length, practice, ahead.month && !down ? (monthAim(ahead.month)?.figure ?? null) : null, f.goal.hurtAt !== null) : [];
+  const loads = frame.kind === "BODY" && !w.gaps ? Y.sessionsFor(days, own, f.others, unit, start, p.days.length, practice, Y.sessionAim(frame, (ahead.month && monthAim(ahead.month)?.figure) ?? null, Math.max(...practice.map(timeOn))), f.goal.hurtAt !== null, proof).map((l, i) => Y.withinDay(frame, l, timeOn(days[i]))) : [];
   return {
     month: full,
     aim: ahead.aim,
     daysToProof: practice.filter((d) => d >= days[0] && proof !== null && d < proof).length || practice.filter((d) => d >= days[0]).length,
-    slots: days.map((d, i) => ({ day: dayWords(d), minutes: P.sparedMinutes(Y.minutesOn({ hoursPerWeek: f.goal.hoursPerWeek, days: p.days, times: p.times }, d), frame.kind === "BODY" ? [] : aches), part: again[i]?.part ?? Y.partOn(span, p, full.parts, d, veryFirst), ...(again[i]?.load ?? loads[i] ? { load: again[i]?.load ?? loads[i] } : {}) })),
+    slots: days.map((d, i) => ({ day: dayWords(d), ...P.slotMinutes(Y.minutesOn({ hoursPerWeek: f.goal.hoursPerWeek, days: p.days, times: p.times }, d), frame.kind, past), part: again[i]?.part ?? Y.partOn(span, p, full.parts, d, veryFirst), ...(again[i]?.load ?? loads[i] ? { load: again[i]?.load ?? loads[i] } : {}) })),
     standing: w.replace ? [] : waiting.flatMap((s) => standing(s, at.get(s.n))),
     ...(between ? { gaps: true } : {}),
     rehearse: frame.kind !== "BODY" && proof !== null && practice[practice.indexOf(proof) - 1] === days[days.length - 1],
@@ -468,7 +533,7 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
     const quarter = quartersOf(g).find((q) => q.quarter === row.quarter);
     if (!draft || !quarter) return null;
     if (w.plain) return { plain: async (tx) => { await tx.yearMonth.update({ where: { id: row.id }, data: { full: json({ ...P.plainMonth(draft, frame), checked: true } satisfies MonthPlan) } }); } };
-    const ask: P.MonthAsk = { draft, quarter, period: periodRow(spanOf(row), p, f.share), minutes, reach: reachOf(f, frame, row, todayKey(at)), had: f.months.flatMap((m) => (m.no < row.no ? (fullOf(m)?.topics ?? []).map((t) => t.name) : [])) };
+    const ask: P.MonthAsk = { draft, quarter, period: periodRow(spanOf(row), p, f.share), minutes, reach: reachOf(f, frame, row, todayKey(at)), beside: besideOf(frame, g.slot, f.months, row.no), had: f.months.flatMap((m) => (m.no < row.no ? (fullOf(m)?.topics ?? []).map((t) => t.name) : [])) };
     return job<P.MonthFull>({ req: P.REQUEST.month(c, ask), read: (raw, last) => P.readMonth(raw, c, ask, last), save: (v) => async (tx) => { await tx.yearMonth.update({ where: { id: row.id }, data: { full: json(v) } }); } });
   }
   if (!full) return null;
@@ -476,7 +541,7 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
     return job<{ topics: P.MonthTopic[]; method: string }>({
       req: P.REQUEST.facts(frame.name, full.topics, full.method, f.months.flatMap((m) => (m.no < row.no ? (fullOf(m)?.topics ?? []).flatMap((t) => t.items.map((x) => `${x.name}: ${x.fact}`)) : []))),
       read: (raw) => P.readFacts(raw, full.topics, full.method),
-      save: (v) => async (tx) => { await tx.yearMonth.update({ where: { id: row.id }, data: { full: json({ ...full, ...v, checked: true } satisfies MonthPlan) } }); },
+      save: (v) => async (tx) => { await tx.yearMonth.update({ where: { id: row.id }, data: { full: json({ ...(fullOf(await tx.yearMonth.findUniqueOrThrow({ where: { id: row.id }, select: { full: true } })) ?? full), ...v, checked: true } satisfies MonthPlan) } }); },
     });
   if (w.call === "STEPS") {
     const a = stepsAskOf(f, frame, w, todayKey(at));
@@ -496,7 +561,7 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
         // A step of code's own may have been put in meanwhile: no number is used twice.
         const last = await tx.yearStep.aggregate({ where: { goalId: g.id }, _max: { n: true } });
         const n = Math.max(from, (last._max.n ?? 0) + 1);
-        const made = v.map((s, i) => ({ goalId: g.id, n: n + i, monthNo: row.no, rev: g.rev, body: json({ ...s, day: w.days![i], batch: from }), minutes: a.slots[i]?.minutes ?? minutes }));
+        const made = v.map((s, i) => ({ goalId: g.id, n: n + i, monthNo: row.no, rev: g.rev, body: json({ ...s, day: w.days![i], batch: from, ...(a.slots[i]?.short ? { short: a.slots[i].short } : {}) }), minutes: a.slots[i]?.minutes ?? minutes }));
         // In the place of the one sent back: that one is kept under a new number, and the new one has its.
         const at = w.gaps ? await tx.yearStep.findMany({ where: { goalId: g.id, n: { in: w.gaps }, state: "DROPPED" }, select: { id: true, n: true, taskTry: true } }) : [];
         for (const [i, s] of made.entries()) {
@@ -524,10 +589,13 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
     const dayOn = (s: StepRow): DayKey | undefined => on.get(s.n) ?? stepOf(s)?.day;
     const gaps = beside.some((s) => s.n > batch[0].n || (on.get(s.n) ?? "") > (dayOn(batch[0]) ?? "9"));
     const apart = batch.map((s, i) => { const [a, b] = [i > 0 ? (dayOn(batch[i - 1]) ?? "") : "", dayOn(s) ?? ""]; return i > 0 && (a > b || beside.some((x) => x.monthNo === row.no && (dayOn(x) ?? "") > a && (dayOn(x) ?? "") < b)); });
-    const ask: P.StepsAsk = { month: full, aim: aimAhead(f.months, row.no).aim, daysToProof: 0, rehearse: false, standing: beside.flatMap((s) => standing(s, on.get(s.n))), ...(gaps ? { gaps } : {}), slots: gaps ? batch.map((s, i) => ({ day: dayOn(s) ? dayWords(dayOn(s)!) : "", minutes: s.minutes, part: drafts[i].part })) : [] };
+    const proof = Y.proofDayOf(spanOf(row), p, f.share);
+    const practice = Y.practiceDays(spanOf(row), p);
+    const eve = proof ? practice[practice.indexOf(proof) - 1] : undefined;
+    const ask: P.StepsAsk = { month: full, aim: aimAhead(f.months, row.no).aim, daysToProof: 0, rehearse: frame.kind !== "BODY" && eve !== undefined && dayOn(batch[batch.length - 1]) === eve, standing: beside.flatMap((s) => standing(s, on.get(s.n))), ...(gaps ? { gaps } : {}), slots: gaps ? batch.map((s, i) => ({ day: dayOn(s) ? dayWords(dayOn(s)!) : "", minutes: s.minutes, part: drafts[i].part })) : [] };
     return job<P.StepVerdict[]>({
       req: P.REQUEST.check(c, ask, drafts),
-      read: (raw) => P.readCheck(raw, c, drafts, drafts.map((d) => sentBackOn(f, row.no, d.day).length), apart),
+      read: (raw) => P.readCheck(raw, c, drafts, drafts.map((d) => sentBackOn(f, row.no, d.day).length), apart, { rooms: batch.map((s) => s.minutes), plain: f.purse?.plain, own: [ask.aim, full.result, full.proof].join(" ") }),
       save: (v) => async (tx) => {
         for (const [i, x] of v.entries()) {
           if (x.redo) await tx.yearStep.updateMany({ where: { id: batch[i].id, state: "WAITING" }, data: { state: "DROPPED", note: `${REFUSED}${x.redo}`.slice(0, 400) } });
@@ -587,9 +655,13 @@ export async function reserveCall(userId: string, goalId: string, call: string, 
     const sum = (from: Date) => tx.yearCall.aggregate({ where: { userId, at: { gte: from } }, _sum: { usd: true }, _count: { _all: true } });
     const [day, year] = [await sum(dayStartOf(today)), await sum(dayStartOf(`${today.slice(0, 4)}-01-01`))];
     const spent = year._sum.usd ?? 0;
+    const steps = call === "STEPS" || call === "CHECK";
+    const later = steps ? await nextYears(tx, userId, today.slice(0, 4)) : [];
+    const mine = later.length ? ((await tx.yearCall.aggregate({ where: { userId, at: { gte: dayStartOf(`${today.slice(0, 4)}-01-01`) }, goalId: { notIn: later } }, _sum: { usd: true } }))._sum.usd ?? 0) : spent;
     if (day._count._all >= YEAR_LIMITS.callsADay) return { limit: "calls a day" };
     if ((day._sum.usd ?? 0) + usd > YEAR_LIMITS.usdADay) return { limit: "money a day" };
-    if (spent + usd > ((call === "STEPS" || call === "CHECK") ? YEAR_LIMITS.stepsUsdAYear : YEAR_LIMITS.usdAYear)) return { limit: "money a year" };
+    // Steps nobody reads over are not begun: the reader's call has to fit as well.
+    if (spent + usd > YEAR_LIMITS.usdAYear || (steps && !later.includes(goalId) && mine + usd * (call === "STEPS" ? 2 : 1) > YEAR_LIMITS.stepsUsdAYear)) return { limit: "money a year" };
     return tx.yearCall.create({ data: { userId, goalId, call, usd, at: now }, select: { id: true } });
   });
 }

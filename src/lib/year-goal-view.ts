@@ -2,11 +2,11 @@
  * A year goal's rows read into what the rest of the app works with: the database keeps days as text and the model's words
  * as JSON, and nothing here trusts either. Pure and client-importable.
  */
-import { yearFor, inSpan, makeMonths, minutesOn, monthOn, practiceDays, timesIn, TIMES_ASKED, type DayTimes, proofDayOf, sessionUnit, type Aim, type Load, type MonthSpan, type Paced, type Span, type StepText, type Tried, type YearKind, YEAR_KINDS } from "./year-goal";
-import { homeless, isPlanned, type Cover } from "./year-goal-plan";
-import { lookAt, partOf, roadOf, type Look, type Range, type Road, type Time } from "./year-goal-size";
+import { yearFor, inSpan, makeMonths, minutesOn, monthOn, isPracticeDay, practiceDays, timesIn, TIMES_ASKED, type DayTimes, proofDayOf, sessionUnit, type Aim, type Load, type MonthSpan, type Paced, type Span, type StepText, type Tried, type YearKind, YEAR_KINDS } from "./year-goal";
+import { earlyIn, fillsItsTime, homeless, isPlanned, withOffer, type Cover, type Offer } from "./year-goal-plan";
+import { lookAt, PAST_DAY, PAST_YEAR, UNSAID, partOf, roadOf, type Look, type Range, type Road, type Time } from "./year-goal-size";
 import type { AimDraft, Frame, MonthFull, PastMonth, PastStep, PeriodRow, Question, StepDraft, YearDraft, YearInput } from "./year-goal-plan";
-import type { DayKey } from "./life-day";
+import { addDays, daysBetween, weekStartKeyOf, type DayKey } from "./life-day";
 
 export type YearState = "DRAFT" | "LIVE" | "CLOSED" | "AWAY";
 /** SIZE: it is being counted. CHOOSE: too big for the year, and the user says what this one takes on. */
@@ -112,12 +112,12 @@ function proofLoads(goal: { frame: unknown }, months: readonly MonthRow[]): Load
 }
 /** All a body did for a goal, its proofs among it. */
 export const bodyLoads = (goal: { frame: unknown }, months: readonly MonthRow[], steps: readonly StepRow[]): Load[] => [...loadsOf(steps), ...proofLoads(goal, months)].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
-const loadsOf = (steps: readonly StepRow[]): Load[] => steps.flatMap((s) => { const l = stepOf(s)?.load; return s.state === "DONE" && s.doneDay && l && s.small < SMALL_ENDS ? [{ day: s.doneDay, ...l }] : []; });
+const loadsOf = (steps: readonly StepRow[]): Load[] => steps.flatMap((s) => { const l = stepOf(s)?.load; return s.state === "DONE" && s.doneDay && l && s.small < SMALL_ENDS ? [{ day: s.doneDay, ...l, ...(s.extra === "HURT" || s.extra === "LIMIT" ? { guard: s.extra } : {}), ...(s.said === "HURT" ? { ached: true } : {}) }] : []; });
 
 export function pastStep(s: StepRow): PastStep | null {
   const b = stepOf(s);
   if (!b || (s.state !== "DONE" && s.state !== "SKIPPED")) return null;
-  return { n: s.n, title: b.title, do: b.do, state: s.state, said: SAIDS.find((x) => x === s.said) ?? null, recorded: s.recorded, note: [s.small >= SMALL_ENDS ? "only five minutes of it, twice" : "", s.note].filter(Boolean).join("; ") };
+  return { n: s.n, title: b.title, do: b.do, state: s.state, said: SAIDS.find((x) => x === s.said) ?? null, recorded: s.recorded, ...(s.minutes > 0 ? { minutes: s.minutes } : {}), ...(b.open ? { open: true } : {}), note: [s.small >= SMALL_ENDS ? "only five minutes of it, twice" : "", s.note].filter(Boolean).join("; ") };
 }
 export function pastMonth(m: MonthRow): PastMonth | null {
   const a = monthAim(m);
@@ -165,6 +165,58 @@ export function needsOf(frame: Frame, months: readonly Planned[]): NeedView[] {
     ...moreOf(frame, n), name: n.name, have: n.have === "YES", left: n.have !== "YES" && n.out !== "", out: n.out || (lost.has(k + 1) ? "no month has it yet" : ""),
     months: months.flatMap((m) => (coversOf(rec(fullOf(m) ? m.full : m.draft).covers).some((c) => c.need === k + 1) ? [m.no] : [])),
   }));
+}
+/**
+ * What a month has cards for besides its own work: one thing kept for a later year, in turn, so that its first words are
+ * known when it comes. Only for a main goal of knowing, a language, a skill or a thing made, and only what a later year
+ * will really bring: never what was left out for a day of their own or for someone who can't wait.
+ */
+export function besideOf(frame: Frame, slot: number, months: readonly Planned[], no: number): string | null {
+  const road = frame.road;
+  if (slot !== 0 || !fillsItsTime(frame.kind) || road?.own || road?.size.soon || road?.size.day) return null;
+  const kept = (frame.needs ?? []).filter((n) => n.have !== "YES" && n.out !== "" && n.out !== PAST_DAY && n.out !== PAST_YEAR && n.out !== UNSAID && n.out !== LEFT_OUT).map((n) => n.name);
+  const before = months.filter((m) => m.no < no && fullOf(m)).length;
+  return kept.length ? kept[before % kept.length] : null;
+}
+/**
+ * The day of a week that has the small thing of a later year beside its step: the longest the week has, the last of those,
+ * and never the month's proof day. Null on any other day. A day under an hour has none to give.
+ */
+export function earlyOn(goal: GoalRow, months: readonly MonthRow[], today: DayKey, share = 0): { what: string; do: string; minutes: number } | null {
+  const frame = frameOf(goal);
+  const early = frame && fillsItsTime(frame.kind) ? earlyIn(frame) : null;
+  const p = pacedOf(goal);
+  if (!early || !goal.fromDay || !isPracticeDay(p, today)) return null;
+  const proofs = new Set(months.map((m) => proofDayOf(spanOf(m), p, share)));
+  const long = (d: DayKey): number => minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, d);
+  const week = weekStartKeyOf(today);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(week, i)).filter((d) => isPracticeDay(p, d) && !proofs.has(d) && d >= goal.fromDay! && d <= (goal.toDay ?? d));
+  const on = days.reduce<DayKey | null>((a, d) => (a === null || long(d) >= long(a) ? d : a), null);
+  if (on !== today) return null;
+  const weeks = Math.floor(daysBetween(weekStartKeyOf(goal.fromDay), week) / 7);
+  return { what: early.what, minutes: long(today) >= 90 ? 10 : 5, do: weeks % 4 === 3 ? `${early.do} Then look back at the last few: what would you do otherwise now, and why?` : early.do };
+}
+/** What a need says that the person took out by their own hand. */
+export const LEFT_OUT = "you left it out";
+/** Other words for what nobody can meet, while they still stand in a proof that is ahead. */
+export function offerOn(goal: GoalRow, months: readonly MonthRow[], m: MonthRow): Offer | null {
+  const o = fullOf(m)?.offer;
+  // As offerTaken has it: only what is still to be shown.
+  const left = months.filter((x) => x.no >= m.no && x.state !== "PASSED");
+  const ahead = left.length ? [frameOf(goal)?.proof, ...quartersOf(goal).filter((q) => left.some((x) => x.quarter === q.quarter)).map((q) => q.proof), ...left.map((x) => monthAim(x)?.proof)] : [];
+  return o && ahead.some((p) => p?.includes(o.words)) ? o : null;
+}
+/** Whose test has those words: the nearest one. */
+export function offerPlace(goal: GoalRow, months: readonly MonthRow[], m: MonthRow, o: Offer): string {
+  const has = (p: string | undefined): boolean => Boolean(p?.includes(o.words));
+  return m.state !== "PASSED" && has(monthAim(m)?.proof) ? "This month's test says" : has(quartersOf(goal).find((q) => q.quarter === m.quarter && months.some((x) => x.quarter === q.quarter && x.no >= m.no && x.state !== "PASSED"))?.proof) ? "This quarter's test says" : months.some((x) => x.no > m.no && x.state !== "PASSED" && has(monthAim(x)?.proof)) ? "A later month's test says" : "The test at the end of the year says";
+}
+/** Every copy of a proof that is ahead, with the other words in it: the year's, its quarters' and its months' say the same thing. */
+export function offerTaken(goal: GoalRow, months: readonly MonthRow[], no: number, o: Offer): { frame: unknown; quarters: unknown; months: { id: string; full: unknown; draft: unknown }[] } {
+  const put = <T>(x: T): T => { const p = rec(x).proof; return typeof p === "string" && p.includes(o.words) ? { ...x, proof: withOffer(p, o) } : x; };
+  const ahead = months.filter((m) => m.no >= no && m.state !== "PASSED");
+  const open = new Set(ahead.map((m) => m.quarter));
+  return { frame: put(goal.frame), quarters: arr(goal.quarters).map((q) => (open.has(Number(rec(q).quarter)) ? put(q) : q)), months: ahead.map((m) => ({ id: m.id, full: put(m.full), draft: put(m.draft) })) };
 }
 /** The proof the steps lead to: the month's own, or, once that is passed, the next one in the list that isn't. */
 export function aimAhead(months: readonly MonthRow[], no: number): { aim: string; month: MonthRow | null } {

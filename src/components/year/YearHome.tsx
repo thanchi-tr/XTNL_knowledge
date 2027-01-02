@@ -6,7 +6,7 @@
  */
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { awayYear, bringYearBack, changeYear, clearYearHurt, nextYearStep, putYearAway } from "@/app/actions/year";
+import { awayYear, bringYearBack, changeYear, clearYearHurt, nextYearStep, offerYear, putYearAway } from "@/app/actions/year";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Meter } from "@/components/ui/Meter";
@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/Switch";
 import { useFocusNext } from "@/components/library/focus";
 import { dayName, shortDate, weekdayName } from "@/lib/today-board";
 import type { DayKey } from "@/lib/life-day";
+import type { Offer } from "@/lib/year-goal-plan";
 import type { GoalCard, MonthView, PartState, QuarterView } from "@/lib/year-goal-page";
 import type { SentView, YearPageView, YearPlace } from "@/lib/year-goal-read";
 import { Days, Field, Hours, leftOf, noneLeft, placeName, RoadList, Takes, tickedOf, YearDraft, YearForm } from "./YearSetup";
@@ -127,6 +128,8 @@ function Goal({ goal: g, today, mornings }: { goal: GoalCard; today: DayKey; /**
           <p className="gl-text">{g.today.do}</p>
           {g.today.rightWhen && <p className="gl-text"><b>It&apos;s right when</b> {lower(g.today.rightWhen)}</p>}
           <p className="gl-text"><b>Why</b> {g.today.because}</p>
+          {g.today.unfinished && <p className="gl-text">{g.today.unfinished}</p>}
+          {g.today.beside && <p className="gl-text"><b>Also, {g.today.beside.minutes} minutes:</b> {g.today.beside.do}</p>}
           <div className="gl-acts"><Button variant={main ? "primary" : "secondary"} href="/now" prefetch={false}>Do it on Now</Button></div>
         </div>
       ) : (
@@ -196,6 +199,7 @@ function Month({ goal: g, today }: { goal: GoalCard; today: DayKey }) {
       <p className="gl-lead">{m.title}</p>
       <p className="gl-text">{m.proofDay && m.proofDay >= today ? <b>You show it {dayWords(m.proofDay, today)}</b> : <b>You show it</b>} {m.proof}</p>
       <p className="gl-text"><b>Why</b> {m.because}</p>
+      {m.offer && <OfferOf goal={g} no={m.no} offer={m.offer} />}
       {m.pushed && <p className="gl-text"><b>Moved to later</b> {m.pushed}</p>}
       {m.bottleneck && (
         <details className="gl-topic">
@@ -207,6 +211,23 @@ function Month({ goal: g, today }: { goal: GoalCard; today: DayKey }) {
           </div>
         </details>
       )}
+    </div>
+  );
+}
+/** A test that asks for what isn't there to be had: other words, and the person's own say. */
+function OfferOf({ goal: g, no, offer: o }: { goal: GoalCard; no: number; offer: Offer & { of: string } }) {
+  const s = useSave();
+  return (
+    <div className="gl-card yr-offer">
+      <h4 className="gl-h">A test may ask for what isn&apos;t there</h4>
+      <p className="gl-text">You wrote: “{o.said}”</p>
+      <p className="gl-text"><b>{o.of}</b> “{o.words}”</p>
+      <p className="gl-text"><b>It could say</b> “{o.instead}”</p>
+      <div className="gl-acts">
+        <Button variant="secondary" disabled={s.busy} onClick={() => void s.save(() => offerYear(g.id, no, true))}>Use the new words</Button>
+        <Button variant="quiet" disabled={s.busy} onClick={() => void s.save(() => offerYear(g.id, no, false))}>Keep the old words</Button>
+      </div>
+      <Said error={s.error} />
     </div>
   );
 }
@@ -268,6 +289,8 @@ function Change({ goal: g, today, onClose }: { goal: GoalCard; today: DayKey; on
   const [v, setV] = useState({ result: g.result, because: g.because, proof: g.proof, limits: g.limits, hours: String(g.hoursPerWeek), times: timesAsTyped(g.times) });
   const [days, setDays] = useState(g.days);
   const [leave, setLeave] = useState<number[]>(() => leftOf(g.needs));
+  const [early, setEarly] = useState(true);
+  const small = g.early && (g.early.need === null || leave.includes(g.early.need)) ? g.early : null;
   const [muted, setMuted] = useState(g.muted);
   const [hide, setHide] = useState(g.hideWords);
   const heavy = useMemo(() => needsPeople([v.result, v.because, v.proof, v.limits].join("\n")), [v]);
@@ -288,12 +311,13 @@ function Change({ goal: g, today, onClose }: { goal: GoalCard; today: DayKey; on
     </Field>
   );
   return (
-    <form className="gl-form" noValidate aria-label="Change the goal" onSubmit={(e) => { e.preventDefault(); if (!heavy) void s.save(() => changeYear(g.id, { result: v.result, because: v.because, proof: v.proof, limits: v.limits, ...(timed ? timeOf(v.hours, v.times, days) : {}), ...(g.needs.length > 0 ? { leave } : {}), days, muted, hideWords: hide })).then((ok) => ok && onClose()); }}>
+    <form className="gl-form" noValidate aria-label="Change the goal" onSubmit={(e) => { e.preventDefault(); if (!heavy) void s.save(() => changeYear(g.id, { result: v.result, because: v.because, proof: v.proof, limits: v.limits, ...(timed ? timeOf(v.hours, v.times, days) : {}), ...(g.needs.length > 0 ? { leave } : {}), ...(small && !early ? { early } : {}), days, muted, hideWords: hide })).then((ok) => ok && onClose()); }}>
       {box("result", "By the end of the year", 190)}
       {box("because", "Why", 170)}
       {box("proof", "How you show it", PROOF_MAX)}
       {box("limits", "What it must fit around", 400)}
       <Takes needs={g.needs} leave={leave} onLeave={setLeave} note={over} />
+      {small && <div className="yr-take"><label><input type="checkbox" checked={early} onChange={(e) => setEarly(e.target.checked)} /><span>{small.what}, a few minutes once a week</span></label></div>}
       <Days value={days} onChange={(d) => { setDays(d); setV((x) => ({ ...x, times: timesFor(x.times, d) })); }} />
       <Hours id={`yr-${g.id}`} days={days} hours={v.hours} times={v.times} onHours={(hours) => setV((x) => ({ ...x, hours }))} onTimes={(times) => setV((x) => ({ ...x, times }))} />
       {short && <p className="gl-text" role="status">This year&apos;s goal still takes about {short.needs} hours, and with this you have about {short.has} left. Make it smaller above, or give it more time.</p>}

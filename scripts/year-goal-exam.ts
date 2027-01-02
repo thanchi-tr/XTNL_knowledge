@@ -23,10 +23,10 @@ import type { LabGoal } from "./_year-goals-visible";
 interface Sealed { id: string; role: string; words: string; reason: string; level: string; hoursPerWeek: number; days: number[]; limits: string; person: unknown }
 
 /** March as this person lived it, written by someone who read their plan (never by who wrote the prompts). */
-export interface March { passed: boolean; figure: string; steps: { state: "DONE" | "SKIPPED"; said: "EASY" | "RIGHT" | "HARD" | "HURT"; recorded: string; note: string }[] }
+export interface March { passed: boolean; figure: string; steps: { state: "DONE" | "SKIPPED"; said: "EASY" | "RIGHT" | "HARD" | "HURT"; recorded: string; note: string; /** The time ran out on it. */ open?: boolean }[]; /** Took the other words for a proof, when they were offered. */ offer?: boolean }
 /** All that April is told of March. */
 export const lived1 = (run: LabRun, lived: March, before: readonly Y.MonthSpan[]): P.YearContext => {
-  const steps = run.steps!.map((s, i) => ({ n: i + 1, title: s.title, do: s.do, ...lived.steps[i] }));
+  const steps = run.steps!.map((s, i) => ({ n: i + 1, title: s.title, do: s.do, ...(run.slots?.[i] ? { minutes: run.slots[i].minutes } : {}), ...lived.steps[i] }));
   return {
   // As the app tells it: what a step chose is known from then on.
   input: run.input, frame: chosenOf(run.frame!, steps),
@@ -53,12 +53,12 @@ async function april(run: LabRun, g: LabGoal): Promise<void> {
   // A body's March as code would have given it, without what was skipped: what April may ask for is counted from it.
   const session = Y.sessionUnit(frame);
   const march = before.flatMap((m) => Y.practiceDays(m, p));
-  const own: Y.Load[] = frame.kind === "BODY" ? Y.sessionsFor(march, [], [], session.unit, session.start, g.days.length, march, session.down ? null : month.figure, false).map((l, i) => ({ ...l, day: march[i] })).filter((_, i) => lived.steps[i]?.state !== "SKIPPED") : [];
+  const own: Y.Load[] = frame.kind === "BODY" ? Y.sessionsFor(march, [], [], session.unit, session.start, g.days.length, march, Y.sessionAim(frame, month.figure, minutes), false).map((l, i) => ({ ...Y.withinDay(frame, l, minutes), day: march[i] })).filter((_, i) => lived.steps[i]?.state !== "SKIPPED") : [];
   const periods = periodsOf(months, p).filter((x) => x.no >= months[at].no);
   next.months = months.slice(at);
   next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await secondReader(next, c, await one(next, P.REQUEST.quarter(c, year, periods, minutes), (raw, last) => P.readYear(raw, frame, periods, run.input, c.had, last)), periods, minutes) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
   save(next);
-  await monthAndSteps(next, g, { c, own, hurt: lived.steps.at(-1)?.said === "HURT", had: month.topics.map((t) => t.name), facts: month.topics.flatMap((t) => t.items.map((x) => `${x.name}: ${x.fact}`)) });
+  await monthAndSteps(next, g, { c, own, gone: [{ no: months[0].no, draft: year.months[0], full: month }], hurt: lived.steps.at(-1)?.said === "HURT", had: month.topics.map((t) => t.name), facts: month.topics.flatMap((t) => t.items.map((x) => `${x.name}: ${x.fact}`)) });
   save(next);
 }
 

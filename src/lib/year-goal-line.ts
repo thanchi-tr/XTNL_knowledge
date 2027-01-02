@@ -10,7 +10,7 @@
  */
 import { addDays, type DayKey } from "./life-day";
 import * as Y from "./year-goal";
-import { achesIn, sparedMinutes, type Frame, type StepDraft } from "./year-goal-plan";
+import { slotMinutes, type Frame, type StepDraft } from "./year-goal-plan";
 import { aimAhead, awayOf, frameOf, fullOf, bodyLoads, monthAim, monthRowOn, pacedOf, pastStep, SMALL_ENDS, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type StepRow } from "./year-goal-view";
 
 /** A task as the board has it: TAKEN was archived by us (its day was cleared with it), GONE by the user's own hand. */
@@ -42,6 +42,8 @@ export interface Line {
   want: Want | null;
   /** Steps are written, and wait to be read over. */
   held: boolean;
+  /** How much sooner each month's proof comes. */
+  share: number;
   /** Ids of the rows that differ from what was read. */
   changed: { goal: boolean; months: string[]; steps: string[] };
 }
@@ -72,7 +74,7 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
   const out = (want: Want | null, made: NewStep | null = null): Line => {
     const differs = <T extends object>(a: T, b: T): boolean => (Object.keys(a) as (keyof T)[]).some((k) => a[k] !== b[k]);
     return {
-      goal, months, steps, made, want,
+      goal, months, steps, made, want, share: f.share,
       held: steps.some((s) => s.state === "WAITING" && (f.held ?? []).includes(stepOf(s)?.batch ?? -1)),
       changed: { goal: differs(goal, f.goal), months: months.filter((m) => differs(m, f.months.find((x) => x.id === m.id)!)).map((m) => m.id), steps: steps.filter((s) => differs(s, f.steps.find((x) => x.id === s.id)!)).map((s) => s.id) },
     };
@@ -114,6 +116,9 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
       const small = s.small > 0 && (s.state === "WAITING" || s.small >= SMALL_ENDS);
       if (later) wait(later);
       Object.assign(s, { state: "OPEN", doneDay: null, openDay: today, small: small ? s.small - 1 : s.small, ...(small && s.said === "HARD" ? { said: null } : {}) });
+      // "Ran out of time" was said of a go that is taken back.
+      const b = stepOf(s);
+      if (b?.open) { const whole = { ...b }; delete whole.open; s.body = whole; }
     }
   }
 
@@ -176,7 +181,7 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
     practiceDay: true,
     guard: body && limit!.easyOnly !== null,
     proof: proving !== null && Boolean(monthAim(proving)?.proof),
-    proofFits: !body || Y.bodyProofFits(own, today, monthAim(proving ?? cur)?.figure ?? null, limit!),
+    proofFits: !body || Y.bodyProofFits(own, today, Y.sessionFigure(frame, monthAim(proving ?? cur)?.figure ?? null), limit!),
     step: first !== null,
     stepFits: !load || Y.fits(load, limit!),
   });
@@ -203,26 +208,72 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
   if (isOpen?.extra && isOpen.openDay === today && (holder === "FLOOR" ? ["SPARE", "AGAIN", "FIRST"].includes(isOpen.extra) : isOpen.extra === why)) return out(stands(isOpen));
   if (isOpen) aside(isOpen, "its day passed");
   if (why === "LIMIT") goal.staleAt = goal.staleAt ?? now;
-  const given = why === "SPARE" ? floorStep(frame, cur, months, steps, own, unit) : { extra: why, body: { ...Y.easyStep(frame.activity || frame.name, unit, own.filter((o) => o.unit === unit).at(-1)?.amount ?? null, why as "OFF" | "HURT" | "LIMIT"), part: "easy" } };
-  const made: NewStep = { n: (steps.at(-1)?.n ?? 0) + 1, monthNo: cur.no, rev: goal.rev, minutes: sparedMinutes(Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, today), body ? [] : achesIn(steps.flatMap((s) => pastStep(s) ?? []))), state: "OPEN", extra: given.extra, taskTry: 1, openDay: today, body: withLoad(given.body) };
+  const timeOn = (d: DayKey): number => Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, d);
+  const what = frame.activity || frame.name;
+  const session1 = (): { s: Omit<Y.Load, "day">; back: boolean } | null => {
+    const on = Y.practiceDays(spanOf(cur), p);
+    const test = cur.state === "PASSED" ? null : Y.proofDayOf(spanOf(cur), p, f.share);
+    const x = Y.sessionsFor([today], own, f.others, unit, unit === session.unit ? session.start : null, p.days.length, on, Y.sessionAim(frame, monthAim(cur)?.figure ?? null, Math.max(...on.map(timeOn))), hurt, test)[0];
+    if (!x) return null;
+    const s = Y.withinDay(frame, x, timeOn(today));
+    // "Another: it's too hard": the same one again is no answer to that.
+    const was = steps.findLast((o) => o.state === "DROPPED" && o.note === `${anotherOn(today)}: ${TOO_HARD}`);
+    const had = was && stepOf(was)?.load;
+    return { s: had && had.unit === s.unit ? { unit: s.unit, effort: "EASY", amount: Math.min(s.amount, Math.round(had.amount * Y.EASY_SHARE * 10) / 10) } : s, back: limit?.back !== undefined };
+  };
+  const easy = Y.easyFrom(own, unit, why === "SPARE" ? "LIMIT" : (why as "OFF" | "HURT" | "LIMIT"));
+  const given = why === "SPARE" ? floorStep(frame, cur, months, steps, own, unit, session1, today) : { extra: why, body: { ...Y.easyStep(what, unit, easy.last, why as "OFF" | "HURT" | "LIMIT", why === "HURT" ? easy.real : null), part: "easy" } };
+  const made: NewStep = { n: (steps.at(-1)?.n ?? 0) + 1, monthNo: cur.no, rev: goal.rev, minutes: slotMinutes(Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, today), frame.kind, steps.flatMap((s) => pastStep(s) ?? [])).minutes, state: "OPEN", extra: given.extra, taskTry: 1, openDay: today, body: withLoad(given.body) };
   return out({ kind: "step", key: Y.stepKey(goal.id, made.n, 1), day: today, step: made }, made);
 }
+/** Said of a step the person had swapped for another (year-goal-day.ts anotherStep). */
+export const anotherOn = (day: DayKey): string => `another on ${day}`;
+export const TOO_HARD = "too hard";
 const skippedOn = (day: DayKey): string => `taken off on ${day}`;
 
 type Loose = Y.StepText & { part: string } & ({ load: StepDraft["load"] } | { amount: number; unit: Y.LoadUnit; effort: Y.Effort });
 const withLoad = (b: Loose): StepDraft => ({ title: b.title, do: b.do, rightWhen: b.rightWhen, because: b.because, tip: b.tip, part: b.part, load: "load" in b ? b.load : { amount: b.amount, unit: b.unit, effort: b.effort } });
 
-/** Never an empty chosen day: the last one that went well once more, else the month's spare, else the proof as you are. */
-function floorStep(frame: Pick<Frame, "kind" | "activity" | "name" | "proof">, cur: MonthRow, months: readonly MonthRow[], steps: readonly StepRow[], own: readonly Y.Load[], unit: Y.LoadUnit): { extra: Extra; body: Loose } {
+/** How many of the steps that went well take turns. */
+const GOOD_MOST = 6;
+const GOOD_LEAST = 3;
+/**
+ * Never an empty chosen day: one that went well once more, this month's before older ones, and the month's spare, in turn;
+ * else the proof as you are. Where steps are written for every third day only, one text ten days running is no practice.
+ */
+function floorStep(frame: Pick<Frame, "kind" | "activity" | "name" | "proof">, cur: MonthRow, months: readonly MonthRow[], steps: readonly StepRow[], own: readonly Y.Load[], unit: Y.LoadUnit, session: () => { s: Omit<Y.Load, "day">; back: boolean } | null, today: DayKey): { extra: Extra; body: Loose } {
+  const next = frame.kind === "BODY" && own.length ? session() : null;
+  if (next) return { extra: "SPARE", body: { ...Y.holdStep(frame.activity || frame.name, next.s, own, today, next.back), part: "easy" } };
   if (frame.kind === "BODY") return { extra: own.length ? "SPARE" : "FIRST", body: { ...Y.easyStep(frame.activity || frame.name, unit, own.filter((o) => o.unit === unit).at(-1)?.amount ?? null, own.length ? "LIMIT" : "FIRST"), part: "easy" } };
-  const good = steps.filter((s) => s.state === "DONE" && s.said === "RIGHT" && s.monthNo === cur.no && !s.extra).at(-1);
-  const g = good && stepOf(good);
-  if (g) return { extra: "AGAIN", body: { ...g, because: g.because } };
-  const spare = fullOf(cur)?.spare;
-  if (spare?.do && spare.because && steps.some((s) => s.state === "DONE")) return { extra: "SPARE", body: { ...spare, part: "spare", load: null } };
+  const done = steps.filter((s) => s.state === "DONE");
+  const words = (s: StepRow): string => stepOf(s)?.do ?? "";
+  // What is done once more is its text: the last word said of it counts, whichever day it was said on.
+  const newest = new Map(done.map((s) => [words(s), s]));
+  const pool = (fit: (s: StepRow) => boolean): StepDraft[] => {
+    const all = [...newest.values()].filter((s) => s.extra !== "SPARE" && s.extra !== "FIRST" && !stepOf(s)?.open && s.said !== "HURT" && s.said !== "EASY" && fit(s));
+    const rows = [...all.filter((s) => s.monthNo === cur.no).reverse(), ...all.filter((s) => s.monthNo !== cur.no).reverse()].flatMap((s) => stepOf(s) ?? []);
+    const alone = rows.filter((s) => !/\blast (?:step|one)\b/i.test(s.do));
+    return (alone.length ? alone : rows).slice(0, GOOD_MOST);
+  };
+  const right = (s: StepRow): boolean => done.some((x) => x.said === "RIGHT" && words(x) === words(s));
+  // A thing that is made is made once: the boards are not ordered a second time.
+  // Few went well, or nobody said: those nobody spoke of, then the hard ones, or it is one text for weeks.
+  const well = pool(right);
+  const good = frame.kind === "BUILD" ? [] : well.length >= GOOD_LEAST ? well : [...new Map([...well, ...pool((s) => !s.said), ...pool(() => true)].map((b) => [b.do, b])).values()].slice(0, GOOD_MOST);
   // Nothing is planned yet: the year's own proof. Once it is, the next one that isn't passed.
   const planned = months.some((m) => m.no >= cur.no && monthAim(m)?.proof);
   const aim = planned ? aimAhead(months, cur.no).aim : frame.proof;
+  const spare = fullOf(cur)?.spare;
+  const turns: { extra: Extra; body: Loose }[] = done.length === 0 ? [] : [
+    ...good.map((g) => ({ extra: "AGAIN" as const, body: g })),
+    ...(spare?.do && spare.because ? [{ extra: "SPARE" as const, body: { ...spare, part: "spare", load: null } }] : []),
+    ...(frame.kind === "BUILD" ? [{ extra: "SPARE" as const, body: { part: "spare", load: null, title: "Go on with what you are making", do: `Take it up where you left it. What you show next: ${aim} Do the next thing it still lacks, and write down what comes after that.`, rightWhen: "Something stands that was not there before.", because: "What is not finished by the day of the proof can't be shown.", tip: "" } }] : []),
+  ];
+  // The one that was longest ago.
+  if (turns.length) {
+    const last = (t: { body: Loose }): number => Math.max(-1, ...steps.filter((s) => (s.extra || s.state === "DONE") && words(s) === t.body.do).map((s) => s.n));
+    return turns.reduce((a, t) => (last(t) < last(a) ? t : a));
+  }
   return {
     extra: "FIRST",
     body: {

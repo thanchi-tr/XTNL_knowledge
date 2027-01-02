@@ -427,6 +427,9 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
   const [edit, setEdit] = useState(false);
   const needs = frame.needs;
   const [leave, setLeave] = useState<number[]>(() => leftOf(needs));
+  const [early, setEarly] = useState(true);
+  // Ticked into this year it has months of its own.
+  const small = frame.early && (frame.early.need === null || leave.includes(frame.early.need)) ? frame.early : null;
   const heavy = useMemo(() => needsPeople(Object.values(v).join("\n")), [v]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -434,7 +437,7 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
   async function start() {
     setSaving(true);
     setError(null);
-    const r = await startYear(draft.id, needs.length ? { ...v, leave } : v).catch(() => ({ ok: false as const, error: LOST }));
+    const r = await startYear(draft.id, { ...v, ...(needs.length ? { leave } : {}), ...(small && !early ? { early } : {}) }).catch(() => ({ ok: false as const, error: LOST }));
     setSaving(false);
     if (!r.ok) setError(r.error);
   }
@@ -473,6 +476,13 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
         </>
       )}
       <Takes needs={needs} leave={leave} onLeave={setLeave} note={tickedLine(v.result === frame.result ? draft.sizing : null, tickedOf(needs, leave), draft.look, draft.look?.hours ?? 0)} />
+      {small && (
+        <div className="gl-part">
+          <h3 className="gl-h">Started small now</h3>
+          <p className="gl-text">{small.do} A few minutes once a week, because this only grows with time.</p>
+          <div className="yr-take"><label><input type="checkbox" checked={early} onChange={(e) => setEarly(e.target.checked)} /><span>{small.what}</span></label></div>
+        </div>
+      )}
       {!heavy && <p className="gl-meta">{WRITTEN_BY_AI}</p>}
       {heavy && <><People /><p className="gl-meta">{PEOPLE_KEPT}</p></>}
       {error && (

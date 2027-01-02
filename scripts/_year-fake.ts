@@ -34,7 +34,7 @@ const WORDS = ["amber", "birch", "cedar", "delta", "ember", "fjord", "grove", "h
 /** Words of its own for every number, so nothing is taken for the same work. */
 const own = (n: number): string => Array.from({ length: 5 }, (_, i) => WORDS[(n * 7 + i * (n % 11) + i) % WORDS.length] + String.fromCharCode(97 + ((n >> (i * 2)) % 26))).join(" ");
 
-export function fakeModel(o: { kind: string; unit?: string; start?: number; end?: number; asks?: boolean; /** SIZE's answer, in place of one that fits. */ size?: () => unknown; /** What CHECK says of the i-th step of its n-th call, over a clean row. */ judge?: (i: number, n: number, of: number) => object }): Fake {
+export function fakeModel(o: { kind: string; unit?: string; start?: number; end?: number; asks?: boolean; /** SIZE's answer, in place of one that fits. */ size?: () => unknown; /** What CHECK says of the i-th step of its n-th call, over a clean row. */ judge?: (i: number, n: number, of: number) => object; /** FRAME's and MONTH's extras, from what they were asked. */ early?: (prompt: string) => object; cannot?: (prompt: string) => object; /** Tokens an answer takes, as the real one's do. */ out?: Partial<Record<string, number>> }): Fake {
   let judged = 0;
   let n = 0;
   let asked = false;
@@ -53,7 +53,7 @@ export function fakeModel(o: { kind: string; unit?: string; start?: number; end?
       case "SIZE": return o.size ? o.size() : sizeAnswer();
       case "FRAME":
         if (o.asks && !asked) { asked = true; return { status: "ASK", questions: [{ text: "Which piece do you start with?", options: ["One", "Two"] }] }; }
-        return { status: "OK", why: "", questions: [], kind: o.kind, theme: "Other", name: "Test goal", activity: o.kind === "BODY" ? "Run" : "", hardPart: "You stop when it gets hard, at the same place each time.", result: "You can do the whole thing alone on 31 December.", because: "You can then show it to the people you care about.", proof: "Do the whole thing once from start to end, alone, with nothing looked up.", unit: o.unit ?? "", startFigure: o.start ?? null, yearFigure: o.end ?? null, changed: "", material: [{ name: "The first piece", toChoose: false }], watch: [], limits: [], weigh: "", asked: [{ mine: "the whole thing", shown: "Do the whole thing once from start to end" }], needs: needsFor(r.prompt) };
+        return { status: "OK", why: "", questions: [], kind: o.kind, theme: "Other", name: "Test goal", activity: o.kind === "BODY" ? "Run" : "", hardPart: "You stop when it gets hard, at the same place each time.", result: "You can do the whole thing alone on 31 December.", because: "You can then show it to the people you care about.", proof: "Do the whole thing once from start to end, alone, with nothing looked up.", unit: o.unit ?? "", startFigure: o.start ?? null, yearFigure: o.end ?? null, changed: "", material: [{ name: "The first piece", toChoose: false }], watch: [], limits: [], weigh: "", asked: [{ mine: "the whole thing", shown: "Do the whole thing once from start to end" }], needs: needsFor(r.prompt), ...(o.early ? { early: o.early(r.prompt) } : {}) };
       case "YEAR":
       case "QUARTER": {
         const [q, m] = [count(r.schema, "quarters"), count(r.schema, "months")];
@@ -62,7 +62,7 @@ export function fakeModel(o: { kind: string; unit?: string; start?: number; end?
       case "MONTH": {
         const a = aim(0, 40, "this month");
         const x = own(++n);
-        return { ...a, covers: COVERS, trains: ["1, 2", "3", "4"], pushed: "", figure: within(r.prompt), bottleneck: `You stop at the ${x} because your eyes leave it too early.`, method: `Slow work on the ${x}, then whole runs, then cold runs with someone watching.`, parts: [`Hold the ${x.split(" ")[0]} start`, `Cross the ${x.split(" ")[1]} middle`, `Close the ${x.split(" ")[2]} end`], measure: "How many came out whole?", topics: [{ name: `The ${x}`, kind: "TERM", items: [0, 1, 2, 3].map((i) => ({ name: `Part ${i + 1} of ${x.split(" ")[i]}`, fact: `It comes right after the ${x.split(" ")[(i + 1) % 5]}.` })) }], spare: step() };
+        return { ...a, covers: COVERS, trains: ["1, 2", "3", "4"], pushed: "", figure: within(r.prompt), bottleneck: `You stop at the ${x} because your eyes leave it too early.`, method: `Slow work on the ${x}, then whole runs, then cold runs with someone watching.`, parts: [`Hold the ${x.split(" ")[0]} start`, `Cross the ${x.split(" ")[1]} middle`, `Close the ${x.split(" ")[2]} end`], cannot: o.cannot?.(r.prompt) ?? { words: "", instead: "", said: "", why: "NONE" }, ...(r.prompt.includes("\nbeside: one topic more") ? { beside: { name: `Later ${x.split(" ")[3]}`, kind: "TERM", items: [0, 1, 2, 3].map((i) => ({ name: `Part ${i + 1} of ${x.split(" ")[3]}`, fact: `It is said before the ${x.split(" ")[i]}.` })) } } : {}), measure: "How many came out whole?", topics: [{ name: `The ${x}`, kind: "TERM", items: [0, 1, 2, 3].map((i) => ({ name: `Part ${i + 1} of ${x.split(" ")[i]}`, fact: `It comes right after the ${x.split(" ")[(i + 1) % 5]}.` })) }], spare: step() };
       }
       case "PLAN": return { months: [], whole: [], changes: [] };
       case "FACTS": return { wrong: [] };
@@ -75,7 +75,7 @@ export function fakeModel(o: { kind: string; unit?: string; start?: number; end?
     calls: [], next: [], delay: () => 0, during: null,
     async ask(r, note = "") {
       const tokensIn = Math.ceil((r.prompt.length + 3000) / 4);
-      const tokensOut = OUT[r.call] ?? 1000;
+      const tokensOut = o.out?.[r.call] ?? OUT[r.call] ?? 1000;
       const k = f.next.findIndex((x) => !x.call || x.call === r.call);
       const give = k >= 0 ? f.next.splice(k, 1)[0].give : null;
       f.calls.push({ call: r.call, prompt: r.prompt, note, tokensIn, tokensOut });
@@ -93,8 +93,8 @@ export function fakeModel(o: { kind: string; unit?: string; start?: number; end?
   };
   return f;
 }
-/** One card for each item the prompt lists. */
+/** One card for each item the prompt lists, topic by topic. */
 function fakeCards(r: YearRequest): unknown {
-  const items = [...new Set([...r.prompt.matchAll(/Part \d of \w+/g)].map((m) => m[0]))];
-  return { topics: [{ id: "T1", itemCards: items.map((name, i) => ({ tag: name, q: `What comes right after ${name.toLowerCase()}?`, a: `The ${own(900 + i).split(" ")[0]} bend` })), extraCards: [] }] };
+  let k = 900;
+  return { topics: [...r.prompt.matchAll(/^(T\d+) .*$/gm)].map(([row, id]) => ({ id, itemCards: [...new Set([...row.matchAll(/Part \d of \w+/g)].map((m) => m[0]))].map((name) => ({ tag: name, q: `What comes right after ${name.toLowerCase()}?`, a: `The ${own(k++).split(" ").slice(0, 2).join(" ")} bend` })), extraCards: [] })) };
 }

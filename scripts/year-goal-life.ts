@@ -17,7 +17,7 @@ import { FROZEN, promptHash } from "./_year-prompts";
 import { fakeModel } from "./_year-fake";
 import { file, frameAndYear, lab, monthAndSteps, one, secondReader, pacedOf, periodsOf, save, sizeOnly, withTimes, type LabRun } from "./year-goal-lab";
 import type { LabGoal } from "./_year-goals-visible";
-import { trainedOf } from "../src/lib/year-goal-view";
+import { earlyOn, trainedOf, type GoalRow } from "../src/lib/year-goal-view";
 import { chosenOf } from "../src/lib/year-goal-work";
 import type { March } from "./year-goal-exam";
 
@@ -26,7 +26,7 @@ async function main() {
   if (!process.env.FAKE && readFileSync(FROZEN, "utf8").trim() !== promptHash()) throw new Error("The prompts are not the frozen ones.");
   if (process.env.FAKE) {
     lab.dir = process.env.FAKE;
-    lab.fake = fakeModel({ kind: "SKILL" }).ask;
+    lab.fake = fakeModel({ kind: "SKILL", cannot: (p) => (p.includes("the book names no such rule") ? { words: "from start to end", instead: "as far as the book goes", said: "the book names no such rule", why: "NOT_THERE" } : { words: "", instead: "", said: "", why: "NONE" }) }).ask;
   }
   const s = JSON.parse(readFileSync(path, "utf8"))[set][0];
   const g: LabGoal = withTimes({ id: s.id, days: s.days, says: s.person, input: { slot: 0, words: s.words, reason: s.reason, level: s.level, limits: s.limits, hoursPerWeek: s.hoursPerWeek, daysPerWeek: s.days.length, weekdays: s.days, times: s.times ?? null, answers: [] } });
@@ -63,6 +63,25 @@ async function main() {
     return JSON.parse(readFileSync(told, "utf8")) as March;
   };
   const gone: { no: number; draft: unknown; full: unknown }[] = [];
+  /** The week's small thing of a later year, on the day it has. */
+  const smallOn = (d: string) => { const x = earlyOn({ frame, slot: 0, days: g.days, hoursPerWeek: first.input.hoursPerWeek, answers: g.input.times ? [{ q: Y.TIMES_ASKED, a: Y.timesWords(g.input.times) }] : [], away: [], fromDay: months[0].from, toDay: months[months.length - 1].to } as unknown as GoalRow, months.map((m) => ({ no: m.no, quarter: m.quarter, closes: m.closes, fromDay: m.from, toDay: m.to }) as never), d); return x ? { beside: `${x.minutes} minutes: ${x.do}` } : {}; };
+  /** Other words for what no source gives: theirs to take, as on the page, in every test ahead and this month's own. */
+  const taken = (run: LabRun, yes: boolean | undefined): void => {
+    const offer = run.month?.offer;
+    if (!offer || yes === undefined) return;
+    if (yes) {
+      const put = <T extends { proof: string }>(x: T): T => ({ ...x, proof: P.withOffer(x.proof, offer) });
+      year = { quarters: year.quarters.map(put), months: year.months.map(put) };
+      run.year = year;
+      run.month = put(run.month!);
+      frame.proof = P.withOffer(frame.proof, offer);
+      save(first);
+      // A later part of a month has a frame of its own: what a step chose is in it.
+      if (c.frame !== frame) c.frame = { ...c.frame, proof: frame.proof };
+    }
+    delete run.month!.offer;
+    save(run);
+  };
   for (const [at, m] of months.entries()) {
     const run = load(`${named}-${m.no}`, m.from, { input: first.input, frame });
     run.months = months.slice(at);
@@ -79,10 +98,10 @@ async function main() {
     year = run.year;
     save(run);
     Object.assign(c, trainedOf(frame, [...gone, ...year.months.map((x) => ({ no: x.no, draft: x, full: null }))], m.no));
-    if (!run.steps) await monthAndSteps(run, g, at === 0 ? undefined : { c: structuredClone(c), own: [], had: [...had], facts: [...facts] });
+    if (!run.steps) await monthAndSteps(run, g, at === 0 ? undefined : { c: structuredClone(c), own: [], had: [...had], facts: [...facts], gone: [...gone] });
     save(run);
     const days = Y.practiceDays(m, p);
-    const tell = (x: P.StepDraft[], said: March["steps"]) => c.steps.push(...x.map((s, i) => ({ n: c.steps.length + i + 1, title: s.title, do: s.do, ...said[i] })));
+    const tell = (x: P.StepDraft[], said: March["steps"], slots: readonly P.StepSlot[] = []) => c.steps.push(...x.map((s, i) => ({ n: c.steps.length + i + 1, title: s.title, do: s.do, ...(slots[i] ? { minutes: slots[i].minutes } : {}), ...said[i] })));
     if (batches > 1) {
       const fill = Y.daysToFill(m, p, [], m.from);
       const line = run.steps!.map((step, i) => ({ step, day: run.servedOn![i], slot: run.slots![i] }));
@@ -102,12 +121,13 @@ async function main() {
         const now = more ? line.filter((x) => x.day < open[0]) : [...line];
         line.splice(0, now.length);
         const name = `${m.no}-${b}`;
-        writeFileSync(`${dir}/plan-${name}.json`, JSON.stringify({ no: m.no, batch: b, last: !more, days: days.length, road: first.road ?? null, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart, changed: frame.changed, needs: frame.needs }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: now.map((x) => ({ day: x.slot.day, minutes: x.slot.minutes, ...x.step })), daysNotWritten: more ? [] : open }, null, 1));
+        writeFileSync(`${dir}/plan-${name}.json`, JSON.stringify({ no: m.no, batch: b, last: !more, days: days.length, road: first.road ?? null, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart, changed: frame.changed, needs: frame.needs, early: P.earlyIn(frame) }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: now.map((x) => ({ day: x.slot.day, minutes: x.slot.minutes, ...x.step, ...smallOn(x.day) })), daysNotWritten: more ? [] : open }, null, 1));
         console.log(`month ${m.no} batch ${b}: ${now.length} steps told, ${open.length} days open, US$${spentUsd().toFixed(3)} of ${SPEND_CAP_USD}`);
         const heard = await waitFor(`${dir}/lived-${name}.json`);
         if (heard.steps.length !== now.length) throw new Error(`${name} was told with other steps`);
-        tell(now.map((x) => x.step), heard.steps);
+        tell(now.map((x) => x.step), heard.steps, now.map((x) => x.slot));
         said.push(...heard.steps.map((s, i) => ({ ...s, day: now[i].day })));
+        taken(run, heard.offer);
         if (!more) {
           all.sort((x, y) => (x.day < y.day ? -1 : 1));
           run.steps = all.map((x) => x.step);
@@ -124,7 +144,7 @@ async function main() {
         if (!next.steps) {
           Object.assign(next, { frame: chosenOf(frame, c.steps), months: run.months, year: run.year, month: run.month });
           c.frame = next.frame!;
-          await monthAndSteps(next, g, { c: structuredClone(c), own: [], had: [...had], facts: [...facts] }, { days: open.slice(0, Y.BATCH_MOST), standing: line.map((x) => ({ title: x.step.title, do: x.step.do, day: x.day })) });
+          await monthAndSteps(next, g, { c: structuredClone(c), own: [], had: [...had], facts: [...facts], gone: [...gone] }, { days: open.slice(0, Y.BATCH_MOST), standing: line.map((x) => ({ title: x.step.title, do: x.step.do, day: x.day })) });
           save(next);
         }
         const got = next.steps!.map((step, i) => ({ step, day: next.servedOn![i], slot: next.slots![i] }));
@@ -132,13 +152,14 @@ async function main() {
         all.push(...got);
       }
     }
-    writeFileSync(`${dir}/plan-${m.no}.json`, JSON.stringify({ no: m.no, days: days.length, minutes, /* The days that were written are as long as they were written: shorter while something ached. */ hours: days.reduce((a, d, i) => a + (run.slots?.[i]?.minutes ?? Y.minutesOn({ hoursPerWeek: first.input.hoursPerWeek, days: g.days, times: first.input.times }, d)), 0) / 60, slots: run.slots, road: first.road ?? null, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart, changed: frame.changed, needs: frame.needs }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: run.steps }, null, 1));
+    writeFileSync(`${dir}/plan-${m.no}.json`, JSON.stringify({ no: m.no, days: days.length, minutes, /* The days that were written are as long as they were written: shorter while something ached. */ hours: days.reduce((a, d, i) => a + (run.slots?.[i]?.minutes ?? Y.minutesOn({ hoursPerWeek: first.input.hoursPerWeek, days: g.days, times: first.input.times }, d)), 0) / 60, slots: run.slots, road: first.road ?? null, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart, changed: frame.changed, needs: frame.needs, early: P.earlyIn(frame) }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: run.steps!.map((x, i) => ({ ...x, ...(run.servedOn?.[i] ? smallOn(run.servedOn[i]) : {}) })) }, null, 1));
     console.log(`month ${m.no}: ${days.length} days of ${minutes} min, ${run.steps!.length} steps, US$${spentUsd().toFixed(3)} of ${SPEND_CAP_USD}`);
     if (at === months.length - 1) break;
     const lived = await waitFor(`${dir}/lived-${m.no}.json`);
     if (lived.steps.length < run.steps!.length) throw new Error(`month ${m.no} was told with other steps`);
+    taken(run, lived.offer);
     c.months.push({ no: m.no, title: run.month!.title, proof: run.month!.proof, state: lived.passed ? "PASSED" : "NOT_YET", figure: lived.figure });
-    if (batches === 1) tell(run.steps!, lived.steps);
+    if (batches === 1) tell(run.steps!, lived.steps, run.slots);
     had.push(...run.month!.topics.map((t) => t.name));
     facts.push(...run.month!.topics.flatMap((t) => t.items.map((x) => `${x.name}: ${x.fact}`)));
     gone.push({ no: m.no, draft: year.months[0], full: run.month });

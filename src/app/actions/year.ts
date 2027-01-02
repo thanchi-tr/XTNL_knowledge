@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/user";
 import { anotherStep, answerProof, clearHurt, nextStepNow, sayStep, yearStands, type AnotherWhy, type ProofAnswer, type YearResult } from "@/lib/year-goal-day";
 import { sendYear } from "@/lib/year-goal-send";
-import { answerYearGoal, bringBack, changeYearGoal, chooseYearGoal, confirmYearGoal, createYearGoal, putAway, setAway, type FrameEdit, type YearChange, type YearChoice, type YearForm } from "@/lib/year-goal-server";
+import { answerOffer, answerYearGoal, bringBack, changeYearGoal, chooseYearGoal, confirmYearGoal, createYearGoal, putAway, setAway, type FrameEdit, type YearChange, type YearChoice, type YearForm } from "@/lib/year-goal-server";
 
 const LOST: { ok: false; error: string } = { ok: false, error: "That didn't save. Try again." };
 async function run<T>(what: string, work: (userId: string) => Promise<YearResult<T>>): Promise<YearResult<T>> {
@@ -81,9 +81,13 @@ export async function bringYearBack(id: string): Promise<YearResult> {
 export async function proofYear(id: string, no: number, answer: { passed: boolean; figure?: string }): Promise<YearResult<ProofAnswer>> {
   return isNo(no) ? on(id, "a proof", (userId, goal) => answerProof(userId, goal, no, { passed: answer?.passed === true, figure: answer?.figure })) : LOST;
 }
+/** Other words for what a proof asks that nobody can meet: taken, or left. */
+export async function offerYear(id: string, no: number, take: boolean): Promise<YearResult> {
+  return isNo(no) ? on(id, "the words of a proof", (userId, goal) => answerOffer(userId, goal, no, take === true)) : LOST;
+}
 /** How a step went. Either may be left out. */
-export async function sayYear(id: string, n: number, a: { said?: string; recorded?: string }): Promise<YearResult> {
-  return isNo(n) ? on(id, "how a step went", (userId, goal) => sayStep(userId, goal, n, { said: a?.said, recorded: a?.recorded })) : LOST;
+export async function sayYear(id: string, n: number, a: { said?: string; recorded?: string; open?: boolean }): Promise<YearResult> {
+  return isNo(n) ? on(id, "how a step went", (userId, goal) => sayStep(userId, goal, n, { said: a?.said, recorded: a?.recorded, open: a?.open === true })) : LOST;
 }
 export async function anotherYear(id: string, n: number, why: AnotherWhy): Promise<YearResult> {
   return isNo(n) ? on(id, "another step", (userId, goal) => anotherStep(userId, goal, n, why === "EASY" || why === "HARD" ? why : "OTHER")) : LOST;

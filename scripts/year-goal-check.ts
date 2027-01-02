@@ -166,13 +166,13 @@ eq("days to start with: main every day, a body four", [Y.proposeDays(0, "KNOW", 
 const run = (day: string, amount: number, effort: Y.Effort = "EASY", unit: Y.LoadUnit = "km"): Y.Load => ({ day, amount, effort, unit });
 const lim = (own: Y.Load[], day: string, o: { all?: Y.Load[]; start?: number | null; hurt?: boolean; unit?: Y.LoadUnit } = {}) => Y.bodyLimit(own, o.all ?? own, day, o.unit ?? "km", o.start ?? null, 4, o.hurt ?? false);
 const WEEKS = [run("2027-01-04", 5), run("2027-01-06", 5), run("2027-01-09", 10, "LONG"), run("2027-01-11", 5), run("2027-01-13", 6), run("2027-01-16", 9, "LONG")];
-eq("after weeks of 20 km, longest 10: 11 in one go and 22 in the week", lim(WEEKS, "2027-01-18"), { most: 11, week: 22, hard: true, easyOnly: null });
+eq("after weeks of 20 km, longest 10: 11 in one go and 22 in the week", lim(WEEKS, "2027-01-18"), { most: 11, week: 22, hard: true, easyOnly: null, small: 3 });
 eq("what this week has had comes off", lim([...WEEKS, run("2027-01-18", 8)], "2027-01-20").week, 14);
 eq("no hard one the day after a hard one, of any goal", [lim(WEEKS, "2027-01-17").hard, lim(WEEKS, "2027-01-19", { all: [...WEEKS, run("2027-01-18", 30, "HARD", "min")] }).hard], [false, false]);
 eq("after eight days off only an easy one; seven is a normal week", [lim(WEEKS, "2027-01-24").easyOnly, lim(WEEKS, "2027-01-23").easyOnly], ["OFF", null]);
 eq("hurt: only easy, whatever else", lim(WEEKS, "2027-01-18", { hurt: true }).easyOnly, "HURT");
-eq("a month ill: half of the last week, not none and not all", lim(WEEKS, "2027-02-15"), { most: 4.9, week: 11, hard: true, easyOnly: "OFF" });
-eq("never done: no more than the best they said, and a week of less than their best each day", lim([], "2027-01-18", { start: 3 }), { most: 3, week: 7.9, hard: true, easyOnly: null });
+eq("a month ill: half of the last week, not none and not all", lim(WEEKS, "2027-02-15"), { most: 4.9, week: 11, hard: true, easyOnly: "OFF", small: 1.3 });
+eq("never done: no more than the best they said, and a week of less than their best each day", lim([], "2027-01-18", { start: 3 }), { most: 3, week: 7.9, hard: true, easyOnly: null, small: 0.9 });
 eq("…for two weeks; then it grows", [lim([run("2027-01-18", 2)], "2027-01-31", { start: 3 }).most, lim([run("2027-01-18", 2)], "2027-02-01", { start: 3 }).most], [3, 3.3]);
 {
   // The exam of 2027-01-02: 17 km done once, the knees flared, the month's proof is 6 km. 18.7 km were asked for in the first week.
