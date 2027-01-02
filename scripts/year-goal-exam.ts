@@ -39,6 +39,7 @@ async function april(run: LabRun, g: LabGoal): Promise<void> {
   const minutes = Y.minutesOf(run.input.hoursPerWeek, g.days.length);
   const at = months.findIndex((m) => m.from <= "2027-04-01" && "2027-04-01" <= m.to);
   const before = months.slice(0, at);
+  run.input.weekdays ??= g.days;
   const c = lived1(run, lived, before);
   // A body's March as code would have given it, every session done: what April may ask for is counted from it.
   const session = Y.sessionUnit(frame);
@@ -66,7 +67,7 @@ async function main() {
     for (let t = todo.shift(); t; t = todo.shift()) {
       const [s, i] = t;
       const tag = `exam-${set}`;
-      const g: LabGoal = { id: s.id, days: s.days, says: typeof s.person === "string" ? s.person : JSON.stringify(s.person), input: { slot: s.role === "MAIN" ? 0 : 1, words: s.words, reason: s.reason, level: s.level, limits: s.limits, hoursPerWeek: s.hoursPerWeek, daysPerWeek: s.days.length, answers: [] } };
+      const g: LabGoal = { id: s.id, days: s.days, says: typeof s.person === "string" ? s.person : JSON.stringify(s.person), input: { slot: s.role === "MAIN" ? 0 : 1, words: s.words, reason: s.reason, level: s.level, limits: s.limits, hoursPerWeek: s.hoursPerWeek, daysPerWeek: s.days.length, weekdays: s.days, answers: [] } };
       const run: LabRun = existsSync(file(tag, g.id)) ? (JSON.parse(readFileSync(file(tag, g.id), "utf8")) as LabRun) : { id: g.id, tag, start: "2027-03-01", calls: [], input: g.input };
       let why = "done";
       try {

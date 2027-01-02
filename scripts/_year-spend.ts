@@ -2,6 +2,7 @@
  * The stop on paid test calls for the year's goals: the user gave A$7 (2027-01-02), held here to US$4.00 in all, so that tax can't take it over.
  * Later that day they gave one more round of at most A$5: US$2.85 more, on top of the US$3.98 that was spent by then.
  * And then another A$5 ("you can use another $5 AUD of credit"): US$2.85 more.
+ * Then "lift the total credit to 25aud (api)": A$25 in all, what was spent before counted in, at the same US$0.57 a dollar.
  * One append-only file, in one place whatever folder or process asks. A call is written down at the most it could cost
  * BEFORE it is sent, and brought down to its real cost after; one that never answered stays at its most, since it may have
  * been billed. No file, a line that can't be read, or a lock that won't come: no call.
@@ -9,7 +10,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
-export const SPEND_CAP_USD = 9.68;
+export const SPEND_CAP_USD = 14.25;
 export const SPEND_FILE = "C:/Users/Thanc/OneDrive/Desktop/XTNL-idea/docs/life-plan/year-goal-runs/spend.jsonl";
 /** US$ a million tokens from 1 January 2027, thinking counted as output (checked on Google's page, 2027-01-02). */
 export const USD_IN = 1.5;
@@ -60,6 +61,23 @@ export function spentUsd(file = SPEND_FILE): number {
     calls.set(x.id, x.usd);
   }
   return [...calls.values()].reduce((a, b) => a + b, 0);
+}
+
+/** What each round of tests cost, in the order they ran; the first word of a call's work is its round. */
+export function spentByRound(file = SPEND_FILE): { round: string; calls: number; usd: number }[] {
+  spentUsd(file);
+  const calls = new Map<string, { round: string; usd: number }>();
+  for (const l of readFileSync(file, "utf8").split("\n").filter((x) => x.trim())) {
+    const x = JSON.parse(l) as Line;
+    if (x.kind === "start") continue;
+    calls.set(x.id, { round: calls.get(x.id)?.round ?? (x.work ?? "other").split(" ")[0], usd: x.usd });
+  }
+  const out = new Map<string, { round: string; calls: number; usd: number }>();
+  for (const c of calls.values()) {
+    const r = out.get(c.round) ?? { round: c.round, calls: 0, usd: 0 };
+    out.set(c.round, { ...r, calls: r.calls + 1, usd: r.usd + c.usd });
+  }
+  return [...out.values()];
 }
 
 export function startSpend(file = SPEND_FILE, at = new Date()): void {

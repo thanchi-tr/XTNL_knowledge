@@ -47,10 +47,10 @@ export function fakeModel(o: { kind: string; unit?: string; start?: number; end?
         const x = own(++n);
         return { ...a, figure: within(r.prompt), bottleneck: `You stop at the ${x} because your eyes leave it too early.`, method: `Slow work on the ${x}, then whole runs, then cold runs with someone watching.`, parts: [`Hold the ${x.split(" ")[0]} start`, `Cross the ${x.split(" ")[1]} middle`, `Close the ${x.split(" ")[2]} end`], measure: "How many came out whole?", topics: [{ name: `The ${x}`, kind: "TERM", items: [0, 1, 2, 3].map((i) => ({ name: `Part ${i + 1} of ${x.split(" ")[i]}`, fact: `It comes right after the ${x.split(" ")[(i + 1) % 5]}.` })) }], spare: step() };
       }
-      case "PLAN": return { walk: "It holds.", breaks: [], changes: [] };
+      case "PLAN": return { months: [], whole: [], changes: [] };
       case "FACTS": return { wrong: [] };
       case "STEPS": return { attack: "x", steps: Array.from({ length: count(r.schema, "steps") }, step) };
-      case "CHECK": return { steps: Array.from({ length: count(r.schema, "steps") }, () => ({ objection: "", serious: false, falseIn: "NONE", proofWords: "from start to end", canStill: false, already: 0 })) };
+      case "CHECK": return { steps: Array.from({ length: count(r.schema, "steps") }, () => ({ objection: "", serious: false, falseIn: "NONE", proofWords: "from start to end", mine: "the place I stop at", canStill: false, already: 0 })) };
       default: return fakeCards(r);
     }
   };

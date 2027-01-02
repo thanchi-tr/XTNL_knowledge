@@ -14,7 +14,7 @@ import { readCards, retryNote, type CardDraft, type Read } from "../src/lib/goal
 import * as Y from "../src/lib/year-goal";
 import * as P from "../src/lib/year-goal-plan";
 import { askYear, type YearReply } from "../src/lib/year-goal-model";
-import { costOf, reserveUsd, settleUsd, spentUsd, startSpend, SPEND_CAP_USD, SPEND_FILE } from "./_year-spend";
+import { costOf, reserveUsd, settleUsd, spentByRound, spentUsd, startSpend, SPEND_CAP_USD, SPEND_FILE } from "./_year-spend";
 import { VISIBLE, type LabGoal } from "./_year-goals-visible";
 
 export const RUNS = "docs/life-plan/year-goal-runs";
@@ -105,7 +105,12 @@ export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): 
   run.year = await secondReader(run, { input, frame: f.frame, months: [], steps: [] }, first, periods, minutes);
 }
 /** PLAN, after YEAR and after QUARTER. */
-export const secondReader = (run: LabRun, c: P.YearContext, d: P.YearDraft, periods: P.PeriodRow[], minutes: number): Promise<P.YearDraft> => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last));
+export async function secondReader(run: LabRun, c: P.YearContext, d: P.YearDraft, periods: P.PeriodRow[], minutes: number): Promise<P.YearDraft> {
+  const read = (d: P.YearDraft) => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last));
+  // Twice, as in the app: what was mended can break something else.
+  const once = await read(d);
+  return P.samePlan(once, d) ? once : read(once);
+}
 
 /** What the months before left: what was said of their steps, the sessions a body did, the topics it has cards for. */
 export interface Before { c: P.YearContext; own: Y.Load[]; had: string[] }
@@ -157,7 +162,10 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
 async function main() {
   const [, , what, tag, ...ids] = process.argv;
   if (!existsSync(SPEND_FILE)) startSpend();
-  if (what === "cost") return console.log(`US$${spentUsd().toFixed(4)} of ${SPEND_CAP_USD.toFixed(2)}`);
+  if (what === "cost") {
+    for (const r of spentByRound()) console.log(`${r.round.padEnd(16)} ${String(r.calls).padStart(4)} calls  US$${r.usd.toFixed(3)}`);
+    return console.log(`US$${spentUsd().toFixed(4)} of ${SPEND_CAP_USD.toFixed(2)}, ${(SPEND_CAP_USD - spentUsd()).toFixed(4)} left`);
+  }
   mkdirSync(RUNS, { recursive: true });
   const goals = ids.map((id) => VISIBLE.find((g) => g.id === id) ?? (() => { throw new Error(`No goal ${id}`); })());
   await Promise.all(

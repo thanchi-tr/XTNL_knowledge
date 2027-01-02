@@ -283,7 +283,7 @@ async function main() {
       const fine = world();
       const id = await fine.begin(0);
       await fine.run(id);
-      ok("the plan is read a second time before its first month is planned, and once", /YEAR PLAN MONTH/.test(order(fine)) && fine.fake.calls.filter((c) => c.call === "PLAN").length === 1, order(fine));
+      ok("the plan is read a second time before its first month is planned, and only once when nothing was changed", /YEAR PLAN MONTH/.test(order(fine)) && fine.fake.calls.filter((c) => c.call === "PLAN").length === 1, order(fine));
 
       const odd = world();
       const two = await odd.begin(0);
@@ -296,11 +296,13 @@ async function main() {
       const ask = mend.fake.ask;
       mend.deps.ask = async (r, note, seed) => {
         const a = await ask(r, note, seed);
-        return r.call === "PLAN" ? { ...a, raw: { walk: "", breaks: ["M5 needs June's work"], changes: [{ what: "M5", title: "Do the early thing first", result: "You can do the early thing alone.", proof: "Do the early thing once, start to end, with nobody near.", because: "Without the early thing June's test stops at its first minute.", figure: null }] } } : a;
+        return r.call === "PLAN" ? { ...a, raw: { months: [], whole: ["M5 needs June's work"], changes: [{ what: "M5", title: "Do the early thing first", result: "You can do the early thing alone.", proof: "Do the early thing once, start to end, with nobody near.", because: "Without the early thing June's test stops at its first minute.", figure: null }] } } : a;
       };
       await mend.run(three);
       const months = await prisma.yearMonth.findMany({ where: { goalId: three }, orderBy: { no: "asc" } });
       eq("what it writes again is the plan, and nothing else changes", months.map((m) => (m.draft as { title: string }).title === "Do the early thing first").map((x, i) => (x ? months[i].no : 0)).filter(Boolean), [5]);
+
+      eq("…and the mended plan is read once more, never a third time", mend.fake.calls.filter((c) => c.call === "PLAN").length, 2);
 
       const gone = world();
       const four = await gone.begin(0);

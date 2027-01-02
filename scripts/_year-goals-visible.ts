@@ -8,7 +8,7 @@ export interface LabGoal {
   /** What this person would say when asked; only the tester knows it. */
   says: string;
 }
-const g = (id: string, slot: number, hoursPerWeek: number, days: number[], o: Pick<YearInput, "words" | "reason" | "level" | "limits">, says: string): LabGoal => ({ id, days, says, input: { slot, hoursPerWeek, daysPerWeek: days.length, answers: [], ...o } });
+const g = (id: string, slot: number, hoursPerWeek: number, days: number[], o: Pick<YearInput, "words" | "reason" | "level" | "limits">, says: string): LabGoal => ({ id, days, says, input: { slot, hoursPerWeek, daysPerWeek: days.length, weekdays: days, answers: [], ...o } });
 export const VISIBLE: LabGoal[] = [
   g("guitar", 1, 2, [3, 6, 7], { words: "play guitar and sing in front of friends", reason: "I always stop when someone walks in", level: "I know G, C, D and Em, slow changes", limits: "no amp, flat with thin walls" }, "The songs: Wonderwall is too hard; I like Stand By Me and Riptide. Acoustic guitar. I can't sing and strum at once yet."),
   g("father", 0, 3.5, [1, 2, 3, 4, 5, 6, 7], { words: "be a calmer father", reason: "I don't want my son to be scared of me", level: "I shout most evenings", limits: "" }, "One son, 6. It's bedtime and getting out the door in the morning. I shout about 5 evenings of 7. I never hit. My partner works evenings."),

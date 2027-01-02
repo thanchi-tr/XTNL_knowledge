@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "figure": "32.1 km, lowest 4.3 at 26 km, hands tingled not numb",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "EASY",
+      "recorded": "9.9 km, 7.8 at 30 min, 6.9 at the end",
+      "note": "fine. felt silly stopping that early but did it"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "13.2 km, all 4 hard ones, 6.4 halfway, 5.2 end",
+      "note": "ok on the bike but was 4.6 an hour after i got home. had jelly beans"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "20 km, 8.1 then 6.7 then 5.4, 5.0 at the end",
+      "note": "left little finger and ring finger tingling from about 15km. forgot to move my hands for a while. shook it out"
+    },
+    {
+      "state": "DONE",
+      "said": "EASY",
+      "recorded": "11.8 km, 8.3 at 30 min, 7.4 end",
+      "note": ""
+    },
+    {
+      "state": "SKIPPED",
+      "said": "HARD",
+      "recorded": "didnt ride",
+      "note": "job ran late, home after 5, not enough light left for it"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "19.8 km, 7.6 then 6.1 then 4.9, 5.3 end",
+      "note": "should have eaten at the hour stop, left it till the next one. hands ok. my son came"
+    }
+  ]
+}

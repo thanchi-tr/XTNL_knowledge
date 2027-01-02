@@ -6,7 +6,7 @@
 import "./_no-model";
 import { readFileSync } from "node:fs";
 import * as P from "../src/lib/year-goal-plan";
-import { file, one, save, RUNS, type LabRun } from "./year-goal-lab";
+import { one, save, RUNS, type LabRun } from "./year-goal-lab";
 import { lived1, type March } from "./year-goal-exam";
 import { spentUsd, SPEND_CAP_USD } from "./_year-spend";
 

@@ -1,0 +1,42 @@
+{
+  "passed": false,
+  "figure": "$1,100 apart, 8 of 9 reminders sent, Michelle's not sent",
+  "steps": [
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "1 sent, $180",
+      "note": "took me half an hour to press send. she paid thursday and said sorry. thats it??"
+    },
+    {
+      "state": "DONE",
+      "said": "HARD",
+      "recorded": "1 sent, the Hendersons, $340",
+      "note": "nothing back. felt sick about it all night, im there again next week"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "1 sent, the dentist, $420, pay by Fri 12 March",
+      "note": "easier with a date on it. he wrote back ok will do"
+    },
+    {
+      "state": "DONE",
+      "said": "EASY",
+      "recorded": "account opened, no fee, balance $1,712",
+      "note": "bank wants to check my id first so nothing moved yet. called it Ute"
+    },
+    {
+      "state": "DONE",
+      "said": "EASY",
+      "recorded": "$1,100 moved, $612 left in the working one",
+      "note": "good to see it sitting there on its own"
+    },
+    {
+      "state": "DONE",
+      "said": "RIGHT",
+      "recorded": "$1,100 settled, rent $390 comes from working",
+      "note": "only $222 left after rent. wrote michelles text twice and shut the phone. she gives me two houses"
+    }
+  ]
+}

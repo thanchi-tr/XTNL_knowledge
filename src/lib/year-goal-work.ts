@@ -131,6 +131,8 @@ export function stepsDue(f: YearFacts, m: MonthRow, today: DayKey): Pick<Work, "
   return n > 0 ? { days: days.slice(open + waiting, open + waiting + n), replace: false } : null;
 }
 
+/** The second reading of a plan has the period of the first with this after it. */
+const AGAIN = "b";
 type Status = "DONE" | "WAIT" | "READY";
 /** The one piece that is due now; "WAIT" when what is due is being done or was tried a moment ago; null when nothing is. */
 export function nextWork(f: YearFacts, now: Date): Work | "WAIT" | null {
@@ -155,6 +157,8 @@ export function nextWork(f: YearFacts, now: Date): Work | "WAIT" | null {
   // Nothing is built on a plan before its second reader is through, or has failed twice. Google not answering holds the month up as well.
   const unread = (period: string, month?: number): Work | "WAIT" | null => {
     const s = at("PLAN", period);
+    // Read once more after its changes: what was mended can break something else.
+    if (s.status === "DONE" && !period.endsWith(AGAIN)) return unread(period + AGAIN, month);
     return s.status === "DONE" || s.tries >= GIVE_WAY - 1 ? null : (take({ call: "PLAN", period, ...(month ? { month } : {}) }) ?? "WAIT");
   };
   if (at("YEAR", "Y").status === "DONE" && !f.months.some((m) => fullOf(m))) {
@@ -312,7 +316,7 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
   const row = f.months.find((m) => m.no === w.month);
   if (w.call === "YEAR" || w.call === "QUARTER" || w.call === "PLAN") {
     // Asked again after a change, a year starts where it is now.
-    const left = w.period === "Y" ? periods.filter((x) => x.to >= todayKey(at)) : periods.filter((x) => x.no >= (w.month ?? 1));
+    const left = w.period.startsWith("Y") ? periods.filter((x) => x.to >= todayKey(at)) : periods.filter((x) => x.no >= (w.month ?? 1));
     const save = (v: P.YearDraft): Save => async (tx) => {
       const kept = quartersOf(g).filter((q) => !v.quarters.some((x) => x.quarter === q.quarter));
       await tx.yearGoal.update({ where: { id: g.id }, data: { quarters: json([...kept, ...v.quarters].sort((a, b) => a.quarter - b.quarter)) } });
@@ -322,7 +326,11 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
       const all = draftsOf(g, f.months);
       const d: P.YearDraft = { quarters: all.quarters.filter((q) => left.some((x) => x.quarter === q.quarter)), months: all.months.filter((m) => left.some((x) => x.no === m.no)) };
       if (d.months.length !== left.length) return null;
-      return job<P.YearDraft>({ req: P.REQUEST.plan(c, d, left, minutes), read: (raw, last) => P.readPlan(raw, d, frame, left, input, last), save });
+      return job<P.YearDraft>({ req: P.REQUEST.plan(c, d, left, minutes), read: (raw, last) => P.readPlan(raw, d, frame, left, input, last), save: (v) => async (tx, now) => {
+        // Nothing changed: the second reading would be the same question over again.
+        if (P.samePlan(v, d) && !w.period.endsWith(AGAIN)) await tx.yearWork.createMany({ data: [{ goalId: g.id, call: w.call, period: w.period + AGAIN, rev: g.rev, doneAt: now }], skipDuplicates: true });
+        await save(v)(tx, now);
+      } });
     }
     return job<P.YearDraft>({
       req: w.call === "YEAR" ? P.REQUEST.year(input, frame, left, minutes) : P.REQUEST.quarter(c, draftsOf(g, f.months), left, minutes),

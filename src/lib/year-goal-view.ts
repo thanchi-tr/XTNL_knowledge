@@ -42,7 +42,7 @@ export function frameOf(g: { frame: unknown }): Frame | null {
   const f = rec(g.frame);
   return YEAR_KINDS.includes(f.kind as YearKind) && str(f.result) && str(f.because) ? (g.frame as Frame) : null;
 }
-export const inputOf = (g: GoalRow): YearInput => ({ slot: g.slot, words: g.words, reason: g.reason, level: g.level, limits: g.limits, hoursPerWeek: g.hoursPerWeek, daysPerWeek: g.days.length, answers: answersOf(g) });
+export const inputOf = (g: GoalRow): YearInput => ({ slot: g.slot, words: g.words, reason: g.reason, level: g.level, limits: g.limits, hoursPerWeek: g.hoursPerWeek, daysPerWeek: g.days.length, weekdays: g.days, answers: answersOf(g) });
 export const pacedOf = (g: GoalRow): Paced => ({ slot: g.slot, kind: frameOf(g)?.kind ?? "KNOW", days: g.days, away: awayOf(g) });
 export const spanOf = (m: Pick<MonthRow, "no" | "quarter" | "closes" | "fromDay" | "toDay">): MonthSpan => ({ no: m.no, quarter: m.quarter, closes: m.closes as MonthSpan["closes"], from: m.fromDay, to: m.toDay });
 
