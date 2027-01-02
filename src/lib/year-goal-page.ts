@@ -13,8 +13,8 @@ import { shortDate } from "./today-board";
 import * as Y from "./year-goal";
 import { awayNow, nextPractice, servedOn, type Line } from "./year-goal-line";
 import { achesIn, type Question } from "./year-goal-plan";
-import { chooseAnew, roadLines, roadOf, sizeLine, type Road, type RoadLine, type Size } from "./year-goal-size";
-import { awayOf, frameOf, fullOf, lookOf, pastStep, startOf, timeIn, yearOf, monthAim, monthRowOn, needsOf, timesOf, type NeedView, pacedOf, quartersOf, questionsOf, refusalOf, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type MonthState, type Said, type StepRow } from "./year-goal-view";
+import { chooseAnew, roadLines, roadOf, dayNote, sizeLine, type Look, type Road, type RoadLine, type Size } from "./year-goal-size";
+import { awayOf, canHurt, frameOf, fullOf, lookOf, pastStep, startOf, timeIn, yearOf, monthAim, monthRowOn, needsOf, timesOf, type NeedView, pacedOf, quartersOf, questionsOf, refusalOf, spanOf, stepOf, triedOf, type Extra, type GoalRow, type MonthRow, type MonthState, type Said, type StepRow } from "./year-goal-view";
 
 export interface YearToday {
   goalId: string;
@@ -38,11 +38,11 @@ export interface YearToday {
   /** "Last time: 74 bpm, too hard" */
   last: string | null;
   measure: string;
-  body: boolean;
+  hurts: boolean;
   /** Its sending is turned off, under Change. */
   muted: boolean;
 }
-export interface Ask { goalId: string; n: number; title: string; measure: string; body: boolean }
+export interface Ask { goalId: string; n: number; title: string; measure: string; /** "It hurt" can be said of it. */ hurts: boolean }
 export interface AimView { title: string; result: string; proof: string; because: string }
 export type PartState = "done" | "now" | "later" | "missed";
 export interface MonthView extends AimView { no: number; name: string; state: PartState; /** What came of its proof. */ outcome: string | null }
@@ -110,6 +110,9 @@ export interface DraftCard {
   size: { size: Size; from: DayKey; year: number; /** It was chosen before and has to be once more: for another YEAR, or with LESS of this one left. */ moved: "YEAR" | "LESS" | "DAY" | null } | null;
   /** CONFIRM: what there is to say of its size, whether that can be chosen again, and where this year's part leads. */
   sized: string[];
+  /** …and what it is held against while parts are ticked. */
+  sizing: Road | null;
+  look: Look | null;
   chosen: boolean;
   road: RoadLine[];
 }
@@ -204,7 +207,7 @@ export function todayOf(l: Line, today: DayKey): YearToday | null {
   const frame = frameOf(goal);
   if (!frame || !want || want.day > today) return null;
   const month = want.kind === "proof" ? want.month : (months.find((m) => m.no === want.step.monthNo) ?? null);
-  const base = { goalId: goal.id, slot: goal.slot, goal: frame.name, month: month ? (monthAim(month)?.title ?? "") : "", key: want.key, day: want.day, measure: month ? (fullOf(month)?.measure ?? "") : "", body: frame.kind === "BODY", muted: goal.muted };
+  const base = { goalId: goal.id, slot: goal.slot, goal: frame.name, month: month ? (monthAim(month)?.title ?? "") : "", key: want.key, day: want.day, measure: month ? (fullOf(month)?.measure ?? "") : "", hurts: canHurt(frame.kind), muted: goal.muted };
   if (want.kind === "proof") {
     const a = monthAim(want.month);
     return a && { ...base, kind: "proof", n: want.month.no, title: "Show what you can do", do: a.proof, rightWhen: "", because: a.because, tip: "", extra: triedOf(want.month).length > 0 ? "Once more: last time it was not yet." : null, last: null };
@@ -257,11 +260,11 @@ export function cardOf(l: Line, today: DayKey, share: number, counts: { done: nu
     today: now,
     next: now ? null : nextPractice(pacedOf(goal), served ? nextDay(today) : today < goal.fromDay ? goal.fromDay : today, goal.toDay),
     more: frame.kind !== "BODY" && served && doneToday.length === 1 && !now && !awayNow(goal, today) && nextOn(steps, on?.no, today, goal.days) !== null,
-    ask: asked ? { goalId: goal.id, n: asked.n, title: stepOf(asked)?.title ?? "", measure: (on && fullOf(on)?.measure) || "", body: frame.kind === "BODY" } : null,
+    ask: asked ? { goalId: goal.id, n: asked.n, title: stepOf(asked)?.title ?? "", measure: (on && fullOf(on)?.measure) || "", hurts: canHurt(frame.kind) } : null,
     month: mv && on ? { ...mv, bottleneck: full?.bottleneck ?? "", parts: full?.parts ?? [], pushed: full?.pushed ?? "", proofDay: on.state === "PASSED" ? null : Y.proofDayOf(spanOf(on), pacedOf(goal), share), cards: on.cardIds.length } : null,
     road: roadOn(goal, goal.fromDay), sizing: roadOf(goal),
     quarters, stepsDone: counts.done, monthsPassed: months.filter((m) => m.state === "PASSED").length,
-    planning: goal.state !== "LIVE" ? null : quarters.length === 0 ? "YEAR" : !full ? "MONTH" : !waits && counts.done === 0 ? "STEPS" : null,
+    planning: goal.state !== "LIVE" ? null : quarters.length === 0 ? "YEAR" : !full ? "MONTH" : (!waits || (l.held && !now)) && counts.done === 0 ? "STEPS" : null,
   };
 }
 const nextDay = (d: DayKey): DayKey => new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
@@ -280,7 +283,8 @@ export function draftOf(g: GoalRow, today?: DayKey): DraftCard {
     frame: f && phase === "CONFIRM" ? { name: f.name, result: f.result, because: f.because, proof: f.proof, hardPart: f.hardPart, changed: f.changed, watch: f.watch, body: f.kind === "BODY", needs: needsOf(f, []) } : null,
     times: timesOf(g),
     size: phase === "CHOOSE" && road ? { size: road.size, from, year: yearOf(g, today), moved: (["YEAR", "LESS", "DAY"] as const).find((x) => x === (g.frame as { moved?: unknown } | null)?.moved) ?? null } : null,
-    sized: phase === "CONFIRM" && road && look ? [sizeLine(road, look), road.size.by === "MONEY" || road.size.by === "OTHERS" ? road.size.limit : ""].filter(Boolean) : [],
+    sized: phase === "CONFIRM" && road && look ? [dayNote(road.size, look), sizeLine(road, look), road.size.by === "MONEY" || road.size.by === "OTHERS" ? road.size.limit : ""].filter(Boolean) : [],
+    sizing: phase === "CONFIRM" ? road : null, look: phase === "CONFIRM" ? look : null,
     chosen: phase === "CONFIRM" && road !== null && (road.choice !== null || look?.verdict === "BIG" || chooseAnew(road, timeIn(g), from, yearOf(g, today))),
     road: phase === "CONFIRM" ? roadOn(g, from) : [],
   };

@@ -67,9 +67,12 @@ async function main() {
     const made = await S.createYearGoal(USER, { slot: 0, words: "be a calmer father", reason: "I don't want my son to be scared of me", level: "I shout most evenings", limits: "", hoursPerWeek: 3.5, days: [1, 2, 3, 4, 5, 6, 7] }, now);
     if (!made.ok) throw new Error(made.error);
     const id = made.value.id;
-    await work(id);
-    await S.answerYearGoal(USER, id, ["One son, 6. Bedtime."]);
-    await work(id);
+    // How big it is comes first, then the goal itself: asked for until nothing is due, as the page does.
+    const settle = async () => { let n = 0; while (n < 6 && (await work(id)).more) n++; };
+    await settle();
+    const answered = await S.answerYearGoal(USER, id, ["One son, 6. Bedtime."]);
+    if (!answered.ok) throw new Error(answered.error);
+    await settle();
     const c = await S.confirmYearGoal(USER, id, {}, now);
     check("set up over the route: questions, then a goal to start", c.ok, c);
     let runs = 0;

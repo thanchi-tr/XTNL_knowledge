@@ -4,7 +4,7 @@
  */
 import { yearFor, inSpan, makeMonths, minutesOn, monthOn, practiceDays, timesIn, TIMES_ASKED, type DayTimes, proofDayOf, sessionUnit, type Aim, type Load, type MonthSpan, type Paced, type Span, type StepText, type Tried, type YearKind, YEAR_KINDS } from "./year-goal";
 import { homeless, isPlanned, type Cover } from "./year-goal-plan";
-import { lookAt, partOf, roadOf, type Look, type Road, type Time } from "./year-goal-size";
+import { lookAt, partOf, roadOf, type Look, type Range, type Road, type Time } from "./year-goal-size";
 import type { AimDraft, Frame, MonthFull, PastMonth, PastStep, PeriodRow, Question, StepDraft, YearDraft, YearInput } from "./year-goal-plan";
 import type { DayKey } from "./life-day";
 
@@ -64,6 +64,8 @@ export function roadOn(r: Road, f: Pick<Frame, "needs" | "result"> | null): Year
   const back = part?.parts.length ? r.size.parts.flatMap((p, k) => (planned.has(plain(p.name)) || held.has(k + 1) ? [k + 1] : [])) : [];
   return { ...(r.own ? { own: true as const } : {}), size: r.size, part: part && f ? { ...part, result: f.result, parts: [...new Set([...part.parts, ...back])].sort((a, b) => a - b) } : part, all: r.choice === "ALL" };
 }
+/** What is done with a hand, a voice or two eyes for hours can hurt as well: all but how one lives. */
+export const canHurt = (k: Frame["kind"] | undefined): boolean => k !== undefined && k !== "LIFE";
 export const timeIn = (g: GoalRow): Time => ({ hoursPerWeek: g.hoursPerWeek, days: g.days, times: timesOf(g) });
 /** How the goal's size stands against the time it has, from its first day on. Null for one that was never counted. */
 export function lookOf(g: GoalRow, today?: DayKey): Look | null {
@@ -71,7 +73,7 @@ export function lookOf(g: GoalRow, today?: DayKey): Look | null {
   return r && lookAt(r.size, timeIn(g), startOf(g, today), yearOf(g, today));
 }
 /** `today`: for a goal that hasn't started, whose first day is the one after it. */
-export const inputOf = (g: GoalRow, today?: DayKey): YearInput => ({ road: roadIn(g), slot: g.slot, words: g.words, reason: g.reason, level: g.level, limits: g.limits, hoursPerWeek: g.hoursPerWeek, daysPerWeek: g.days.length, weekdays: g.days, answers: askedOf(g), times: timesOf(g), from: startOf(g, today), year: yearOf(g, today) });
+export const inputOf = (g: GoalRow, today?: DayKey): YearInput => ({ road: roadIn(g), slot: g.slot, words: g.words, reason: g.reason, level: g.level, limits: g.limits, hoursPerWeek: g.hoursPerWeek, daysPerWeek: g.days.length, weekdays: g.days, answers: askedOf(g), times: timesOf(g), from: startOf(g, today), year: yearOf(g, today), ...(today ? { today } : {}) });
 export const pacedOf = (g: GoalRow): Paced => ({ slot: g.slot, kind: frameOf(g)?.kind ?? "KNOW", days: g.days, away: awayOf(g), hoursPerWeek: g.hoursPerWeek, times: timesOf(g) });
 export const spanOf = (m: Pick<MonthRow, "no" | "quarter" | "closes" | "fromDay" | "toDay">): MonthSpan => ({ no: m.no, quarter: m.quarter, closes: m.closes as MonthSpan["closes"], from: m.fromDay, to: m.toDay });
 
@@ -145,12 +147,17 @@ export function trainedOf(frame: Frame, months: readonly Planned[], no: number, 
   return { had, moved, owed: [...new Set(before.flatMap((m) => [...of(m.draft), ...of(m.full)]))].filter((n) => !had.includes(n) && !ahead.has(n) && isPlanned(frame.needs![n - 1] ?? { have: "YES", out: "", name: "", weight: 0 })) };
 }
 /** What the goal takes, and where the year has it: the months by number; none and no reason is a need nothing was planned for yet. */
-export interface NeedView { name: string; months: number[]; have: boolean; out: string; /** Left out on purpose, by the planner or the user. */ left: boolean }
+const moreOf = (f: Frame, n: NonNullable<Frame["needs"]>[number]): { more?: Range } => {
+  const part = f.road && !f.road.edited ? partOf(f.road) : null;
+  const extra = part?.parts.length ? (n.from ?? []).filter((k) => !part.parts.includes(k)).flatMap((k) => f.road!.size.parts[k - 1]?.hours ?? []) : [];
+  return extra.length ? { more: extra.reduce((a, x) => ({ low: a.low + x.low, high: a.high + x.high }), { low: 0, high: 0 }) } : {};
+};
+export interface NeedView { name: string; months: number[]; have: boolean; out: string; /** Left out on purpose, by the planner or the user. */ left: boolean; /** Hours of its parts that this year's part doesn't have. */ more?: Range }
 export function needsOf(frame: Frame, months: readonly Planned[]): NeedView[] {
   const drafted = months.some((m) => coversOf(rec(m.draft).covers).length > 0);
   const lost = new Set(drafted ? homeless(frame, months.map((m) => ({ covers: coversOf(rec(fullOf(m) ? m.full : m.draft).covers) }))) : []);
   return (frame.needs ?? []).map((n, k) => ({
-    name: n.name, have: n.have === "YES", left: n.have !== "YES" && n.out !== "", out: n.out || (lost.has(k + 1) ? "no month has it yet" : ""),
+    ...moreOf(frame, n), name: n.name, have: n.have === "YES", left: n.have !== "YES" && n.out !== "", out: n.out || (lost.has(k + 1) ? "no month has it yet" : ""),
     months: months.flatMap((m) => (coversOf(rec(fullOf(m) ? m.full : m.draft).covers).some((c) => c.need === k + 1) ? [m.no] : [])),
   }));
 }

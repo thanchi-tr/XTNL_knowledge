@@ -12,6 +12,8 @@ import "./_no-model";
 import { existsSync, readFileSync } from "node:fs";
 import * as P from "../src/lib/year-goal-plan";
 import * as Y from "../src/lib/year-goal";
+import { trainedOf } from "../src/lib/year-goal-view";
+import { chosenOf } from "../src/lib/year-goal-work";
 import { spentUsd, SPEND_CAP_USD } from "./_year-spend";
 import { fakeModel } from "./_year-fake";
 import { FROZEN, promptHash } from "./_year-prompts";
@@ -21,13 +23,17 @@ import type { LabGoal } from "./_year-goals-visible";
 interface Sealed { id: string; role: string; words: string; reason: string; level: string; hoursPerWeek: number; days: number[]; limits: string; person: unknown }
 
 /** March as this person lived it, written by someone who read their plan (never by who wrote the prompts). */
-export interface March { passed: boolean; figure: string; steps: { state: "DONE" | "SKIPPED"; said: "EASY" | "RIGHT" | "HARD"; recorded: string; note: string }[] }
+export interface March { passed: boolean; figure: string; steps: { state: "DONE" | "SKIPPED"; said: "EASY" | "RIGHT" | "HARD" | "HURT"; recorded: string; note: string }[] }
 /** All that April is told of March. */
-export const lived1 = (run: LabRun, lived: March, before: readonly Y.MonthSpan[]): P.YearContext => ({
-  input: run.input, frame: run.frame!,
+export const lived1 = (run: LabRun, lived: March, before: readonly Y.MonthSpan[]): P.YearContext => {
+  const steps = run.steps!.map((s, i) => ({ n: i + 1, title: s.title, do: s.do, ...lived.steps[i] }));
+  return {
+  // As the app tells it: what a step chose is known from then on.
+  input: run.input, frame: chosenOf(run.frame!, steps),
   months: before.map((m) => ({ no: m.no, title: run.month!.title, proof: run.month!.proof, state: lived.passed ? "PASSED" : "NOT_YET", figure: lived.figure })),
-  steps: run.steps!.map((s, i) => ({ n: i + 1, title: s.title, do: s.do, ...lived.steps[i] })),
-});
+  steps,
+  };
+};
 async function april(run: LabRun, g: LabGoal): Promise<void> {
   const { frame, months, year, month, steps } = run;
   if (!frame || !months || !year || !steps?.length || !month) throw new Error("no start to go on from");
@@ -42,6 +48,8 @@ async function april(run: LabRun, g: LabGoal): Promise<void> {
   const before = months.slice(0, at);
   run.input.weekdays ??= g.days;
   const c = lived1(run, lived, before);
+  // What March trained is known to April, as in the app: without it a plan that leaves March's skill behind was sent back.
+  Object.assign(c, trainedOf(frame, year.months.map((x) => ({ no: x.no, draft: x, full: x.no === months[0].no ? month : null })), months[at].no));
   // A body's March as code would have given it, every session done: what April may ask for is counted from it.
   const session = Y.sessionUnit(frame);
   const march = before.flatMap((m) => Y.practiceDays(m, p));
@@ -50,7 +58,7 @@ async function april(run: LabRun, g: LabGoal): Promise<void> {
   next.months = months.slice(at);
   next.year = next.year ?? (months[at].quarter !== months[0].quarter ? await secondReader(next, c, await one(next, P.REQUEST.quarter(c, year, periods, minutes), (raw, last) => P.readYear(raw, frame, periods, run.input, c.had, last)), periods, minutes) : { quarters: year.quarters.filter((q) => q.quarter >= months[at].quarter), months: year.months.filter((m) => m.no >= months[at].no) });
   save(next);
-  await monthAndSteps(next, g, { c, own, had: month.topics.map((t) => t.name) });
+  await monthAndSteps(next, g, { c, own, had: month.topics.map((t) => t.name), facts: month.topics.flatMap((t) => t.items.map((x) => `${x.name}: ${x.fact}`)) });
   save(next);
 }
 

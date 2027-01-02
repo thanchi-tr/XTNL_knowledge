@@ -28,7 +28,7 @@ import { completeInstanceCore, createTemplateCore } from "./tasks";
 import { checkpointRowKey, milestoneRowKey } from "./momentum";
 import * as Y from "./year-goal";
 import { awayNow, keysOf, lineOf, servedOn, type Line, type LineFacts, type Tick, type Want } from "./year-goal-line";
-import { frameOf, monthAim, pacedOf, SAIDS, spanOf, stepOf, timesOf, triedOf, type GoalRow, type MonthRow, type Said, type StepRow } from "./year-goal-view";
+import { canHurt, frameOf, monthAim, pacedOf, SAIDS, spanOf, stepOf, timesOf, triedOf, type GoalRow, type MonthRow, type Said, type StepRow } from "./year-goal-view";
 import { achesIn, type StepDraft } from "./year-goal-plan";
 import { othersOf, recentSteps, tooLong } from "./year-goal-work";
 
@@ -50,11 +50,21 @@ const tickOf = (t: TaskRow): Tick => {
   return { key, state: !t.archivedAt ? "OPEN" : t.dueDay ? "GONE" : "TAKEN", day: null, at: t.archivedAt ? null : dayOf(t) };
 };
 
+/** How long steps just written wait for the one who reads them over: longer, and Google is not answering. */
+const READ_OVER_MS = 10 * 60_000;
+/** The batches written a moment ago that nobody has read over yet: none of them is put before the person. */
+async function unjudged(db: Db, goalId: string, now: Date): Promise<number[]> {
+  const done = await db.yearWork.findMany({ where: { goalId, call: { in: ["STEPS", "CHECK"] }, doneAt: { gt: new Date(now.getTime() - READ_OVER_MS), lte: now } }, select: { call: true, period: true } });
+  const read = new Set(done.filter((w) => w.call === "CHECK").map((w) => w.period));
+  return done.filter((w) => w.call === "STEPS" && !read.has(w.period)).map((w) => Number(w.period.slice(1)));
+}
+
 /** A goal as it stands, with the tasks that say something about it and any that still stand open. */
-async function readLine(db: Db, goal: GoalRow, today: DayKey, others: Y.Load[], share: number): Promise<{ f: LineFacts; tasks: TaskRow[] }> {
+async function readLine(db: Db, goal: GoalRow, today: DayKey, others: Y.Load[], share: number, now: Date): Promise<{ f: LineFacts; tasks: TaskRow[] }> {
   const months: MonthRow[] = await db.yearMonth.findMany({ where: { goalId: goal.id }, orderBy: { no: "asc" } });
   const steps: StepRow[] = await recentSteps(goal.id, db);
-  const f = { goal, months, steps, others, share };
+  const held = steps.some((s) => s.state === "WAITING") ? await unjudged(db, goal.id, now) : [];
+  const f = { goal, months, steps, others, share, held };
   const tasks = await db.taskTemplate.findMany({
     where: { userId: goal.userId, captureKey: { startsWith: `${Y.YEAR_TASK_PREFIX}${goal.id}:` }, OR: [{ captureKey: { in: keysOf(f, today) } }, { archivedAt: null, completedAt: null }] },
     select: TASK,
@@ -140,7 +150,7 @@ export async function syncYearGoal(userId: string, goalId: string, now = new Dat
   const head = share ?? (await yearShares(userId, now))[goalId] ?? 0;
   const read = async (db: Db): Promise<{ f: LineFacts; tasks: TaskRow[] } | null> => {
     const goal = await db.yearGoal.findFirst({ where: { id: goalId, userId } });
-    return goal ? readLine(db, goal, today, frameOf(goal)?.kind === "BODY" ? await othersOf(db, userId, goalId, today) : [], head) : null;
+    return goal ? readLine(db, goal, today, frameOf(goal)?.kind === "BODY" ? await othersOf(db, userId, goalId, today) : [], head, now) : null;
   };
   const first = await read(prisma);
   if (!first) return null;
@@ -188,7 +198,7 @@ export async function syncYearDay(userId: string, now = new Date(), given?: Shar
 }
 
 /** What a tick did to its goal: the step that was ticked, so "how did it go" can be asked of it. */
-export interface YearTick { goalId: string; n: number; measure: string; body: boolean; done: boolean }
+export interface YearTick { goalId: string; n: number; measure: string; hurts: boolean; done: boolean }
 export async function afterYearTick(userId: string, templateId: string, now = new Date()): Promise<YearTick | null> {
   try {
     const t = await prisma.taskTemplate.findFirst({ where: { id: templateId, userId }, select: { captureKey: true } });
@@ -197,7 +207,7 @@ export async function afterYearTick(userId: string, templateId: string, now = ne
     const line = await syncYearGoal(userId, ref.goalId, now);
     if (!line || ref.kind !== "step") return null;
     const s = line.steps.find((x) => x.n === ref.n);
-    return s ? { goalId: ref.goalId, n: ref.n, measure: measureOf(line.months, s.monthNo), body: frameOf(line.goal)?.kind === "BODY", done: s.state === "DONE" } : null;
+    return s ? { goalId: ref.goalId, n: ref.n, measure: measureOf(line.months, s.monthNo), hurts: canHurt(frameOf(line.goal)?.kind), done: s.state === "DONE" } : null;
   } catch (err) {
     if (!isMissingYearTable(err)) console.error("year goals: a tick did not reach its goal.", err);
     return null;
@@ -321,7 +331,7 @@ export async function sayStep(userId: string, goalId: string, n: number, a: { sa
     const sore = (words: string): boolean => achesIn([{ n, title: "", do: "", state: "DONE", said: null, recorded: words, note: "" }]).length > 0;
     const aches = a.recorded !== undefined && kind !== "BODY" && kind !== undefined && sore(recorded) && !sore(step.recorded) && tooLong(goal, await recentSteps(goalId, tx), [recorded]);
     const off = (said !== null && said !== "RIGHT" && said !== step.said) || aches;
-    if (off || said === "HURT") await tx.yearGoal.update({ where: { id: goalId }, data: { ...(off ? { staleAt: now } : {}), ...(said === "HURT" ? { hurtAt: now } : {}) } });
+    if (off || (said === "HURT" && kind === "BODY")) await tx.yearGoal.update({ where: { id: goalId }, data: { ...(off ? { staleAt: now } : {}), ...(said === "HURT" && kind === "BODY" ? { hurtAt: now } : {}) } });
     return { ok: true, value: null };
   }, TX);
 }

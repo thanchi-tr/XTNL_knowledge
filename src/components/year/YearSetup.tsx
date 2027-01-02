@@ -16,7 +16,7 @@ import { needsPeople } from "@/lib/mind-support";
 import { LONGEST_SITTING, PROOF_MAX, RESULT_MAX, WHY_MAX } from "@/lib/year-goal";
 import type { NeedView } from "@/lib/year-goal-view";
 import type { DraftCard } from "@/lib/year-goal-page";
-import { laterOf, longDays, lookAt, mostHours, rangeWords, roadLines, roundHours, untilWords, weeksWords, yearsWords, type Choice, type RoadLine } from "@/lib/year-goal-size";
+import { dayNote, hoursThere, tickedLine, type Range, laterOf, longDays, lookAt, mostHours, rangeWords, roadLines, untilWords, weeksWords, yearsWords, type Choice, type RoadLine } from "@/lib/year-goal-size";
 import { useTwice } from "./useTwice";
 import { useYearRunner } from "./useYearRunner";
 import { evenly, hoursByDay, outWords, timeOf, timesAsTyped, timesFor, timesText, totalOf, WRITTEN_BY_AI, yearKey } from "./year-draft";
@@ -83,7 +83,9 @@ export const leftOf = (needs: readonly NeedView[]): number[] => needs.flatMap((n
 /** Whether nothing is left to train. */
 export const noneLeft = (needs: readonly NeedView[], leave: readonly number[]): boolean => needs.length > 0 && needs.every((n, k) => n.have || leave.includes(k + 1));
 /** All that the goal takes, each ticked or left out by its number. */
-export function Takes({ needs, leave, onLeave }: { needs: readonly NeedView[]; leave: number[]; onLeave: (x: number[]) => void }) {
+/** The hours of what is ticked and isn't in this year's part. */
+export const tickedOf = (needs: readonly NeedView[], leave: readonly number[]): Range[] => needs.flatMap((n, k) => (n.more && !n.have && !leave.includes(k + 1) ? [n.more] : []));
+export function Takes({ needs, leave, onLeave, note = "" }: { /** What the ticked ones take, when it is more than there is. */ note?: string; needs: readonly NeedView[]; leave: number[]; onLeave: (x: number[]) => void }) {
   if (needs.length === 0) return null;
   return (
     <fieldset className="yr-take">
@@ -98,6 +100,7 @@ export function Takes({ needs, leave, onLeave }: { needs: readonly NeedView[]; l
           </label>
         );
       })}
+      {note && <p className="gl-text" role="status">{note}</p>}
       {noneLeft(needs, leave) && <p className="gl-err" role="alert">Tick at least one thing to train.</p>}
     </fieldset>
   );
@@ -287,8 +290,9 @@ function Choose({ draft, sized, onWords }: { draft: DraftCard; sized: NonNullabl
   const most = Math.min(HOURS_MOST, mostHours(days));
   const full = t.hoursPerWeek >= most;
   const step = (by: number) => setHours((h) => { const n = Number(h) || 1; return String(Math.min(most, Math.max(1, by > 0 ? Math.floor(n) + 1 : Math.ceil(n) - 1))); });
-  const until = `${untilWords(look)}${sized.moved === "YEAR" && !look.own ? ` ${year}` : ""}`;
-  const heading = fits ? "With this time it fits" : look.own ? "This is more than fits before your day" : look.aYear ? "This is more than what is left of this year" : look.far ? "This takes more than a few years" : "This is bigger than one year";
+  const until = `${untilWords(look)}${from === `${year}-01-01` && !look.own ? ` ${year}` : ""}`;
+  const weeks = Math.max(1, Math.round((Date.parse(look.until) - Date.parse(from)) / (7 * 86_400_000)));
+  const heading = look.verdict === "TIGHT" ? "With this time it is a tight fit" : fits ? "With this time it fits" : look.own ? "This is more than fits before your day" : look.aYear ? "This is more than what is left of this year" : look.far ? "This takes more than a few years" : "This is bigger than one year";
   async function choose(choice: "PART" | "ALL") {
     setBusy(choice);
     setError(null);
@@ -304,12 +308,13 @@ function Choose({ draft, sized, onWords }: { draft: DraftCard; sized: NonNullabl
         <p className="gl-meta">{draft.words}</p>
         {sized.moved && <p className="gl-text">{sized.moved === "YEAR" ? `This is now a goal for ${year}, so what fits in it has changed.${look.own ? ` If the day you named is in ${year - 1}, change your words.` : ""}` : sized.moved === "DAY" ? "The day this was for has passed. Change your words if it is for something else now." : "Less of the year is left than when this was worked out, so what fits in it has changed."} Choose once more.</p>}
         {valid && <p className="gl-text">
-          {look.byWeeks ? `All of it takes roughly ${weeksWords(size.weeks)}, whatever the hours. There are ${Math.round((Date.parse(look.until) - Date.parse(from)) / (7 * 86_400_000))} weeks ${until}.`
-            : `All of it takes roughly ${rangeWords(look.needs)} from where you are now. You have about ${roundHours(look.hours).toLocaleString("en-AU")} ${until}.`}
+          {look.byWeeks ? `All of it takes roughly ${weeksWords(size.weeks)}, whatever the hours. There is time for ${weeksWords({ low: weeks, high: weeks })} ${until}.`
+            : `All of it takes roughly ${rangeWords(look.needs)} from where you are now. You have ${hoursThere(look.hours)} ${until}.`}
           {!fits && !look.own && ` At this pace: ${yearsWords(look)}.`}
           {look.verdict === "TIGHT" && " It is tight: there is no slack."}
         </p>}
         {size.limit && <p className="gl-text"><b>Not only hours</b> {size.limit}</p>}
+        {dayNote(size, look) && <p className="gl-text">{dayNote(size, look)}</p>}
         {look.waits && <p className="gl-text">Little of this year is left. Set it up from 1 December and it has all of {year + 1}: then it fits.</p>}
       </div>
       {open ? (
@@ -333,7 +338,7 @@ function Choose({ draft, sized, onWords }: { draft: DraftCard; sized: NonNullabl
           <h3 className="gl-h">This year&apos;s part</h3>
           <p className="gl-lead">{part.result}</p>
           <p className="gl-text">{look.shortByWeeks ? weeksWords(part.weeks) : rangeWords(part.hours)}{look.shortByWeeks ? ". Even this takes longer than there is, whatever the hours: expect a part of it." : look.short ? ". Even this takes more than you have: give it more time, or expect a part of it." : look.own ? `, ${untilWords(look)}.` : "."}</p>
-          {later.length > 0 && <p className="gl-text"><b>{look.own ? "More than fits before your day" : "Kept for later, so this year isn\u2019t spread thin"}</b> {later.map((x, k) => (k ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(", ")}</p>}
+          {later.length > 0 && <p className="gl-text"><b>{look.own ? "More than fits before your day" : size.soon ? "More than fits this year" : "Kept for later, so this year isn\u2019t spread thin"}</b> {later.join(", ")}</p>}
         </div>
       )}
       {road.length > 1 && <div className="yr-then"><h3 className="gl-h">Where this leads</h3><RoadList road={road.slice(1)} /></div>}
@@ -464,7 +469,7 @@ function Confirm({ draft, frame, onWords }: { draft: DraftCard; frame: NonNullab
           )}
         </>
       )}
-      <Takes needs={needs} leave={leave} onLeave={setLeave} />
+      <Takes needs={needs} leave={leave} onLeave={setLeave} note={tickedLine(v.result === frame.result ? draft.sizing : null, tickedOf(needs, leave), draft.look, draft.look?.hours ?? 0)} />
       {!heavy && <p className="gl-meta">{WRITTEN_BY_AI}</p>}
       {heavy && <><People /><p className="gl-meta">{PEOPLE_KEPT}</p></>}
       {error && (

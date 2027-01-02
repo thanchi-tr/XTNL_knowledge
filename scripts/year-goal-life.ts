@@ -16,6 +16,7 @@ import { fakeModel } from "./_year-fake";
 import { file, frameAndYear, lab, monthAndSteps, one, secondReader, pacedOf, periodsOf, save, sizeOnly, withTimes, type LabRun } from "./year-goal-lab";
 import type { LabGoal } from "./_year-goals-visible";
 import { trainedOf } from "../src/lib/year-goal-view";
+import { chosenOf } from "../src/lib/year-goal-work";
 import type { March } from "./year-goal-exam";
 
 async function main() {
@@ -36,6 +37,10 @@ async function main() {
   save(first);
   writeFileSync(`${dir}/road.json`, JSON.stringify({ road: first.road ?? null, uncounted: first.uncounted ?? false }, null, 1) + "\n");
   if (!existsSync(`${dir}/exam.json`)) return console.log(`counted; write ${dir}/exam.json for the year's own end, then run it again. US$${spentUsd().toFixed(3)} of ${SPEND_CAP_USD}`);
+  await frameAndYear(first, g, true);
+  save(first);
+  // A body's next sessions follow from those it really did, and nobody tells this tool of them: year-goal-exam.ts april does.
+  if (first.frame?.kind === "BODY") throw new Error("this tool lives no BODY goal: its sessions would start from nothing every month");
   await frameAndYear(first, g);
   save(first);
   if (!first.year || !first.months || !first.frame) throw new Error(`no year: ${first.stopped}`);
@@ -50,6 +55,8 @@ async function main() {
   for (const [at, m] of months.entries()) {
     const run = open(`${named}-${m.no}`, m.from, { input: first.input, frame });
     run.months = months.slice(at);
+    // As the app tells it: what a step chose is known from then on.
+    c.frame = chosenOf(frame, c.steps);
     Object.assign(c, trainedOf(frame, [...gone, ...year.months.filter((x) => x.no >= m.no).map((x) => ({ no: x.no, draft: x, full: null }))], m.no));
     const periods = periodsOf(months, p, at);
     if (!run.year) {
@@ -64,7 +71,7 @@ async function main() {
     if (!run.steps) await monthAndSteps(run, g, at === 0 ? undefined : { c: structuredClone(c), own: [], had: [...had], facts: [...facts] });
     save(run);
     const days = Y.practiceDays(m, p);
-    writeFileSync(`${dir}/plan-${m.no}.json`, JSON.stringify({ no: m.no, days: days.length, minutes, hours: days.reduce((a, d) => a + Y.minutesOn({ hoursPerWeek: first.input.hoursPerWeek, days: g.days, times: first.input.times }, d), 0) / 60, slots: run.slots, road: first.road ?? null, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart, changed: frame.changed, needs: frame.needs }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: run.steps }, null, 1));
+    writeFileSync(`${dir}/plan-${m.no}.json`, JSON.stringify({ no: m.no, days: days.length, minutes, /* The days that were written are as long as they were written: shorter while something ached. */ hours: days.reduce((a, d, i) => a + (run.slots?.[i]?.minutes ?? Y.minutesOn({ hoursPerWeek: first.input.hoursPerWeek, days: g.days, times: first.input.times }, d)), 0) / 60, slots: run.slots, road: first.road ?? null, frame: { result: frame.result, proof: frame.proof, hardPart: frame.hardPart, changed: frame.changed, needs: frame.needs }, quarter: year.quarters[0], aim: year.months[0], month: run.month, steps: run.steps }, null, 1));
     console.log(`month ${m.no}: ${days.length} days of ${minutes} min, ${run.steps!.length} steps, US$${spentUsd().toFixed(3)} of ${SPEND_CAP_USD}`);
     if (at === months.length - 1) break;
     const told = `${dir}/lived-${m.no}.json`;

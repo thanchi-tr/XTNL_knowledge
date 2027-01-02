@@ -19,7 +19,8 @@ export const STEP_BY_AI = "Written by an AI. If it looks unsafe or wrong, tap An
 export const lower = (s: string): string => (/^(I\b|[A-Z]{2})/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
 /** Why a part of the goal is left out, as it is read: the planner's reason, or the user's own choice. */
-export const outWords = (out: string): string => (out === "you left it out" ? "You left it out" : out === LATER ? "Kept for a later year" : out === UNSAID ? "Left out, and the plan gives no reason. Tick it to train it" : `Left out: ${lower(out)}`);
+/** `box`: it stands beside a box to tick. */
+export const outWords = (out: string, box = true): string => (out === "you left it out" ? "You left it out" : out === LATER ? "Kept for a later year" : out === UNSAID ? `Left out, and the plan gives no reason. ${box ? "Tick it to train it" : "You can add it under Change"}` : `Left out: ${lower(out)}`);
 
 /** "1:1.5,6:3.5": the hours of each day as they are typed; null when every day is the same. */
 export function hoursByDay(v: string | undefined): Record<number, string> | null {

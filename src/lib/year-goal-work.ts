@@ -149,6 +149,18 @@ export function tooLong(goal: GoalRow, steps: readonly StepRow[], aches: readonl
   const p = pacedOf(goal);
   return p.kind !== "BODY" && aches.length > 0 && steps.some((s) => { const d = stepOf(s)?.day; return s.state === "WAITING" && !s.extra && d !== undefined && s.minutes > P.sparedMinutes(Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, d), aches); });
 }
+/** What a day must have lost, and how near it must be, to be written again for a wrist that is well: each time is paid for. */
+const LOST_MIN = 45;
+const NEAR_DAYS = 2;
+/** A long day still short for a wrist that is well again. */
+function tooShort(goal: GoalRow, steps: readonly StepRow[], aches: readonly string[], today: DayKey): boolean {
+  const p = pacedOf(goal);
+  return p.kind !== "BODY" && aches.length === 0 && steps.some((s) => {
+    const d = stepOf(s)?.day;
+    const full = d ? Y.minutesOn({ hoursPerWeek: goal.hoursPerWeek, days: p.days, times: p.times }, d) : 0;
+    return d !== undefined && d <= addDays(today, NEAR_DAYS) && s.state === "WAITING" && !s.extra && full - s.minutes >= LOST_MIN && s.minutes === P.sparedMinutes(full, ["it ached"]);
+  });
+}
 /** The steps a month wants written now. */
 export function stepsDue(f: YearFacts, m: MonthRow, today: DayKey): Pick<Work, "days" | "replace"> | null {
   const p = pacedOf(f.goal);
@@ -159,8 +171,9 @@ export function stepsDue(f: YearFacts, m: MonthRow, today: DayKey): Pick<Work, "
   const left = (taken: readonly StepRow[]): DayKey[] => walk(days, p, taken).rest;
   // A long day still written for a well wrist doesn't wait its week to be made shorter.
   const fresh = !f.goal.rewroteDay || daysBetween(f.goal.rewroteDay, today) >= REWRITE_DAYS;
+  const aches = P.achesIn(f.steps.flatMap((s) => pastStep(s) ?? []));
   // It is the state that asks for it, not the word: one typed while this batch was being written is heard as well.
-  if (waiting.length > 0 && ((f.goal.staleAt && fresh) || tooLong(f.goal, waiting, P.achesIn(f.steps.flatMap((s) => pastStep(s) ?? []))))) {
+  if (waiting.length > 0 && ((f.goal.staleAt && fresh) || tooLong(f.goal, waiting, aches) || tooShort(f.goal, waiting, aches, today))) {
     const to = left(open).slice(0, Y.BATCH_MOST);
     return to.length ? { days: to, replace: true } : null;
   }
@@ -304,7 +317,7 @@ const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Se
 export const dayWords = (d: DayKey): string => `${DAY_NAMES[Y.weekday(d) - 1]} ${Number(d.slice(8))} ${MONTH_NAMES[Number(d.slice(5, 7)) - 1]}`;
 
 /** What was to be chosen and has been, in a step that was done: known from then on, with what was noted of it. */
-function chosenOf(frame: P.Frame, steps: readonly P.PastStep[]): P.Frame {
+export function chosenOf(frame: P.Frame, steps: readonly P.PastStep[]): P.Frame {
   const plain = (s: string): string => s.toLowerCase().replace(/\s+/g, " ");
   if (frame.material.every((m) => m.known)) return frame;
   return {
@@ -406,7 +419,7 @@ export function jobOf(f: YearFacts, w: Work, at: Date): Job<unknown> | { plain: 
     const asked = askedOf(g).length > 0;
     return job<P.FrameReply>({
       req: P.REQUEST.frame(input),
-      read: (raw, last) => P.readFrame(raw, asked, last, g.words, input.road),
+      read: (raw, last) => P.readFrame(raw, asked, last, g.words, input.road, input.year),
       save: (v) => async (tx) => {
         const data: Prisma.YearGoalUpdateInput =
           v.status === "OK" ? { phase: "CONFIRM", frame: json({ ...v.frame, ...(road ? { road } : {}) }), questions: Prisma.DbNull, fieldName: v.frame.name }

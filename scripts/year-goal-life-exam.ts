@@ -19,7 +19,9 @@ const plan = Object.fromEntries(NOS.map((n) => [n, json(`${dir}/plan-${n}.json`)
 const LAST = Date.UTC(2027, 11, 31);
 const day = (no: number, d: number) => (LAST - Date.UTC(2027, no - 1, d)) / 86_400_000;
 const JUNIOR: Record<string, number> = exam.target ?? { construction: 375, perspective: 250, gesture: 200, anatomy: 400, value: 225, colour: 225, composition: 225, line: 200, software: 250, character: 375, props_env: 375, layout: 100, brief: 80, portfolio: 120 };
-const BROUGHT: Record<string, number> = { line: 12, character: 12, anatomy: 6, construction: 6, colour: 6, software: 9, perspective: 6, gesture: 3 };
+// …and in `brought` what the person had of each before: without it, this artist's.
+const BROUGHT: Record<string, number> = exam.brought ?? { line: 12, character: 12, anatomy: 6, construction: 6, colour: 6, software: 9, perspective: 6, gesture: 3 };
+if (!exam.target || !exam.brought) console.log(`NOTE: ${examAt} has no ${[!exam.target && "target", !exam.brought && "brought"].filter(Boolean).join(" and no ")}: the 2D artist's stand for it, and mean nothing for anyone else.`);
 const TASK = 0.85;
 
 /** A card learned on `age` days before the exam, revised on every due date; a miss is relearned and comes back in a day. */

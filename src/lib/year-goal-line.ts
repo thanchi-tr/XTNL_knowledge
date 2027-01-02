@@ -28,6 +28,8 @@ export interface LineFacts {
   steps: StepRow[];
   others: Y.Load[];
   share: number;
+  /** Batches nobody has read over yet: their steps are not opened. */
+  held?: readonly number[];
 }
 export type NewStep = Pick<StepRow, "n" | "monthNo" | "rev" | "minutes" | "state" | "extra" | "taskTry" | "openDay"> & { body: StepDraft };
 /** The one task of the goal that may stand, and the day it stands on. */
@@ -38,6 +40,8 @@ export interface Line {
   steps: StepRow[];
   made: NewStep | null;
   want: Want | null;
+  /** Steps are written, and wait to be read over. */
+  held: boolean;
   /** Ids of the rows that differ from what was read. */
   changed: { goal: boolean; months: string[]; steps: string[] };
 }
@@ -69,6 +73,7 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
     const differs = <T extends object>(a: T, b: T): boolean => (Object.keys(a) as (keyof T)[]).some((k) => a[k] !== b[k]);
     return {
       goal, months, steps, made, want,
+      held: steps.some((s) => s.state === "WAITING" && (f.held ?? []).includes(stepOf(s)?.batch ?? -1)),
       changed: { goal: differs(goal, f.goal), months: months.filter((m) => differs(m, f.months.find((x) => x.id === m.id)!)).map((m) => m.id), steps: steps.filter((s) => differs(s, f.steps.find((x) => x.id === s.id)!)).map((s) => s.id) },
     };
   };
@@ -157,7 +162,8 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
   const body = frame.kind === "BODY";
   const own = body ? bodyLoads(goal, months, steps) : [];
   const hurt = goal.hurtAt !== null;
-  const line = steps.filter((s) => s.monthNo === cur.no && (s.state === "OPEN" || s.state === "WAITING") && !s.extra && stepOf(s));
+  const isHeld = (s: StepRow): boolean => !s.extra && (f.held ?? []).includes(stepOf(s)?.batch ?? -1);
+  const line = steps.filter((s) => s.monthNo === cur.no && (s.state === "OPEN" || (s.state === "WAITING" && !isHeld(s))) && !s.extra && stepOf(s));
   const first = Y.onItsDay(line, today, (s) => stepOf(s)?.on, p.days);
   const session = Y.sessionUnit(frame);
   const unit = (first && stepOf(first)?.load?.unit) ?? session.unit;
@@ -192,7 +198,7 @@ export function lineOf(f: LineFacts, ticks: readonly Tick[], today: DayKey, now:
   }
 
   // ── A day no written step may have: code's own ──
-  if (holder === "FLOOR" && !floor && !isOpen) return out(null);
+  if (holder === "FLOOR" && (!floor || steps.some((s) => s.state === "WAITING" && s.monthNo === cur.no && isHeld(s))) && !isOpen) return out(null);
   const why: Extra = holder === "EASY" ? (limit!.easyOnly ?? "LIMIT") : "SPARE";
   if (isOpen?.extra && isOpen.openDay === today && (holder === "FLOOR" ? ["SPARE", "AGAIN", "FIRST"].includes(isOpen.extra) : isOpen.extra === why)) return out(stands(isOpen));
   if (isOpen) aside(isOpen, "its day passed");

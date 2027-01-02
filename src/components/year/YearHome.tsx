@@ -16,13 +16,13 @@ import { dayName, shortDate, weekdayName } from "@/lib/today-board";
 import type { DayKey } from "@/lib/life-day";
 import type { GoalCard, MonthView, PartState, QuarterView } from "@/lib/year-goal-page";
 import type { SentView, YearPageView, YearPlace } from "@/lib/year-goal-read";
-import { Days, Field, Hours, leftOf, noneLeft, placeName, RoadList, Takes, YearDraft, YearForm } from "./YearSetup";
+import { Days, Field, Hours, leftOf, noneLeft, placeName, RoadList, Takes, tickedOf, YearDraft, YearForm } from "./YearSetup";
 import { PROOF_MAX } from "@/lib/year-goal";
 import { needsPeople } from "@/lib/mind-support";
 import { People, PEOPLE_KEPT } from "@/components/mind/People";
 import { Mornings } from "./Mornings";
 import { useYearRunner } from "./useYearRunner";
-import { longDays, shortBy } from "@/lib/year-goal-size";
+import { goneBy, longDays, lookAt, shortBy, tickedLine } from "@/lib/year-goal-size";
 import { lower, outWords, timeOf, timesAsTyped, timesFor, WRITTEN_BY_AI } from "./year-draft";
 
 type Did = { ok: true } | { ok: false; error: string };
@@ -169,7 +169,7 @@ function Goal({ goal: g, today, mornings }: { goal: GoalCard; today: DayKey; /**
                   <summary><span>All that it takes <span className="gl-meta yr-sub">And when it comes</span></span><Icon name="chev" /></summary>
                   <div className="gl-in">
                     <dl className="yr-needs">
-                      {g.needs.map((n) => <div key={n.name}><dt>{n.name}</dt><dd>{n.have ? "You have it" : n.months.length > 0 ? n.months.map((m) => MONTHS[m - 1]).join(", ") : n.left ? outWords(n.out) : "No month has it yet"}</dd></div>)}
+                      {g.needs.map((n) => <div key={n.name}><dt>{n.name}</dt><dd>{n.have ? "You have it" : n.months.length > 0 ? n.months.map((m) => MONTHS[m - 1]).join(", ") : n.left ? outWords(n.out, false) : "No month has it yet"}</dd></div>)}
                     </dl>
                   </div>
                 </details>
@@ -276,7 +276,11 @@ function Change({ goal: g, today, onClose }: { goal: GoalCard; today: DayKey; on
   const timed = v.hours !== String(g.hoursPerWeek) || v.times !== timesAsTyped(g.times) || days.join() !== g.days.join();
   const t = timeOf(v.hours, v.times, days);
   // Less time for the same aim is said, and nothing is changed for it.
-  const short = timed && v.result === g.result && days.length > 0 && t.hoursPerWeek > 0 ? shortBy(g.sizing, { hoursPerWeek: g.hoursPerWeek, days: g.days, times: g.times }, { hoursPerWeek: t.hoursPerWeek, days, times: t.times ?? longDays(t.hoursPerWeek, days) }, g.from, today, g.to) : null;
+  const short = timed && v.result === g.result && days.length > 0 && t.hoursPerWeek > 0 ? shortBy(g.sizing, { hoursPerWeek: g.hoursPerWeek, days: g.days, times: g.times }, { hoursPerWeek: t.hoursPerWeek, days, times: t.times ?? longDays(t.hoursPerWeek, days) }, g.from, today, g.to, tickedOf(g.needs, leave)) : null;
+  const time = { hoursPerWeek: g.hoursPerWeek, days: g.days, times: g.times };
+  // What was ticked just now, beside what the year has in all: the hours gone by and those to come.
+  const look = g.sizing && !timed && v.result === g.result ? lookAt(g.sizing.size, time, today > g.from ? today : g.from, g.year) : null;
+  const over = aim && look ? tickedLine(g.sizing, tickedOf(g.needs, leave), look, look.hours + goneBy(g.sizing!, time, g.from, today)) : "";
   const box = (k: "result" | "because" | "proof" | "limits", label: string, max: number) => (
     <Field label={label} id={`yr-${g.id}-${k}`}>
       <textarea id={`yr-${g.id}-${k}`} className="input" rows={k === "limits" ? 2 : 3} maxLength={max} value={v[k]} onChange={(e) => setV((x) => ({ ...x, [k]: e.target.value }))} />
@@ -288,7 +292,7 @@ function Change({ goal: g, today, onClose }: { goal: GoalCard; today: DayKey; on
       {box("because", "Why", 170)}
       {box("proof", "How you show it", PROOF_MAX)}
       {box("limits", "What it must fit around", 400)}
-      <Takes needs={g.needs} leave={leave} onLeave={setLeave} />
+      <Takes needs={g.needs} leave={leave} onLeave={setLeave} note={over} />
       <Days value={days} onChange={(d) => { setDays(d); setV((x) => ({ ...x, times: timesFor(x.times, d) })); }} />
       <Hours id={`yr-${g.id}`} days={days} hours={v.hours} times={v.times} onHours={(hours) => setV((x) => ({ ...x, hours }))} onTimes={(times) => setV((x) => ({ ...x, times }))} />
       {short && <p className="gl-text" role="status">This year&apos;s goal still takes about {short.needs} hours, and with this you have about {short.has} left. Make it smaller above, or give it more time.</p>}

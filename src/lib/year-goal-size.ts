@@ -24,7 +24,11 @@ export interface Size {
   /** What else stands in the way, in the person's own figures; "" when nothing. */
   limit: string;
   /** The person's own day: the words they said it in, its month, and its date (null when only the month was said). */
-  day: { words: string; month: number; date: number | null } | null;
+  day: { words: string; month: number; date: number | null; /** When it is not the goal's own year. */ year?: number } | null;
+  /** They named a day nobody can find in a calendar ("at the end of term"): their words. */
+  undated?: string;
+  /** Someone it is for can't wait: nothing of it is left for a later year. */
+  soon?: string;
   stages: Stage[];
   end: string;
 }
@@ -36,6 +40,8 @@ export interface Road { size: Size; choice: Choice; /** The stage this year ends
 export const LATER = "a later year";
 /** …and where it was for a day of their own: that day comes once. */
 export const PAST_DAY = "more than fits before your day";
+/** …and where someone can't wait for it. */
+export const PAST_YEAR = "more than fits this year";
 /** A part that was counted, and that the goal was then framed without: it is named, for the person to take in. */
 export const UNSAID = "the plan gives no reason";
 
@@ -60,9 +66,65 @@ const pad = (n: number): string => String(n).padStart(2, "0");
 const lastOf = (year: number, month: number): number => new Date(Date.UTC(year, month, 0)).getUTCDate();
 /** The person's own day in this year; null when they named none, or it is over. Of a month with no date its middle counts, and from then on its last day. */
 export function ownDayOf(s: Pick<Size, "day">, from: DayKey, year: number): DayKey | null {
-  if (!s.day) return null;
+  if (!s.day || (s.day.year !== undefined && s.day.year !== year)) return null;
   const on = (d: number): DayKey => `${year}-${pad(s.day!.month)}-${pad(Math.min(d, lastOf(year, s.day!.month)))}`;
   return (s.day.date === null ? [on(15), on(31)] : [on(s.day.date)]).find((d) => d > from) ?? null;
+}
+
+/** Easter Sunday of a year in the Orthodox churches. */
+function orthodoxEasterOf(y: number): [number, number] {
+  const d = (19 * (y % 19) + 15) % 30;
+  const n = d + ((2 * (y % 4) + 4 * (y % 7) - d + 34) % 7) + 114;
+  const on = new Date(Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1 + 13));
+  return [on.getUTCMonth() + 1, on.getUTCDate()];
+}
+/** Easter Sunday of a year. */
+function easterOf(y: number): [number, number] {
+  const [a, b, c] = [y % 19, Math.floor(y / 100), y % 100];
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const m = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+  return [Math.floor(m / 31), (m % 31) + 1];
+}
+const COUNTED = ["a", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+/** "in six weeks", "in 3 months' time": a day said by how far off it is. */
+export const IN_A_WHILE = new RegExp(`\\b(?:in|within) (?:about |around |the next )?(an?|one|a couple of|half an?|${COUNTED.slice(1).join("|")}|\\d{1,3}) (day|week|month)s?\\b(?!['’]? (?:ago|blocks?|steps?))|\\bin (half a year)\\b`, "i");
+/** "two weeks before", "the weekend after": how many days from the feast. */
+function daysFrom(words: string): number {
+  const x = words.match(new RegExp(`\\b(?:(an?|one|${COUNTED.slice(1).join("|")}|\\d{1,2}) (day|week)s?|(?:the )?(week|weekend|day|night|eve)) (before|after|of)\\b`, "i"));
+  if (!x) return /\beve\b/i.test(words) ? -1 : 0;
+  const n = !x[1] ? 1 : /^(?:an?|one)$/i.test(x[1]) ? 1 : Number(x[1]) || COUNTED.indexOf(x[1].toLowerCase()) + 1;
+  const days = /^(?:day|night|eve)$/i.test(x[2] ?? x[3]) ? n : /weekend/i.test(x[3] ?? "") ? 6 : 7 * n;
+  return /of/i.test(x[4]) ? (/eve/i.test(x[3] ?? "") ? -1 : 0) : /before/i.test(x[4]) ? -days : days;
+}
+/** How near the count's own date must be to the calendar's to be the finer one: "the Friday before Easter". */
+const NEAR_FEAST = 21;
+/**
+ * A day said without a month, by the calendar: code knows what today is, and the count is never told. `said`: the year the person
+ * gave it; `theirs`: the date the count gave it, taken when more stands in the words than code can read.
+ */
+export function dayFromWords(words: string, from: DayKey, year: number, said: number | null = null, theirs: { month: number; date: number } | null = null): Omit<NonNullable<Size["day"]>, "words"> | null {
+  const at = (d: DayKey, whole = true) => ({ month: Number(d.slice(5, 7)), date: whole ? Number(d.slice(8)) : null, ...(Number(d.slice(0, 4)) === year ? {} : { year: Number(d.slice(0, 4)) }) });
+  const monthOn = (n: number): DayKey => { const k = Number(from.slice(0, 4)) * 12 + Number(from.slice(5, 7)) - 1 + n; const [y, m] = [Math.floor(k / 12), (k % 12) + 1]; return `${y}-${pad(m)}-${pad(Math.min(Number(from.slice(8)), lastOf(y, m)))}`; };
+  const far = words.match(IN_A_WHILE);
+  if (far?.[3]) return at(monthOn(6));
+  if (far) {
+    const n = /^(?:an?|one)$/i.test(far[1]) ? 1 : /^half/i.test(far[1]) ? 0.5 : /couple/i.test(far[1]) ? 2 : Number(far[1]) || COUNTED.indexOf(far[1].toLowerCase()) + 1;
+    return /month/i.test(far[2]) && n >= 1 ? at(monthOn(n)) : at(addDays(from, Math.max(1, Math.round(n * (/month/i.test(far[2]) ? 30 : /week/i.test(far[2]) ? 7 : 1)))));
+  }
+  if (/\bnext month\b/i.test(words)) {
+    const next = at(monthOn(1), false);
+    return theirs?.month === next.month && !/^\W*(?:(?:in|by|for|during|at some point|sometime) )*next month\W*$/i.test(words) ? { ...next, date: theirs.date } : next;
+  }
+  const feast = /\bchristmas\b/i.test(words) ? (): [number, number] => [12, 25] : /\beaster\b/i.test(words) ? (/\b(?:greek|orthodox)\b/i.test(words) ? orthodoxEasterOf : easterOf) : null;
+  if (!feast) return null;
+  const on = (y: number): DayKey => { const [m, d] = feast(y); return addDays(`${y}-${pad(m)}-${pad(d)}`, daysFrom(words)); };
+  const day = on(said ?? (on(year) > from ? year : year + 1));
+  // Something more stands in the words, and code read nothing in it.
+  const more = daysFrom(words) === 0 && /\b(?:before|after|week|weekend|friday|saturday|monday|thursday)\b/i.test(words) && theirs;
+  const fine = more ? `${day.slice(0, 4)}-${pad(more.month)}-${pad(Math.min(more.date, lastOf(Number(day.slice(0, 4)), more.month)))}` : day;
+  const off = (Date.parse(fine) - Date.parse(day)) / 86_400_000;
+  return at(Math.abs(off) > NEAR_FEAST || (off > 0 && /\bbefore\b/i.test(words)) || (off < 0 && /\bafter\b/i.test(words)) ? day : fine);
 }
 
 // ── What comes of it ────────────────────────────────────────────────────────
@@ -114,6 +176,11 @@ export function lookAt(s: Size, t: Time, from: DayKey, year: number): Look {
   const verdict: Verdict = ratio <= 1 ? "FITS" : ratio <= TIGHT_MOST ? "TIGHT" : "BIG";
   const fits = s.stages.flatMap((x, k) => (over(x.hours, x.weeks, hours, weeks) <= STAGE_OVER ? [k] : []));
   const full = hoursBetween(t, `${year + 1}-01-01`, `${year + 1}-12-31`);
+  // The next year may have their day in it as well: then it is that one it has to hold by.
+  const first = `${year + 1}-01-01`;
+  const nextDay = ownDayOf(s, first, year + 1);
+  const nextEnd = nextDay ? addDays(nextDay, -1) : `${year + 1}-12-31`;
+  const nextHolds = over(needs, s.weeks, hoursBetween(t, first, nextEnd), (daysBetween(first, nextEnd) + 1) / 7) <= 1;
   const rest = (daysBetween(from, end) + 1) / 365;
   const here = day ? hoursBetween(t, from, end) : hours;
   const yearsTo = (h: number, w: number): number => Math.max(h <= here ? (rest * h) / Math.max(here, 0.5) : rest + (h - here) / Math.max(full, 1), w / 52);
@@ -126,7 +193,7 @@ export function lookAt(s: Size, t: Time, from: DayKey, year: number): Look {
     years,
     far: yearsTo(middle(needs), middle(s.weeks)) > FAR_YEARS,
     aYear: over(needs, s.weeks, full, 52) <= 1,
-    waits: verdict === "BIG" && !day && from >= `${year}-10-01` && from < `${year}-12-01` && over(needs, s.weeks, full, 52) <= 1,
+    waits: verdict === "BIG" && !day && !s.soon && from >= `${year}-10-01` && from < `${year}-12-01` && nextHolds,
   };
 }
 /** The road as it is kept once the person chose, or nothing had to be chosen. */
@@ -163,7 +230,7 @@ export interface RoadLine { when: string; what: string }
 export function roadLines(r: Road, t: Time, from: DayKey): RoadLine[] {
   const now = partOf(r);
   // With a day of their own each stage is that same thing on that day: nothing of it is left for a later year.
-  if (!now || r.part === null || r.size.day) return [];
+  if (!now || r.part === null || r.own || r.size.soon || (r.size.day && (r.size.day.year ?? r.year) === r.year)) return [];
   const has = hoursBetween(t, from, `${r.year}-12-31`);
   const full = Math.max(1, hoursBetween(t, `${r.year + 1}-01-01`, `${r.year + 1}-12-31`));
   const later = new Map<number, string>();
@@ -206,12 +273,23 @@ export function untilWords(l: Pick<Look, "until" | "own" | "dated">): string {
   const day = addDays(l.until, 1);
   return l.dated ? `before your day, ${dayInWords(day)}` : `before your day in ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
 }
+/** "about 260", or none at all. */
+export const hoursThere = (h: number): string => (h < 0.5 ? "none" : `about ${comma(roundHours(h))}`);
+/** What is said of a day the count does not go by: one in a later year, or one no calendar has. "" when there is none. */
+export function dayNote(s: Pick<Size, "day" | "undated" | "by">, l: Pick<Look, "own" | "until">): string {
+  if (s.by === "HABIT") return "";
+  if (s.undated) return `You named a day (${s.undated}), but not its month, so this counts up to 31 December. Put the month in your words to have it counted to that day.`;
+  const year = Number(l.until.slice(0, 4));
+  if (l.own || !s.day?.year || s.day.year === year) return "";
+  if (s.day.year < year) return `Your day in ${MONTHS[s.day.month - 1]} ${s.day.year} comes before this goal begins, on 1 January, so this counts up to 31 December. If it has to be done by then, it can't wait for this goal.`;
+  return `Your day in ${MONTHS[s.day.month - 1]} ${s.day.year} comes after this year, so this counts up to 31 December.`;
+}
 /** The one line of a goal that is tight or taken whole against its size; "" when there is nothing to say. */
 export function sizeLine(r: Road, l: Look): string {
   // From December on a draft is for the next year: its day may be over, or still to come in this one.
   if (dayGone(r, l)) return Number(l.until.slice(0, 4)) === r.year ? "The day this was for has passed. Change your words, or choose again." : `This is a goal for ${l.until.slice(0, 4)} now, and the day it was for is in ${r.year}. Change your words, or choose again.`;
   if (r.size.by === "HABIT" || l.verdict === "FITS") return "";
-  const has = `you have about ${comma(roundHours(l.hours))} ${untilWords(l)}`;
+  const has = `you have ${hoursThere(l.hours)} ${untilWords(l)}`;
   if (r.choice === "PART") {
     const p = partOf(r);
     if (!p || !l.short || r.edited) return "";
@@ -221,7 +299,15 @@ export function sizeLine(r: Road, l: Look): string {
   // Nobody chose this: it fitted when it was counted.
   if (r.choice === null) return `Less of the year is left than when this was counted: it needs roughly ${l.byWeeks ? weeksWords(r.size.weeks) : rangeWords(l.needs)}, and ${has}. Choose again, or make the result smaller.`;
   if (l.byWeeks) return `You take all of it this year: it needs roughly ${weeksWords(r.size.weeks)}, whatever the hours. Expect to get a good way, not to the end.`;
-  return `You take all of it this year: it needs roughly ${rangeWords(l.needs)}, and ${has}. Expect a start on each part, not the whole of it.`;
+  return `You take all of it this year: it needs roughly ${rangeWords(l.needs)}, and ${has}. ${l.over <= 2 ? "Expect to get a good way, not to the end." : "Expect a start on each part, not the whole of it."}`;
+}
+
+/** What was put off and is ticked after all comes on top of the year's part: said when that is more than there is. `hours`: what the year has of it in all. */
+export function tickedLine(r: Road | null, more: readonly Range[], l: Pick<Look, "until" | "own" | "dated"> | null, hours: number): string {
+  const part = r && !r.edited ? partOf(r) : null;
+  if (!part || !l || !more.length || r!.size.by === "HABIT") return "";
+  const sum = more.reduce((a, x) => ({ low: a.low + x.low, high: a.high + x.high }), { ...part.hours });
+  return middle(sum) / Math.max(hours, 0.5) <= TIGHT_MOST ? "" : `With what you ticked, this year takes roughly ${rangeWords(sum)}, and it has ${hoursThere(hours)} ${untilWords(l)}. Expect a start on each part, or untick some.`;
 }
 
 /** Every day as long as the hours ask for, where the week's hours are more than two a day: what was said is what is planned. */
@@ -235,13 +321,13 @@ export function longDays(hoursPerWeek: number, days: readonly number[]): DayTime
  * For a goal under way whose days or hours change: what this year's aim still takes and what is left for it, when that is
  * too little; null when it goes, or nothing is known. What was planned up to today counts as done.
  */
-export function shortBy(r: Road | null, before: Time, now: Time, fromDay: DayKey, today: DayKey, toDay: DayKey): { needs: number; has: number } | null {
+export function shortBy(r: Road | null, before: Time, now: Time, fromDay: DayKey, today: DayKey, toDay: DayKey, more: readonly Range[] = []): { needs: number; has: number } | null {
   if (!r || r.size.by === "HABIT" || r.choice === "ALL" || r.edited) return null;
   const aim = partOf(r)?.hours ?? neededOf(r.size);
   const at = today > fromDay ? today : fromDay;
   const own = ownDayOf(r.size, at, r.year);
   const last = own ? addDays(own, -1) : toDay;
-  const needs = middle(aim) - goneBy(r, before, fromDay, today);
+  const needs = middle(aim) + more.reduce((a, x) => a + middle(x), 0) - goneBy(r, before, fromDay, today);
   const has = hoursBetween(now, at, last);
   return needs > has * TIGHT_MOST && has < hoursBetween(before, at, last) ? { needs: roundHours(needs), has: has < 1 ? 0 : roundHours(has) } : null;
 }

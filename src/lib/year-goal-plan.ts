@@ -12,7 +12,7 @@
  */
 import { cardsPrompt, cardsSchema, EXTRA_CARDS, normText, readable, TOPIC_KINDS, GOAL_THEMES, type GoalFamily, type GoalTheme, type MilestoneDraft, type Read, type TopicKind } from "./goal-plan";
 import { BATCH_MOST, bodyTitle, type DayTimes, minutesOf, PROOF_MAX, DO_MAX, isSet, LOAD_UNITS, PART_ALL, PART_FIRST, RESULT_MAX, RIGHT_MAX, TITLE_MAX, WHY_MAX, YEAR_KINDS, isMain, slotWords, WIDE, type Effort, type LoadUnit, type MonthSpan, type StepText, type YearKind } from "./year-goal";
-import { LATER, LIMITED_BY, PAST_DAY, UNSAID, laterOf, ownDayOf, weeksWords, middle, neededOf, rangeWords, type Range, type Road, type Size, type SizePart, type Stage } from "./year-goal-size";
+import { LATER, LIMITED_BY, PAST_DAY, PAST_YEAR, UNSAID, IN_A_WHILE, dayFromWords, laterOf, ownDayOf, weeksWords, middle, neededOf, rangeWords, type Range, type Road, type Size, type SizePart, type Stage } from "./year-goal-size";
 
 // ── Shapes ──────────────────────────────────────────────────────────────────
 
@@ -32,6 +32,8 @@ export interface YearInput {
   /** The day it starts; it ends on 31 December of `year` (one started in December is for the year after). */
   from?: string;
   year?: number;
+  /** The day it is read on: a day said as "in six weeks" is counted from there. */
+  today?: string;
   /** What it takes, counted before it was planned. `part`: the year ends with that and the rest is for later. `all`: too big for the year, and taken whole by choice. */
   road?: { size: Size; part: Stage | null; all: boolean; /** Counted up to a day of mine that was still ahead. */ own?: true } | null;
 }
@@ -177,7 +179,7 @@ const dayAhead = (i: YearInput): boolean => ownDayIn(i) !== null;
 const wantRows = (i: YearInput): [string, string][] => {
   const part = i.road?.part;
   if (!part) return [["What should be true by 31 December", i.words]];
-  return [["What this year ends with", part.result], [dayAhead(i) ? "All that I wished for; its day is in this year, and on that day I do only what this year ends with" : "What I want in the end, in a later year and not in this one", i.words], [dayAhead(i) ? "Left out, so nothing of this year is for it" : "Kept for later years, so nothing of this year is for it", laterOf(i.road!.size, part).join(", ")]];
+  return [["What this year ends with", part.result], [i.road?.size.soon && !dayAhead(i) ? "All that I wished for; who it is for can't wait, so I do now what this year ends with" : dayAhead(i) ? "All that I wished for; its day is in this year, and on that day I do only what this year ends with" : "What I want in the end, in a later year and not in this one", i.words], [dayAhead(i) || i.road?.size.soon ? "Left out, so nothing of this year is for it" : "Kept for later years, so nothing of this year is for it", laterOf(i.road!.size, part).join(", ")]];
 };
 const inputRows = (i: YearInput): [string, string][] => [
   ...wantRows(i),
@@ -208,11 +210,28 @@ const frameRows = (f: Frame): [string, string][] => [
   ["All that it takes", needRows(f)],
 ];
 const PARTS_OF_ME = "wrists?|hands?|thumbs?|fingers?|forearms?|arms?|elbows?|shoulders?|necks?|(?:my|the|lower|upper|mid) backs?|hips?|knees?|ankles?|feet|foot|heels?|toes?|legs?|calf|calves|shins?|thighs?|hamstrings?|quads?|glutes?|groins?|ribs?|chest|throat|jaw|lips?|eyes?|head|stomach|tendons?|achilles|knuckles?|fingertips?|carpal tunnel";
-const SORE = "strained|sprained|sore|aches?|ached|aching|achy|hurts?|hurting|pain|pains|painful|numb|tingl\\w+|swollen|swelling|cramps?|cramped|cramping|twinge[sd]?|throb\\w*|burning|seized|inflamed|acting up|killing me";
+const SORE = "strained|sprained|sore|soreness|discomfort|pins and needles|blister\\w*|aches?|ached|aching|achy|hurts?|hurting|pain|pains|painful|numb|tingl\\w+|swollen|swelling|cramps?|cramped|cramping|twinge[sd]?|throb\\w*|burning|seized|inflamed|acting up|killing me";
 /** Words that say as much of a drawing or a roast: only of a part that is mine, or of a joint. */
-const STIFF = new RegExp(`\\b(?:my (?:${PARTS_OF_ME})|my (?:(?:lower|upper|mid) )?backs?|wrists?|elbows?|necks?|lower back|forearms?|knuckles?|shoulders?|knees?|ankles?) (?:(?:is|was|are|were|felt|feels|got|gets|a bit|very|really|still|so|quite|pretty|all) )*(?:stiff|tight|tender|injured|flared|flaring|bother(?:s|ing))\\b`, "i");
+const STIFF = new RegExp(`\\b(?:my (?:${PARTS_OF_ME})|my (?:(?:lower|upper|mid) )?backs?|wrists?|elbows?|necks?|lower back|forearms?|knuckles?|shoulders?|knees?|ankles?) (?:(?:is|was|are|were|felt|feels|got|gets|went|goes|a bit|very|really|still|so|quite|pretty|all) )*(?:stiff(?:ness)?|tight(?:ness)?|tender|injured|flared|flaring|bother(?:s|ing)|strain|playing up|played up|gave out|tweaked|pulled)\\b|\\b(?:hands?|fingers?|thumbs?|arms?) (?:(?:still|all|both) )?(?:went|goes|got) (?:(?:a bit|very|really|all|so) )?(?:stiff|weak|tired|tight)\\b|\\b(?:hand|finger|thumb|arm|eye) ?(?:strain|fatigue)\\b|\\b(?:(?:tweaked|pulled|strained|injured) (?:my|a)|(?:tweaked|strained|stiffness in|strain in|tension in) the|(?:stiffness|strain|tension) in my) (?:\\w+ )?(?:wrists?|elbows?|necks?|backs?|shoulders?|forearms?|hands?|thumbs?|fingers?|knees?|ankles?|muscles?|hamstrings?|calf)\\b|\\b(?:tired|dry|strained) eyes\\b|\\beyes (?:(?:are|were|got|went|very|really|so|a bit) )*(?:tired|strained|dry|blurry)\\b|\\bvoice (?:(?:is|was|got|went|a bit|very|really|still|so) )*(?:hoarse|raspy|strained|gone|sore|tired)\\b|\\b(?:went|got|am|was|still) (?:a bit |very )?hoarse\\b|\\b(?:fingertips?|fingers?|throat) (?:\\w+ )?raw\\b|\\bcarpal tunnel\\b|\\bic(?:e|ed|ing) (?:on )?(?:my|the) (?:\\w+ )?(?:${PARTS_OF_ME}|back)\\b|\\b(?:my (?:${PARTS_OF_ME}) (?:is|was|are|were|felt|feels|got|went)|(?:wrists?|elbows?|necks?|forearms?|shoulders?|knees?|ankles?) (?:felt|feels|got|went)) (?:(?:a bit|a little|really|very|so|still) )*(?:off|weak|tired|fatigued)\\b|\\b(?:tendons?|wrists?|forearms?|elbows?|shoulders?|knees?|back) (?:\\w+ ){0,4}complaining\\b`, "i");
 /** …and not when the note goes on about the picture. */
 const OF_THE_WORK = /\b(?:looks? like|gesture|redo|redraw|too (?:big|small|long|short)|proportions?)\b/i;
+/**
+ * What a note says of a picture, a lesson or a book: taken out before an ache is looked for. Only the sore thing itself that was
+ * drawn, learned or read, never the rest of the line: "read about 30 pages and got a headache" is a headache.
+ */
+const AILS = "pains?|aches?|soreness|headaches?|migraines?|cramps?|swelling|numbness|injur(?:y|ies)|strains?";
+const STUDIED = `(?:(?:the|a|an|some|her|his) )?(?:(?:${PARTS_OF_ME}|back)(?: (?:${AILS}))?|${AILS}|(?:sore|painful|aching|swollen|numb)(?: (?:${PARTS_OF_ME}))?|fever|hurts?)\\b(?! (?:after|from|again|now|today|so|by|when|while)\\b)`;
+const TONGUE = "(?:Spanish|French|German|Italian|Greek|Tamil|Auslan|Mandarin|Cantonese|Chinese|Japanese|Korean|Arabic|Hindi|Portuguese|Russian|Dutch|Latin|Turkish|Polish|Vietnamese|Thai|Indonesian|English)";
+const NOT_MINE = new RegExp([
+  `\\b(?:words?|vocab\\w*|names?|phrases?) (?:for|about) ${STUDIED}(?:(?:,? (?:and|or|&) |, ?)${STUDIED})*`,
+  `\\bhow to say ["'“‘]?(?:(?:my|i have a?) ?)?${STUDIED}(?: (?:${SORE}))?`,
+  `\\b(?:practi[sc]ed|said|repeated|wrote|learn(?:ed|t|ing)) ["'“‘]?(?:my|the|i have) (?:\\w+[ "'”’]+){1,4}in ${TONGUE}\\b`,
+  `\\b(?:chapters?|essay|article|section|unit|book|lesson|read|reading|notes|video|podcast) (?:on|about) ${STUDIED}(?: and ${STUDIED})*`,
+  `\\b(?:painted|drew|drawn|sketched|inked|coloured|modelled|sculpted) (?:the|a|an|his|her|their|some) (?:\\w+ )?(?:${SORE})\\b(?: (?:${PARTS_OF_ME})\\b)?`,
+  `\\b(?:${PARTS_OF_ME}) in (?:the|my|this) (?:drawing|picture|painting|sketch|panel|scene|photo)\\b(?: (?:looks?|is|was|are|were) (?:${SORE})(?: and \\w+)?)?`,
+  `\\bthe (?:character|figure|model|man|woman|boy|girl|knight|hero|villain)(?:['’]s)? (?:\\w+ )?(?:has|had|with|looks?|is|was) (?:(?:a|an|his|her|very|really) )*(?:${SORE})\\b(?: (?:${PARTS_OF_ME})\\b)?`,
+  "\\beye of the needle(?: (?:is|was))?(?: painful)?",
+].join("|"), "gi");
 const ACHE = new RegExp(`\\bpinched nerve\\b|\\b(?:${PARTS_OF_ME})\\b[^.;!?]{0,40}\\b(?:${SORE})\\b|\\b(?:${SORE})\\b[^.;!?]{0,25}\\b(?:${PARTS_OF_ME})\\b|\\b(?:headache|migraine|backache|rsi|tend[io]n[io]tis|back (?:pain|aches?|ached|hurts?)|(?:sore|stiff|aching|achy|painful|strained) back)\\b|\\bback (?:(?:is|was|got|gets|feels|felt|still|a bit|very|really) )*(?:${SORE})\\b|^back\\b(?! (?:to|over|at|on|in)\\b)[^.;!?]{0,40}\\b(?:${SORE})\\b`, "i");
 /** What may stand between an ache and its end: never a word that says it did not end. */
 const GAP = "(?:(?!\\b(?:not|never|hardly|and|isnt|hasnt|wasnt|aint)\\b|n['’]t\\b)[^.,;!?]){0,25}?";
@@ -221,8 +240,13 @@ const NO_ACHE = new RegExp(`\\bcramped (?:composition|layout|page|space|room|pan
 const ACHE_STEPS = 6;
 /** What the person wrote of a sore wrist, an aching back: in their own words, newest last. Three steps done since without a word of it, and it is over. */
 export function achesIn(steps: readonly PastStep[]): string[] {
-  const last = steps.filter((s) => s.state === "DONE" || s.recorded).slice(-ACHE_STEPS);
-  const told = last.map((s) => { const said = s.recorded.replace(NO_ACHE, " "); return ACHE.test(said) || (STIFF.test(said) && !OF_THE_WORK.test(said)) ? s.recorded : ""; });
+  const last = steps.filter((s) => s.state === "DONE" || s.recorded || s.said).slice(-ACHE_STEPS);
+  const told = last.map((s) => {
+    const said = s.recorded.replace(NOT_MINE, " ").replace(NO_ACHE, " ");
+    if (ACHE.test(said) || (STIFF.test(said) && !OF_THE_WORK.test(said))) return s.recorded;
+    // Told by a tap: what stands in the box is the month's figure.
+    return s.said === "HURT" ? `after "${s.title}": it hurt${s.recorded ? ` (${s.recorded})` : ""}` : "";
+  });
   return told.slice(-3).some(Boolean) ? [...new Set(told.filter(Boolean))] : [];
 }
 /** A long sitting while something aches: two thirds of it, two hours at the most, and never under an hour. A day of up to an hour and a half stays. */
@@ -290,14 +314,15 @@ total: the whole once more, by itself, without adding the parts up: the hours th
 by: what limits it most. HOURS; BODY (it has to adapt, heal or grow); MONEY; OTHERS (offices, licences, seasons, what other people decide); HABIT (how I behave, a habit, a relationship: hours of practice say nothing there).
 weeks: the calendar weeks it takes however many hours I have, low and high: a body adapting, a waiting list, a season. 0 and 0 when only the hours count.
 limit: what else stands between me and the end beside the hours, in one sentence of at most 25 words, with my own figures and none of yours (You put 180 a month aside and the card stands at 5,160). "" when nothing does.
-day: when the real thing happens on a day of its own this year (an exam, a wedding, a trip, a birthday it is for), the words in which I said when, copied exactly; else "". month: its number, 1 to 12, else 0. date: the day of the month, or 0 when I named only the month.
+soon: the words in which I said that someone can't wait for me (old, ill, moving away), copied exactly; "" when nobody is.
+day: when the real thing happens on a day of its own this year (an exam, a wedding, a trip, a birthday it is for), the words in which I said when, copied exactly, those that name no month as well (in six weeks, at Easter); else "". month: its number, 1 to 12, when I named it, else 0. date: the day of the month, or 0 when I named only the month.
 stages: the 2 to 4 places on the way to the end where I could stop and have something worth having for good, each further than the one before, the last still well before the end. Empty when the whole is done in under 40 hours or limited by a habit.
 - result: what is then true of me or what then exists, at most 25 words: a whole small thing finished, used, shown or done with someone. Never an exercise, never half of something, never "the basics". What I said I want it for is in it from the first stage on.
 - uses: the words of mine it is about, copied exactly, at most 8.
 - low, high: the hours from where I am now until it is reached, all before it counted in. The first takes 25 to 60 hours, each next one at most three times the one before.
 - weeks: as above, until this stage; 0 and 0 when only the hours count.
 - parts: the numbers of the parts it needs, and only those: a part that gets so few hours that nothing of it stays is not in it.
-When I named a day, or someone who can't wait for me (old, ill, moving away), each stage is that same thing on that day or with that person, only smaller: shorter, slower, with help. When I named more than one goal, a stage finishes one of them before it begins the next.
+When I named a day in this year, or someone who can't wait for me (old, ill, moving away), each stage is that same thing on that day or with that person, only smaller: shorter, slower, with help. When I named more than one goal, a stage finishes one of them before it begins the next.
 ${ACCURATE}`;
 }
 
@@ -665,6 +690,7 @@ export const SIZE_SCHEMA = obj({
   by: oneOf(LIMITED_BY),
   weeks: obj(HOURS),
   limit: S,
+  soon: S,
   day: S,
   month: INT,
   date: INT,
@@ -825,10 +851,26 @@ export function readSize(raw: unknown, i: YearInput, last = false): Read<SizeRep
   // Its number, unless my words name another month: "the marathon on 12 October" is no day in March.
   const said = [...day.matchAll(MONTH_NAME)].map((x) => [...MONTHS, "dec"].indexOf(x[0].slice(0, 3).toLowerCase()) + 1);
   const month = said.length === 0 || said.includes(Number(r.month)) ? Number(r.month) : said[said.length - 1];
-  if (day && !inMine(day, own)) say(`I never said "${day}": copy the words in which I named my day, or leave it empty`);
+  const [from, year] = [i.from ?? "", i.year ?? Number((i.from ?? "").slice(0, 4))];
+  const mineAll = [i.words, i.reason, i.limits, ...i.answers.map((a) => a.a)].join("\n");
+  const theirs = Number.isInteger(r.month) && Number(r.month) >= 1 && Number(r.month) <= 12 && Number.isInteger(r.date) && Number(r.date) >= 1 && Number(r.date) <= 31 ? { month: Number(r.month), date: Number(r.date) } : null;
+  const found = day && inMine(day, own) && !said.length && from ? dayFromWords(day, i.today ?? from, year, yearSaid(day, mineAll, from, year), theirs) : null;
+  if (found) size.day = { words: day, ...found };
+  else if (day && !inMine(day, own)) say(`I never said "${day}": copy the words in which I named my day, or leave it empty`);
   else if (day && Number.isInteger(month) && month >= 1 && month <= 12) size.day = { words: day, month, date: Number.isInteger(r.date) && Number(r.date) >= 1 && Number(r.date) <= 31 ? Number(r.date) : null };
-  const named = i.words.match(EARLIER)?.[0];
-  if (!size.day && named) say(`I named "${named}": when the real thing happens then, it is my day`);
+  else if (day) {
+    say(`"${day}" has no month: give its number when I named it or everyone knows it`);
+    size.undated = day;
+  }
+  // "in June 2028" is no day of this year; "20 March", said in October, is the next one.
+  if (size.day && !found && from) {
+    const on = yearSaid(day, mineAll, from, year) ?? (ownDayOf(size, from, year) ? year : year + 1);
+    if (on !== year) size.day.year = on;
+  }
+  const soon = txt(r.soon, 80);
+  if (soon && inMine(soon, own)) size.soon = soon;
+  const named = earlierIn(i.words, year) ?? [...i.words.matchAll(new RegExp(IN_A_WHILE.source, "gi"))].find((x) => !/^(?:an?|one)$/i.test(x[1]))?.[0];
+  if (!size.day && !size.undated && named) say(`I named "${named}": when the real thing happens then, it is my day`);
   const at = (n: unknown): number => kept.indexOf(Number(n)) + 1;
   size.stages = arr(r.stages).map(rec).map((x): Stage => ({ result: txt(x.result, RESULT_MAX), uses: txt(x.uses, 100), hours: rangeOf(x), weeks: rangeOf(x.weeks), parts: [...new Set(arr(x.parts).map(at))].filter((n) => n > 0).sort((a, b) => a - b) }))
     .filter((x) => x.result && x.hours.high > 0 && middle(x.hours) < mid).sort((a, b) => middle(a.hours) - middle(b.hours)).slice(0, 4);
@@ -843,6 +885,25 @@ export function readSize(raw: unknown, i: YearInput, last = false): Read<SizeRep
   return bad.length ? { ok: false, error: bad.slice(0, 6).join("; ") } : { ok: true, notes: [], value: { status: "OK", size } };
 }
 
+/** A need that has a counted part's name holds it, said by number or not. */
+function addNumbers(f: Frame, road: NonNullable<YearInput["road"]>): Need[] {
+  const named: Need[] = [];
+  const held = new Set((f.needs ?? []).flatMap((n) => n.from ?? []));
+  for (const n of f.needs ?? []) {
+    const k = road.size.parts.findIndex((p, i) => !held.has(i + 1) && p.name.toLowerCase().replace(/\s+/g, " ").trim() === needKey(n));
+    if (!n.from?.length && k >= 0) { n.from = [k + 1]; held.add(k + 1); named.push(n); }
+  }
+  return named;
+}
+/** Why what is not in this year's part has no month. */
+const keptWhy = (road: NonNullable<YearInput["road"]>): string => (road.own ? PAST_DAY : road.size.soon ? PAST_YEAR : LATER);
+/** What the person put off and is named without its number isn't planned after all: they can tick it, and are told what that takes. */
+function keepApart(f: Frame, road: NonNullable<YearInput["road"]>, unnumbered: readonly Need[]): void {
+  const mine = road.part?.parts ?? [];
+  if (!mine.length) return;
+  const later = unnumbered.filter((n) => isPlanned(n) && n.from?.length && n.from.every((k) => !mine.includes(k)));
+  if (later.length < (f.needs ?? []).filter(isPlanned).length) for (const n of later) n.out = keptWhy(road);
+}
 /** What the count knows and the needs don't: for the person to see, and to tick. */
 function addMissing(f: Frame, road: NonNullable<YearInput["road"]>): void {
   const held = new Set((f.needs ?? []).flatMap((n) => n.from ?? []));
@@ -851,12 +912,12 @@ function addMissing(f: Frame, road: NonNullable<YearInput["road"]>): void {
   const now = new Set(road.part?.parts.length ? road.part.parts : road.size.parts.map((_, k) => k + 1));
   road.size.parts.forEach((p, k) => {
     if (held.has(k + 1) || names.has(p.name.toLowerCase().replace(/\s+/g, " ").trim())) return;
-    f.needs!.push({ name: p.name, weight: Math.min(40, Math.max(1, Math.round((100 * middle(p.hours)) / Math.max(1, all)))), have: "NO", out: now.has(k + 1) ? UNSAID : road.own ? PAST_DAY : LATER });
+    f.needs!.push({ name: p.name, weight: Math.min(40, Math.max(1, Math.round((100 * middle(p.hours)) / Math.max(1, all)))), have: "NO", out: now.has(k + 1) ? UNSAID : keptWhy(road) });
   });
 }
 
 /** `mine`: what the person typed first; a day they named there may not vanish without a word. */
-export function readFrame(raw: unknown, answered: boolean, last = false, mine = "", road: YearInput["road"] = null): Read<FrameReply> {
+export function readFrame(raw: unknown, answered: boolean, last = false, mine = "", road: YearInput["road"] = null, year?: number): Read<FrameReply> {
   const r = rec(raw);
   const no = (error: string): Read<FrameReply> => ({ ok: false, error });
   const stop = stopOf(r, answered, last);
@@ -887,9 +948,18 @@ export function readFrame(raw: unknown, answered: boolean, last = false, mine = 
   if (last) frame.needs = mergedNeeds(frame.needs ?? []);
   bad.push(...needFaults(frame.needs ?? [], last), ...askedFaults(r.asked, frame, last));
   if (road) {
+    const unnumbered = addNumbers(frame, road);
+    for (const n of frame.needs ?? []) {
+      const hours = (n.from ?? []).filter((k) => road.size.parts[k - 1]?.hours.high > 0);
+      // Counted with hours still to go: it can't be one I have. Said twice, I have a part of it, and it stays mine to leave out.
+      if (n.have === "YES" && hours.length) { if (last) n.have = "PART"; else bad.push(`"${n.name}" is YES, and ${hours.map((k) => road.size.parts[k - 1].name).join(", ")} was counted as still to learn: NO or PART`); }
+      // One name over five skills hides four of them.
+      if ((n.from ?? []).length > 3) { if (last) n.name = `${n.name}: ${n.from!.map((k) => road.size.parts[k - 1].name.toLowerCase()).join(", ")}`.slice(0, 160); else bad.push(`"${n.name}" holds ${n.from!.length} of the parts counted before: each can be tested by itself, so name them apart, at most three in one need`); }
+    }
     const had = new Set((frame.needs ?? []).flatMap((n) => n.from ?? []));
     const gone = (road.part?.parts.length ? road.part.parts : road.size.parts.map((_, k) => k + 1)).filter((n) => !had.has(n));
     if (gone.length && !last) bad.push(`counted before and in no need: ${gone.map((n) => `${n}. ${road.size.parts[n - 1]?.name}`).join(", ")}. Give each its need, trained or with why it is left out`);
+    keepApart(frame, road, unnumbered);
     addMissing(frame, road);
   }
   // What I asked for and the proof leaves out is said to me, when no line of it does.
@@ -904,10 +974,37 @@ export function readFrame(raw: unknown, answered: boolean, last = false, mine = 
   // The last month's test is the year's: one dated before it can't be done then. Said twice, the words are taken as they are.
   const early = last ? null : frame.proof.match(EARLIER)?.[0];
   if (early) return no(`the proof names "${early}", but it is done in the last days of December: put that day and what it asks into limits, and let the proof name no date`);
-  const day = last ? undefined : mine.match(EARLIER)?.[0];
+  // One in a later year asks nothing of this one's result.
+  const day = last || road?.size.day?.year ? undefined : earlierIn(mine, year);
   const month = day?.match(MONTH_WORD)?.[0].slice(0, 3).toLowerCase();
   if (month && ![frame.result, changed, ...(road?.part ? frame.limits : [])].some((x) => x.match(new RegExp(MONTH_WORD, "gi"))?.some((w) => w.slice(0, 3).toLowerCase() === month))) return no(`I named a day ("${day}") and neither result nor changed speaks of it: say in result what I did on it and what still holds on 31 December`);
   return { ok: true, notes: [], value: { status: "OK", frame } };
+}
+/** The year written right behind a day: "June 2028", "18 September, 2027". "In May, 2000 m in seven minutes" has none. */
+const yearBehind = (rest: string): number => Number(rest.match(/^[a-z]*(?:\s+(?:of\s+)?(20\d\d)\b(?![.,]?\d|\s*(?:k?m|words?|cards?|pages?|steps?|dollars?|people|metres?|meters?|kilometres?|kcal)\b)|,\s*(20\d\d)(?=\s*(?:[.;,)!?]|$)))/im)?.slice(1).find(Boolean) ?? 0);
+/** The first day before December that a text names, unless it gives it another year. */
+function earlierIn(text: string, year?: number): string | undefined {
+  for (const x of text.matchAll(new RegExp(EARLIER.source, "gi"))) {
+    const said = yearBehind(text.slice(x.index + x[0].length));
+    if (!said || !year || said === year) return x[0];
+  }
+  return undefined;
+}
+/** The year a day was given: in figures in it or right behind it, or as the next one. What is said of a year gone by is another day. */
+function yearSaid(day: string, own: string, from: string, year: number): number | null {
+  const within = day.match(/\b20\d\d\b/)?.[0];
+  if (within) return Number(within);
+  // A goal set up in December begins on 1 January: its year is the next one already.
+  const next = from.endsWith("-01-01") ? year : year + 1;
+  if (/\bnext year\b/i.test(day)) return next;
+  const text = own.toLowerCase();
+  for (let at = text.indexOf(day.toLowerCase()); at >= 0; at = text.indexOf(day.toLowerCase(), at + 1)) {
+    const rest = own.slice(at + day.length);
+    const said = yearBehind(rest);
+    if (said >= Math.min(year, next - 1)) return said;
+    if (/^,?\s+next year\b/i.test(rest)) return next;
+  }
+  return null;
 }
 /** No more than this share of what decides the goal may be left out: past it, it is another goal. */
 const OUT_MOST = 0.35;

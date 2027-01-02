@@ -18,7 +18,7 @@ const OUT: Record<string, number> = { SIZE: 900, FRAME: 560, YEAR: 7600, QUARTER
 export const NEEDS = [["The start", 30], ["The middle", 30], ["The end", 25], ["Showing it", 15]].map(([name, weight]) => ({ name, weight, have: "NO", out: "" }));
 /** A goal that fits any year: twenty to forty hours in all. `times` makes it bigger, with its stages in front of it. */
 export const sizeAnswer = (times = 1, uses = "the whole thing"): Record<string, unknown> => ({
-  status: "OK", questions: [], why: "", end: "You can do the whole thing on your own.", like: "SKILL", by: "HOURS", weeks: { low: 0, high: 0 }, limit: "", day: "", month: 0, date: 0,
+  status: "OK", questions: [], why: "", end: "You can do the whole thing on your own.", like: "SKILL", by: "HOURS", weeks: { low: 0, high: 0 }, limit: "", soon: "", day: "", month: 0, date: 0,
   parts: NEEDS.map((n) => ({ name: n.name, low: 5 * times, high: 10 * times })), total: { low: 20 * times, high: 40 * times },
   stages: times === 1 ? [] : [[30, 50, [1]], [80, 130, [1, 2]], [200, 320, [1, 2, 3]]].map(([low, high, parts], k) => ({ result: `You can do piece ${k + 1} of it in front of someone.`, uses, low, high, weeks: { low: 0, high: 0 }, parts })),
 });

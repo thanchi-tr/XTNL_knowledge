@@ -53,6 +53,8 @@ export interface LabRun {
   firstSteps?: P.StepDraft[];
   cards?: CardDraft[];
   stopped?: string;
+  /** Readers that gave nothing and were gone on without, as the app does. */
+  without?: string[];
 }
 
 /** A free rehearsal of the same code: a stand-in answers, nothing is booked, and the files go elsewhere. */
@@ -80,6 +82,23 @@ export async function one<T>(run: LabRun, req: P.YearRequest, read: (raw: unknow
     note = before + retryNote(out.error);
   }
   throw new Error(`${req.call}: refused twice: ${run.calls[run.calls.length - 1].error}`);
+}
+
+/** A reader the app goes on without: no answer is asked for once more, and after that `instead` stands, and the run says so. Out of money still stops. */
+async function orElse<T>(run: LabRun, ask: () => Promise<T>, instead: T): Promise<T> {
+  for (const again of [true, false]) {
+    try {
+      return await ask();
+    } catch (e) {
+      const said = e instanceof Error ? e.message : "";
+      if (!/^(?:PLAN|FACTS|CHECK): /.test(said)) throw e;
+      if (again && !/refused twice/.test(said)) continue;
+      (run.without ??= []).push(said.slice(0, 200));
+      save(run);
+      return instead;
+    }
+  }
+  return instead;
 }
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -121,16 +140,18 @@ export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): 
   if (run.stopped) return;
   // As the app tells it: the stage before the frame, the framed result after.
   if (run.road) input.road = roadOn(run.road, null);
-  let f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, input.answers.length > 0, last, input.words, input.road));
+  // Framed already, and stopped after it: that is paid for.
+  let f: P.FrameReply = run.frame ? { status: "OK", frame: run.frame } : await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, input.answers.length > 0, last, input.words, input.road, input.year));
   if (f.status === "ASK") {
     input.answers = [...input.answers, ...f.questions.map((q, i) => ({ q: q.text, a: i === 0 ? g.says : "See the first answer." }))];
-    f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, true, last, input.words, input.road));
+    f = await one(run, P.REQUEST.frame(input), (raw, last) => P.readFrame(raw, true, last, input.words, input.road, input.year));
   }
   if (f.status !== "OK") {
     run.stopped = JSON.stringify(f);
     return;
   }
   run.frame = f.frame;
+  save(run);
   if (run.road) input.road = roadOn(run.road, f.frame);
   if (frameOnly) return;
   const p = pacedOf(g, f.frame.kind);
@@ -142,7 +163,7 @@ export async function frameAndYear(run: LabRun, g: LabGoal, frameOnly = false): 
 }
 /** PLAN, after YEAR and after QUARTER. */
 export async function secondReader(run: LabRun, c: P.YearContext, d: P.YearDraft, periods: P.PeriodRow[], minutes: number): Promise<P.YearDraft> {
-  const read = (d: P.YearDraft) => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last, c.had));
+  const read = (d: P.YearDraft) => orElse(run, () => one(run, P.REQUEST.plan(c, d, periods, minutes), (raw, last) => P.readPlan(raw, d, c.frame, periods, c.input, last, c.had)), d);
   // Up to three times, as in the app: what was mended can break something else.
   let at = d;
   for (let i = 0; i < 3; i++) {
@@ -171,7 +192,7 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
   if (!month) {
     month = await one(run, P.REQUEST.month(c, ask), (raw, last) => P.readMonth(raw, c, ask, last));
     const had = month.topics;
-    Object.assign(month, await one(run, P.REQUEST.facts(frame.name, had, month.method, past?.facts), (raw) => P.readFacts(raw, had, month!.method)));
+    Object.assign(month, await orElse(run, () => one(run, P.REQUEST.facts(frame.name, had, month!.method, past?.facts), (raw) => P.readFacts(raw, had, month!.method)), { topics: had, method: month!.method }));
     run.month = month;
   }
   const days = Y.daysToFill(months[0], p, [], run.start).slice(0, Y.BATCH_MOST);
@@ -195,7 +216,7 @@ export async function monthAndSteps(run: LabRun, g: LabGoal, past?: Before): Pro
     const note = back.length ? P.sentBack(back.filter((b) => at.includes(b.at))) : "";
     const made = await one(run, P.REQUEST.steps(c, sa), (raw, last) => P.readSteps(raw, c, sa, last), note);
     const tries = at.map((i) => back.filter((b) => b.at === i).length);
-    const said = await one(run, P.REQUEST.check(c, { ...sa, gaps }, made), (raw) => P.readCheck(raw, c, made, tries, at.map((x, k) => k > 0 && at[k - 1] !== x - 1)));
+    const said = await orElse<P.StepVerdict[]>(run, () => one(run, P.REQUEST.check(c, { ...sa, gaps }, made), (raw) => P.readCheck(raw, c, made, tries, at.map((x, k) => k > 0 && at[k - 1] !== x - 1))), made.map(() => ({ redo: null, dropTip: false })));
     for (const [k, s] of made.entries()) {
       if (!said[k].redo) place[at[k]] = said[k].dropTip || said[k].mend ? { ...s, tip: "", ...said[k].mend } : s;
       else {

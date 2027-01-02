@@ -273,6 +273,66 @@ async function main() {
       eq("nothing that waits is too long for it, so nothing is paid for again", (await w.goal(id)).staleAt, null);
     },
 
+    // ── A tap says it too, and only a body is laid off for it ──
+    async tapped() {
+      const w = world({ kind: "SKILL" });
+      const id = await w.begin(0, { hoursPerWeek: 5.5, days: [1, 3, 6], times: { 1: 60, 3: 60, 6: 210 } });
+      await w.run(id);
+      const one = await prisma.yearStep.findFirstOrThrow({ where: { goalId: id, n: 1 } });
+      await prisma.yearStep.update({ where: { id: one.id }, data: { state: "DONE", doneDay: "2027-01-04" } });
+      w.clock = at("2027-01-04", 20);
+      await D.sayStep(w.user, id, 1, { said: "HURT", recorded: "" }, w.clock);
+      await w.run(id);
+      const sat = () => prisma.yearStep.findFirst({ where: { goalId: id, state: "WAITING", extra: null, body: { path: ["day"], equals: "2027-01-09" } } });
+      eq("It hurt: the Saturday is two hours, and the goal goes on", [(await sat())?.minutes, (await w.goal(id)).hurtAt], [120, null]);
+      // Three done with nothing said of it: it is over, and the Saturday after is whole again.
+      await prisma.yearStep.updateMany({ where: { goalId: id, n: 1 }, data: { said: "RIGHT" } });
+      w.clock = at("2027-01-05", 20);
+      await w.run(id);
+      eq("…left as it is while it is days away", (await sat())?.minutes, 120);
+      w.clock = at("2027-01-07", 20);
+      await w.run(id);
+      eq("…and whole again once nothing hurts", (await sat())?.minutes, 210);
+      const calls = w.fake.calls.length;
+      await w.run(id);
+      eq("…written once for it, not again", w.fake.calls.length, calls);
+    },
+
+    // ── A step that nobody has read over yet is not put before the person ──
+    async unread() {
+      const w = world();
+      w.clock = at("2027-01-04", 9);
+      const id = await w.begin(0);
+      w.clock = at("2027-01-05", 9);
+      // One piece at a time with the page open, as the page asks for them.
+      for (let k = 0; k < 20; k++) {
+        await w.run(id, { max: 1 });
+        await D.syncYearGoal(w.user, id, w.clock, 0, { floor: false });
+        const last = w.fake.calls[w.fake.calls.length - 1]?.call;
+        if (last === "STEPS") break;
+      }
+      const standing = () => prisma.yearStep.count({ where: { goalId: id, state: "OPEN" } });
+      const written = await prisma.yearStep.count({ where: { goalId: id, state: "WAITING", extra: null } });
+      eq("just written, none of them stands yet, nor one of code's own", [written > 0, await standing()], [true, 0]);
+      await D.syncYearDay(w.user, w.clock);
+      eq("…not by another page either", await standing(), 0);
+      const planning = async () => (await R.loadYear(w.user, w.clock))?.places[0].live?.planning ?? null;
+      eq("…the page still says that it is being planned, and asks on", await planning(), "STEPS");
+      const later = new Date(w.clock.getTime() + 11 * 60_000);
+      await w.run(id, { max: 1 });
+      eq("…then they are read over, all of them", [w.fake.calls[w.fake.calls.length - 1].call, await prisma.yearStep.count({ where: { goalId: id, state: "WAITING", extra: null } })], ["CHECK", written]);
+      await D.syncYearGoal(w.user, id, w.clock, 0, { floor: false });
+      eq("…and the first one stands", await standing(), 1);
+      eq("…and the page has nothing left to ask for", await planning(), null);
+      // Nobody reads them over (Google is silent): they are not kept from the person for longer than that.
+      await prisma.yearWork.deleteMany({ where: { goalId: id, call: "CHECK" } });
+      await prisma.yearStep.updateMany({ where: { goalId: id, state: "OPEN" }, data: { state: "WAITING", openDay: null } });
+      await D.syncYearGoal(w.user, id, w.clock, 0, { floor: false });
+      const held = await standing();
+      await D.syncYearGoal(w.user, id, later, 0, { floor: false });
+      eq("…for ten minutes at most", [held, await standing()], [0, 1]);
+    },
+
     // ── What the person wrote of a sore wrist makes the next long days shorter, and no other ──
     async wrist() {
       const times = { 1: 60, 3: 60, 6: 210 };
