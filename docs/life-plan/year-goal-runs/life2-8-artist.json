@@ -1,0 +1,1013 @@
+{
+ "id": "artist",
+ "tag": "life2-8",
+ "start": "2027-08-01",
+ "calls": [
+  {
+   "call": "MONTH",
+   "ms": 16032,
+   "usd": 0.039705,
+   "tokensIn": 4760,
+   "tokensOut": 4342,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Drawing a character from your head leaves you with a stiff, straight spine and mitten hands with no real finger joints. Guessing planes also leaves the shading flat.",
+    "method": "Start every pose with one curved line from head to tailbone, then hang simple tilted boxes for chest and hips. Photograph your own hand doing the pose, trace the palm block and finger joint creases, then redraw it beside the photo. Block dark sides in two flat greys from one arrow before adding warm light and cool shadows.",
+    "parts": [
+     "Sketch curved spine and tilted torso blocks",
+     "Build real character pose from simple shapes",
+     "Draw jointed hands beside your own photo",
+     "Attach hands and ink your full character",
+     "Shade rounded planes and add lit colour"
+    ],
+    "result": "You have 2 shaded, coloured pieces: your finished prop plus 1 imagined posed character with real hands matched to your own hand photo.",
+    "proof": "In one 90-minute sitting with a wrist break, put character 1 beside your gesture sketch and hand photo. Check curved spine, finger joints, matching dark sides and lit colour against the light arrow. Pass with 2 shaded pieces and 0 mitten hands.",
+    "figure": 2,
+    "because": "Without one posed, shaded character with real hands, your quarter review fails on hands, pose and light.",
+    "title": "Draw and shade your first character",
+    "trains": [
+     "1",
+     "1",
+     "4",
+     "1, 4",
+     "2"
+    ],
+    "covers": [
+     {
+      "need": 1,
+      "share": 45
+     },
+     {
+      "need": 4,
+      "share": 35
+     },
+     {
+      "need": 2,
+      "share": 20
+     }
+    ],
+    "pushed": "",
+    "measure": "How many mitten fingers or wrong shadow sides are still on the character?",
+    "topics": [
+     {
+      "name": "Character pose and gesture",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Line of action",
+        "fact": "One single C or S curve running from head through spine to hip."
+       },
+       {
+        "name": "Tilt opposition",
+        "fact": "Angle shoulder box opposite the hip box so the torso twists naturally."
+       },
+       {
+        "name": "Ribcage and pelvis",
+        "fact": "Two solid blocks tilted in space before adding any arms or clothes."
+       },
+       {
+        "name": "Weight foot",
+        "fact": "Place the main standing foot right under the head or chest line."
+       },
+       {
+        "name": "Simple limbs",
+        "fact": "Draw arms and legs as tapering cylinders with bend circles at joints."
+       }
+      ]
+     },
+     {
+      "name": "Hand structure and joints",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Palm wedge",
+        "fact": "Treat the palm as a flat, slightly curved pentagon box first."
+       },
+       {
+        "name": "Knuckle arc",
+        "fact": "Base knuckles sit on a gentle curve, never on one straight line."
+       },
+       {
+        "name": "Thumb wedge",
+        "fact": "The thumb grows from a fleshy triangle attached low on the palm side."
+       },
+       {
+        "name": "Finger segments",
+        "fact": "Each finger has three bent tubes, with tip segment shortest of all."
+       },
+       {
+        "name": "Finger grouping",
+        "fact": "Group two middle fingers together for natural poses instead of spreading all evenly."
+       }
+      ]
+     },
+     {
+      "name": "Form shading and colour",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Core shadow line",
+        "fact": "Soft shadow band right where the rounded body turns away from the light."
+       },
+       {
+        "name": "Bounce light",
+        "fact": "A dim lighter edge inside the shadow side, never brighter than lit areas."
+       },
+       {
+        "name": "Shadow colour shift",
+        "fact": "Cool down shadow tones slightly rather than just dragging flat black down."
+       },
+       {
+        "name": "Cast shadow shape",
+        "fact": "One sharp dark puddle on the ground pointing straight away from the arrow."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Fixing stiff straight spines early stops your finished character from looking like a wooden toy.",
+     "do": "Open a blank canvas and set a 10-minute timer. Draw five quick stick poses using one long curved line from head to hip. Add a tilted box for the ribcage and another for the hips on each. Stop and stretch your wrist before checking the lean.",
+     "rightWhen": "At least 4 of 5 poses show a clear curve and tilted boxes.",
+     "tip": "Exaggerate the lean slightly; drawings always straighten out as you add clothes.",
+     "title": "Sketch five curved spine box poses",
+     "on": "Curved spine and tilted torso blocks"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 19057,
+   "usd": 0.0238935,
+   "tokensIn": 1349,
+   "tokensOut": 2916,
+   "error": "",
+   "notes": [
+    "Tilt opposition: \"Angle shoulder box opposite the hip box so the torso twists naturally.\" became \"Tilt shoulders opposite hips in weight-shifted poses to keep the body balanced.\"",
+    "Shadow colour shift: \"Cool down shadow tones slightly rather than just dragging flat black down.\" became \"Shift shadows cool under warm light, and warm under cool light.\"",
+    "Cast shadow shape: \"One sharp dark puddle on the ground pointing straight away from the arrow.\" became \"Dark shape on the ground stretching away from the light, sharpest near contact.\"",
+    "\"Block dark sides in two flat greys from one arrow before adding warm light and cool shadows.\" became \"Block dark sides in two flat greys from one light arrow, then give shadows the opposite temperature of your light.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 2,
+      "right": "Tilt shoulders opposite hips in weight-shifted poses to keep the body balanced."
+     },
+     {
+      "number": 13,
+      "right": "Shift shadows cool under warm light, and warm under cool light."
+     },
+     {
+      "number": 14,
+      "right": "Dark shape on the ground stretching away from the light, sharpest near contact."
+     },
+     {
+      "number": 17,
+      "right": "Block dark sides in two flat greys from one light arrow, then give shadows the opposite temperature of your light."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 36361,
+   "usd": 0.0676485,
+   "tokensIn": 4439,
+   "tokensOut": 8132,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break at the spine and torso before you ever reach hands or shading. From your head, you draw a straight vertical stick, stack the ribcage and hips flat, and the character looks frozen. These six sittings isolate the curve and box tilt first, add real body volume under weight, then test both together cold.",
+    "steps": [
+     {
+      "because": "Skip this and your character torso stays stacked flat like cardboard, making the proof pose look stiff and upright.",
+      "do": "Take 4 phone photos of yourself leaning, twisting and reaching (5). Over each photo, draw one curved spine line and tilted boxes for ribcage and hips (30). Rest your wrist (10). Redraw all 4 by eye beside them; if a spine goes straight, erase and bend it more (35). Check tilt against each photo and circle wrong boxes (10).",
+      "rightWhen": "All 4 eye-drawn poses show clear curved spines and opposite-tilting ribcage and hip boxes matching the photos.",
+      "tip": "Draw the spine line in one fast shoulder sweep before you put down either box; slow finger drawing kills the curve.",
+      "title": "Trace and copy curved spines and boxes",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Without imagination drills, you will copy photos fine but freeze into a straight vertical spine when building character 1 from your head.",
+      "do": "No photos. Draw 4 poses from your head: jumping, hunched, reaching high, throwing, using one curved spine plus tilted chest and hip boxes (35). Twist any box sitting flat. Rest your wrist (10). Flip the canvas and redraw the 2 stiffest poses with bigger curves and clear side planes (35). Rest; tick each box showing both front and side (10).",
+      "rightWhen": "Both redrawn poses keep curved spines and tilted boxes with clear side planes when flipped.",
+      "tip": "",
+      "title": "Draw four imagined curved torso blocks",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "If you only draw front views, your character torso collapses flat in the proof the moment you try a lively three-quarter turn.",
+      "do": "Pick one pose: leaning over a counter. Draw its curved spine, chest box and hip box from 3 angles: front three-quarter, side, slightly above (35). Rest your wrist (10). Redraw all 3 in 5 minutes each, no erasing, then spend 20 minutes fixing the weakest angle (35). Rest; run a centre line down each box to check twist (10).",
+      "rightWhen": "All 3 angles show a matching lean, bent spine and centre line wrapping cleanly around each box.",
+      "tip": "",
+      "title": "Turn one curved pose through three angles",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Skip full shape construction and your proof character ends up with noodly arms, floating feet and a torso you cannot shade.",
+      "do": "Half 1: sketch 3 active poses for your original character as curved spines and boxes; pick the best (40). Rest (10). Enlarge it; build egg head, tilted boxes, cylinder limbs, wedge feet and palm blocks (40). Rest (10). Half 2: draw simple clothes wrapping those shapes (40). Rest (10). Ink clean shape outlines (40). Rest (10). Flip and circle stiff joints (10).",
+      "rightWhen": "One finished inked character outline stands balanced with clear tilted boxes, wrapping ellipses and zero stiff stick limbs.",
+      "tip": "Draw the full cylinder of each arm and leg right through the torso box first, then erase the hidden half so joints actually connect.",
+      "title": "Build your full character pose from shapes",
+      "on": "",
+      "minutes": 210
+     },
+     {
+      "because": "Leaving flat or broken joints means your final shaded character in the proof looks pasted together instead of living in real space.",
+      "do": "Open your character from the last step (or block a quick reaching arm and bent leg). Rebuild the 2 stiffest circled joints with overlapping cylinders and wrap-around band lines (35). Rest your wrist (10). Re-ink the whole silhouette with those fixes, flipping halfway to check balance (35). Rest; tick each joint where overlap reads clearly (10).",
+      "rightWhen": "Both rebuilt joints show clear wrapping overlaps and match the character balance when the canvas is flipped.",
+      "tip": "",
+      "title": "Rebuild stiff character joints with overlapping cylinders",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "On proof day you must combine gesture and solid shapes under time pressure; skipping this leaves the final pose rigid and flat.",
+      "do": "No warm-up or photos. Pick a new action: crouching low or jumping startled. Draw a curved spine, tilted chest and hip boxes, egg head, cylinder limbs, wedge feet and palm blocks (35). Rest your wrist (10). Lower opacity and draw clean pose lines wrapping those shapes; if stiff, re-tilt the boxes first (35). Rest, flip and check spine, tilt, overlap and balance (10).",
+      "rightWhen": "One fresh pose passes flip check on all 4 counts: curved spine, opposite tilt, overlapping limbs, clear balance.",
+      "tip": "",
+      "title": "Sketch a new character pose completely cold",
+      "on": "",
+      "minutes": 90
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 25089,
+   "usd": 0.055827,
+   "tokensIn": 4123,
+   "tokensOut": 6619,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Not every leaning, twisting or reaching photo has opposite-tilting ribcage and hip boxes, so your pass rule can clash with what the photo shows.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "curved spine",
+      "mine": "Bends any straight spine more to fight stiff poses.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It asks you to tick every box showing both front and side, but a straight-on pose won't show a side plane unless you draw at an angle.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "curved spine",
+      "mine": "Redraws your stiffest imagined poses with bigger spine curves.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Turning one pose from three angles, including from slightly above, is a big jump when you still get lost with two-point perspective.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "curved spine",
+      "mine": "Practices turning a curved spine and torso boxes from your head.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Inking clean outlines with only palm blocks leaves you with mitten hands on this piece until you draw finger joints in a later step.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "curved spine",
+      "mine": "Builds your character from curved spines and tilted boxes first.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "If you take the fallback option instead of opening your last character, you won't have circled joints or a whole silhouette to re-ink.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Characters from imagination",
+      "mine": "Fixes your stiffest joints so the imagined pose moves better.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Crouching low or jumping startled often keeps your chest and hips level, so forcing opposite tilt on every pose doesn't always match real movement.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "curved spine",
+      "mine": "Tests a curved spine and tilted boxes cold with no photos.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a working 2D artist this year, doing characters, props and backgrounds for games, apps and print. By the end of the year I want a portfolio good enough that someone would hire me as a junior or pay me for a commission.",
+  "reason": "I've worked in a pharmacy for eight years and drawing is the only thing I lose track of time doing. I want at least part of my income to come from it before I turn 35.",
+  "level": "Beginner. I can copy a cartoon character from a reference and it looks close, but when I draw from my head the body goes stiff and the hands are mittens. I did a six-week beginner drawing course two years ago and know one-point perspective, but I get lost with two-point and anything with a room in it. I've finished about five digital pieces, all flat colour. I stop at shading because I don't know where the light goes, and I've never drawn a full background or been paid.",
+  "limits": "Third-hand iPad with a first-generation Pencil and Procreate, plus an old laptop that runs Krita but is slow with big files. About $300 for the whole year for courses, books or software. My right wrist gets sore after about 90 minutes of drawing, so I need breaks. Weeknights only after 8 pm once my daughter is asleep, and Saturday mornings while she is at swimming and her nan's.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   3,
+   4,
+   6
+  ],
+  "times": {
+   "1": 90,
+   "3": 90,
+   "4": 90,
+   "6": 210
+  },
+  "answers": [],
+  "from": "2027-07-01",
+  "year": 2027
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "2D artist portfolio",
+  "activity": "",
+  "result": "A finished 6-piece 2D portfolio of characters, props and two-point backgrounds with full shading, exported for games, apps and print, ready to show for commissions.",
+  "because": "You build a real path from the pharmacy toward earning part of your income from drawing before you turn 35.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "unit": "shaded portfolio pieces",
+  "startFigure": 0,
+  "yearFigure": 6,
+  "hardPart": "You keep copying flat references and stopping before shading, rooms and hands, instead of pushing awkward drawings from your head all the way through light and space.",
+  "changed": "Two hundred and ten hours from a beginner start will not make you a hireable junior artist yet, so this year ends with a 6-piece shaded portfolio ready for commissions rather than a job or paid work.",
+  "material": [
+   {
+    "name": "Two posed cartoon characters with hands",
+    "known": false
+   },
+   {
+    "name": "Two shaded game or app props",
+    "known": false
+   },
+   {
+    "name": "Two two-point perspective room backgrounds",
+    "known": false
+   },
+   {
+    "name": "Working artist for your end-of-year review",
+    "known": false
+   },
+   {
+    "name": "Export settings for print and transparent PNGs",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Being hired as a junior 2D artist",
+   "Getting paid for your first commission",
+   "Earning part of your income from art before 35"
+  ],
+  "limits": [
+   "Third-hand iPad with first-generation Pencil and Procreate, plus a slow laptop running Krita",
+   "$300 budget for the whole year for courses, books or software",
+   "Right wrist gets sore after 90 minutes of drawing, so you need breaks",
+   "Weeknights only after 8 pm once your daughter is asleep, and Saturday mornings",
+   "8 hours a week across Monday, Wednesday, Thursday (90 min each) and Saturday (210 min) from 2027-07-01 to 2027-12-31"
+  ],
+  "needs": [
+   {
+    "name": "Characters from imagination",
+    "weight": 20,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Light, shadow and colour",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Two-point perspective backgrounds",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Anatomy and expressive hands",
+    "weight": 12,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Props in clean shapes",
+    "weight": 10,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Line quality and digital finish",
+    "weight": 8,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Print, game and app files",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Portfolio layout and presentation",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Client brief and revisions",
+    "weight": 4,
+    "have": "NO",
+    "out": "210 hours leave room for drawing craft, not mock client jobs."
+   },
+   {
+    "name": "Pricing and commission terms",
+    "weight": 4,
+    "have": "NO",
+    "out": "Too light compared to shading, hands and backgrounds in 210 hours."
+   }
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 3,
+    "title": "Finish and review three shaded pieces",
+    "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+    "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+    "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+    "figure": 3
+   },
+   {
+    "quarter": 4,
+    "title": "Complete and review six-piece portfolio",
+    "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+    "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+    "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+    "figure": 6
+   }
+  ],
+  "months": [
+   {
+    "no": 8,
+    "title": "Draw and shade one imagined character",
+    "result": "You have 2 shaded, coloured pieces: your prop plus 1 imagined posed character with hands matched to your own hand photo.",
+    "proof": "In one 90-minute sitting with a break, put character 1 beside your gesture sketch and hand photo. Check curved spine, finger joints, matching dark sides and lit colour against the light arrow. Pass with 2 shaded pieces, 0 mitten hands.",
+    "because": "Without checking spine curve, joints and dark sides now, you repeat stiff poses, mitten hands and flat shading.",
+    "figure": 2,
+    "covers": [
+     {
+      "need": 1,
+      "share": 45
+     },
+     {
+      "need": 4,
+      "share": 35
+     },
+     {
+      "need": 2,
+      "share": 20
+     }
+    ]
+   },
+   {
+    "no": 9,
+    "title": "Build and check one two-point room",
+    "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+    "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+    "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+    "figure": 3,
+    "covers": [
+     {
+      "need": 3,
+      "share": 55
+     },
+     {
+      "need": 2,
+      "share": 25
+     },
+     {
+      "need": 6,
+      "share": 20
+     }
+    ]
+   },
+   {
+    "no": 10,
+    "title": "Finish prop two, exports and layout",
+    "result": "You have 4 shaded, coloured pieces exported at 300 DPI as clean transparent PNGs inside a neat draft portfolio sheet.",
+    "proof": "In one sitting with breaks, open all 4 exports and the draft sheet in Procreate and Krita. Check prop 2's dark sides and closed lines, 300 DPI, PNGs on black, and readable labels. Pass with 0 halos, 0 stray pixels.",
+    "because": "Without checking prop 2's shadows, 300 DPI files, PNG edges and readable labels now, messy files and layout stall December.",
+    "figure": 4,
+    "covers": [
+     {
+      "need": 7,
+      "share": 30
+     },
+     {
+      "need": 5,
+      "share": 30
+     },
+     {
+      "need": 2,
+      "share": 20
+     },
+     {
+      "need": 8,
+      "share": 20
+     }
+    ]
+   },
+   {
+    "no": 11,
+    "title": "Pose, shade and export character two",
+    "result": "You have 5 shaded, coloured, exported pieces: 2 props, 1 room and 2 posed characters with hands matched to photos.",
+    "proof": "In one sitting with breaks, open all 5 exports beside character 2's hand photo. Check finger joints, shoulder and hip tilts, matching dark sides against the light arrow, 300 DPI and PNG on black. Pass with 0 halos, 0 mittens.",
+    "because": "Without checking character 2's hand photo, tilt, shadow values and clean exports, your portfolio relies on one proven figure.",
+    "figure": 5,
+    "covers": [
+     {
+      "need": 1,
+      "share": 45
+     },
+     {
+      "need": 4,
+      "share": 30
+     },
+     {
+      "need": 2,
+      "share": 15
+     },
+     {
+      "need": 7,
+      "share": 10
+     }
+    ]
+   },
+   {
+    "no": 12,
+    "title": "Complete and review six-piece portfolio",
+    "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+    "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+    "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+    "figure": 6,
+    "covers": [
+     {
+      "need": 3,
+      "share": 65
+     },
+     {
+      "need": 2,
+      "share": 25
+     },
+     {
+      "need": 7,
+      "share": 10
+     }
+    ]
+   }
+  ]
+ },
+ "month": {
+  "title": "Draw and shade your first character",
+  "result": "You have 2 shaded, coloured pieces: your finished prop plus 1 imagined posed character with real hands matched to your own hand photo.",
+  "proof": "In one 90-minute sitting with a wrist break, put character 1 beside your gesture sketch and hand photo. Check curved spine, finger joints, matching dark sides and lit colour against the light arrow. Pass with 2 shaded pieces and 0 mitten hands.",
+  "because": "Without one posed, shaded character with real hands, your quarter review fails on hands, pose and light.",
+  "figure": 2,
+  "bottleneck": "Drawing a character from your head leaves you with a stiff, straight spine and mitten hands with no real finger joints. Guessing planes also leaves the shading flat.",
+  "method": "Start every pose with one curved line from head to tailbone, then hang simple tilted boxes for chest and hips. Photograph your own hand doing the pose, trace the palm block and finger joint creases, then redraw it beside the photo. Block dark sides in two flat greys from one light arrow, then give shadows the opposite temperature of your light.",
+  "parts": [
+   "Sketch curved spine and tilted torso blocks",
+   "Build real character pose from simple shapes",
+   "Draw jointed hands beside your own photo",
+   "Attach hands and ink your full character",
+   "Shade rounded planes and add lit colour"
+  ],
+  "measure": "How many mitten fingers or wrong shadow sides are still on the character?",
+  "topics": [
+   {
+    "name": "Character pose and gesture",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Line of action",
+      "fact": "One single C or S curve running from head through spine to hip."
+     },
+     {
+      "name": "Tilt opposition",
+      "fact": "Tilt shoulders opposite hips in weight-shifted poses to keep the body balanced."
+     },
+     {
+      "name": "Ribcage and pelvis",
+      "fact": "Two solid blocks tilted in space before adding any arms or clothes."
+     },
+     {
+      "name": "Weight foot",
+      "fact": "Place the main standing foot right under the head or chest line."
+     },
+     {
+      "name": "Simple limbs",
+      "fact": "Draw arms and legs as tapering cylinders with bend circles at joints."
+     }
+    ]
+   },
+   {
+    "name": "Hand structure and joints",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Palm wedge",
+      "fact": "Treat the palm as a flat, slightly curved pentagon box first."
+     },
+     {
+      "name": "Knuckle arc",
+      "fact": "Base knuckles sit on a gentle curve, never on one straight line."
+     },
+     {
+      "name": "Thumb wedge",
+      "fact": "The thumb grows from a fleshy triangle attached low on the palm side."
+     },
+     {
+      "name": "Finger segments",
+      "fact": "Each finger has three bent tubes, with tip segment shortest of all."
+     },
+     {
+      "name": "Finger grouping",
+      "fact": "Group two middle fingers together for natural poses instead of spreading all evenly."
+     }
+    ]
+   },
+   {
+    "name": "Form shading and colour",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Core shadow line",
+      "fact": "Soft shadow band right where the rounded body turns away from the light."
+     },
+     {
+      "name": "Bounce light",
+      "fact": "A dim lighter edge inside the shadow side, never brighter than lit areas."
+     },
+     {
+      "name": "Shadow colour shift",
+      "fact": "Shift shadows cool under warm light, and warm under cool light."
+     },
+     {
+      "name": "Cast shadow shape",
+      "fact": "Dark shape on the ground stretching away from the light, sharpest near contact."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Sketch five curved spine box poses",
+   "do": "Open a blank canvas and set a 10-minute timer. Draw five quick stick poses using one long curved line from head to hip. Add a tilted box for the ribcage and another for the hips on each. Stop and stretch your wrist before checking the lean.",
+   "rightWhen": "At least 4 of 5 poses show a clear curve and tilted boxes.",
+   "because": "Fixing stiff straight spines early stops your finished character from looking like a wooden toy.",
+   "tip": ""
+  },
+  "covers": [
+   {
+    "need": 1,
+    "share": 45
+   },
+   {
+    "need": 4,
+    "share": 35
+   },
+   {
+    "need": 2,
+    "share": 20
+   }
+  ]
+ },
+ "slots": [
+  {
+   "day": "Mon 2 Aug",
+   "minutes": 90,
+   "part": "Sketch curved spine and tilted torso blocks"
+  },
+  {
+   "day": "Wed 4 Aug",
+   "minutes": 90,
+   "part": "Sketch curved spine and tilted torso blocks"
+  },
+  {
+   "day": "Thu 5 Aug",
+   "minutes": 90,
+   "part": "Sketch curved spine and tilted torso blocks"
+  },
+  {
+   "day": "Sat 7 Aug",
+   "minutes": 210,
+   "part": "Build real character pose from simple shapes"
+  },
+  {
+   "day": "Mon 9 Aug",
+   "minutes": 90,
+   "part": "Build real character pose from simple shapes"
+  },
+  {
+   "day": "Wed 11 Aug",
+   "minutes": 90,
+   "part": "joined: Sketch curved spine and tilted torso blocks + Build real character pose from simple shapes"
+  }
+ ],
+ "firstSteps": [],
+ "ask": {
+  "month": {
+   "title": "Draw and shade your first character",
+   "result": "You have 2 shaded, coloured pieces: your finished prop plus 1 imagined posed character with real hands matched to your own hand photo.",
+   "proof": "In one 90-minute sitting with a wrist break, put character 1 beside your gesture sketch and hand photo. Check curved spine, finger joints, matching dark sides and lit colour against the light arrow. Pass with 2 shaded pieces and 0 mitten hands.",
+   "because": "Without one posed, shaded character with real hands, your quarter review fails on hands, pose and light.",
+   "figure": 2,
+   "bottleneck": "Drawing a character from your head leaves you with a stiff, straight spine and mitten hands with no real finger joints. Guessing planes also leaves the shading flat.",
+   "method": "Start every pose with one curved line from head to tailbone, then hang simple tilted boxes for chest and hips. Photograph your own hand doing the pose, trace the palm block and finger joint creases, then redraw it beside the photo. Block dark sides in two flat greys from one light arrow, then give shadows the opposite temperature of your light.",
+   "parts": [
+    "Sketch curved spine and tilted torso blocks",
+    "Build real character pose from simple shapes",
+    "Draw jointed hands beside your own photo",
+    "Attach hands and ink your full character",
+    "Shade rounded planes and add lit colour"
+   ],
+   "measure": "How many mitten fingers or wrong shadow sides are still on the character?",
+   "topics": [
+    {
+     "name": "Character pose and gesture",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Line of action",
+       "fact": "One single C or S curve running from head through spine to hip."
+      },
+      {
+       "name": "Tilt opposition",
+       "fact": "Tilt shoulders opposite hips in weight-shifted poses to keep the body balanced."
+      },
+      {
+       "name": "Ribcage and pelvis",
+       "fact": "Two solid blocks tilted in space before adding any arms or clothes."
+      },
+      {
+       "name": "Weight foot",
+       "fact": "Place the main standing foot right under the head or chest line."
+      },
+      {
+       "name": "Simple limbs",
+       "fact": "Draw arms and legs as tapering cylinders with bend circles at joints."
+      }
+     ]
+    },
+    {
+     "name": "Hand structure and joints",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Palm wedge",
+       "fact": "Treat the palm as a flat, slightly curved pentagon box first."
+      },
+      {
+       "name": "Knuckle arc",
+       "fact": "Base knuckles sit on a gentle curve, never on one straight line."
+      },
+      {
+       "name": "Thumb wedge",
+       "fact": "The thumb grows from a fleshy triangle attached low on the palm side."
+      },
+      {
+       "name": "Finger segments",
+       "fact": "Each finger has three bent tubes, with tip segment shortest of all."
+      },
+      {
+       "name": "Finger grouping",
+       "fact": "Group two middle fingers together for natural poses instead of spreading all evenly."
+      }
+     ]
+    },
+    {
+     "name": "Form shading and colour",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Core shadow line",
+       "fact": "Soft shadow band right where the rounded body turns away from the light."
+      },
+      {
+       "name": "Bounce light",
+       "fact": "A dim lighter edge inside the shadow side, never brighter than lit areas."
+      },
+      {
+       "name": "Shadow colour shift",
+       "fact": "Shift shadows cool under warm light, and warm under cool light."
+      },
+      {
+       "name": "Cast shadow shape",
+       "fact": "Dark shape on the ground stretching away from the light, sharpest near contact."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Sketch five curved spine box poses",
+    "do": "Open a blank canvas and set a 10-minute timer. Draw five quick stick poses using one long curved line from head to hip. Add a tilted box for the ribcage and another for the hips on each. Stop and stretch your wrist before checking the lean.",
+    "rightWhen": "At least 4 of 5 poses show a clear curve and tilted boxes.",
+    "because": "Fixing stiff straight spines early stops your finished character from looking like a wooden toy.",
+    "tip": ""
+   },
+   "covers": [
+    {
+     "need": 1,
+     "share": 45
+    },
+    {
+     "need": 4,
+     "share": 35
+    },
+    {
+     "need": 2,
+     "share": 20
+    }
+   ]
+  },
+  "aim": "In one 90-minute sitting with a wrist break, put character 1 beside your gesture sketch and hand photo. Check curved spine, finger joints, matching dark sides and lit colour against the light arrow. Pass with 2 shaded pieces and 0 mitten hands.",
+  "daysToProof": 15,
+  "slots": [
+   {
+    "day": "Mon 2 Aug",
+    "minutes": 90,
+    "part": "Sketch curved spine and tilted torso blocks"
+   },
+   {
+    "day": "Wed 4 Aug",
+    "minutes": 90,
+    "part": "Sketch curved spine and tilted torso blocks"
+   },
+   {
+    "day": "Thu 5 Aug",
+    "minutes": 90,
+    "part": "Sketch curved spine and tilted torso blocks"
+   },
+   {
+    "day": "Sat 7 Aug",
+    "minutes": 210,
+    "part": "Build real character pose from simple shapes"
+   },
+   {
+    "day": "Mon 9 Aug",
+    "minutes": 90,
+    "part": "Build real character pose from simple shapes"
+   },
+   {
+    "day": "Wed 11 Aug",
+    "minutes": 90,
+    "part": "joined: Sketch curved spine and tilted torso blocks + Build real character pose from simple shapes"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Trace and copy curved spines and boxes",
+   "do": "Take 4 phone photos of yourself leaning, twisting and reaching (5). Over each photo, draw one curved spine line and tilted boxes for ribcage and hips (30). Rest your wrist (10). Redraw all 4 by eye beside them; if a spine goes straight, erase and bend it more (35). Check tilt against each photo and circle wrong boxes (10).",
+   "rightWhen": "All 4 eye-drawn poses show clear curved spines and opposite-tilting ribcage and hip boxes matching the photos.",
+   "because": "Skip this and your character torso stays stacked flat like cardboard, making the proof pose look stiff and upright.",
+   "tip": "Draw the spine line in one fast shoulder sweep before you put down either box; slow finger drawing kills the curve.",
+   "part": "Sketch curved spine and tilted torso blocks",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Draw four imagined curved torso blocks",
+   "do": "No photos. Draw 4 poses from your head: jumping, hunched, reaching high, throwing, using one curved spine plus tilted chest and hip boxes (35). Twist any box sitting flat. Rest your wrist (10). Flip the canvas and redraw the 2 stiffest poses with bigger curves and clear side planes (35). Rest; tick each box showing both front and side (10).",
+   "rightWhen": "Both redrawn poses keep curved spines and tilted boxes with clear side planes when flipped.",
+   "because": "Without imagination drills, you will copy photos fine but freeze into a straight vertical spine when building character 1 from your head.",
+   "tip": "",
+   "part": "Sketch curved spine and tilted torso blocks",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Turn one curved pose through three angles",
+   "do": "Pick one pose: leaning over a counter. Draw its curved spine, chest box and hip box from 3 angles: front three-quarter, side, slightly above (35). Rest your wrist (10). Redraw all 3 in 5 minutes each, no erasing, then spend 20 minutes fixing the weakest angle (35). Rest; run a centre line down each box to check twist (10).",
+   "rightWhen": "All 3 angles show a matching lean, bent spine and centre line wrapping cleanly around each box.",
+   "because": "If you only draw front views, your character torso collapses flat in the proof the moment you try a lively three-quarter turn.",
+   "tip": "",
+   "part": "Sketch curved spine and tilted torso blocks",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Build your full character pose from shapes",
+   "do": "Half 1: sketch 3 active poses for your original character as curved spines and boxes; pick the best (40). Rest (10). Enlarge it; build egg head, tilted boxes, cylinder limbs, wedge feet and palm blocks (40). Rest (10). Half 2: draw simple clothes wrapping those shapes (40). Rest (10). Ink clean shape outlines (40). Rest (10). Flip and circle stiff joints (10).",
+   "rightWhen": "One finished inked character outline stands balanced with clear tilted boxes, wrapping ellipses and zero stiff stick limbs.",
+   "because": "Skip full shape construction and your proof character ends up with noodly arms, floating feet and a torso you cannot shade.",
+   "tip": "Draw the full cylinder of each arm and leg right through the torso box first, then erase the hidden half so joints actually connect.",
+   "part": "Build real character pose from simple shapes",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Rebuild stiff character joints with overlapping cylinders",
+   "do": "Open your character from the last step (or block a quick reaching arm and bent leg). Rebuild the 2 stiffest circled joints with overlapping cylinders and wrap-around band lines (35). Rest your wrist (10). Re-ink the whole silhouette with those fixes, flipping halfway to check balance (35). Rest; tick each joint where overlap reads clearly (10).",
+   "rightWhen": "Both rebuilt joints show clear wrapping overlaps and match the character balance when the canvas is flipped.",
+   "because": "Leaving flat or broken joints means your final shaded character in the proof looks pasted together instead of living in real space.",
+   "tip": "",
+   "part": "Build real character pose from simple shapes",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Sketch a new character pose completely cold",
+   "do": "No warm-up or photos. Pick a new action: crouching low or jumping startled. Draw a curved spine, tilted chest and hip boxes, egg head, cylinder limbs, wedge feet and palm blocks (35). Rest your wrist (10). Lower opacity and draw clean pose lines wrapping those shapes; if stiff, re-tilt the boxes first (35). Rest, flip and check spine, tilt, overlap and balance (10).",
+   "rightWhen": "One fresh pose passes flip check on all 4 counts: curved spine, opposite tilt, overlapping limbs, clear balance.",
+   "because": "On proof day you must combine gesture and solid shapes under time pressure; skipping this leaves the final pose rigid and flat.",
+   "tip": "",
+   "part": "joined: Sketch curved spine and tilted torso blocks + Build real character pose from simple shapes",
+   "load": null,
+   "minutes": 90
+  }
+ ]
+}

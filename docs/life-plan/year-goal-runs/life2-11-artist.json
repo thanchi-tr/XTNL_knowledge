@@ -1,0 +1,1181 @@
+{
+ "id": "artist",
+ "tag": "life2-11",
+ "start": "2027-11-01",
+ "calls": [
+  {
+   "call": "MONTH",
+   "ms": 20414,
+   "usd": 0.05475,
+   "tokensIn": 6495,
+   "tokensOut": 6001,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your hands fail because fingers pointing at you flatten into stumps, wrists look stuck on, and three shadow tones per finger turn muddy. Folded arms and legs also tangle when drawn without a photo.",
+    "method": "Group fingers as one big mitten block before splitting knuckles, and draw overlapping oval rings for any finger pointing at you. Join the wrist into the forearm cylinder before adding a cuff. Shade the whole hand with one flat shadow shape, not tiny gradients. Check pose silhouettes in solid black to untangle folded limbs before inking.",
+    "parts": [
+     "Rebuild character one hands with simple grouped shadows",
+     "Block character two pose with untangled overlapping limbs",
+     "Draw character two hands and clothes over shapes",
+     "Shade character two with one clear light arrow",
+     "Export five pieces onto one clean layout sheet"
+    ],
+    "result": "You have 5 shaded, exported pieces on a clean layout sheet: 2 props, 1 room, and 2 posed characters with clean hands checked by a working artist.",
+    "proof": "In one 90-minute sitting with a wrist break, open all 5 exports (300 DPI, transparent PNGs on black), the layout sheet, your hand photo and artist notes (within $300). Pass with 0 gaps, 0 halos, and artist pass on both characters' hands and character 2.",
+    "figure": 5,
+    "because": "Without both characters passing on hands, pose and light, your final portfolio will fall short of five clean pieces.",
+    "title": "Finish two characters and layout sheet",
+    "trains": [
+     "4, 2",
+     "1",
+     "4, 1",
+     "2, 1",
+     "7, 8"
+    ],
+    "covers": [
+     {
+      "need": 1,
+      "share": 35
+     },
+     {
+      "need": 4,
+      "share": 25
+     },
+     {
+      "need": 2,
+      "share": 20
+     },
+     {
+      "need": 7,
+      "share": 10
+     },
+     {
+      "need": 8,
+      "share": 10
+     }
+    ],
+    "pushed": "",
+    "measure": "How many hands and bent limbs read clearly when zoomed out to thumbnail size?",
+    "topics": [
+     {
+      "name": "Foreshortened hands",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Overlapping oval rings",
+        "fact": "Draw a finger pointing at you as stacked round ovals, each overlapping the next."
+       },
+       {
+        "name": "Wrist flare",
+        "fact": "Widen the palm base slightly where it meets the forearm so it never snaps off."
+       },
+       {
+        "name": "Forearm-to-hand flow",
+        "fact": "Draw the forearm and palm as one connected wedge before placing any sleeve cuff."
+       },
+       {
+        "name": "Grouped shadow shape",
+        "fact": "Shade the whole dark side of the hand as one flat shape, never tiny gradients."
+       },
+       {
+        "name": "Fingernail plane",
+        "fact": "Add a tiny curved nail tip to show which way a short finger points."
+       }
+      ]
+     },
+     {
+      "name": "Overlapping pose limbs",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "Black silhouette test",
+        "fact": "Fill the pose flat black; move any bent limb hiding against the body."
+       },
+       {
+        "name": "T-junction overlap",
+        "fact": "Stop the far limb line cleanly where the closer limb line crosses in front."
+       },
+       {
+        "name": "Negative space gap",
+        "fact": "Leave small white triangles between bent arms, knees and the torso."
+       },
+       {
+        "name": "Wrap-around check",
+        "fact": "Curve sleeve and pant hems over the limb to prove which end faces you."
+       }
+      ]
+     },
+     {
+      "name": "Portfolio layout sheet",
+      "kind": "SET",
+      "items": [
+       {
+        "name": "Even margin border",
+        "fact": "Keep generous equal empty space around all four edges of the sheet."
+       },
+       {
+        "name": "Neutral mid-grey backing",
+        "fact": "Place pieces on soft grey so both dark outlines and light edges stay visible."
+       },
+       {
+        "name": "Consistent scale",
+        "fact": "Size characters and props reasonably beside each other, with no cramped overlapping corners."
+       },
+       {
+        "name": "Plain title line",
+        "fact": "Put your name, piece count and contact email cleanly in one corner."
+       },
+       {
+        "name": "One-screen test",
+        "fact": "Shrink the sheet to phone width; every hand and face should still read."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Hands broke last month's proof, so fixing one short finger unblocks both characters.",
+     "do": "Open character 1's weakest hand. Hold your own hand pointing slightly toward your face for five seconds. Draw three overlapping round ovals for that finger on a new layer, widen the wrist into the forearm, and paint one flat shadow shape underneath. Stop if your wrist aches.",
+     "rightWhen": "The finger clearly comes toward you, the wrist looks joined, and shadows stay clean.",
+     "tip": "Squint at the hand from arm's length. If the shadow breaks into dots, merge them into one shape.",
+     "title": "Redraw one pointing finger as stacked ovals",
+     "on": "Foreshortened hands"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 9150,
+   "usd": 0.017058,
+   "tokensIn": 1857,
+   "tokensOut": 1903,
+   "error": "",
+   "notes": [
+    "\"Shade the whole hand with one flat shadow shape, not tiny gradients.\" became \"Shade only the dark side of the hand as one flat shape, not tiny gradients.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 17,
+      "right": "Shade only the dark side of the hand as one flat shape, not tiny gradients."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 28078,
+   "usd": 0.057681,
+   "tokensIn": 6149,
+   "tokensOut": 6461,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Your hands fail because pointing fingers turn into stumps, wrists look stuck on, and tiny shadows turn muddy; folded limbs tangle without a photo. Both come from splitting details too early. These sittings rebuild big shapes first, paint one flat shadow, test black silhouettes for limbs, then check both characters cold.",
+    "steps": [
+     {
+      "because": "In the proof, character one's hands fail when pointing fingers flatten into stumps and the wrist looks pasted onto the sleeve.",
+      "do": "Snap 2 photos of your left hand: one pointing at you, one joined to your bare forearm (5). Beside them on Procreate, draw each palm as one box, curled fingers as one mitten block, pointing fingers as overlapping oval rings, and the forearm running into the wrist (30). Rest (10). Hide photos; redraw both freehand, redoing any stump finger (35). Rest (10).",
+      "rightWhen": "All 4 drawn hands show a joined wrist and oval overlaps on pointing fingers, not flat stumps.",
+      "tip": "Draw the cuff last, straight across the joined forearm-and-wrist lines, so both sides match in angle and width.",
+      "title": "Fix pointing fingers and wrist joins",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Three shadow tones on every finger link turn muddy in the proof, making character one's hands unreadable at thumbnail size.",
+      "do": "Open character one, hide both old hands, and attach your blocks from the last step over the bare forearms (re-block from photos if missing). Join wrists before adding cuffs (35). Rest (10). Ink closed outer lines, keeping inner finger lines thinner. Draw the light arrow and paint one flat cool dark shape on each hand's shadow side, no extra tones (35). Rest (10).",
+      "rightWhen": "Both hands show 1 flat dark side, 0 open gaps at 200% zoom, and read as thumbnails.",
+      "tip": "",
+      "title": "Attach hands and paint one shadow",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "In the proof, your hands must pass on black with zero halos and clean shadows when no reference photo helps.",
+      "do": "Duplicate character one from the last step, hide all photos, and flip the light arrow to the opposite side. Erase old hand shadows and repaint one flat dark shape per hand matching the new arrow (35). Rest (10). Drop a solid black layer behind the canvas; zoom to 200% and fix every white halo, gap, or muddy finger edge (35). Rest (10).",
+      "rightWhen": "Both hands show 0 halos on black, 0 gaps, and read at thumbnail size under flipped light.",
+      "tip": "Flip the whole canvas sideways before checking shadows; mismatched hand angles jump out right away.",
+      "title": "Test character one hands cold",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Without checking a black silhouette first, character two's folded arms and legs tangle into one unreadable blob in the proof.",
+      "do": "Half 1: Sketch 3 small character two poses as black blobs; pick the clearest (40). Rest (10). Enlarge it; build curved spine, tilted boxes, and banded cylinder limbs (40). Rest (10). Half 2: Add mitten hands and simple clothes wrapping those shapes (40). Rest (10). Fill a copy black; fix merged limbs and ink clean outlines (40). Rest (10). Check thumbnail (10).",
+      "rightWhen": "Character two has 1 inked outline whose black silhouette keeps every bent arm, leg and hand separated.",
+      "tip": "Leave small daylight gaps between a bent arm and the torso so the silhouette never fuses into a lump.",
+      "title": "Block character two pose and silhouettes",
+      "on": "",
+      "minutes": 210
+     },
+     {
+      "because": "Pipe-like knees and tangled folded legs flatten character two's pose, failing the artist's check on character two in the proof.",
+      "do": "Open character two from the last step (if missing, sketch a crouch). Circle the 2 stiffest or merged joints. Rebuild both with overlapping cylinders and bands so one sits in front (35). Rest (10). Hide character two; sketch 2 bare bent legs from your head in new angles, then fill solid black to check overlap (35). Rest (10).",
+      "rightWhen": "Both rebuilt joints and 2 cold bent legs show clear front-to-back overlap filled solid black.",
+      "tip": "Curve the front tube's line slightly past the back tube's edge; that small hook stops knees looking like pipes.",
+      "title": "Rebuild character two's stiffest bent joints",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "In the proof, both characters sit side by side; muddy shadows or weak hands make one piece fail beside the other.",
+      "do": "Put character one and character two from the last steps on one blank Procreate layout canvas. Draw one shared light arrow. On character two, paint one flat cool dark shape on each bent limb and hand (no extra tones) matching the arrow (35). Rest (10). Put solid black behind both; close gaps at 200% zoom and fix any blurred thumbnail hand (35). Rest (10).",
+      "rightWhen": "Both characters share 1 light arrow, show 0 halos or gaps on black, and 4 hands read.",
+      "tip": "",
+      "title": "Join both characters and check shadows",
+      "on": "",
+      "minutes": 90
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 18282,
+   "usd": 0.0532995,
+   "tokensIn": 5848,
+   "tokensOut": 5937,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Drawing the cuff straight across flattens the arm like cardboard instead of curving it slightly round the wrist.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "artist pass on both characters' hands",
+      "mine": "Pointing fingers as overlapping ovals, forearm running into the wrist.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Step 1 only draws your left hand pointing and a wrist join, which may not fit both of character one's hand poses.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "artist pass on both characters' hands",
+      "mine": "One flat shadow shape per hand so fingers stay clear.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Flipping the light arrow and only repainting the hand shadows leaves the hands lit from the opposite side to character one's torso, head and arms.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "0 gaps, 0 halos",
+      "mine": "One flat shadow per hand under flipped light, no photos.",
+      "needs": 2,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Adding mitten hands on character two leaves it with no step to build real fingers before the proof checks both characters' hands.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "character 2",
+      "mine": "Black silhouette checks keep bent arms and legs from tangling.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Filling bent legs solid black hides the inner overlap line, so you can't tell which part sits in front.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "character 2",
+      "mine": "Two bare bent legs from your head checked for overlap.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Character two still has no base colours or torso and head shadows from earlier steps, and there is no time here to paint them before checking it beside character one.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "the layout sheet",
+      "mine": "One flat shadow per limb and hand, zero halos check.",
+      "needs": 5,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 24354,
+   "usd": 0.052506,
+   "tokensIn": 6869,
+   "tokensOut": 5627,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break in two places: character one's hands go muddy or stuck-on, and folded limbs tangle without photos. These four sittings check character one's hands against its body light, build character two with blocked real hands, untangle bent joints with overlap lines, and compare both characters side by side on one sheet.",
+    "steps": [
+     {
+      "because": "In the proof, character one fails if a hand shadow fights the arm light, blurs grey, or shows white halos.",
+      "do": "No warm-up; hide photos. Open character one from the last step. Check both hands match the existing torso light arrow. Erase and repaint any mismatching hand shadow as one flat cool dark shape (35). Rest (10). Put a black Colour layer on top to sharpen pale shadows, then put solid black behind at 200% zoom to shut gaps and clear halos (35). Rest (10).",
+      "rightWhen": "Both hands match the torso arrow, show 0 halos or gaps on black, and read at thumbnail size.",
+      "tip": "Check shadows in greyscale first; a flat colour that looks dark in blue often disappears once colour is stripped.",
+      "title": "Check character one hands against body light",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Without blocked fingers and clear limb separation from the start, character two fails hands and reads tangled at the proof.",
+      "do": "Half 1: sketch 3 small character two poses as black silhouettes; pick the clearest (35). Rest (10). Enlarge with curved spine, tilted boxes and banded cylinder limbs (40). Rest (10). Half 2: block palms, split fingers at knuckles, oval rings if pointing, and joined wrists (40). Rest (10). Wrap simple clothes and ink clean outlines (45). Rest (10). Check thumbnail (10).",
+      "rightWhen": "1 inked character two exists with bent finger links, wrists joined to forearms, and clear thumbnail limbs.",
+      "tip": "Keep silhouettes solid black only to check outer pose clarity; switch back to lines before drawing overlapping limbs.",
+      "title": "Block character two pose and real hands",
+      "on": "",
+      "minutes": 210
+     },
+     {
+      "because": "At the proof, folded arms and legs read flat or pipe-like if the front edge fails to cut the back line.",
+      "do": "Open character two from the last step (if missing, block a crouch). Circle 2 tangled or pipe-like joints. Rebuild both as overlapping banded cylinders so the front edge cuts off the back line (35). Rest (10). Hide character two; sketch 2 bare bent limbs from your head using line weight and wrap bands, never solid black fills (35). Rest and check (10).",
+      "rightWhen": "All 4 rebuilt joints show crisp overlap lines where the front limb cuts cleanly across the back.",
+      "tip": "Thicken the line only on the near side of the crease; that one mark tells the eye which part sits in front.",
+      "title": "Untangle bent joints with overlap lines",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "On the layout sheet at the proof, mismatched hand size, stiff joints or leftover halos stand out immediately beside another piece.",
+      "do": "Place character one and unshaded character two from the last steps side by side on one Procreate layout sheet at matching height. Check hand size, knuckle bends and wrist joins across both; redraw any mismatched or stiff hand (35). Rest (10). Put black behind character one to clear leftover halos, then zoom both to thumbnail size and sharpen weak overlap lines (35). Rest (10).",
+      "rightWhen": "Both match in hand scale, character one shows 0 halos on black, and bent limbs read small.",
+      "tip": "",
+      "title": "Compare both characters on one layout sheet",
+      "on": "",
+      "minutes": 90
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 20022,
+   "usd": 0.048315,
+   "tokensIn": 5690,
+   "tokensOut": 5304,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "The tip gets greyscale value backwards: a flat blue that genuinely looks dark stays dark in greyscale, and it is a shadow relying on cool hue at the same brightness as the skin that disappears.",
+      "serious": true,
+      "falseIn": "TIP",
+      "proofWords": "0 gaps, 0 halos, and artist pass on both characters' hands",
+      "mine": "Uses one flat cool dark hand shadow, avoiding muddy three-tone fingers.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "You already ran out of time and rushed the ink on step 10 when clothes alone took 40 minutes and ink took 40 minutes, so cramming clothes, clean ink and full hand blocking into one 45-minute block will rush both again.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "artist pass on both characters' hands and character 2",
+      "mine": "Splits fingers, uses oval rings for pointing, joins wrists, separates limbs.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The check says all 4 rebuilt joints, yet you only rebuild 2 joints on character two and draw 2 new limbs from your head without saying to erase or re-ink the clothes and lines around the rebuilt joints.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Characters from imagination",
+      "mine": "Fixes tangled, pipe-like folded limbs drawn without a photo.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Checking black-backdrop halos on character one repeats step 1 and step 24, and it skips setting the layout sheet to 300 DPI or keeping the single character files untouched for export.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "the layout sheet",
+      "mine": "Checks knuckle bends, wrist joins, and weak overlap lines side by side.",
+      "needs": 2,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 13789,
+   "usd": 0.032451,
+   "tokensIn": 7304,
+   "tokensOut": 2866,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "You break in two places: tangled bent limbs drawn from your head, and hands that look stuck on or turn muddy under tiny gradients. First you block character two cold with overlapping limbs and real finger shapes. Next you put both characters together to match hand build, simple shadows, and clean edges.",
+    "steps": [
+     {
+      "because": "In the proof, tangled bent legs or mitten hands on character two make the working artist fail your pose.",
+      "do": "No photos. Draw a fresh full-body pose for character two (kneeling or reaching low) with curved spine, tilted chest and hip boxes, overlapping banded cylinder limbs, joined wrists, and split finger blocks (35 min). Rest your wrist (10). Lower opacity and trace clean overlapping lines, thicker outside, thinner inside; redraw any tangled limb at thumbnail size (35). Rest and check (10).",
+      "rightWhen": "Zoomed to thumbnail size, both hands and every bent arm and leg read clearly with zero tangled overlaps.",
+      "tip": "Make the front cylinder edge cut cleanly across the back line. If both lines meet in an X, the limb flattens.",
+      "title": "Block character two with overlapping limbs",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "In the proof, mismatched hand sizes, muddy shadows, or leftover halos around character one's fingers fail your check.",
+      "do": "Place character one and character two from the last step side by side on Procreate at matching height (if missing, block a quick crouch). Match wrist joins, palm width, and bent fingers across all four hands; redraw any stiff one (35 min). Rest (10). Check character one's flat hand shadows in grey, then clear halos on black at 200% zoom (35). Rest (10).",
+      "rightWhen": "All four hands match in scale, character one shows 0 halos on black, and bent limbs stay clear.",
+      "tip": "Set a solid black layer to Colour on top to check shadows in grey; flat shadow edges read faster than gradients.",
+      "title": "Compare both characters' hands and shadows",
+      "on": "",
+      "minutes": 90
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 10973,
+   "usd": 0.0323295,
+   "tokensIn": 5598,
+   "tokensOut": 3191,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Drawing a fresh full-body pose cold with banded limbs, joined wrists, and split finger blocks in 35 minutes packs more into one sitting than step 12, which was already too hard for you without the extra hand and band work.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "artist pass on both characters' hands and character 2",
+      "mine": "No photos, overlapping banded limbs, and joined wrists stop tangling.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "The second half repeats checking character one's flat hand shadows in grey and clearing halos on black, which your earlier standing step already did, and it skips re-inking or shading any hand you redraw in the first half.",
+      "serious": true,
+      "falseIn": "STEP",
+      "proofWords": "0 halos, and artist pass on both characters' hands",
+      "mine": "Matches wrist joins and bent fingers across all four hands.",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a working 2D artist this year, doing characters, props and backgrounds for games, apps and print. By the end of the year I want a portfolio good enough that someone would hire me as a junior or pay me for a commission.",
+  "reason": "I've worked in a pharmacy for eight years and drawing is the only thing I lose track of time doing. I want at least part of my income to come from it before I turn 35.",
+  "level": "Beginner. I can copy a cartoon character from a reference and it looks close, but when I draw from my head the body goes stiff and the hands are mittens. I did a six-week beginner drawing course two years ago and know one-point perspective, but I get lost with two-point and anything with a room in it. I've finished about five digital pieces, all flat colour. I stop at shading because I don't know where the light goes, and I've never drawn a full background or been paid.",
+  "limits": "Third-hand iPad with a first-generation Pencil and Procreate, plus an old laptop that runs Krita but is slow with big files. About $300 for the whole year for courses, books or software. My right wrist gets sore after about 90 minutes of drawing, so I need breaks. Weeknights only after 8 pm once my daughter is asleep, and Saturday mornings while she is at swimming and her nan's.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   3,
+   4,
+   6
+  ],
+  "times": {
+   "1": 90,
+   "3": 90,
+   "4": 90,
+   "6": 210
+  },
+  "answers": [],
+  "from": "2027-07-01",
+  "year": 2027
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "2D artist portfolio",
+  "activity": "",
+  "result": "A finished 6-piece 2D portfolio of characters, props and two-point backgrounds with full shading, exported for games, apps and print, ready to show for commissions.",
+  "because": "You build a real path from the pharmacy toward earning part of your income from drawing before you turn 35.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "unit": "shaded portfolio pieces",
+  "startFigure": 0,
+  "yearFigure": 6,
+  "hardPart": "You keep copying flat references and stopping before shading, rooms and hands, instead of pushing awkward drawings from your head all the way through light and space.",
+  "changed": "Two hundred and ten hours from a beginner start will not make you a hireable junior artist yet, so this year ends with a 6-piece shaded portfolio ready for commissions rather than a job or paid work.",
+  "material": [
+   {
+    "name": "Two posed cartoon characters with hands",
+    "known": false
+   },
+   {
+    "name": "Two shaded game or app props",
+    "known": false
+   },
+   {
+    "name": "Two two-point perspective room backgrounds",
+    "known": false
+   },
+   {
+    "name": "Working artist for your end-of-year review",
+    "known": false
+   },
+   {
+    "name": "Export settings for print and transparent PNGs",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Being hired as a junior 2D artist",
+   "Getting paid for your first commission",
+   "Earning part of your income from art before 35"
+  ],
+  "limits": [
+   "Third-hand iPad with first-generation Pencil and Procreate, plus a slow laptop running Krita",
+   "$300 budget for the whole year for courses, books or software",
+   "Right wrist gets sore after 90 minutes of drawing, so you need breaks",
+   "Weeknights only after 8 pm once your daughter is asleep, and Saturday mornings",
+   "8 hours a week across Monday, Wednesday, Thursday (90 min each) and Saturday (210 min) from 2027-07-01 to 2027-12-31"
+  ],
+  "needs": [
+   {
+    "name": "Characters from imagination",
+    "weight": 20,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Light, shadow and colour",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Two-point perspective backgrounds",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Anatomy and expressive hands",
+    "weight": 12,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Props in clean shapes",
+    "weight": 10,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Line quality and digital finish",
+    "weight": 8,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Print, game and app files",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Portfolio layout and presentation",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Client brief and revisions",
+    "weight": 4,
+    "have": "NO",
+    "out": "210 hours leave room for drawing craft, not mock client jobs."
+   },
+   {
+    "name": "Pricing and commission terms",
+    "weight": 4,
+    "have": "NO",
+    "out": "Too light compared to shading, hands and backgrounds in 210 hours."
+   }
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 4,
+    "title": "Finish and pass your 6-piece portfolio",
+    "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+    "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+    "because": "Without this full review, you end the year with loose drawings instead of a portfolio ready for commissions.",
+    "figure": 6
+   }
+  ],
+  "months": [
+   {
+    "no": 11,
+    "title": "Draw, shade and export character two",
+    "result": "You have 5 shaded, exported pieces: 2 props, 1 room, and 2 posed characters with hands checked by a working artist.",
+    "proof": "In one 90-minute sitting with a wrist break, open all 5 exports (300 DPI, transparent PNGs on black), your hand photo and artist notes (within $300). Pass with 0 gaps, 0 halos, and artist pass on character 2.",
+    "because": "Without checking all 5 exports and character 2's hands and light, month 12 enters the final review with untested work.",
+    "figure": 5,
+    "covers": [
+     {
+      "need": 1,
+      "share": 45
+     },
+     {
+      "need": 4,
+      "share": 25
+     },
+     {
+      "need": 2,
+      "share": 20
+     },
+     {
+      "need": 7,
+      "share": 10
+     }
+    ]
+   },
+   {
+    "no": 12,
+    "title": "Finish room two and pass review",
+    "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+    "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+    "because": "Your end-of-year goal fails unless at least 5 of 6 shaded, exported pieces pass a working artist's review.",
+    "figure": 6,
+    "covers": [
+     {
+      "need": 3,
+      "share": 55
+     },
+     {
+      "need": 2,
+      "share": 15
+     },
+     {
+      "need": 6,
+      "share": 20
+     },
+     {
+      "need": 8,
+      "share": 10
+     }
+    ]
+   }
+  ]
+ },
+ "month": {
+  "title": "Finish two characters and layout sheet",
+  "result": "You have 5 shaded, exported pieces on a clean layout sheet: 2 props, 1 room, and 2 posed characters with clean hands checked by a working artist.",
+  "proof": "In one 90-minute sitting with a wrist break, open all 5 exports (300 DPI, transparent PNGs on black), the layout sheet, your hand photo and artist notes (within $300). Pass with 0 gaps, 0 halos, and artist pass on both characters' hands and character 2.",
+  "because": "Without both characters passing on hands, pose and light, your final portfolio will fall short of five clean pieces.",
+  "figure": 5,
+  "bottleneck": "Your hands fail because fingers pointing at you flatten into stumps, wrists look stuck on, and three shadow tones per finger turn muddy. Folded arms and legs also tangle when drawn without a photo.",
+  "method": "Group fingers as one big mitten block before splitting knuckles, and draw overlapping oval rings for any finger pointing at you. Join the wrist into the forearm cylinder before adding a cuff. Shade only the dark side of the hand as one flat shape, not tiny gradients. Check pose silhouettes in solid black to untangle folded limbs before inking.",
+  "parts": [
+   "Rebuild character one hands with simple grouped shadows",
+   "Block character two pose with untangled overlapping limbs",
+   "Draw character two hands and clothes over shapes",
+   "Shade character two with one clear light arrow",
+   "Export five pieces onto one clean layout sheet"
+  ],
+  "measure": "How many hands and bent limbs read clearly when zoomed out to thumbnail size?",
+  "topics": [
+   {
+    "name": "Foreshortened hands",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Overlapping oval rings",
+      "fact": "Draw a finger pointing at you as stacked round ovals, each overlapping the next."
+     },
+     {
+      "name": "Wrist flare",
+      "fact": "Widen the palm base slightly where it meets the forearm so it never snaps off."
+     },
+     {
+      "name": "Forearm-to-hand flow",
+      "fact": "Draw the forearm and palm as one connected wedge before placing any sleeve cuff."
+     },
+     {
+      "name": "Grouped shadow shape",
+      "fact": "Shade the whole dark side of the hand as one flat shape, never tiny gradients."
+     },
+     {
+      "name": "Fingernail plane",
+      "fact": "Add a tiny curved nail tip to show which way a short finger points."
+     }
+    ]
+   },
+   {
+    "name": "Overlapping pose limbs",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Black silhouette test",
+      "fact": "Fill the pose flat black; move any bent limb hiding against the body."
+     },
+     {
+      "name": "T-junction overlap",
+      "fact": "Stop the far limb line cleanly where the closer limb line crosses in front."
+     },
+     {
+      "name": "Negative space gap",
+      "fact": "Leave small white triangles between bent arms, knees and the torso."
+     },
+     {
+      "name": "Wrap-around check",
+      "fact": "Curve sleeve and pant hems over the limb to prove which end faces you."
+     }
+    ]
+   },
+   {
+    "name": "Portfolio layout sheet",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Even margin border",
+      "fact": "Keep generous equal empty space around all four edges of the sheet."
+     },
+     {
+      "name": "Neutral mid-grey backing",
+      "fact": "Place pieces on soft grey so both dark outlines and light edges stay visible."
+     },
+     {
+      "name": "Consistent scale",
+      "fact": "Size characters and props reasonably beside each other, with no cramped overlapping corners."
+     },
+     {
+      "name": "Plain title line",
+      "fact": "Put your name, piece count and contact email cleanly in one corner."
+     },
+     {
+      "name": "One-screen test",
+      "fact": "Shrink the sheet to phone width; every hand and face should still read."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Redraw one pointing finger as stacked ovals",
+   "do": "Open character 1's weakest hand. Hold your own hand pointing slightly toward your face for five seconds. Draw three overlapping round ovals for that finger on a new layer, widen the wrist into the forearm, and paint one flat shadow shape underneath. Stop if your wrist aches.",
+   "rightWhen": "The finger clearly comes toward you, the wrist looks joined, and shadows stay clean.",
+   "because": "Hands broke last month's proof, so fixing one short finger unblocks both characters.",
+   "tip": "Squint at the hand from arm's length. If the shadow breaks into dots, merge them into one shape."
+  },
+  "covers": [
+   {
+    "need": 1,
+    "share": 35
+   },
+   {
+    "need": 4,
+    "share": 25
+   },
+   {
+    "need": 2,
+    "share": 20
+   },
+   {
+    "need": 7,
+    "share": 10
+   },
+   {
+    "need": 8,
+    "share": 10
+   }
+  ]
+ },
+ "slots": [
+  {
+   "day": "Mon 1 Nov",
+   "minutes": 90,
+   "part": "Rebuild character one hands with simple grouped shadows"
+  },
+  {
+   "day": "Wed 3 Nov",
+   "minutes": 90,
+   "part": "Rebuild character one hands with simple grouped shadows"
+  },
+  {
+   "day": "Thu 4 Nov",
+   "minutes": 90,
+   "part": "Rebuild character one hands with simple grouped shadows"
+  },
+  {
+   "day": "Sat 6 Nov",
+   "minutes": 210,
+   "part": "Block character two pose with untangled overlapping limbs"
+  },
+  {
+   "day": "Mon 8 Nov",
+   "minutes": 90,
+   "part": "Block character two pose with untangled overlapping limbs"
+  },
+  {
+   "day": "Wed 10 Nov",
+   "minutes": 90,
+   "part": "joined: Rebuild character one hands with simple grouped shadows + Block character two pose with untangled overlapping limbs"
+  }
+ ],
+ "firstSteps": [
+  {
+   "title": "Test character one hands cold",
+   "do": "Duplicate character one from the last step, hide all photos, and flip the light arrow to the opposite side. Erase old hand shadows and repaint one flat dark shape per hand matching the new arrow (35). Rest (10). Drop a solid black layer behind the canvas; zoom to 200% and fix every white halo, gap, or muddy finger edge (35). Rest (10).",
+   "rightWhen": "Both hands show 0 halos on black, 0 gaps, and read at thumbnail size under flipped light.",
+   "because": "In the proof, your hands must pass on black with zero halos and clean shadows when no reference photo helps.",
+   "tip": "Flip the whole canvas sideways before checking shadows; mismatched hand angles jump out right away.",
+   "part": "Rebuild character one hands with simple grouped shadows",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Block character two pose and silhouettes",
+   "do": "Half 1: Sketch 3 small character two poses as black blobs; pick the clearest (40). Rest (10). Enlarge it; build curved spine, tilted boxes, and banded cylinder limbs (40). Rest (10). Half 2: Add mitten hands and simple clothes wrapping those shapes (40). Rest (10). Fill a copy black; fix merged limbs and ink clean outlines (40). Rest (10). Check thumbnail (10).",
+   "rightWhen": "Character two has 1 inked outline whose black silhouette keeps every bent arm, leg and hand separated.",
+   "because": "Without checking a black silhouette first, character two's folded arms and legs tangle into one unreadable blob in the proof.",
+   "tip": "",
+   "part": "Block character two pose with untangled overlapping limbs",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Rebuild character two's stiffest bent joints",
+   "do": "Open character two from the last step (if missing, sketch a crouch). Circle the 2 stiffest or merged joints. Rebuild both with overlapping cylinders and bands so one sits in front (35). Rest (10). Hide character two; sketch 2 bare bent legs from your head in new angles, then fill solid black to check overlap (35). Rest (10).",
+   "rightWhen": "Both rebuilt joints and 2 cold bent legs show clear front-to-back overlap filled solid black.",
+   "because": "Pipe-like knees and tangled folded legs flatten character two's pose, failing the artist's check on character two in the proof.",
+   "tip": "Curve the front tube's line slightly past the back tube's edge; that small hook stops knees looking like pipes.",
+   "part": "Block character two pose with untangled overlapping limbs",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Join both characters and check shadows",
+   "do": "Put character one and character two from the last steps on one blank Procreate layout canvas. Draw one shared light arrow. On character two, paint one flat cool dark shape on each bent limb and hand (no extra tones) matching the arrow (35). Rest (10). Put solid black behind both; close gaps at 200% zoom and fix any blurred thumbnail hand (35). Rest (10).",
+   "rightWhen": "Both characters share 1 light arrow, show 0 halos or gaps on black, and 4 hands read.",
+   "because": "In the proof, both characters sit side by side; muddy shadows or weak hands make one piece fail beside the other.",
+   "tip": "",
+   "part": "joined: Rebuild character one hands with simple grouped shadows + Block character two pose with untangled overlapping limbs",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Block character two pose and real hands",
+   "do": "Half 1: sketch 3 small character two poses as black silhouettes; pick the clearest (35). Rest (10). Enlarge with curved spine, tilted boxes and banded cylinder limbs (40). Rest (10). Half 2: block palms, split fingers at knuckles, oval rings if pointing, and joined wrists (40). Rest (10). Wrap simple clothes and ink clean outlines (45). Rest (10). Check thumbnail (10).",
+   "rightWhen": "1 inked character two exists with bent finger links, wrists joined to forearms, and clear thumbnail limbs.",
+   "because": "Without blocked fingers and clear limb separation from the start, character two fails hands and reads tangled at the proof.",
+   "tip": "",
+   "part": "Block character two pose with untangled overlapping limbs",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Compare both characters on one layout sheet",
+   "do": "Place character one and unshaded character two from the last steps side by side on one Procreate layout sheet at matching height. Check hand size, knuckle bends and wrist joins across both; redraw any mismatched or stiff hand (35). Rest (10). Put black behind character one to clear leftover halos, then zoom both to thumbnail size and sharpen weak overlap lines (35). Rest (10).",
+   "rightWhen": "Both match in hand scale, character one shows 0 halos on black, and bent limbs read small.",
+   "because": "On the layout sheet at the proof, mismatched hand size, stiff joints or leftover halos stand out immediately beside another piece.",
+   "tip": "",
+   "part": "joined: Rebuild character one hands with simple grouped shadows + Block character two pose with untangled overlapping limbs",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Block character two with overlapping limbs",
+   "do": "No photos. Draw a fresh full-body pose for character two (kneeling or reaching low) with curved spine, tilted chest and hip boxes, overlapping banded cylinder limbs, joined wrists, and split finger blocks (35 min). Rest your wrist (10). Lower opacity and trace clean overlapping lines, thicker outside, thinner inside; redraw any tangled limb at thumbnail size (35). Rest and check (10).",
+   "rightWhen": "Zoomed to thumbnail size, both hands and every bent arm and leg read clearly with zero tangled overlaps.",
+   "because": "In the proof, tangled bent legs or mitten hands on character two make the working artist fail your pose.",
+   "tip": "Make the front cylinder edge cut cleanly across the back line. If both lines meet in an X, the limb flattens.",
+   "part": "Block character two pose with untangled overlapping limbs",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Compare both characters' hands and shadows",
+   "do": "Place character one and character two from the last step side by side on Procreate at matching height (if missing, block a quick crouch). Match wrist joins, palm width, and bent fingers across all four hands; redraw any stiff one (35 min). Rest (10). Check character one's flat hand shadows in grey, then clear halos on black at 200% zoom (35). Rest (10).",
+   "rightWhen": "All four hands match in scale, character one shows 0 halos on black, and bent limbs stay clear.",
+   "because": "In the proof, mismatched hand sizes, muddy shadows, or leftover halos around character one's fingers fail your check.",
+   "tip": "Set a solid black layer to Colour on top to check shadows in grey; flat shadow edges read faster than gradients.",
+   "part": "joined: Rebuild character one hands with simple grouped shadows + Block character two pose with untangled overlapping limbs",
+   "load": null,
+   "minutes": 90
+  }
+ ],
+ "ask": {
+  "month": {
+   "title": "Finish two characters and layout sheet",
+   "result": "You have 5 shaded, exported pieces on a clean layout sheet: 2 props, 1 room, and 2 posed characters with clean hands checked by a working artist.",
+   "proof": "In one 90-minute sitting with a wrist break, open all 5 exports (300 DPI, transparent PNGs on black), the layout sheet, your hand photo and artist notes (within $300). Pass with 0 gaps, 0 halos, and artist pass on both characters' hands and character 2.",
+   "because": "Without both characters passing on hands, pose and light, your final portfolio will fall short of five clean pieces.",
+   "figure": 5,
+   "bottleneck": "Your hands fail because fingers pointing at you flatten into stumps, wrists look stuck on, and three shadow tones per finger turn muddy. Folded arms and legs also tangle when drawn without a photo.",
+   "method": "Group fingers as one big mitten block before splitting knuckles, and draw overlapping oval rings for any finger pointing at you. Join the wrist into the forearm cylinder before adding a cuff. Shade only the dark side of the hand as one flat shape, not tiny gradients. Check pose silhouettes in solid black to untangle folded limbs before inking.",
+   "parts": [
+    "Rebuild character one hands with simple grouped shadows",
+    "Block character two pose with untangled overlapping limbs",
+    "Draw character two hands and clothes over shapes",
+    "Shade character two with one clear light arrow",
+    "Export five pieces onto one clean layout sheet"
+   ],
+   "measure": "How many hands and bent limbs read clearly when zoomed out to thumbnail size?",
+   "topics": [
+    {
+     "name": "Foreshortened hands",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Overlapping oval rings",
+       "fact": "Draw a finger pointing at you as stacked round ovals, each overlapping the next."
+      },
+      {
+       "name": "Wrist flare",
+       "fact": "Widen the palm base slightly where it meets the forearm so it never snaps off."
+      },
+      {
+       "name": "Forearm-to-hand flow",
+       "fact": "Draw the forearm and palm as one connected wedge before placing any sleeve cuff."
+      },
+      {
+       "name": "Grouped shadow shape",
+       "fact": "Shade the whole dark side of the hand as one flat shape, never tiny gradients."
+      },
+      {
+       "name": "Fingernail plane",
+       "fact": "Add a tiny curved nail tip to show which way a short finger points."
+      }
+     ]
+    },
+    {
+     "name": "Overlapping pose limbs",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "Black silhouette test",
+       "fact": "Fill the pose flat black; move any bent limb hiding against the body."
+      },
+      {
+       "name": "T-junction overlap",
+       "fact": "Stop the far limb line cleanly where the closer limb line crosses in front."
+      },
+      {
+       "name": "Negative space gap",
+       "fact": "Leave small white triangles between bent arms, knees and the torso."
+      },
+      {
+       "name": "Wrap-around check",
+       "fact": "Curve sleeve and pant hems over the limb to prove which end faces you."
+      }
+     ]
+    },
+    {
+     "name": "Portfolio layout sheet",
+     "kind": "SET",
+     "items": [
+      {
+       "name": "Even margin border",
+       "fact": "Keep generous equal empty space around all four edges of the sheet."
+      },
+      {
+       "name": "Neutral mid-grey backing",
+       "fact": "Place pieces on soft grey so both dark outlines and light edges stay visible."
+      },
+      {
+       "name": "Consistent scale",
+       "fact": "Size characters and props reasonably beside each other, with no cramped overlapping corners."
+      },
+      {
+       "name": "Plain title line",
+       "fact": "Put your name, piece count and contact email cleanly in one corner."
+      },
+      {
+       "name": "One-screen test",
+       "fact": "Shrink the sheet to phone width; every hand and face should still read."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Redraw one pointing finger as stacked ovals",
+    "do": "Open character 1's weakest hand. Hold your own hand pointing slightly toward your face for five seconds. Draw three overlapping round ovals for that finger on a new layer, widen the wrist into the forearm, and paint one flat shadow shape underneath. Stop if your wrist aches.",
+    "rightWhen": "The finger clearly comes toward you, the wrist looks joined, and shadows stay clean.",
+    "because": "Hands broke last month's proof, so fixing one short finger unblocks both characters.",
+    "tip": "Squint at the hand from arm's length. If the shadow breaks into dots, merge them into one shape."
+   },
+   "covers": [
+    {
+     "need": 1,
+     "share": 35
+    },
+    {
+     "need": 4,
+     "share": 25
+    },
+    {
+     "need": 2,
+     "share": 20
+    },
+    {
+     "need": 7,
+     "share": 10
+    },
+    {
+     "need": 8,
+     "share": 10
+    }
+   ]
+  },
+  "aim": "In one 90-minute sitting with a wrist break, open all 5 exports (300 DPI, transparent PNGs on black), the layout sheet, your hand photo and artist notes (within $300). Pass with 0 gaps, 0 halos, and artist pass on both characters' hands and character 2.",
+  "daysToProof": 15,
+  "slots": [
+   {
+    "day": "Mon 1 Nov",
+    "minutes": 90,
+    "part": "Rebuild character one hands with simple grouped shadows"
+   },
+   {
+    "day": "Wed 3 Nov",
+    "minutes": 90,
+    "part": "Rebuild character one hands with simple grouped shadows"
+   },
+   {
+    "day": "Thu 4 Nov",
+    "minutes": 90,
+    "part": "Rebuild character one hands with simple grouped shadows"
+   },
+   {
+    "day": "Sat 6 Nov",
+    "minutes": 210,
+    "part": "Block character two pose with untangled overlapping limbs"
+   },
+   {
+    "day": "Mon 8 Nov",
+    "minutes": 90,
+    "part": "Block character two pose with untangled overlapping limbs"
+   },
+   {
+    "day": "Wed 10 Nov",
+    "minutes": 90,
+    "part": "joined: Rebuild character one hands with simple grouped shadows + Block character two pose with untangled overlapping limbs"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Flipping the light arrow and only repainting the hand shadows leaves the hands lit from the opposite side to character one's torso, head and arms.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Adding mitten hands on character two leaves it with no step to build real fingers before the proof checks both characters' hands.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Filling bent legs solid black hides the inner overlap line, so you can't tell which part sits in front.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Character two still has no base colours or torso and head shadows from earlier steps, and there is no time here to paint them before checking it beside character one.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": true
+  },
+  {
+   "redo": "not true or not safe: You already ran out of time and rushed the ink on step 10 when clothes alone took 40 minutes and ink took 40 minutes, so cramming clothes, clean ink and full hand blocking into one 45-minute block will rush both again.",
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": "it uses what \"step 2\" was to make, and that one was sent back: write it so that it stands by itself",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: Drawing a fresh full-body pose cold with banded limbs, joined wrists, and split finger blocks in 35 minutes packs more into one sitting than step 12, which was already too hard for you without the extra hand and band work.",
+   "dropTip": false
+  },
+  {
+   "redo": "not true or not safe: The second half repeats checking character one's flat hand shadows in grey and clearing halos on black, which your earlier standing step already did, and it skips re-inking or shading any hand you redraw in the first half.",
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Fix pointing fingers and wrist joins",
+   "do": "Snap 2 photos of your left hand: one pointing at you, one joined to your bare forearm (5). Beside them on Procreate, draw each palm as one box, curled fingers as one mitten block, pointing fingers as overlapping oval rings, and the forearm running into the wrist (30). Rest (10). Hide photos; redraw both freehand, redoing any stump finger (35). Rest (10).",
+   "rightWhen": "All 4 drawn hands show a joined wrist and oval overlaps on pointing fingers, not flat stumps.",
+   "because": "In the proof, character one's hands fail when pointing fingers flatten into stumps and the wrist looks pasted onto the sleeve.",
+   "tip": "Draw the cuff last, straight across the joined forearm-and-wrist lines, so both sides match in angle and width.",
+   "part": "Rebuild character one hands with simple grouped shadows",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Attach hands and paint one shadow",
+   "do": "Open character one, hide both old hands, and attach your blocks from the last step over the bare forearms (re-block from photos if missing). Join wrists before adding cuffs (35). Rest (10). Ink closed outer lines, keeping inner finger lines thinner. Draw the light arrow and paint one flat cool dark shape on each hand's shadow side, no extra tones (35). Rest (10).",
+   "rightWhen": "Both hands show 1 flat dark side, 0 open gaps at 200% zoom, and read as thumbnails.",
+   "because": "Three shadow tones on every finger link turn muddy in the proof, making character one's hands unreadable at thumbnail size.",
+   "tip": "",
+   "part": "Rebuild character one hands with simple grouped shadows",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Check character one hands against body light",
+   "do": "No warm-up; hide photos. Open character one from the last step. Check both hands match the existing torso light arrow. Erase and repaint any mismatching hand shadow as one flat cool dark shape (35). Rest (10). Put a black Colour layer on top to sharpen pale shadows, then put solid black behind at 200% zoom to shut gaps and clear halos (35). Rest (10).",
+   "rightWhen": "Both hands match the torso arrow, show 0 halos or gaps on black, and read at thumbnail size.",
+   "because": "In the proof, character one fails if a hand shadow fights the arm light, blurs grey, or shows white halos.",
+   "tip": "",
+   "part": "Rebuild character one hands with simple grouped shadows",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Untangle bent joints with overlap lines",
+   "do": "Open character two from the last step (if missing, block a crouch). Circle 2 tangled or pipe-like joints. Rebuild both as overlapping banded cylinders so the front edge cuts off the back line (35). Rest (10). Hide character two; sketch 2 bare bent limbs from your head using line weight and wrap bands, never solid black fills (35). Rest and check (10).",
+   "rightWhen": "All 4 rebuilt joints show crisp overlap lines where the front limb cuts cleanly across the back.",
+   "because": "At the proof, folded arms and legs read flat or pipe-like if the front edge fails to cut the back line.",
+   "tip": "",
+   "part": "Block character two pose with untangled overlapping limbs",
+   "load": null,
+   "minutes": 90
+  }
+ ]
+}

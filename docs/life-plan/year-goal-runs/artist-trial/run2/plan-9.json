@@ -1,0 +1,317 @@
+{
+ "no": 9,
+ "days": 18,
+ "minutes": 120,
+ "slots": [
+  {
+   "day": "Wed 1 Sep",
+   "minutes": 90,
+   "part": "Place furniture boxes inside the two-point room"
+  },
+  {
+   "day": "Thu 2 Sep",
+   "minutes": 90,
+   "part": "Place furniture boxes inside the two-point room"
+  },
+  {
+   "day": "Sat 4 Sep",
+   "minutes": 210,
+   "part": "Build a room shell to two vanishing points"
+  },
+  {
+   "day": "Mon 6 Sep",
+   "minutes": 90,
+   "part": "joined: Build a room shell to two vanishing points + Place furniture boxes inside the two-point room"
+  },
+  {
+   "day": "Wed 8 Sep",
+   "minutes": 90,
+   "part": "joined: Build a room shell to two vanishing points + Place furniture boxes inside the two-point room"
+  },
+  {
+   "day": "Sat 11 Sep",
+   "minutes": 210,
+   "part": "Build a room shell to two vanishing points"
+  }
+ ],
+ "frame": {
+  "result": "A finished 6-piece 2D portfolio of characters, props and two-point backgrounds with full shading, exported for games, apps and print, ready to show for commissions.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "hardPart": "You keep copying flat references and stopping before shading, rooms and hands, instead of pushing awkward drawings from your head all the way through light and space.",
+  "changed": "Two hundred and ten hours from a beginner start will not make you a hireable junior artist yet, so this year ends with a 6-piece shaded portfolio ready for commissions rather than a job or paid work.",
+  "needs": [
+   {
+    "name": "Characters from imagination",
+    "weight": 20,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Light, shadow and colour",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Two-point perspective backgrounds",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Anatomy and expressive hands",
+    "weight": 12,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Props in clean shapes",
+    "weight": 10,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Line quality and digital finish",
+    "weight": 8,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Print, game and app files",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Portfolio layout and presentation",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Client brief and revisions",
+    "weight": 4,
+    "have": "NO",
+    "out": "210 hours leave room for drawing craft, not mock client jobs."
+   },
+   {
+    "name": "Pricing and commission terms",
+    "weight": 4,
+    "have": "NO",
+    "out": "Too light compared to shading, hands and backgrounds in 210 hours."
+   }
+  ]
+ },
+ "quarter": {
+  "quarter": 3,
+  "title": "Finish and review three shaded pieces",
+  "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+  "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+  "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+  "figure": 3
+ },
+ "aim": {
+  "no": 9,
+  "title": "Build and check one two-point room",
+  "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+  "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+  "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+  "figure": 3,
+  "covers": [
+   {
+    "need": 3,
+    "share": 55
+   },
+   {
+    "need": 2,
+    "share": 25
+   },
+   {
+    "need": 6,
+    "share": 20
+   }
+  ]
+ },
+ "month": {
+  "title": "Build and shade your first room",
+  "result": "3 shaded, coloured pieces checked by a working artist: your prop, your imagined character and 1 finished two-point room with straight vanishing lines.",
+  "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+  "because": "Without this month you have no two-point room to check with red lines or send to your working artist.",
+  "figure": 3,
+  "bottleneck": "You have never drawn a two-point room. Right now your wall, floor and furniture lines drift apart instead of meeting two vanishing points, so the red-line check fails and the room looks warped.",
+  "method": "For a level corner view, start with one flat horizon line and two vanishing points outside the canvas; straight-on rooms only need one. Build furniture as plain boxes aligned to the room's points, or give angled pieces their own pair of points on the same horizon. Ink thicker lines up front and thinner lines behind. Check which walls face away from the light, then shade only those shadow sides and let bounce light soften their far edges.",
+  "parts": [
+   "Build a room shell to two vanishing points",
+   "Place furniture boxes inside the two-point room",
+   "Ink closed room lines with varied line weight",
+   "Shade the room walls from one light source",
+   "Review all three pieces with a working artist"
+  ],
+  "measure": "How many room lines missed a vanishing point?",
+  "topics": [
+   {
+    "name": "Two-point perspective rules",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Horizon line",
+      "fact": "Flat line at the viewer's eye level across the whole canvas."
+     },
+     {
+      "name": "Two vanishing points",
+      "fact": "Set both far outside the canvas so corners never look pinched."
+     },
+     {
+      "name": "Vertical lines",
+      "fact": "Every wall edge, door frame and box side stays straight up and down."
+     },
+     {
+      "name": "Receding edges",
+      "fact": "Top and bottom lines of flat sides always aim at the same point."
+     },
+     {
+      "name": "Wide spacing",
+      "fact": "Keep points roughly two to three canvas widths apart to avoid warping."
+     }
+    ]
+   },
+   {
+    "name": "Room box building",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Place the horizon",
+      "fact": "Draw the horizontal line at the viewer's eye level, standing or seated."
+     },
+     {
+      "name": "Find the corner",
+      "fact": "Draw one vertical line where the two room walls meet."
+     },
+     {
+      "name": "Lock wall edges",
+      "fact": "Pull floor and ceiling lines from that corner to opposite vanishing points."
+     },
+     {
+      "name": "Build furniture boxes",
+      "fact": "Draw each table, shelf or bed as a plain box before rounding edges."
+     },
+     {
+      "name": "Red-line check",
+      "fact": "Extend each receding edge back to its own matching vanishing point."
+     }
+    ]
+   },
+   {
+    "name": "Room line and depth",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Foreground line weight",
+      "fact": "Use thicker ink lines on close furniture and thinner lines on back walls."
+     },
+     {
+      "name": "Overlap reads depth",
+      "fact": "Let front objects clearly hide part of the floor or wall behind them."
+     },
+     {
+      "name": "One shadow direction",
+      "fact": "Room lamp shadows fan out from below the bulb; parallel shadows suit sunlight."
+     },
+     {
+      "name": "Soften back contrast",
+      "fact": "Keep far walls lighter and lower in contrast than close dark objects."
+     },
+     {
+      "name": "Closed ink corners",
+      "fact": "Meet every line cleanly at corners so flat colour fills never leak out."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Draw one simple two-point room box",
+   "do": "Open Procreate and zoom out to place two vanishing points outside the canvas on a flat horizon line. Draw one vertical corner, then pull floor and ceiling lines to both points. Add one box bed. Stop if your wrist aches.",
+   "rightWhen": "Every wall, floor, ceiling and bed edge hits a vanishing point with a bright red line.",
+   "because": "Checks whether your wall and floor lines meet both vanishing points before you add furniture.",
+   "tip": "Place the two vanishing points on a separate guide layer so you can hide them later."
+  },
+  "covers": [
+   {
+    "need": 3,
+    "share": 55
+   },
+   {
+    "need": 2,
+    "share": 25
+   },
+   {
+    "need": 6,
+    "share": 20
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Place four boxes in your room",
+   "do": "Duplicate your last shell and hide colour; if missing, sketch a quick bare corner. On a new layer, draw 4 see-through boxes (table, counter, stool, shelf) on the floor using the room's vanishing points (35 min). Rest wrist (10 min). Run red check lines on every box edge; rebuild any crooked box (35 min). Count misses (10 min).",
+   "rightWhen": "All 4 see-through boxes touch the floor with 0 edges missing either vanishing point.",
+   "because": "Floating or skewed furniture boxes break the room immediately and fail the red-line check even inside a clean shell.",
+   "tip": "",
+   "part": "Place furniture boxes inside the two-point room",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Add depth, ink weights and clean lines",
+   "do": "Duplicate your last step's boxed room (if missing, draw a framed corner with three boxes). Add a straight bench box, window sill and door thickness to both margin points (35 min). Rest (10). Erase hidden lines; ink front edges thicker, back edges thinner (35 min). Rest (5). Red-check every edge, fix drift, count misses (5).",
+   "rightWhen": "0 hidden back lines remain, front strokes read thicker than back ones, and red lines hit both points.",
+   "because": "With hidden lines left in and equal line weight, depth flattens and wall, door and furniture edges tangle during review.",
+   "tip": "Zoom out to 50 percent before inking; if the front counter disappears into the back wall, thicken the front lines.",
+   "part": "Place furniture boxes inside the two-point room",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Ink and shade one full room shell",
+   "do": "Half 1: build a new shop corner with window, door and baseboard (40 min). Rest wrist (10 min). Ink and shut gaps at 200% zoom (40 min). Rest (10 min). Half 2: draw a light arrow; paint two flat greys (40 min). Rest (10 min). Add flat colours with cool shadows (40 min). Rest (10 min). Check red lines and gaps (10 min).",
+   "rightWhen": "One finished room shell: 0 missed red lines, 0 open gaps, matching shadow walls.",
+   "because": "A raw wireframe fails the proof when gaps leak colour or unshaded walls hide which side faces the light.",
+   "tip": "Use thicker ink lines on the nearest edges and thinner lines further back so the room feels deep.",
+   "part": "Build a room shell to two vanishing points",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Draw and check a furnished room cold",
+   "do": "No warm-up. Draw a smaller inner frame inside a blank wide Procreate canvas with white margins. Set one horizon and two margin vanishing points. Build a fresh corner (two walls, floor, window, door) plus three aligned boxes: counter, table, straight stool (35 min). Rest (10). Erase hidden lines; ink front thicker, back thinner (35 min). Rest (5). Red-check all edges; count misses (5).",
+   "rightWhen": "Fresh room and all three furniture boxes pass red-line checks with 0 misses in 90 minutes.",
+   "because": "Without building one furnished room completely cold, you won't know whether your red lines hold up in the timed proof.",
+   "tip": "",
+   "part": "joined: Build a room shell to two vanishing points + Place furniture boxes inside the two-point room",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Build a room shell with floor-locked boxes",
+   "do": "Make an inner frame inside a wide Procreate canvas with white margins, flat horizon and two margin points. Draw walls, window, door and floor footprints for counter, table and shelf to both points (35 min). Rest wrist (10 min). Raise straight verticals from footprint corners; cap tops to both points (35 min). Red-check receding edges; redraw any drifting line (10 min).",
+   "rightWhen": "Every vertical stands straight up, and you count zero receding red lines missing their margin vanishing point.",
+   "because": "In your check, floating boxes or drifting horizontal edges pull red lines past the vanishing points and warp the whole room.",
+   "tip": "",
+   "part": "joined: Build a room shell to two vanishing points + Place furniture boxes inside the two-point room",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Trace, copy and shade framed room shells",
+   "do": "Half 1: Shrink one eye-level room photo inside a wide Procreate canvas with white margins. Mark horizon and two margin vanishing points; trace walls (35 min). Rest (10). Copy freehand beside it, check red (40). Rest (10). Half 2: New framed canvas, lower horizon; draw a bare shop corner, ink, shade walls in two greys (35, rest 10, 40, rest 10). Count misses (10).",
+   "rightWhen": "Both shells fit inside margins; red lines meet both points with 0 misses; 0 open gaps.",
+   "because": "Without margin vanishing points inside the frame, Procreate clips your check lines and your room walls drift out of perspective.",
+   "tip": "",
+   "part": "Build a room shell to two vanishing points",
+   "load": null,
+   "on": 6,
+   "minutes": 200
+  }
+ ]
+}

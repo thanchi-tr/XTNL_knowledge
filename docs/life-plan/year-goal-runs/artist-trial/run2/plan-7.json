@@ -1,0 +1,318 @@
+{
+ "no": 7,
+ "days": 18,
+ "minutes": 120,
+ "slots": [
+  {
+   "day": "Thu 1 Jul",
+   "minutes": 90,
+   "part": "the proof itself, tried once as I am today, to find where it breaks"
+  },
+  {
+   "day": "Sat 3 Jul",
+   "minutes": 210,
+   "part": "Split your prop into light and shadow values"
+  },
+  {
+   "day": "Mon 5 Jul",
+   "minutes": 90,
+   "part": "Split your prop into light and shadow values"
+  },
+  {
+   "day": "Sat 10 Jul",
+   "minutes": 210,
+   "part": "Draw your chosen prop from basic solid shapes"
+  },
+  {
+   "day": "Sat 17 Jul",
+   "minutes": 210,
+   "part": "Draw your chosen prop from basic solid shapes"
+  },
+  {
+   "day": "Sat 24 Jul",
+   "minutes": 210,
+   "part": "Draw your chosen prop from basic solid shapes"
+  }
+ ],
+ "frame": {
+  "result": "A finished 6-piece 2D portfolio of characters, props and two-point backgrounds with full shading, exported for games, apps and print, ready to show for commissions.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "hardPart": "You keep copying flat references and stopping before shading, rooms and hands, instead of pushing awkward drawings from your head all the way through light and space.",
+  "changed": "Two hundred and ten hours from a beginner start will not make you a hireable junior artist yet, so this year ends with a 6-piece shaded portfolio ready for commissions rather than a job or paid work.",
+  "needs": [
+   {
+    "name": "Characters from imagination",
+    "weight": 20,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Light, shadow and colour",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Two-point perspective backgrounds",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Anatomy and expressive hands",
+    "weight": 12,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Props in clean shapes",
+    "weight": 10,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Line quality and digital finish",
+    "weight": 8,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Print, game and app files",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Portfolio layout and presentation",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Client brief and revisions",
+    "weight": 4,
+    "have": "NO",
+    "out": "210 hours leave room for drawing craft, not mock client jobs."
+   },
+   {
+    "name": "Pricing and commission terms",
+    "weight": 4,
+    "have": "NO",
+    "out": "Too light compared to shading, hands and backgrounds in 210 hours."
+   }
+  ]
+ },
+ "quarter": {
+  "quarter": 3,
+  "title": "Finish and review three shaded pieces",
+  "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+  "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+  "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+  "figure": 3
+ },
+ "aim": {
+  "no": 7,
+  "title": "Shade and colour one clean prop",
+  "result": "You have 1 shaded, coloured prop with closed lines, matched in light arrow and shadow values to a lit photo.",
+  "proof": "In one 90-minute Procreate sitting with a wrist break, place your prop beside a lit photo, draw the light arrow, zoom to 200 percent. Pass with 1 prop showing matching dark sides, distinct lit colour and 0 open gaps.",
+  "because": "Without matching shadow values and colour to a real photo now, next month's character shading turns muddy and guessed.",
+  "figure": 1,
+  "covers": [
+   {
+    "need": 2,
+    "share": 40
+   },
+   {
+    "need": 5,
+    "share": 35
+   },
+   {
+    "need": 6,
+    "share": 25
+   }
+  ]
+ },
+ "month": {
+  "title": "Shade and finish your first prop",
+  "result": "You have 1 shaded, coloured prop with closed lines, matched in light arrow and shadow values to a lit photo.",
+  "proof": "In one 90-minute Procreate sitting with a wrist break, place your prop beside a lit photo, draw the light arrow, zoom to 200 percent. Pass with 1 prop showing matching dark sides, distinct lit colour and 0 open gaps.",
+  "because": "Without one prop shaded cleanly from a single light source, your quarter's three-piece review fails on dark sides and gaps.",
+  "figure": 1,
+  "bottleneck": "When you try to shade your prop, you guess where the dark sides go. Shadows land on both sides or get muddy, and your flat colours stay untouched with no clear lit side.",
+  "method": "Pick one real object lit by a single lamp and draw its shape from basic boxes and cylinders. Draw a light arrow, then split every plane into light or shadow using two flat grey values before adding colour. Ink clean closed outlines on a separate layer, zoom in to shut gaps, and check shadows against your photo.",
+  "parts": [
+   "Split your prop into light and shadow values",
+   "Draw your chosen prop from basic solid shapes",
+   "Ink clean closed lines and seal every gap",
+   "Paint distinct lit colours and matching shadows"
+  ],
+  "measure": "How many open gaps or mismatched dark sides did you spot at 200 percent zoom?",
+  "topics": [
+   {
+    "name": "Light and shadow rules",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Light arrow",
+      "fact": "One straight arrow from the lamp showing which planes face the light."
+     },
+     {
+      "name": "Core shadow",
+      "fact": "The darkest band on the form right where light turns away."
+     },
+     {
+      "name": "Cast shadow",
+      "fact": "The shadow shape thrown onto the table or floor beside the object."
+     },
+     {
+      "name": "Terminator",
+      "fact": "The border where light turns to shadow; sharp on corners, soft on curves."
+     },
+     {
+      "name": "Reflected light",
+      "fact": "Soft bounce light inside the shadow, always darker than the lit side."
+     }
+    ]
+   },
+   {
+    "name": "Prop shape building",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Big shapes first",
+      "fact": "Block the prop using boxes, cylinders and spheres before adding details."
+     },
+     {
+      "name": "Silhouette check",
+      "fact": "Fill the shape solid black to test if it reads cleanly alone."
+     },
+     {
+      "name": "Plane separation",
+      "fact": "Check whether each flat face aims toward or away from the light arrow."
+     },
+     {
+      "name": "Thickness edge",
+      "fact": "Add a thin rim to lids, handles and lips so nothing looks papery."
+     },
+     {
+      "name": "Scale check",
+      "fact": "Draw a quick grip mark to keep buttons and handles in proportion."
+     }
+    ]
+   },
+   {
+    "name": "Closed line finish",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Line layer",
+      "fact": "Keep all dark outlines on their own top layer above colour layers."
+     },
+     {
+      "name": "Closed corners",
+      "fact": "Meet every stroke at corners so colour fills never leak outside shapes."
+     },
+     {
+      "name": "200 percent zoom",
+      "fact": "Zoom in double size along every edge to catch tiny pinholes."
+     },
+     {
+      "name": "Weight contrast",
+      "fact": "Use thicker lines on the outer silhouette and shadow side than inner details."
+     },
+     {
+      "name": "Clipping mask",
+      "fact": "Lock your shadow and colour layers to the base flat shape layer."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Shade one simple mug from a lamp",
+   "do": "Place one plain mug under a single lamp. In Procreate, sketch its outline in two minutes, draw the light arrow, and paint the whole shadow side one flat dark grey. Do not blend. Compare the dark side edge to your mug photo, then rest your wrist.",
+   "rightWhen": "Your drawing shows one clear lit side and one matching dark side with no stray shading.",
+   "because": "Seeing light as two flat shapes stops you from guessing shadows and smudging colour on both sides.",
+   "tip": ""
+  },
+  "covers": [
+   {
+    "need": 2,
+    "share": 40
+   },
+   {
+    "need": 5,
+    "share": 35
+   },
+   {
+    "need": 6,
+    "share": 25
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Draw and shade one lit mug",
+   "do": "Set one coffee mug under a single lamp and snap a photo. In Procreate, place it beside a blank canvas and draw a light arrow. Draw, ink, flat-colour and shade the mug in 80 minutes, taking a 5-minute wrist rest at 40 minutes. Spend 5 minutes at 200 percent zoom counting open gaps and wrong dark sides.",
+   "rightWhen": "You have one finished mug plus your exact count of open gaps and wrong dark sides.",
+   "because": "Without this baseline, your shading stays guesswork and you never see exactly where lines leak or shadows land wrong.",
+   "tip": "",
+   "part": "the proof itself, tried once as I am today, to find where it breaks",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Split two lit props into flat greys",
+   "do": "First half: paint over your mug photo using two flat greys only for 35 minutes, rest 10, then redraw by eye beside it for 40 minutes and rest 10. Second half: photograph a book under the lamp (5), draw shapes (25), rest 10, paint two greys plus one flat colour (45), rest 10, ink closed lines (15).",
+   "rightWhen": "Both the mug and finished book show clean two-grey splits with zero blended mud.",
+   "because": "Skip flat value splits and your proof turns muddy, with dark shadows leaking onto the lit side of your prop.",
+   "tip": "Squint hard at the photo first. Everything that merges into dark is your shadow grey; everything else stays light grey.",
+   "part": "Split your prop into light and shadow values",
+   "load": null,
+   "on": 6,
+   "minutes": 205
+  },
+  {
+   "title": "Flip the lamp angle without tracing",
+   "do": "Move the lamp to the opposite side of your mug and take one photo. Draw the light arrow first. Without tracing, block the mug into two flat greys only for 35 minutes. Take a 10-minute wrist rest. Compare against the photo, fix every mismatched plane, add one flat colour layer for 35 minutes, then check at 200 percent for 5 minutes.",
+   "rightWhen": "Every shadow plane matches the flipped photo, with no dark patches stranded on the lit side.",
+   "because": "If you only shade one angle, your shadows flip to the wrong side when a new proof photo moves the light.",
+   "tip": "",
+   "part": "Split your prop into light and shadow values",
+   "load": null,
+   "minutes": 85
+  },
+  {
+   "title": "Finish one shaded solid-built prop",
+   "do": "First half: build a three-quarter mug from a cylinder and ribbon handle (35), rest 10, ink closed lines and shut gaps at 200 percent (40), rest 10. Second half: snap a new side-lamp photo (5), split planes into two greys (40), rest 10, add distinct lit and shadow colours (40), and audit at 200 percent (10).",
+   "rightWhen": "One three-quarter mug shows solid planes, distinct lit colour, matching shadows, and zero gaps at 200 percent.",
+   "because": "If you skip building solid planes first, your proof shadows sit pasted on top of a flat cartoon outline.",
+   "tip": "Draw the handle's centre line first, then wrap a thin flat ribbon around it before rounding any corner.",
+   "part": "Draw your chosen prop from basic solid shapes",
+   "load": null,
+   "on": 6,
+   "minutes": 200
+  },
+  {
+   "title": "Ink and shade one top-lit spray bottle",
+   "do": "Half one: lamp photo of your spray bottle (5), build solids with curved ellipses (35), rest 10, ink closed outlines on a new layer (40), rest 10. Half two: draw light arrow; paint bottle in two greys, table shadow one dark shape (40), rest 10, add warm lit and cool shadow colours (40), rest 10, fix gaps and wrong sides at 200% (10).",
+   "rightWhen": "0 open ink gaps at 200 percent, every bottle shadow matches the photo, and lit colour pops clearly.",
+   "because": "Without this, you freeze when combining closed inks with flat greys and guess which bottle planes turn dark.",
+   "tip": "",
+   "part": "Draw your chosen prop from basic solid shapes",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Build and shade-check your spray bottle",
+   "do": "Photo your spray bottle under one lamp (5). Draw light arrow; build curved-ellipse cylinder, cone neck and box head, marking plane turns (35). Rest 10. Ink closed lines on new layer (40). Rest 10. Hide photo; paint planes two flat greys (35). Rest 10. Uncover photo, circle wrong or double-sided shadows red, repaint them (35). Rest 10. Fix gaps at 200% (20).",
+   "rightWhen": "At 200% zoom, you count 0 open gaps, 0 double-sided shadows, and every dark plane matches your photo.",
+   "because": "When you shade your proof prop, you guess dark sides onto both edges and your lit side disappears into flat colour.",
+   "tip": "Test every plane against your arrow before painting: if the arrow points away from it, the whole plane goes dark grey.",
+   "part": "Draw your chosen prop from basic solid shapes",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  }
+ ]
+}

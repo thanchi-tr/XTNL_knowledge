@@ -1,0 +1,106 @@
+{
+ "examiners": [
+  {
+   "partA": 15,
+   "partB": [
+    {
+     "no": 1,
+     "got": 4,
+     "of": 9,
+     "why": "Perspective 2, construction 1.5, line 0.5. Room corners were her best work: two points, straight verticals, footprints first, and walls that came out first go. But a furnished room took her 90 minutes with 3 to 5 misses, against 35 here. She was never taught centring by diagonals or scaling people to the eye level. Mug ellipses were wobbly, so the jar and round stool will tilt."
+    },
+    {
+     "no": 2,
+     "got": 2.5,
+     "of": 9,
+     "why": "Gesture 1, anatomy 1, line 0.5. She knows the line of action and tilted boxes, and some spines now curve. One blocked figure still takes her about 35 minutes, and without photos she goes straight again. Knees read as pipes and folded legs tangle. She was taught no head-count proportions or child build. Hands have separate fingers, but the pointing one still came out short and fat with the photo hidden. Four figures and two hands in 40 minutes will be rushed or unfinished."
+    },
+    {
+     "no": 3,
+     "got": 3.5,
+     "of": 13,
+     "why": "Character 1.5, anatomy 0.5, construction 0.5, line 0.5, brief 0.5. She had one or two characters in six months and no practice in idea variation, turnarounds, expressions or limited palettes. An inked figure alone filled a 3.5 hour session. Expect a plain standing figure in flats, near-alike silhouettes, a drifting or missing second view and several parts of the sheet missing."
+    },
+    {
+     "no": 4,
+     "got": 4,
+     "of": 10,
+     "why": "Props 1.5, value 1, colour 0.5, software 1. She can build a mug or bottle, place shadow from a light arrow, shift shadows cool, use clipping masks and export transparent PNGs checked on black. But each prop took her about 200 minutes, her artist marked form as flat, and she guessed small planes. Three in 50 minutes means one is unfinished. Materials and a matching set view were never trained."
+    },
+    {
+     "no": 5,
+     "got": 4.5,
+     "of": 16,
+     "why": "Composition 1, colour 1, value 1, environment 0.5, perspective 1. She has coloured bare room shells with two wall greys and cool shadows, and knows lamp shadows fan out. She never practised composition thumbnails, focal points, clutter, night light or a figure placed in a room. In 90 minutes she would cover the canvas with a mostly bare, boxy room holding a few generic objects."
+    },
+    {
+     "no": 6,
+     "got": 2,
+     "of": 6,
+     "why": "Layout 1, software 0.5, brief 0.5. Lettering, type hierarchy, bleed and client work were never taught, and client work was left out of the plan openly. She can set the pixel size given in the brief, draw a simple honey motif and write a polite note. Margins and type ranking will be weak."
+    },
+    {
+     "no": 7,
+     "got": 2,
+     "of": 7,
+     "why": "Portfolio 1.5, brief 0.5. At best she has five or six pieces: two plain props, two stiff characters and two simple rooms, with form marked flat and character two failing on hand and legs in November. Nothing is shown in use, there is no clear process story, and the work is at study level. The message would be polite but general."
+    }
+   ],
+   "total": 37.5,
+   "low": 29,
+   "high": 45,
+   "verdict": "She does not pass: about 37.5 of 100, well under the pass mark of 60 and far from hireable at 75. The gains are real, since she can now build a two-point room, place shadow from one light, draw hands that are no longer mittens and export clean files, and she holds the revised facts on light, hands, perspective and files. But she works three to five times slower than the tasks allow, her figures and forms are still stiff and flat, and composition, colour design, character design, proportions, type layout and client practice were barely or never trained."
+  },
+  {
+   "partA": 15,
+   "partB": [
+    {
+     "no": 1,
+     "got": 4.5,
+     "of": 9,
+     "why": "Perspective 2.5/5: walls and footprint boxes go to two points on one horizon, with her usual 1 to 5 missed edges. She was never taught to centre an opening with diagonals or to scale people by the horizon, so the door is guessed and the two adults do not reliably match. Construction 1.5/3: boxes sit solidly, but her ellipses are recorded as wobbly and the stool was never right. Line 0.5/1: readable with thicker front edges, but rushed."
+    },
+    {
+     "no": 2,
+     "got": 2.5,
+     "of": 9,
+     "why": "Gesture 1.5/4: she starts from a curved spine and tilted boxes, but without photos she goes straight again, and throws, knees and folded legs fail. Anatomy 0.75/4: no head-count or child proportions were ever taught, and freehand hands have separate fingers but are stiff with a short, fat pointing finger. Line 0.25/1: four figures and two hands in 40 minutes is far beyond her pace of one figure in a long session."
+    },
+    {
+     "no": 3,
+     "got": 3.5,
+     "of": 13,
+     "why": "Character 2/7: she can stand up one likeable shopkeeper, but never practised design variations, turnarounds, expressions or a limited palette, and the sheet will be unfinished in 65 minutes. Anatomy 0.5/2: passable when standing, with stiff hands. Construction 0.5/1: some forms turn. Line 0.25/1: rushed ink. Brief 0.25/2: several required parts missing or thin."
+    },
+    {
+     "no": 4,
+     "got": 4,
+     "of": 10,
+     "why": "Her best-trained area, but one mug took her 80 to 200 minutes and here she has 50 for three props. Props 1.5/4: recognisable, one clearly unfinished, no practice of a matching set. Value 1.25/3: a light arrow and mostly correct dark sides, small planes guessed, materials never taught. Colour 0.25/1: simple warm and cool shift, no shared palette. Software 1/2: transparent PNGs, halo checks and separate layers are sound, but size, names or one file will slip."
+    },
+    {
+     "no": 5,
+     "got": 4.5,
+     "of": 16,
+     "why": "Composition 1/4: thumbnails, focal point and calm areas were never taught. Colour 1/4: knows warm light with cool shadow, but never handled two light sources or a night scene. Value 1/3: two-grey walls and a lamp direction, little grouping. Environment 0.5/3: she has coloured only plain furnished rooms over many sessions, so 90 minutes leaves it sparse and partly unfinished. Perspective 1/2: the room holds, while furniture drifts and character scale is guessed."
+    },
+    {
+     "no": 6,
+     "got": 2.25,
+     "of": 6,
+     "why": "Layout 1.25/4: the words are right and readable close up, but no type, lettering or hierarchy training, so ranking and spacing are weak. Software 0.5/1: can set pixel size at 300 ppi, but bleed and safe margin were not taught. Brief 0.5/1: a polite, plain note that probably misses a clear proof check."
+    },
+    {
+     "no": 7,
+     "got": 2,
+     "of": 7,
+     "why": "Portfolio 1.5/6: five or at most six pieces at beginner level, several of them class-like mugs, bottles and bare rooms, with character two failing on hand and legs and the second room still being inked in December. No piece in use, no process story, below the 8-piece minimum. Brief 0.5/1: a polite general message."
+    }
+   ],
+   "total": 38.25,
+   "low": 30,
+   "high": 45,
+   "verdict": "She fails, at about 38 of 100, well short of the pass mark of 60 and far from the hireable 75. The training shows real gains from her start: a room that mostly holds in two-point perspective, one consistent light on a simple prop, hands that are no longer mittens and clean transparent files, and she still holds the facts she was taught. She is slow and stiff without photos, and was never taught composition, colour design, character sheets, type and bleed, or client practice, so the timed tasks and a five-to-six-piece beginner portfolio would not win a junior job or a dependable paid commission yet."
+  }
+ ]
+}

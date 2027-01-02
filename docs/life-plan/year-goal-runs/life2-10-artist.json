@@ -1,0 +1,1494 @@
+{
+ "id": "artist",
+ "tag": "life2-10",
+ "start": "2027-10-01",
+ "calls": [
+  {
+   "call": "QUARTER",
+   "ms": 24014,
+   "usd": 0.0563145,
+   "tokensIn": 6813,
+   "tokensOut": 6146,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without this full review, you end the year with loose drawings instead of a portfolio ready for commissions.",
+      "title": "Finish and pass your 6-piece portfolio"
+     }
+    ],
+    "months": [
+     {
+      "result": "You have 4 shaded pieces exported at 300 DPI and transparent PNG: fixed prop 1 and character 1, room 1, and new prop 2.",
+      "proof": "In one 90-minute sitting with a wrist break, open all 4 exports beside your lamp and hand photos. Check shadow turns, finger bends, 300 DPI and PNGs on black. Pass with 0 flat shapes, 0 halos, 0 gaps.",
+      "figure": 4,
+      "because": "Without rounded shadows and clean exports now, month 11 stacks a new character onto broken, flat files.",
+      "title": "Fix flat pieces and finish prop two",
+      "covers": [
+       {
+        "need": 2,
+        "share": 30
+       },
+       {
+        "need": 4,
+        "share": 15
+       },
+       {
+        "need": 5,
+        "share": 30
+       },
+       {
+        "need": 7,
+        "share": 25
+       }
+      ]
+     },
+     {
+      "result": "You have 5 shaded pieces exported at 300 DPI and transparent PNG: 2 props, 1 room, and 2 posed characters with natural hands.",
+      "proof": "In one 90-minute sitting with a wrist break, open all 5 exports beside character 2's hand photo. Check curved spine, tilted boxes, finger bends, rounded shadows, 300 DPI and PNG on black. Pass with 0 mittens, 0 halos.",
+      "figure": 5,
+      "because": "Without a second shaded character and real hands, your final portfolio misses half its people and fails the artist check.",
+      "title": "Draw, shade and export character two",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 25
+       },
+       {
+        "need": 2,
+        "share": 20
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     },
+     {
+      "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Your end-of-year goal fails unless at least 5 of 6 shaded, exported pieces pass a working artist's review.",
+      "title": "Finish room two and pass portfolio review",
+      "covers": [
+       {
+        "need": 3,
+        "share": 55
+       },
+       {
+        "need": 2,
+        "share": 15
+       },
+       {
+        "need": 6,
+        "share": 10
+       },
+       {
+        "need": 8,
+        "share": 20
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 24273,
+   "usd": 0.0757455,
+   "tokensIn": 7712,
+   "tokensOut": 8557,
+   "error": "",
+   "notes": [
+    "M10: Moves past month 9 failing (1 of 3 passed) without re-checking those fixes with the working artist.",
+    "M11: Pass bar repeats month 8's 0 mittens and skips an artist check, leaving character 2 untested until December.",
+    "M12: Puts 20 percent of hours into portfolio layout and presentation (need 8) without showing it in result or proof.",
+    "Month 9 did not pass the artist review (1 of 3 passed), yet month 10 moves on to new work without checking that the failed prop and character are fixed.",
+    "Months 10 and 11 drop the working artist check and rely on self-marking for flat form and stiff hands you already missed in months 7 and 8.",
+    "Month 12 puts 20 percent of its hours into portfolio layout and presentation (need 8) with nothing of it in the result or proof.",
+    "Month 12 asks for a second full two-point room, final line polish, portfolio layout, and a 6-piece review in 32 hours, when room 1 took all of month 9.",
+    "Month 12 expects all 6 pieces exported as transparent PNGs, including two full room backgrounds that are normally opaque.",
+    "Q4 written again",
+    "M10 written again",
+    "M11 written again",
+    "M12 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 10,
+      "hours": "31 hours fit fixing prop 1 and character 1, building prop 2, and learning exports, if you keep sessions short.",
+      "unshown": "Flat shadows and stiff hands fixed are claimed, but self-checking cannot show you fixed what the artist failed.",
+      "before": "Months 7 to 9 proved 3 pieces, 0 mittens, and room 1 passed; prop 2 and exports are new.",
+      "breaks": "Moves past month 9 failing (1 of 3 passed) without re-checking those fixes with the working artist."
+     },
+     {
+      "no": 11,
+      "hours": "29 hours are enough for one new posed character with real hands, shading, and export files.",
+      "unshown": "Result claims natural hands and shading, but proof only passes 0 mittens and 0 halos, ignoring shadows and 300 DPI.",
+      "before": "Month 8 already proved 0 mittens; month 10 covers exports. Character 2 is new.",
+      "breaks": "Pass bar repeats month 8's 0 mittens and skips an artist check, leaving character 2 untested until December."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours are tight for room 2, line polish, layout, and review when room 1 took all of month 9.",
+      "unshown": "Portfolio layout and presentation gets 20 percent of hours, yet nothing in the result or proof shows it.",
+      "before": "Months 9 to 11 cover room 1 and 5 exports; room 2, layout, and the 6-piece review are new.",
+      "breaks": "Puts 20 percent of hours into portfolio layout and presentation (need 8) without showing it in result or proof."
+     }
+    ],
+    "whole": [
+     "Month 9 did not pass the artist review (1 of 3 passed), yet month 10 moves on to new work without checking that the failed prop and character are fixed.",
+     "Months 10 and 11 drop the working artist check and rely on self-marking for flat form and stiff hands you already missed in months 7 and 8.",
+     "Month 12 puts 20 percent of its hours into portfolio layout and presentation (need 8) with nothing of it in the result or proof.",
+     "Month 12 asks for a second full two-point room, final line polish, portfolio layout, and a 6-piece review in 32 hours, when room 1 took all of month 9.",
+     "Month 12 expects all 6 pieces exported as transparent PNGs, including two full room backgrounds that are normally opaque."
+    ],
+    "changes": [
+     {
+      "what": "Q4",
+      "result": "A finished 6-piece shaded 2D portfolio, arranged and exported for print and apps, with at least 5 of 6 clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without this full review, you end the year with loose drawings instead of a portfolio ready for commissions.",
+      "title": "Finish and pass your 6-piece portfolio",
+      "covers": []
+     },
+     {
+      "what": "M10",
+      "result": "You have 4 shaded, exported pieces: fixed prop 1 and character 1, room 1, and prop 2, with 3 of 4 passing artist notes.",
+      "proof": "In one 90-minute sitting with a wrist break, open all 4 exports (300 DPI, PNG on black) beside lamp/hand photos and artist notes (within $300). Pass with 0 gaps, 0 halos, and 3 of 4 clean.",
+      "figure": 4,
+      "because": "Without fixing month 9's failed pieces and passing an outside check, month 11 builds a second character on flat, stiff habits.",
+      "title": "Fix flat pieces and finish prop two",
+      "covers": [
+       {
+        "need": 2,
+        "share": 30
+       },
+       {
+        "need": 4,
+        "share": 15
+       },
+       {
+        "need": 5,
+        "share": 30
+       },
+       {
+        "need": 7,
+        "share": 25
+       }
+      ]
+     },
+     {
+      "what": "M11",
+      "result": "You have 5 shaded, exported pieces: 2 props, 1 room, and 2 posed characters with hands checked by a working artist.",
+      "proof": "In one 90-minute sitting with a wrist break, open character 2 (300 DPI, PNG on black) beside your hand photo and artist notes (within $300). Pass with 0 halos, 0 gaps, and artist pass on line, hands, light.",
+      "figure": 5,
+      "because": "Without an outside pass on character 2's hands and light, month 12 enters the final review with an untested character.",
+      "title": "Draw, shade and check character two",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 25
+       },
+       {
+        "need": 2,
+        "share": 20
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     },
+     {
+      "what": "M12",
+      "result": "A finished 6-piece shaded 2D portfolio, arranged and exported for print and apps, with at least 5 of 6 clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Your end-of-year goal fails unless at least 5 of 6 shaded, exported pieces pass a working artist's review.",
+      "title": "Finish room two and pass portfolio review",
+      "covers": [
+       {
+        "need": 3,
+        "share": 55
+       },
+       {
+        "need": 2,
+        "share": 15
+       },
+       {
+        "need": 6,
+        "share": 10
+       },
+       {
+        "need": 8,
+        "share": 20
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 30071,
+   "usd": 0.085569,
+   "tokensIn": 7741,
+   "tokensOut": 9861,
+   "error": "",
+   "notes": [
+    "M10: Says 'PNG on black', leaves 'clean' undefined, and lets character 1 fail while month 11 assumes both passed.",
+    "M11: Says 'PNG on black' instead of transparent PNG, and assumes character 1 passed hands without checking it.",
+    "M12: Result claims the portfolio is arranged though the proof never checks layout, and it drops straight into the final review.",
+    "Four artist reviews (months 9, 10, 11 and 12) share one $300 year budget with courses, books and software, with no spend tracked.",
+    "The year's proof never checks portfolio layout, though month 12 spends 20 percent of its hours on it and claims the portfolio is arranged.",
+    "Months 10 and 11 say 'PNG on black' instead of transparent PNGs, so flat exports could pass until month 12.",
+    "Month 10 lets 1 of 4 pieces fail with no rule that character 1 must pass, yet month 11 claims both characters have passed hand checks.",
+    "Q4 written again",
+    "M10 written again",
+    "M11 written again",
+    "M12 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 10,
+      "hours": "31 hours across 15 steps is tight for fixing two pieces, drawing prop two, exporting four and getting notes.",
+      "unshown": "Transparent PNGs, one light source, and what clean means; character 1 could fail inside 3 of 4.",
+      "before": "Months 7 to 9 shaded prop 1, character 1 and room 1. Fixes, prop 2 and exports are new.",
+      "breaks": "Says 'PNG on black', leaves 'clean' undefined, and lets character 1 fail while month 11 assumes both passed."
+     },
+     {
+      "no": 11,
+      "hours": "29 hours across 15 steps fits one new posed character with hands, shading, export and an artist check.",
+      "unshown": "Transparent PNGs and character 1's hand check; the proof opens character 2 only, assuming month 10 passed character 1.",
+      "before": "Month 8 drew character 1; month 10 fixed it. Character 2 from imagination with real hands and shading is new.",
+      "breaks": "Says 'PNG on black' instead of transparent PNG, and assumes character 1 passed hands without checking it."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours across 16 steps fits room 2, final exports, layout and review, though room 2 takes most of it.",
+      "unshown": "That the 6 pieces are arranged in a portfolio layout; the proof only opens the exported files.",
+      "before": "Months 10 and 11 proved 5 pieces and exports. Room 2, the layout and the 6-piece review are new.",
+      "breaks": "Result claims the portfolio is arranged though the proof never checks layout, and it drops straight into the final review."
+     }
+    ],
+    "whole": [
+     "Four artist reviews (months 9, 10, 11 and 12) share one $300 year budget with courses, books and software, with no spend tracked.",
+     "The year's proof never checks portfolio layout, though month 12 spends 20 percent of its hours on it and claims the portfolio is arranged.",
+     "Months 10 and 11 say 'PNG on black' instead of transparent PNGs, so flat exports could pass until month 12.",
+     "Month 10 lets 1 of 4 pieces fail with no rule that character 1 must pass, yet month 11 claims both characters have passed hand checks."
+    ],
+    "changes": [
+     {
+      "what": "Q4",
+      "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without this full review, you end the year with loose drawings instead of a portfolio ready for commissions.",
+      "title": "Finish and pass your 6-piece portfolio.",
+      "covers": []
+     },
+     {
+      "what": "M10",
+      "result": "You have 4 shaded, exported pieces: fixed prop 1 and character 1, room 1, and prop 2, with character 1 and 2 others passing.",
+      "proof": "In one 90-minute sitting with a wrist break, open all 4 exports (300 DPI, transparent PNGs on black) and artist notes. Pass with 0 gaps, 0 halos, and 3 of 4 clean (including character 1) for line, hands, perspective, light.",
+      "figure": 4,
+      "because": "Without fixing month 9's failed pieces and passing an outside check, month 11 builds a second character on flat, stiff habits.",
+      "title": "Fix flat pieces and finish prop two.",
+      "covers": [
+       {
+        "need": 2,
+        "share": 30
+       },
+       {
+        "need": 4,
+        "share": 15
+       },
+       {
+        "need": 5,
+        "share": 30
+       },
+       {
+        "need": 7,
+        "share": 25
+       }
+      ]
+     },
+     {
+      "what": "M11",
+      "result": "You have 5 shaded, exported pieces: 2 props, 1 room, and 2 posed characters with hands checked by a working artist.",
+      "proof": "In one 90-minute sitting with a wrist break, open character 2 (300 DPI, transparent PNG on black) beside your hand photo and artist notes (within $300). Pass with 0 halos, 0 gaps, and artist pass on line, hands, light.",
+      "figure": 5,
+      "because": "Without an outside pass on character 2's hands and light, month 12 enters the final review with an untested character.",
+      "title": "Draw, shade and check character two.",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 25
+       },
+       {
+        "need": 2,
+        "share": 20
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     },
+     {
+      "what": "M12",
+      "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Your end-of-year goal fails unless at least 5 of 6 shaded, exported pieces pass a working artist's review.",
+      "title": "Finish room two and pass portfolio review.",
+      "covers": [
+       {
+        "need": 3,
+        "share": 55
+       },
+       {
+        "need": 2,
+        "share": 15
+       },
+       {
+        "need": 6,
+        "share": 10
+       },
+       {
+        "need": 8,
+        "share": 20
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 36992,
+   "usd": 0.098112,
+   "tokensIn": 7743,
+   "tokensOut": 11533,
+   "error": "",
+   "notes": [
+    "M10: Artist notes have no $300 budget cap; no hours planned for line quality while grading line and gaps.",
+    "M11: Figure says 5 pieces, but the proof opens only 1 and skips checking the other 4 exports.",
+    "M12: 20% goes to portfolio layout, unseen in result or proof; room 2 exports get no planned hours.",
+    "You have $300 for the whole year across tools, books, courses, and reviews, yet months 9 to 12 ask for four working-artist reviews with no shared budget cap or chosen artist.",
+    "Portfolio layout and presentation gets 20% of month 12 even though the year's proof only asks you to open 6 loose files and never checks a layout.",
+    "Month 11 claims a figure of 5 exported pieces, yet its proof only opens character 2 and never checks the other 4 pieces.",
+    "Line quality and digital finish is graded in months 10 and 11, yet it gets no planned hours until month 12.",
+    "Room 2 is built and exported in month 12, yet export settings get no hours in that month's covers.",
+    "Exporting full two-point room backgrounds as transparent PNGs is unusual for backgrounds unless they are cut out or layered, and no month clarifies how you handle that.",
+    "Your second prop, second character, second room, and working artist are still unchosen, with no step tracking when you lock them in before drawing.",
+    "M10 written again",
+    "M11 written again",
+    "Q4 written again",
+    "M12 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 10,
+      "hours": "31 hours fit fixing prop 1 and character 1, building prop 2, and exporting all 4 pieces, though tight.",
+      "unshown": "Artist review cost against $300 is unchecked, and line quality gets no planned hours despite being graded.",
+      "before": "M7-M9 already drew prop 1, character 1, and passed room 1; prop 2 and exports are new.",
+      "breaks": "Artist notes have no $300 budget cap; no hours planned for line quality while grading line and gaps."
+     },
+     {
+      "no": 11,
+      "hours": "29 hours are plenty for drawing, shading, checking, and exporting one new character from imagination.",
+      "unshown": "Proof opens only character 2, leaving the other 4 claimed pieces and curved-pose quality unchecked.",
+      "before": "M8 and M10 covered character 1 and exports; character 2 from scratch is new.",
+      "breaks": "Figure says 5 pieces, but the proof opens only 1 and skips checking the other 4 exports."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours fit room 2 and final polish, with about 3 hours left for arranging the 6 exports.",
+      "unshown": "Portfolio layout gets 20% of hours, yet the proof never checks a layout or presentation.",
+      "before": "M9 built and passed room 1; room 2, final finish, and the 6-piece review are new.",
+      "breaks": "20% goes to portfolio layout, unseen in result or proof; room 2 exports get no planned hours."
+     }
+    ],
+    "whole": [
+     "You have $300 for the whole year across tools, books, courses, and reviews, yet months 9 to 12 ask for four working-artist reviews with no shared budget cap or chosen artist.",
+     "Portfolio layout and presentation gets 20% of month 12 even though the year's proof only asks you to open 6 loose files and never checks a layout.",
+     "Month 11 claims a figure of 5 exported pieces, yet its proof only opens character 2 and never checks the other 4 pieces.",
+     "Line quality and digital finish is graded in months 10 and 11, yet it gets no planned hours until month 12.",
+     "Room 2 is built and exported in month 12, yet export settings get no hours in that month's covers.",
+     "Exporting full two-point room backgrounds as transparent PNGs is unusual for backgrounds unless they are cut out or layered, and no month clarifies how you handle that.",
+     "Your second prop, second character, second room, and working artist are still unchosen, with no step tracking when you lock them in before drawing."
+    ],
+    "changes": [
+     {
+      "what": "M10",
+      "result": "You have 4 shaded, exported pieces: fixed prop 1 and character 1, room 1, and prop 2, with character 1 and 2 others passing.",
+      "proof": "In one 90-minute sitting with a wrist break, open all 4 exports (300 DPI, transparent PNGs on black) and artist notes (within $300). Pass with 0 gaps, 0 halos, and 3 of 4 clean, including character 1.",
+      "figure": 4,
+      "because": "Without fixing month 9's failed pieces inside your budget, month 11 builds character 2 on flat, stiff habits.",
+      "title": "Fix flat pieces and export four",
+      "covers": [
+       {
+        "need": 2,
+        "share": 30
+       },
+       {
+        "need": 4,
+        "share": 15
+       },
+       {
+        "need": 5,
+        "share": 30
+       },
+       {
+        "need": 7,
+        "share": 25
+       }
+      ]
+     },
+     {
+      "what": "M11",
+      "result": "You have 5 shaded, exported pieces: 2 props, 1 room, and 2 posed characters with hands checked by a working artist.",
+      "proof": "In one 90-minute sitting with a wrist break, open all 5 exports (300 DPI, transparent PNGs on black), your hand photo and artist notes (within $300). Pass with 0 gaps, 0 halos, and artist pass on character 2.",
+      "figure": 5,
+      "because": "Without checking all 5 exports and character 2's hands and light, month 12 enters the final review with untested work.",
+      "title": "Draw, shade and export character two",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 25
+       },
+       {
+        "need": 2,
+        "share": 20
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     },
+     {
+      "what": "Q4",
+      "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without this full review, you end the year with loose drawings instead of a portfolio ready for commissions.",
+      "title": "Finish and pass your 6-piece portfolio",
+      "covers": []
+     },
+     {
+      "what": "M12",
+      "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Your end-of-year goal fails unless at least 5 of 6 shaded, exported pieces pass a working artist's review.",
+      "title": "Finish room two and pass review",
+      "covers": [
+       {
+        "need": 3,
+        "share": 55
+       },
+       {
+        "need": 2,
+        "share": 15
+       },
+       {
+        "need": 6,
+        "share": 20
+       },
+       {
+        "need": 8,
+        "share": 10
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "call": "MONTH",
+   "ms": 24732,
+   "usd": 0.0513825,
+   "tokensIn": 6385,
+   "tokensOut": 5574,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "bottleneck": "Your artist only passed the room. Prop 1 and character 1 still look flat because the dark sides lack clear turns, and character 1's hands sit stiff with flat fingers.",
+    "method": "Rebuild weak forms as turned boxes and cylinders, then paint a clear shadow edge, soft core darkening and faint bounce light. Pose your own hand for reference and block each finger as three bent links off a wedge palm. Export at 300 DPI and drop every transparent PNG on solid black to catch white fringes.",
+    "parts": [
+     "Repaint turning shadows on prop and character",
+     "Redraw character one hands from bent links",
+     "Build prop two from solid shapes and ellipses",
+     "Shade prop two with clear light and bounce",
+     "Export four pieces and check PNGs on black"
+    ],
+    "result": "You have 4 shaded, exported pieces: fixed prop 1 and character 1, room 1, and prop 2, with character 1 and 2 others passing.",
+    "proof": "In one 90-minute sitting with a wrist break, open all 4 exports (300 DPI, transparent PNGs on black) and artist notes (within $300). Pass with 0 gaps, 0 halos, and 3 of 4 clean, including character 1.",
+    "figure": 4,
+    "because": "Without rounded light, natural hands and clean exports, your working artist will fail pieces at the year's portfolio check.",
+    "title": "Fix weak form and export four pieces",
+    "trains": [
+     "2",
+     "4",
+     "5",
+     "2, 5",
+     "7"
+    ],
+    "covers": [
+     {
+      "need": 2,
+      "share": 30
+     },
+     {
+      "need": 4,
+      "share": 20
+     },
+     {
+      "need": 5,
+      "share": 30
+     },
+     {
+      "need": 7,
+      "share": 20
+     }
+    ],
+    "pushed": "",
+    "measure": "How many of the four pieces pass light, hands, gaps and black-background halo checks?",
+    "topics": [
+     {
+      "name": "Print and transparent exports",
+      "kind": "METHOD",
+      "items": [
+       {
+        "name": "300 DPI canvas",
+        "fact": "Set 300 pixels per inch before drawing so prints stay sharp."
+       },
+       {
+        "name": "Pixel size rule",
+        "fact": "Multiply print inches by 300 to get exact pixel width and height."
+       },
+       {
+        "name": "Transparent PNG",
+        "fact": "Turn off the background colour layer before exporting as a PNG file."
+       },
+       {
+        "name": "Black background check",
+        "fact": "Drop your PNG onto pure black to expose faint white edge fringes."
+       },
+       {
+        "name": "Alpha edge halo",
+        "fact": "Stray light pixels left outside dark ink after erasing a white background."
+       }
+      ]
+     },
+     {
+      "name": "Form edge and bounce",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Core shadow",
+        "fact": "Darkest band on a curved object, just inside the shadow edge."
+       },
+       {
+        "name": "Reflected bounce light",
+        "fact": "Faint soft light bouncing from the table onto the bottom dark side."
+       },
+       {
+        "name": "Form shadow edge",
+        "fact": "Soft turning shift between light and dark across a rounded surface."
+       },
+       {
+        "name": "Cast shadow edge",
+        "fact": "Sharpest near the object base, softer as the shadow stretches away."
+       },
+       {
+        "name": "Ambient crevice dark",
+        "fact": "Deepest thin dark where two shapes press tight together or meet the floor."
+       }
+      ]
+     },
+     {
+      "name": "Relaxed hand joints",
+      "kind": "TERM",
+      "items": [
+       {
+        "name": "Staggered knuckles",
+        "fact": "Knuckle line curves like a slight fan, never one straight bar."
+       },
+       {
+        "name": "Paired finger grouping",
+        "fact": "Let two middle fingers touch or pair while pinky and index drift."
+       },
+       {
+        "name": "Rhythm curve",
+        "fact": "In a relaxed hand, fingertips step along one gentle arcing line."
+       },
+       {
+        "name": "Thumb plane twist",
+        "fact": "Thumb pad sits forward and sideways, facing across the palm."
+       },
+       {
+        "name": "Foreshortened link",
+        "fact": "Finger pointing at you hides its middle shaft behind the tip."
+       }
+      ]
+     }
+    ],
+    "spare": {
+     "because": "Adding a core band, soft turn and table bounce instantly stops prop one reading flat.",
+     "do": "Open prop one in Procreate on a duplicate layer. Pick the main curved surface and keep your light arrow visible. Soften the turning edge, deepen the darkest core strip, and lift the lower shadow slightly with table bounce (30 min). Rest wrist (10 min). Toggle before and after (5 min).",
+     "rightWhen": "The curved side shifts smoothly from light to core dark to faint bounce without muddying.",
+     "tip": "Keep the bounce light darker than the dimmest spot on your lit side.",
+     "title": "Turn one flat shadow on prop one",
+     "on": "Prop one"
+    }
+   }
+  },
+  {
+   "call": "FACTS",
+   "ms": 13815,
+   "usd": 0.0311115,
+   "tokensIn": 1846,
+   "tokensOut": 3779,
+   "error": "",
+   "notes": [
+    "300 DPI canvas: \"Set 300 pixels per inch before drawing so prints stay sharp.\" became \"Set 300 PPI at your full print size before drawing.\"",
+    "\"Export at 300 DPI and drop every transparent PNG on solid black to catch white fringes.\" became \"Size print files to full inches at 300 PPI, and test transparent PNGs on solid black to catch white fringes.\""
+   ],
+   "raw": {
+    "wrong": [
+     {
+      "number": 1,
+      "right": "Set 300 PPI at your full print size before drawing."
+     },
+     {
+      "number": 18,
+      "right": "Size print files to full inches at 300 PPI, and test transparent PNGs on solid black to catch white fringes."
+     }
+    ]
+   }
+  },
+  {
+   "call": "STEPS",
+   "ms": 21079,
+   "usd": 0.0553125,
+   "tokensIn": 6035,
+   "tokensOut": 6168,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "attack": "Prop 1 and character 1 look flat because you paint one dark slab per shape instead of a turning edge, a dark core, and bounce light. Character 1's hands stay stiff because fingers flatten without three bent links off a wedge palm. These six sittings strip both back to simple forms, rebuild the hands, join them, and test cold.",
+    "steps": [
+     {
+      "because": "Without clear dark-side turns, your artist still marks prop 1 and character 1 flat at review.",
+      "do": "Half 1: snap a side-lamp bottle photo (5). Mark cylinder and box turns on prop 1 (35). Rest (10). Paint dark sides in three tones: edge, darker core, faint bounce (40). Rest (10). Half 2: mark turned torso, head and sleeve forms on character 1 (40). Rest (10). Paint those same three tones (40). Rest (10). Shut gaps at 200% (10).",
+      "rightWhen": "Both pieces show a visible edge, core band and bounce strip, with 0 open gaps.",
+      "tip": "Keep the bounce strip fainter than your lit side, or the form turns inside out.",
+      "title": "Repaint turning shadows on prop and character",
+      "on": "",
+      "minutes": 210
+     },
+     {
+      "because": "In full colour, weak shadow edges blend together and both pieces look flat under the proof check.",
+      "do": "Duplicate prop 1 and character 1 from the last step. Put a solid black layer set to Colour on top so both read grey. Spend 35 minutes sharpening the turning edge and softening the back of the core on the two flattest areas of each. Rest (10). Zoom out to thumbnail size; repaint any muddy dark blob (35). Rest (10).",
+      "rightWhen": "Shrink both canvases to thumb size; shadow edges stay distinct on all 4 repainted areas.",
+      "tip": "",
+      "title": "Test and soften shadow turns in grey",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "If you only shade one angle from photos, your light breaks whenever you turn a form.",
+      "do": "Open your checked character 1 from the last step (hide the black layer) and make a copy. Move the light arrow to the opposite side and hide all photos. Block the new dark side on torso, head and arms with edge, core and bounce (35). Rest (10). Add warm lit and cool shadow colours; fix any plane fighting the arrow (35). Rest (10).",
+      "rightWhen": "Every dark side faces away from the flipped arrow with 0 lit-side planes left in shadow.",
+      "tip": "Flip the canvas horizontally once to spot any shadow stuck on the wrong side immediately.",
+      "title": "Flip and repaint character one shadows cold",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Without bent finger links off a wedge palm, character 1's hands stay stiff and fail review.",
+      "do": "Snap 2 photos of your left hand posed like character 1's action (5). Trace a wedge palm and three bent tube links per finger over each photo on a new layer (30). Rest (10). Hide the photos and redraw both hands freehand beside them; erase any finger that flattens straight (35). Rest (10).",
+      "rightWhen": "Both freehand hands show a wedge palm and 3 separate bent links on each visible finger.",
+      "tip": "Group the middle and ring fingers slightly together; spacing every finger evenly makes hands look robotic.",
+      "title": "Block bent finger links from hand photos",
+      "on": "",
+      "minutes": 90
+     },
+     {
+      "because": "Floating study hands do not count; the proof fails if character 1 still wears stiff ones.",
+      "do": "Half 1: hide character 1's old hands. Attach your blocks from the last step (re-pose if missing), curving knuckles along an arc (40). Rest (10). Ink closed lines, outer thicker (40). Rest (10). Half 2: draw light arrow (5). Paint edge, core, bounce on each link (40). Rest (10). Colour and close gaps at 200% (35). Rest (10). Check thumbnail (10).",
+      "rightWhen": "Both wrists hold inked, shaded hands with curved knuckle arcs, bent links and 0 gaps.",
+      "tip": "",
+      "title": "Attach, ink and shade character one hands",
+      "on": "",
+      "minutes": 210
+     },
+     {
+      "because": "White fringes, open gaps or mismatched shadows fail the transparent export check during your final sitting.",
+      "do": "No warm-up. Open finished prop 1 and character 1 from the last steps side by side. Drop a solid black layer behind each transparent canvas; zoom to 200% to mark white halos and gaps (15). Rest (10). Clean halos, shut gaps, and repaint any flat shadow turn or stiff finger link you spot (35). Rest (10). Re-check black backdrop and light arrows (15). Rest (5).",
+      "rightWhen": "Both pieces show 0 white halos on black, 0 open gaps, and matching light arrows.",
+      "tip": "Check light arrows side by side before fixing details; a tiny edge tweak never fixes a wrong angle.",
+      "title": "Cold-check shadows, hands and black-backdrop halos",
+      "on": "",
+      "minutes": 90
+     }
+    ]
+   }
+  },
+  {
+   "call": "CHECK",
+   "ms": 31282,
+   "usd": 0.0606915,
+   "tokensIn": 5701,
+   "tokensOut": 6952,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "steps": [
+     {
+      "objection": "Painting three dark-side tones straight onto prop 1 and character 1 without a separate layer can muddy your existing colours and makes box planes harder to read than curved ones.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "0 gaps",
+      "mine": "Repaints turning shadows on prop 1 and character 1",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It never tells you to lock the solid black Colour layer or paint beneath it, so a tired slip can paint right over the check layer.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Light, shadow and colour",
+      "mine": "Sharpens flat shadow turns on prop 1 and character 1",
+      "needs": 1,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It never tells you to clear or hide the old shadows on the copy before blocking the opposite side, and 70 minutes for both new three-tone shadows and warm/cool colour is very tight at your pace.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Light, shadow and colour",
+      "mine": "Repaints character 1 shadows from the opposite side",
+      "needs": 2,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It asks for three bent tube links on every visible finger without noting that the thumb only has two links outside the palm pad, which can make thumbs look too long.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "Anatomy and expressive hands",
+      "mine": "Fixes character 1's stiff hands with bent finger links",
+      "needs": 0,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "Painting a separate edge, core and bounce strip on every tiny finger link inside 40 minutes is overly fussy on small character hands and easily turns muddy.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "0 gaps",
+      "mine": "Replaces character 1's stiff hands with inked, shaded ones",
+      "needs": 4,
+      "canStill": false,
+      "already": 0
+     },
+     {
+      "objection": "It checks halos only behind a canvas layer instead of after exporting actual 300 DPI transparent PNGs, and 35 minutes is tight if you have to repaint shadows or fingers on top of fixing halos and gaps.",
+      "serious": false,
+      "falseIn": "NONE",
+      "proofWords": "0 gaps, 0 halos",
+      "mine": "Checks prop 1 and character 1 shadows, hands and halos",
+      "needs": 5,
+      "canStill": false,
+      "already": 0
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a working 2D artist this year, doing characters, props and backgrounds for games, apps and print. By the end of the year I want a portfolio good enough that someone would hire me as a junior or pay me for a commission.",
+  "reason": "I've worked in a pharmacy for eight years and drawing is the only thing I lose track of time doing. I want at least part of my income to come from it before I turn 35.",
+  "level": "Beginner. I can copy a cartoon character from a reference and it looks close, but when I draw from my head the body goes stiff and the hands are mittens. I did a six-week beginner drawing course two years ago and know one-point perspective, but I get lost with two-point and anything with a room in it. I've finished about five digital pieces, all flat colour. I stop at shading because I don't know where the light goes, and I've never drawn a full background or been paid.",
+  "limits": "Third-hand iPad with a first-generation Pencil and Procreate, plus an old laptop that runs Krita but is slow with big files. About $300 for the whole year for courses, books or software. My right wrist gets sore after about 90 minutes of drawing, so I need breaks. Weeknights only after 8 pm once my daughter is asleep, and Saturday mornings while she is at swimming and her nan's.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   3,
+   4,
+   6
+  ],
+  "times": {
+   "1": 90,
+   "3": 90,
+   "4": 90,
+   "6": 210
+  },
+  "answers": [],
+  "from": "2027-07-01",
+  "year": 2027
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "2D artist portfolio",
+  "activity": "",
+  "result": "A finished 6-piece 2D portfolio of characters, props and two-point backgrounds with full shading, exported for games, apps and print, ready to show for commissions.",
+  "because": "You build a real path from the pharmacy toward earning part of your income from drawing before you turn 35.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "unit": "shaded portfolio pieces",
+  "startFigure": 0,
+  "yearFigure": 6,
+  "hardPart": "You keep copying flat references and stopping before shading, rooms and hands, instead of pushing awkward drawings from your head all the way through light and space.",
+  "changed": "Two hundred and ten hours from a beginner start will not make you a hireable junior artist yet, so this year ends with a 6-piece shaded portfolio ready for commissions rather than a job or paid work.",
+  "material": [
+   {
+    "name": "Two posed cartoon characters with hands",
+    "known": false
+   },
+   {
+    "name": "Two shaded game or app props",
+    "known": false
+   },
+   {
+    "name": "Two two-point perspective room backgrounds",
+    "known": false
+   },
+   {
+    "name": "Working artist for your end-of-year review",
+    "known": false
+   },
+   {
+    "name": "Export settings for print and transparent PNGs",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Being hired as a junior 2D artist",
+   "Getting paid for your first commission",
+   "Earning part of your income from art before 35"
+  ],
+  "limits": [
+   "Third-hand iPad with first-generation Pencil and Procreate, plus a slow laptop running Krita",
+   "$300 budget for the whole year for courses, books or software",
+   "Right wrist gets sore after 90 minutes of drawing, so you need breaks",
+   "Weeknights only after 8 pm once your daughter is asleep, and Saturday mornings",
+   "8 hours a week across Monday, Wednesday, Thursday (90 min each) and Saturday (210 min) from 2027-07-01 to 2027-12-31"
+  ],
+  "needs": [
+   {
+    "name": "Characters from imagination",
+    "weight": 20,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Light, shadow and colour",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Two-point perspective backgrounds",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Anatomy and expressive hands",
+    "weight": 12,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Props in clean shapes",
+    "weight": 10,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Line quality and digital finish",
+    "weight": 8,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Print, game and app files",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Portfolio layout and presentation",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Client brief and revisions",
+    "weight": 4,
+    "have": "NO",
+    "out": "210 hours leave room for drawing craft, not mock client jobs."
+   },
+   {
+    "name": "Pricing and commission terms",
+    "weight": 4,
+    "have": "NO",
+    "out": "Too light compared to shading, hands and backgrounds in 210 hours."
+   }
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 4,
+    "title": "Finish and pass your 6-piece portfolio",
+    "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+    "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+    "because": "Without this full review, you end the year with loose drawings instead of a portfolio ready for commissions.",
+    "figure": 6
+   }
+  ],
+  "months": [
+   {
+    "no": 10,
+    "title": "Fix flat pieces and export four",
+    "result": "You have 4 shaded, exported pieces: fixed prop 1 and character 1, room 1, and prop 2, with character 1 and 2 others passing.",
+    "proof": "In one 90-minute sitting with a wrist break, open all 4 exports (300 DPI, transparent PNGs on black) and artist notes (within $300). Pass with 0 gaps, 0 halos, and 3 of 4 clean, including character 1.",
+    "because": "Without fixing month 9's failed pieces inside your budget, month 11 builds character 2 on flat, stiff habits.",
+    "figure": 4,
+    "covers": [
+     {
+      "need": 2,
+      "share": 30
+     },
+     {
+      "need": 4,
+      "share": 15
+     },
+     {
+      "need": 5,
+      "share": 30
+     },
+     {
+      "need": 7,
+      "share": 25
+     }
+    ]
+   },
+   {
+    "no": 11,
+    "title": "Draw, shade and export character two",
+    "result": "You have 5 shaded, exported pieces: 2 props, 1 room, and 2 posed characters with hands checked by a working artist.",
+    "proof": "In one 90-minute sitting with a wrist break, open all 5 exports (300 DPI, transparent PNGs on black), your hand photo and artist notes (within $300). Pass with 0 gaps, 0 halos, and artist pass on character 2.",
+    "because": "Without checking all 5 exports and character 2's hands and light, month 12 enters the final review with untested work.",
+    "figure": 5,
+    "covers": [
+     {
+      "need": 1,
+      "share": 45
+     },
+     {
+      "need": 4,
+      "share": 25
+     },
+     {
+      "need": 2,
+      "share": 20
+     },
+     {
+      "need": 7,
+      "share": 10
+     }
+    ]
+   },
+   {
+    "no": 12,
+    "title": "Finish room two and pass review",
+    "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+    "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+    "because": "Your end-of-year goal fails unless at least 5 of 6 shaded, exported pieces pass a working artist's review.",
+    "figure": 6,
+    "covers": [
+     {
+      "need": 3,
+      "share": 55
+     },
+     {
+      "need": 2,
+      "share": 15
+     },
+     {
+      "need": 6,
+      "share": 20
+     },
+     {
+      "need": 8,
+      "share": 10
+     }
+    ]
+   }
+  ]
+ },
+ "month": {
+  "title": "Fix weak form and export four pieces",
+  "result": "You have 4 shaded, exported pieces: fixed prop 1 and character 1, room 1, and prop 2, with character 1 and 2 others passing.",
+  "proof": "In one 90-minute sitting with a wrist break, open all 4 exports (300 DPI, transparent PNGs on black) and artist notes (within $300). Pass with 0 gaps, 0 halos, and 3 of 4 clean, including character 1.",
+  "because": "Without rounded light, natural hands and clean exports, your working artist will fail pieces at the year's portfolio check.",
+  "figure": 4,
+  "bottleneck": "Your artist only passed the room. Prop 1 and character 1 still look flat because the dark sides lack clear turns, and character 1's hands sit stiff with flat fingers.",
+  "method": "Rebuild weak forms as turned boxes and cylinders, then paint a clear shadow edge, soft core darkening and faint bounce light. Pose your own hand for reference and block each finger as three bent links off a wedge palm. Size print files to full inches at 300 PPI, and test transparent PNGs on solid black to catch white fringes.",
+  "parts": [
+   "Repaint turning shadows on prop and character",
+   "Redraw character one hands from bent links",
+   "Build prop two from solid shapes and ellipses",
+   "Shade prop two with clear light and bounce",
+   "Export four pieces and check PNGs on black"
+  ],
+  "measure": "How many of the four pieces pass light, hands, gaps and black-background halo checks?",
+  "topics": [
+   {
+    "name": "Print and transparent exports",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "300 DPI canvas",
+      "fact": "Set 300 PPI at your full print size before drawing."
+     },
+     {
+      "name": "Pixel size rule",
+      "fact": "Multiply print inches by 300 to get exact pixel width and height."
+     },
+     {
+      "name": "Transparent PNG",
+      "fact": "Turn off the background colour layer before exporting as a PNG file."
+     },
+     {
+      "name": "Black background check",
+      "fact": "Drop your PNG onto pure black to expose faint white edge fringes."
+     },
+     {
+      "name": "Alpha edge halo",
+      "fact": "Stray light pixels left outside dark ink after erasing a white background."
+     }
+    ]
+   },
+   {
+    "name": "Form edge and bounce",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Core shadow",
+      "fact": "Darkest band on a curved object, just inside the shadow edge."
+     },
+     {
+      "name": "Reflected bounce light",
+      "fact": "Faint soft light bouncing from the table onto the bottom dark side."
+     },
+     {
+      "name": "Form shadow edge",
+      "fact": "Soft turning shift between light and dark across a rounded surface."
+     },
+     {
+      "name": "Cast shadow edge",
+      "fact": "Sharpest near the object base, softer as the shadow stretches away."
+     },
+     {
+      "name": "Ambient crevice dark",
+      "fact": "Deepest thin dark where two shapes press tight together or meet the floor."
+     }
+    ]
+   },
+   {
+    "name": "Relaxed hand joints",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Staggered knuckles",
+      "fact": "Knuckle line curves like a slight fan, never one straight bar."
+     },
+     {
+      "name": "Paired finger grouping",
+      "fact": "Let two middle fingers touch or pair while pinky and index drift."
+     },
+     {
+      "name": "Rhythm curve",
+      "fact": "In a relaxed hand, fingertips step along one gentle arcing line."
+     },
+     {
+      "name": "Thumb plane twist",
+      "fact": "Thumb pad sits forward and sideways, facing across the palm."
+     },
+     {
+      "name": "Foreshortened link",
+      "fact": "Finger pointing at you hides its middle shaft behind the tip."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Turn one flat shadow on prop one",
+   "do": "Open prop one in Procreate on a duplicate layer. Pick the main curved surface and keep your light arrow visible. Soften the turning edge, deepen the darkest core strip, and lift the lower shadow slightly with table bounce (30 min). Rest wrist (10 min). Toggle before and after (5 min).",
+   "rightWhen": "The curved side shifts smoothly from light to core dark to faint bounce without muddying.",
+   "because": "Adding a core band, soft turn and table bounce instantly stops prop one reading flat.",
+   "tip": "Keep the bounce light darker than the dimmest spot on your lit side."
+  },
+  "covers": [
+   {
+    "need": 2,
+    "share": 30
+   },
+   {
+    "need": 4,
+    "share": 20
+   },
+   {
+    "need": 5,
+    "share": 30
+   },
+   {
+    "need": 7,
+    "share": 20
+   }
+  ]
+ },
+ "slots": [
+  {
+   "day": "Sat 2 Oct",
+   "minutes": 210,
+   "part": "Repaint turning shadows on prop and character"
+  },
+  {
+   "day": "Mon 4 Oct",
+   "minutes": 90,
+   "part": "Repaint turning shadows on prop and character"
+  },
+  {
+   "day": "Wed 6 Oct",
+   "minutes": 90,
+   "part": "Repaint turning shadows on prop and character"
+  },
+  {
+   "day": "Thu 7 Oct",
+   "minutes": 90,
+   "part": "Redraw character one hands from bent links"
+  },
+  {
+   "day": "Sat 9 Oct",
+   "minutes": 210,
+   "part": "Redraw character one hands from bent links"
+  },
+  {
+   "day": "Mon 11 Oct",
+   "minutes": 90,
+   "part": "joined: Repaint turning shadows on prop and character + Redraw character one hands from bent links"
+  }
+ ],
+ "firstSteps": [],
+ "ask": {
+  "month": {
+   "title": "Fix weak form and export four pieces",
+   "result": "You have 4 shaded, exported pieces: fixed prop 1 and character 1, room 1, and prop 2, with character 1 and 2 others passing.",
+   "proof": "In one 90-minute sitting with a wrist break, open all 4 exports (300 DPI, transparent PNGs on black) and artist notes (within $300). Pass with 0 gaps, 0 halos, and 3 of 4 clean, including character 1.",
+   "because": "Without rounded light, natural hands and clean exports, your working artist will fail pieces at the year's portfolio check.",
+   "figure": 4,
+   "bottleneck": "Your artist only passed the room. Prop 1 and character 1 still look flat because the dark sides lack clear turns, and character 1's hands sit stiff with flat fingers.",
+   "method": "Rebuild weak forms as turned boxes and cylinders, then paint a clear shadow edge, soft core darkening and faint bounce light. Pose your own hand for reference and block each finger as three bent links off a wedge palm. Size print files to full inches at 300 PPI, and test transparent PNGs on solid black to catch white fringes.",
+   "parts": [
+    "Repaint turning shadows on prop and character",
+    "Redraw character one hands from bent links",
+    "Build prop two from solid shapes and ellipses",
+    "Shade prop two with clear light and bounce",
+    "Export four pieces and check PNGs on black"
+   ],
+   "measure": "How many of the four pieces pass light, hands, gaps and black-background halo checks?",
+   "topics": [
+    {
+     "name": "Print and transparent exports",
+     "kind": "METHOD",
+     "items": [
+      {
+       "name": "300 DPI canvas",
+       "fact": "Set 300 PPI at your full print size before drawing."
+      },
+      {
+       "name": "Pixel size rule",
+       "fact": "Multiply print inches by 300 to get exact pixel width and height."
+      },
+      {
+       "name": "Transparent PNG",
+       "fact": "Turn off the background colour layer before exporting as a PNG file."
+      },
+      {
+       "name": "Black background check",
+       "fact": "Drop your PNG onto pure black to expose faint white edge fringes."
+      },
+      {
+       "name": "Alpha edge halo",
+       "fact": "Stray light pixels left outside dark ink after erasing a white background."
+      }
+     ]
+    },
+    {
+     "name": "Form edge and bounce",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Core shadow",
+       "fact": "Darkest band on a curved object, just inside the shadow edge."
+      },
+      {
+       "name": "Reflected bounce light",
+       "fact": "Faint soft light bouncing from the table onto the bottom dark side."
+      },
+      {
+       "name": "Form shadow edge",
+       "fact": "Soft turning shift between light and dark across a rounded surface."
+      },
+      {
+       "name": "Cast shadow edge",
+       "fact": "Sharpest near the object base, softer as the shadow stretches away."
+      },
+      {
+       "name": "Ambient crevice dark",
+       "fact": "Deepest thin dark where two shapes press tight together or meet the floor."
+      }
+     ]
+    },
+    {
+     "name": "Relaxed hand joints",
+     "kind": "TERM",
+     "items": [
+      {
+       "name": "Staggered knuckles",
+       "fact": "Knuckle line curves like a slight fan, never one straight bar."
+      },
+      {
+       "name": "Paired finger grouping",
+       "fact": "Let two middle fingers touch or pair while pinky and index drift."
+      },
+      {
+       "name": "Rhythm curve",
+       "fact": "In a relaxed hand, fingertips step along one gentle arcing line."
+      },
+      {
+       "name": "Thumb plane twist",
+       "fact": "Thumb pad sits forward and sideways, facing across the palm."
+      },
+      {
+       "name": "Foreshortened link",
+       "fact": "Finger pointing at you hides its middle shaft behind the tip."
+      }
+     ]
+    }
+   ],
+   "spare": {
+    "title": "Turn one flat shadow on prop one",
+    "do": "Open prop one in Procreate on a duplicate layer. Pick the main curved surface and keep your light arrow visible. Soften the turning edge, deepen the darkest core strip, and lift the lower shadow slightly with table bounce (30 min). Rest wrist (10 min). Toggle before and after (5 min).",
+    "rightWhen": "The curved side shifts smoothly from light to core dark to faint bounce without muddying.",
+    "because": "Adding a core band, soft turn and table bounce instantly stops prop one reading flat.",
+    "tip": "Keep the bounce light darker than the dimmest spot on your lit side."
+   },
+   "covers": [
+    {
+     "need": 2,
+     "share": 30
+    },
+    {
+     "need": 4,
+     "share": 20
+    },
+    {
+     "need": 5,
+     "share": 30
+    },
+    {
+     "need": 7,
+     "share": 20
+    }
+   ]
+  },
+  "aim": "In one 90-minute sitting with a wrist break, open all 4 exports (300 DPI, transparent PNGs on black) and artist notes (within $300). Pass with 0 gaps, 0 halos, and 3 of 4 clean, including character 1.",
+  "daysToProof": 15,
+  "slots": [
+   {
+    "day": "Sat 2 Oct",
+    "minutes": 210,
+    "part": "Repaint turning shadows on prop and character"
+   },
+   {
+    "day": "Mon 4 Oct",
+    "minutes": 90,
+    "part": "Repaint turning shadows on prop and character"
+   },
+   {
+    "day": "Wed 6 Oct",
+    "minutes": 90,
+    "part": "Repaint turning shadows on prop and character"
+   },
+   {
+    "day": "Thu 7 Oct",
+    "minutes": 90,
+    "part": "Redraw character one hands from bent links"
+   },
+   {
+    "day": "Sat 9 Oct",
+    "minutes": 210,
+    "part": "Redraw character one hands from bent links"
+   },
+   {
+    "day": "Mon 11 Oct",
+    "minutes": 90,
+    "part": "joined: Repaint turning shadows on prop and character + Redraw character one hands from bent links"
+   }
+  ],
+  "rehearse": false,
+  "standing": []
+ },
+ "verdicts": [
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  },
+  {
+   "redo": null,
+   "dropTip": false
+  }
+ ],
+ "steps": [
+  {
+   "title": "Repaint turning shadows on prop and character",
+   "do": "Half 1: snap a side-lamp bottle photo (5). Mark cylinder and box turns on prop 1 (35). Rest (10). Paint dark sides in three tones: edge, darker core, faint bounce (40). Rest (10). Half 2: mark turned torso, head and sleeve forms on character 1 (40). Rest (10). Paint those same three tones (40). Rest (10). Shut gaps at 200% (10).",
+   "rightWhen": "Both pieces show a visible edge, core band and bounce strip, with 0 open gaps.",
+   "because": "Without clear dark-side turns, your artist still marks prop 1 and character 1 flat at review.",
+   "tip": "Keep the bounce strip fainter than your lit side, or the form turns inside out.",
+   "part": "Repaint turning shadows on prop and character",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Test and soften shadow turns in grey",
+   "do": "Duplicate prop 1 and character 1 from the last step. Put a solid black layer set to Colour on top so both read grey. Spend 35 minutes sharpening the turning edge and softening the back of the core on the two flattest areas of each. Rest (10). Zoom out to thumbnail size; repaint any muddy dark blob (35). Rest (10).",
+   "rightWhen": "Shrink both canvases to thumb size; shadow edges stay distinct on all 4 repainted areas.",
+   "because": "In full colour, weak shadow edges blend together and both pieces look flat under the proof check.",
+   "tip": "",
+   "part": "Repaint turning shadows on prop and character",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Flip and repaint character one shadows cold",
+   "do": "Open your checked character 1 from the last step (hide the black layer) and make a copy. Move the light arrow to the opposite side and hide all photos. Block the new dark side on torso, head and arms with edge, core and bounce (35). Rest (10). Add warm lit and cool shadow colours; fix any plane fighting the arrow (35). Rest (10).",
+   "rightWhen": "Every dark side faces away from the flipped arrow with 0 lit-side planes left in shadow.",
+   "because": "If you only shade one angle from photos, your light breaks whenever you turn a form.",
+   "tip": "Flip the canvas horizontally once to spot any shadow stuck on the wrong side immediately.",
+   "part": "Repaint turning shadows on prop and character",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Block bent finger links from hand photos",
+   "do": "Snap 2 photos of your left hand posed like character 1's action (5). Trace a wedge palm and three bent tube links per finger over each photo on a new layer (30). Rest (10). Hide the photos and redraw both hands freehand beside them; erase any finger that flattens straight (35). Rest (10).",
+   "rightWhen": "Both freehand hands show a wedge palm and 3 separate bent links on each visible finger.",
+   "because": "Without bent finger links off a wedge palm, character 1's hands stay stiff and fail review.",
+   "tip": "Group the middle and ring fingers slightly together; spacing every finger evenly makes hands look robotic.",
+   "part": "Redraw character one hands from bent links",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Attach, ink and shade character one hands",
+   "do": "Half 1: hide character 1's old hands. Attach your blocks from the last step (re-pose if missing), curving knuckles along an arc (40). Rest (10). Ink closed lines, outer thicker (40). Rest (10). Half 2: draw light arrow (5). Paint edge, core, bounce on each link (40). Rest (10). Colour and close gaps at 200% (35). Rest (10). Check thumbnail (10).",
+   "rightWhen": "Both wrists hold inked, shaded hands with curved knuckle arcs, bent links and 0 gaps.",
+   "because": "Floating study hands do not count; the proof fails if character 1 still wears stiff ones.",
+   "tip": "",
+   "part": "Redraw character one hands from bent links",
+   "load": null,
+   "on": 6,
+   "minutes": 210
+  },
+  {
+   "title": "Cold-check shadows, hands and black-backdrop halos",
+   "do": "No warm-up. Open finished prop 1 and character 1 from the last steps side by side. Drop a solid black layer behind each transparent canvas; zoom to 200% to mark white halos and gaps (15). Rest (10). Clean halos, shut gaps, and repaint any flat shadow turn or stiff finger link you spot (35). Rest (10). Re-check black backdrop and light arrows (15). Rest (5).",
+   "rightWhen": "Both pieces show 0 white halos on black, 0 open gaps, and matching light arrows.",
+   "because": "White fringes, open gaps or mismatched shadows fail the transparent export check during your final sitting.",
+   "tip": "",
+   "part": "joined: Repaint turning shadows on prop and character + Redraw character one hands from bent links",
+   "load": null,
+   "minutes": 90
+  }
+ ]
+}

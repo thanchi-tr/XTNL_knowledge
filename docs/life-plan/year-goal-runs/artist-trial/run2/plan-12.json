@@ -1,0 +1,317 @@
+{
+ "no": 12,
+ "days": 18,
+ "minutes": 120,
+ "slots": [
+  {
+   "day": "Wed 1 Dec",
+   "minutes": 90,
+   "part": "Block room two footprints inside wide margins"
+  },
+  {
+   "day": "Thu 2 Dec",
+   "minutes": 90,
+   "part": "Build and ink room two furniture cleanly"
+  },
+  {
+   "day": "Sat 4 Dec",
+   "minutes": 210,
+   "part": "Build and ink room two furniture cleanly"
+  },
+  {
+   "day": "Mon 6 Dec",
+   "minutes": 90,
+   "part": "Build and ink room two furniture cleanly"
+  },
+  {
+   "day": "Wed 8 Dec",
+   "minutes": 90,
+   "part": "Build and ink room two furniture cleanly"
+  },
+  {
+   "day": "Thu 9 Dec",
+   "minutes": 90,
+   "part": "joined: Block room two footprints inside wide margins + Build and ink room two furniture cleanly"
+  }
+ ],
+ "frame": {
+  "result": "A finished 6-piece 2D portfolio of characters, props and two-point backgrounds with full shading, exported for games, apps and print, ready to show for commissions.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "hardPart": "You keep copying flat references and stopping before shading, rooms and hands, instead of pushing awkward drawings from your head all the way through light and space.",
+  "changed": "Two hundred and ten hours from a beginner start will not make you a hireable junior artist yet, so this year ends with a 6-piece shaded portfolio ready for commissions rather than a job or paid work.",
+  "needs": [
+   {
+    "name": "Characters from imagination",
+    "weight": 20,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Light, shadow and colour",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Two-point perspective backgrounds",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Anatomy and expressive hands",
+    "weight": 12,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Props in clean shapes",
+    "weight": 10,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Line quality and digital finish",
+    "weight": 8,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Print, game and app files",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Portfolio layout and presentation",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Client brief and revisions",
+    "weight": 4,
+    "have": "NO",
+    "out": "210 hours leave room for drawing craft, not mock client jobs."
+   },
+   {
+    "name": "Pricing and commission terms",
+    "weight": 4,
+    "have": "NO",
+    "out": "Too light compared to shading, hands and backgrounds in 210 hours."
+   }
+  ]
+ },
+ "quarter": {
+  "quarter": 4,
+  "title": "Finish and pass your 6-piece portfolio",
+  "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "because": "Without this full review, you end the year with loose drawings instead of a portfolio ready for commissions.",
+  "figure": 6
+ },
+ "aim": {
+  "no": 12,
+  "title": "Finish room two and pass review",
+  "result": "A finished 6-piece shaded 2D portfolio, exported for print and apps, with at least 5 of 6 clean by a working artist.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "because": "Your end-of-year goal fails unless at least 5 of 6 shaded, exported pieces pass a working artist's review.",
+  "figure": 6,
+  "covers": [
+   {
+    "need": 3,
+    "share": 55
+   },
+   {
+    "need": 2,
+    "share": 15
+   },
+   {
+    "need": 6,
+    "share": 20
+   },
+   {
+    "need": 8,
+    "share": 10
+   }
+  ]
+ },
+ "month": {
+  "title": "Finish room two and six-piece portfolio",
+  "result": "A finished 6-piece 2D portfolio exported at 300 DPI and as transparent PNGs, with at least 5 of 6 clean by a working artist.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "because": "Without room two and fixed hands on character two, your portfolio stays at five pieces and fails the five-of-six check.",
+  "figure": 6,
+  "bottleneck": "You have five pieces and no second room. Furnishing a room at once causes missed vanishing lines and rushed ink, while character two's hand and far leg still tangle.",
+  "method": "Place a wide white margin around your canvas so both vanishing points stay visible. Draw flat floor footprints to both points before raising vertical walls. Separate foreground boxes with thicker ink and paint walls in two flat greys, fanning shadows from a lamp or keeping them parallel for sunlight. Rebuild tangled limbs with overlapping cylinders, export clean files, and get a working artist review.",
+  "parts": [
+   "Block room two footprints inside wide margins",
+   "Build and ink room two furniture cleanly",
+   "Shade room two walls from one light",
+   "Rebuild character two hand and far leg",
+   "Export six pieces and check artist notes"
+  ],
+  "measure": "How many perspective lines missed the points, or gaps stayed open?",
+  "topics": [
+   {
+    "name": "Room perspective troubleshooting",
+    "kind": "METHOD",
+    "items": [
+     {
+      "name": "Wide margin canvas",
+      "fact": "Shrink the frame inside white margins so both points stay visible."
+     },
+     {
+      "name": "Footprint first",
+      "fact": "Draw flat floor rectangles to both points before raising vertical walls."
+     },
+     {
+      "name": "Near-edge distortion",
+      "fact": "Keep furniture away from the frame edge so boxes do not stretch."
+     },
+     {
+      "name": "Red-line audit",
+      "fact": "Trace receding edges in red over both points to catch drift."
+     },
+     {
+      "name": "Thickness direction",
+      "fact": "Check door and window thickness pulls toward the opposite vanishing point."
+     }
+    ]
+   },
+   {
+    "name": "Background value separation",
+    "kind": "TERM",
+    "items": [
+     {
+      "name": "Flat wall greys",
+      "fact": "Separate shaded and lit walls using two distinct flat values first."
+     },
+     {
+      "name": "Foreground contrast",
+      "fact": "Give front furniture thicker ink and stronger contrast than back walls."
+     },
+     {
+      "name": "Single light arrow",
+      "fact": "Parallel arrows suit sunlight; for a room lamp, fan shadows from below the bulb."
+     },
+     {
+      "name": "Cool shadow wash",
+      "fact": "Tint shadows cool under warm light, or warm under cool light."
+     },
+     {
+      "name": "Thumbnail read",
+      "fact": "Zoom out until the room is stamp-sized to spot muddy blobs."
+     }
+    ]
+   },
+   {
+    "name": "Final portfolio inspection",
+    "kind": "SET",
+    "items": [
+     {
+      "name": "Black backdrop test",
+      "fact": "Place solid black behind transparent PNGs to spot stray white halos."
+     },
+     {
+      "name": "Print resolution",
+      "fact": "Export print files at 300 DPI so lines stay crisp on paper."
+     },
+     {
+      "name": "Two-hundred-percent gap check",
+      "fact": "Zoom in to shut every ink break before flattening colour layers."
+     },
+     {
+      "name": "Joint overlap line",
+      "fact": "Let the front cylinder line cut off the back line at bends."
+     },
+     {
+      "name": "Artist check sheet",
+      "fact": "Group all six pieces clearly with labels for line, hands, perspective, light."
+     }
+    ]
+   }
+  ],
+  "spare": {
+   "title": "Red-check room two walls and footprints",
+   "do": "Open a wide canvas with white margins, one horizon and two points. Draw a room corner and flat floor footprints for two boxes (25 min). Rest your wrist (10 min). Trace every receding line in red to both points and redraw misses (20 min).",
+   "rightWhen": "Every receding wall and footprint line hits its vanishing point with zero misses after redrawing.",
+   "because": "Checking bare footprints catches drifting vanishing lines early before you spend hours inking and shading a crooked room.",
+   "tip": "Stop if your right wrist aches; keep the session lighter and shorter."
+  },
+  "covers": [
+   {
+    "need": 3,
+    "share": 45
+   },
+   {
+    "need": 2,
+    "share": 15
+   },
+   {
+    "need": 6,
+    "share": 20
+   },
+   {
+    "need": 4,
+    "share": 10
+   },
+   {
+    "need": 8,
+    "share": 10
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Add thickness footprints from lower horizon",
+   "do": "Round 1 (35 min): On a fresh wide-margined Procreate canvas, set a lower horizon with points at the outer edges. Redraw the bedroom footprints (bed, desk, bookshelf), adding wall-thickness strips for the door and window to both points. Rest (10 min). Round 2 (35 min): Check every edge on a red layer; fix any reversed strip or drift, then hide guides. Rest (10 min).",
+   "rightWhen": "Every door and window thickness strip recedes toward the right point with 2 or fewer misses.",
+   "because": "If wall thickness flips the wrong way, the doorway and window break the room's depth during your artist check.",
+   "tip": "",
+   "part": "Block room two footprints inside wide margins",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Raise and cap room two furniture boxes",
+   "do": "Round 1 (35 min): Open your master room two shell from the last step (if missing, block a corner with three floor footprints). Raise straight verticals from every bed, desk and bookshelf footprint corner; cap tops to both outer points. Rest (10 min). Round 2 (35 min): Red-check every box edge to both points, redraw drifting lines and erase hidden edges behind furniture. Rest (10 min).",
+   "rightWhen": "Bed, desk and bookshelf sit firmly on footprints with straight verticals and 0 lines missing either point.",
+   "because": "Raising furniture straight onto inked lines causes crooked verticals and floating edges that fail perspective review.",
+   "tip": "",
+   "part": "Build and ink room two furniture cleanly",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Ink room two furniture with clean weights",
+   "do": "Round 1 (35 min): Duplicate room two from the last step (if missing, raise one boxed corner with bed and desk). On a new layer, ink front furniture edges thicker and back walls thinner. Rest (10 min). Round 2 (35 min): Zoom to 200% and close every open gap on walls and furniture. Hide pencil guides and check lines for wobble. Rest (10 min).",
+   "rightWhen": "Thick front edges separate all three pieces from the walls, with 0 open gaps at 200% zoom.",
+   "because": "Flat line weights and tiny open gaps make foreground furniture merge into walls and break clean shading later.",
+   "tip": "Ink long straight edges in one quick stroke using Procreate's hold-to-snap line tool instead of slow shaky strokes.",
+   "part": "Build and ink room two furniture cleanly",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Carve bedroom furniture shapes from boxes",
+   "do": "Open room two from the last step (if missing, block a corner with three furniture boxes). Round 1 (35 min): carve a recessed bookshelf, desk overhang with legs, and bed headboard to both outer points. Rest (10 min). Round 2 (35 min): red-check every new edge and door thickness; redraw any reversed or stretched line. Rest (10 min).",
+   "rightWhen": "Count red misses on carved furniture and door thickness; zero reversed edges and two or fewer slight drifts.",
+   "because": "At the artist review, room two reads as blank shipping crates instead of a bedroom, and reversed wall thickness fails perspective.",
+   "tip": "",
+   "part": "Build and ink room two furniture cleanly",
+   "load": null,
+   "minutes": 90
+  },
+  {
+   "title": "Ink carved room two in two passes",
+   "do": "Open checked room two from the last step (if missing, sketch a boxed bed and desk). Round 1 (35 min): on a new layer, ink foreground furniture only: thick outer lines, medium inner corners. Rest (10 min). Round 2 (35 min): ink back walls, door and window thin. Hide pencils, zoom to 200% and close gaps. Rest (10 min).",
+   "rightWhen": "Zoom to 200 percent with pencils hidden: zero open gaps, and foreground silhouettes read thicker than back walls.",
+   "because": "At 200 percent zoom, uniform line weight flattens foreground furniture into the back wall, and open gaps leak flat colour.",
+   "tip": "Draw long wall lines from your elbow or shoulder, undoing any wobbly line right away instead of patching over it.",
+   "part": "Build and ink room two furniture cleanly",
+   "load": null,
+   "minutes": 90
+  }
+ ]
+}

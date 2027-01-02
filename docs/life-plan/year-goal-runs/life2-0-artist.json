@@ -1,0 +1,1337 @@
+{
+ "id": "artist",
+ "tag": "life2-0",
+ "start": "2027-07-01",
+ "calls": [
+  {
+   "call": "FRAME",
+   "ms": 22791,
+   "usd": 0.044931,
+   "tokensIn": 3479,
+   "tokensOut": 5295,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "status": "OK",
+    "questions": [],
+    "why": "",
+    "kind": "SKILL",
+    "theme": "Arts and music",
+    "name": "2D artist portfolio",
+    "activity": "",
+    "hardPart": "You keep copying flat references and stopping before shading, rooms and hands, instead of pushing awkward drawings from your head all the way through light and space.",
+    "needs": [
+     {
+      "name": "Characters from imagination",
+      "weight": 20,
+      "have": "NO",
+      "out": ""
+     },
+     {
+      "name": "Light, shadow and colour",
+      "weight": 15,
+      "have": "NO",
+      "out": ""
+     },
+     {
+      "name": "Two-point perspective backgrounds",
+      "weight": 15,
+      "have": "NO",
+      "out": ""
+     },
+     {
+      "name": "Anatomy and expressive hands",
+      "weight": 12,
+      "have": "NO",
+      "out": ""
+     },
+     {
+      "name": "Props in clean shapes",
+      "weight": 10,
+      "have": "PART",
+      "out": ""
+     },
+     {
+      "name": "Line quality and digital finish",
+      "weight": 8,
+      "have": "PART",
+      "out": ""
+     },
+     {
+      "name": "Print, game and app files",
+      "weight": 6,
+      "have": "NO",
+      "out": ""
+     },
+     {
+      "name": "Portfolio layout and presentation",
+      "weight": 6,
+      "have": "NO",
+      "out": ""
+     },
+     {
+      "name": "Client brief and revisions",
+      "weight": 4,
+      "have": "NO",
+      "out": "210 hours leave room for drawing craft, not mock client jobs."
+     },
+     {
+      "name": "Pricing and commission terms",
+      "weight": 4,
+      "have": "NO",
+      "out": "Too light compared to shading, hands and backgrounds in 210 hours."
+     }
+    ],
+    "weigh": "Six months and 210 hours will not make a beginner into a junior game artist, so the honest bar is a small, sharp 6-piece portfolio covering characters, props and two-point backgrounds with real shading and clean exports. Reviewing those finished files in one sitting stays well under the 90-minute wrist limit and lets a working artist check the weak spots.",
+    "result": "A finished 6-piece 2D portfolio of characters, props and two-point backgrounds with full shading, exported for games, apps and print, ready to show for commissions.",
+    "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+    "asked": [
+     {
+      "mine": "characters",
+      "shown": "2 posed characters with real hands"
+     },
+     {
+      "mine": "props",
+      "shown": "2 props"
+     },
+     {
+      "mine": "backgrounds",
+      "shown": "2 two-point room backgrounds"
+     },
+     {
+      "mine": "games, apps and print",
+      "shown": "exported at 300 DPI and as transparent PNGs"
+     },
+     {
+      "mine": "a portfolio",
+      "shown": "your 6 finished portfolio pieces"
+     },
+     {
+      "mine": "working 2D artist",
+      "shown": ""
+     },
+     {
+      "mine": "hire me as a junior",
+      "shown": ""
+     },
+     {
+      "mine": "pay me for a commission",
+      "shown": ""
+     }
+    ],
+    "startFigure": 0,
+    "yearFigure": 6,
+    "unit": "shaded portfolio pieces",
+    "because": "You build a real path from the pharmacy toward earning part of your income from drawing before you turn 35.",
+    "changed": "Two hundred and ten hours from a beginner start will not make you a hireable junior artist yet, so this year ends with a 6-piece shaded portfolio ready for commissions rather than a job or paid work.",
+    "material": [
+     {
+      "name": "Two posed cartoon characters with hands",
+      "toChoose": true
+     },
+     {
+      "name": "Two shaded game or app props",
+      "toChoose": true
+     },
+     {
+      "name": "Two two-point perspective room backgrounds",
+      "toChoose": true
+     },
+     {
+      "name": "Working artist for your end-of-year review",
+      "toChoose": true
+     },
+     {
+      "name": "Export settings for print and transparent PNGs",
+      "toChoose": false
+     }
+    ],
+    "watch": [
+     "Being hired as a junior 2D artist",
+     "Getting paid for your first commission",
+     "Earning part of your income from art before 35"
+    ],
+    "limits": [
+     "Third-hand iPad with first-generation Pencil and Procreate, plus a slow laptop running Krita",
+     "$300 budget for the whole year for courses, books or software",
+     "Right wrist gets sore after 90 minutes of drawing, so you need breaks",
+     "Weeknights only after 8 pm once your daughter is asleep, and Saturday mornings",
+     "8 hours a week across Monday, Wednesday, Thursday (90 min each) and Saturday (210 min) from 2027-07-01 to 2027-12-31"
+    ]
+   }
+  },
+  {
+   "call": "YEAR",
+   "ms": 25419,
+   "usd": 0.0577485,
+   "tokensIn": 3769,
+   "tokensOut": 6946,
+   "error": "",
+   "notes": [],
+   "raw": {
+    "quarters": [
+     {
+      "result": "You have 3 shaded portfolio pieces: 1 prop, 1 imagined character with hands, and 1 shaded two-point perspective room background.",
+      "proof": "Open all 3 pieces in one sitting. On the room, draw red lines from wall, floor and furniture edges toward both vanishing points, then check shadows against one light arrow. Pass with 3 shaded pieces and edges meeting both points.",
+      "figure": 3,
+      "because": "Without one finished prop, character and two-point room in light, you cannot build the second half of a hireable portfolio.",
+      "title": "Finish three shaded portfolio pieces"
+     },
+     {
+      "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+      "proof": "Open 6 finished pieces together: 2 posed characters with hands, 2 props, 2 two-point rooms, one-light shading, 300 DPI and transparent PNG exports. Pass when a working artist marks 5 of 6 clean on line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+      "title": "Complete and review six-piece portfolio"
+     }
+    ],
+    "months": [
+     {
+      "result": "You have 1 finished shaded prop piece with clean lines and one clear light source, instead of stopping at flat colour.",
+      "proof": "In one Procreate sitting, draw your light arrow on your shaded prop and check every shadow matches it. Zoom to 200 percent to check lines. Pass with 1 finished prop showing 0 mismatched shadows and 0 open line gaps.",
+      "figure": 1,
+      "because": "Without finishing shading and clean lines on a simple prop, your character shading next month will turn muddy and flat.",
+      "title": "Shade one clean prop piece",
+      "covers": [
+       {
+        "need": 2,
+        "share": 40
+       },
+       {
+        "need": 5,
+        "share": 35
+       },
+       {
+        "need": 6,
+        "share": 25
+       }
+      ]
+     },
+     {
+      "result": "You have 2 shaded portfolio pieces: your prop plus 1 posed character from imagination with real fingers and one-light shading.",
+      "proof": "Open both pieces in one sitting and view the character beside your gesture sketch. Count 5 distinct fingers on each hand, check the spine bends, and match every shadow to your light arrow. Pass with 2 finished shaded pieces.",
+      "figure": 2,
+      "because": "Without a posed imagined body and real hands now, you will keep hiding stiff figures behind copied references and mittens.",
+      "title": "Draw and shade one imagined character",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 35
+       },
+       {
+        "need": 2,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "result": "You have 3 shaded portfolio pieces: 1 prop, 1 imagined character with hands, and 1 shaded two-point perspective room background.",
+      "proof": "Open all 3 pieces in one sitting. On the room, draw red lines from wall, floor and furniture edges toward both vanishing points, then check shadows against one light arrow. Pass with 3 shaded pieces and edges meeting both points.",
+      "figure": 3,
+      "because": "Without proving a two-point room works in perspective and light, your final portfolio backgrounds will look crooked and unconvincing.",
+      "title": "Build one shaded two-point room",
+      "covers": [
+       {
+        "need": 3,
+        "share": 55
+       },
+       {
+        "need": 2,
+        "share": 25
+       },
+       {
+        "need": 6,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "result": "You have 4 shaded portfolio pieces, including 2 props, with clean 300 DPI print files and transparent PNG exports ready to inspect.",
+      "proof": "Open all 4 pieces in one sitting. Check piece 4 exports in Krita and Procreate: confirm 300 DPI dimensions and drop the transparent PNG onto a black layer. Pass with 4 shaded pieces and 0 white edge halos.",
+      "figure": 4,
+      "because": "Without testing transparent PNGs and 300 DPI settings now, your final exports will show ragged edges or blur in print.",
+      "title": "Finish and export a second prop",
+      "covers": [
+       {
+        "need": 7,
+        "share": 35
+       },
+       {
+        "need": 5,
+        "share": 30
+       },
+       {
+        "need": 2,
+        "share": 20
+       },
+       {
+        "need": 6,
+        "share": 15
+       }
+      ]
+     },
+     {
+      "result": "You have 5 shaded portfolio pieces: 2 props, 1 room, and 2 imagined posed characters with expressive hands, exported cleanly.",
+      "proof": "Open all 5 pieces in one sitting. On the new character, count all visible fingers, check shoulder and hip tilts differ, and confirm the transparent PNG sits cleanly on dark colour. Pass with 5 shaded, exported pieces.",
+      "figure": 5,
+      "because": "Without a second harder character pose, your portfolio will show only one lucky figure instead of repeatable hand and body skill.",
+      "title": "Pose and shade a second character",
+      "covers": [
+       {
+        "need": 1,
+        "share": 55
+       },
+       {
+        "need": 4,
+        "share": 35
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     },
+     {
+      "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+      "proof": "Open 6 finished pieces together: 2 posed characters with hands, 2 props, 2 two-point rooms, one-light shading, 300 DPI and transparent PNG exports. Pass when a working artist marks 5 of 6 clean on line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+      "title": "Complete and review six-piece portfolio",
+      "covers": [
+       {
+        "need": 3,
+        "share": 45
+       },
+       {
+        "need": 8,
+        "share": 40
+       },
+       {
+        "need": 1,
+        "share": 15
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 38616,
+   "usd": 0.0731865,
+   "tokensIn": 5776,
+   "tokensOut": 8603,
+   "error": "",
+   "notes": [
+    "M7: You judge your own shadows before learning how light falls, so mistakes can pass unseen.",
+    "M8: Counting lines passes mitten hands, and no outside check tells you where light fails.",
+    "M9: No working artist checks your first half-portfolio before you build the second half.",
+    "M10: Proof skips export checks on pieces 1 to 3, leaving hidden errors.",
+    "M11: Proof skips shadows, print dimensions and whether the hands actually read clearly.",
+    "M12: Covers put 15 percent on characters with no character drawn, drop shading hours, and overload layout.",
+    "Nobody besides you checks your art until December, even though a working artist judges the final proof and is not chosen yet.",
+    "December tries to finish a second two-point room, shading, exports, portfolio layout and the final review all inside 32 hours.",
+    "Month 12 puts 15 percent of hours on imagined characters with no character piece, and drops light and shadow hours from months 11 and 12.",
+    "Month 12 spends 40 percent of hours on portfolio layout, a light need that is not part of the year's proof.",
+    "Saturday sessions run 210 minutes with no break plan, even though your right wrist gets sore after 90 minutes.",
+    "Your $300 budget is never set aside for finding or paying a working artist to review your work mid-year and in December.",
+    "The step table totals 185 hours across six months, short of the roughly 210 hours you expect from July to December.",
+    "M7 written again",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again",
+    "Q4 written again",
+    "M12 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 7,
+      "hours": "32 hours is plenty for one prop with line art and one-light shading, with wrist breaks.",
+      "unshown": "0 mismatched shadows and clean lines are marked by you alone, though you do not yet know light.",
+      "before": "",
+      "breaks": "You judge your own shadows before learning how light falls, so mistakes can pass unseen."
+     },
+     {
+      "no": 8,
+      "hours": "29 hours fits one posed character from imagination, hand practice and one-light shading.",
+      "unshown": "Counting 5 fingers does not show real hands, and shadows are still checked only by you.",
+      "before": "Prop shading ran in month 7; imagined body and hands are new.",
+      "breaks": "Counting lines passes mitten hands, and no outside check tells you where light fails."
+     },
+     {
+      "no": 9,
+      "hours": "32 hours fits one two-point room background, shading and a quick artist check.",
+      "unshown": "Shadows are still judged only by you, with no outside eye on the first 3 pieces.",
+      "before": "Shading ran in months 7 and 8; two-point perspective room is new.",
+      "breaks": "No working artist checks your first half-portfolio before you build the second half."
+     },
+     {
+      "no": 10,
+      "hours": "31 hours is comfortable for a second prop plus learning 300 DPI and PNG exports.",
+      "unshown": "Result claims clean exports for all pieces, but proof checks only piece 4.",
+      "before": "Prop shading ran in month 7; 300 DPI and transparent PNG exports are new.",
+      "breaks": "Proof skips export checks on pieces 1 to 3, leaving hidden errors."
+     },
+     {
+      "no": 11,
+      "hours": "29 hours fits a second character pose, hands, shading and exports.",
+      "unshown": "Expressive hands, one-light shading and 300 DPI print export are all missing from proof.",
+      "before": "Character posing ran in month 8; export test ran in month 10.",
+      "breaks": "Proof skips shadows, print dimensions and whether the hands actually read clearly."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours is tight for a full room, shading, exports, portfolio layout and artist review.",
+      "unshown": "Portfolio layout takes 40 percent of hours but is not checked by the year's proof.",
+      "before": "Two-point room ran in month 9; final review and full 6-piece pass are new.",
+      "breaks": "Covers put 15 percent on characters with no character drawn, drop shading hours, and overload layout."
+     }
+    ],
+    "whole": [
+     "Nobody besides you checks your art until December, even though a working artist judges the final proof and is not chosen yet.",
+     "December tries to finish a second two-point room, shading, exports, portfolio layout and the final review all inside 32 hours.",
+     "Month 12 puts 15 percent of hours on imagined characters with no character piece, and drops light and shadow hours from months 11 and 12.",
+     "Month 12 spends 40 percent of hours on portfolio layout, a light need that is not part of the year's proof.",
+     "Saturday sessions run 210 minutes with no break plan, even though your right wrist gets sore after 90 minutes.",
+     "Your $300 budget is never set aside for finding or paying a working artist to review your work mid-year and in December.",
+     "The step table totals 185 hours across six months, short of the roughly 210 hours you expect from July to December."
+    ],
+    "changes": [
+     {
+      "what": "M7",
+      "result": "You have 1 shaded prop piece with closed lines, matched in light and shadow to a simple photo reference.",
+      "proof": "In one 90-minute Procreate sitting, set your prop beside a lit real object or photo, draw the light arrow, and zoom to 200 percent. Pass with 1 prop showing matching dark sides and 0 open line gaps.",
+      "figure": 1,
+      "because": "Without matching shadows to a real lit reference now, your character shading next month turns muddy and guessed.",
+      "title": "Shade one clean prop piece",
+      "covers": [
+       {
+        "need": 2,
+        "share": 40
+       },
+       {
+        "need": 5,
+        "share": 35
+       },
+       {
+        "need": 6,
+        "share": 25
+       }
+      ]
+     },
+     {
+      "what": "M8",
+      "result": "You have 2 shaded pieces: your prop plus 1 imagined posed character with hand shapes matched to your own hand photo.",
+      "proof": "In one sitting, open both pieces beside your gesture sketch and hand photo. Trace the bent spine line, compare each finger joint to your photo, and match dark sides to your light arrow. Pass with 2 finished pieces.",
+      "figure": 2,
+      "because": "Without checking imagined hands and poses against real photo joints, you keep turning out stiff bodies and mitten hands.",
+      "title": "Draw and shade one imagined character",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 35
+       },
+       {
+        "need": 2,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "what": "Q3",
+      "result": "You have 3 shaded pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room background.",
+      "proof": "Send all 3 pieces to a working artist you pick before September ends, and trace red lines on the room to both vanishing points. Pass when edges meet both points and the artist marks at least 2 of 3 clean.",
+      "figure": 3,
+      "because": "Without an artist check on your first 3 pieces, you spend Q4 repeating hidden mistakes in light, hands and rooms.",
+      "title": "Finish and check three shaded pieces",
+      "covers": []
+     },
+     {
+      "what": "M9",
+      "result": "You have 3 shaded pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room background.",
+      "proof": "Send all 3 pieces to a working artist you pick before September ends, and trace red lines on the room to both vanishing points. Pass when edges meet both points and the artist marks at least 2 of 3 clean.",
+      "figure": 3,
+      "because": "Without an artist check on your first 3 pieces, you spend Q4 repeating hidden mistakes in light, hands and rooms.",
+      "title": "Build and check one two-point room",
+      "covers": [
+       {
+        "need": 3,
+        "share": 55
+       },
+       {
+        "need": 2,
+        "share": 25
+       },
+       {
+        "need": 6,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "what": "M10",
+      "result": "You have 4 shaded pieces, including 2 props, all exported at 300 DPI and as clean transparent PNGs.",
+      "proof": "In one sitting with breaks, open all 4 exports in Procreate and Krita. Read each file's 300 DPI size and place every transparent PNG on a black layer. Pass with 4 shaded pieces and 0 white edge halos.",
+      "figure": 4,
+      "because": "Without testing all 4 exports now, hidden bad edges or low DPI files stall your final December check.",
+      "title": "Finish prop two and check exports",
+      "covers": [
+       {
+        "need": 7,
+        "share": 35
+       },
+       {
+        "need": 5,
+        "share": 30
+       },
+       {
+        "need": 2,
+        "share": 20
+       },
+       {
+        "need": 6,
+        "share": 15
+       }
+      ]
+     },
+     {
+      "what": "M11",
+      "result": "You have 5 shaded, exported pieces: 2 props, 1 room and 2 posed characters with hands matched to photo references.",
+      "proof": "In one sitting, open all 5 pieces. On character 2, compare hands to your photo, check shoulder and hip tilts differ, match shadows to the light arrow, read 300 DPI, and test the PNG on black. Pass with 5 clean pieces.",
+      "figure": 5,
+      "because": "Without checking pose, hands, light and exports on character 2, your portfolio holds only one proven figure.",
+      "title": "Pose, shade and export character two",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 30
+       },
+       {
+        "need": 2,
+        "share": 15
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     },
+     {
+      "what": "Q4",
+      "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+      "title": "Complete and review six-piece portfolio",
+      "covers": []
+     },
+     {
+      "what": "M12",
+      "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+      "title": "Complete and review six-piece portfolio",
+      "covers": [
+       {
+        "need": 3,
+        "share": 55
+       },
+       {
+        "need": 2,
+        "share": 20
+       },
+       {
+        "need": 8,
+        "share": 15
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 54841,
+   "usd": 0.104928,
+   "tokensIn": 5782,
+   "tokensOut": 12834,
+   "error": "",
+   "notes": [
+    "M7: Colour is left out of the proof even though light, shadow and colour share 40 percent.",
+    "M8: No clear pass bar for hands, pose or shadows, and colour is never checked.",
+    "M9: Artist criteria are unnamed, the review is not budgeted from your $300, and reply time breaks one sitting.",
+    "M10: Skips shading and line checks on prop 2, and skips stray-pixel checks on PNG exports.",
+    "M11: No clear pass bar on character 2, and nobody outside views pieces 4 or 5.",
+    "M12: Too much work for 32 hours, and portfolio layout gets hours with nothing shown in proof.",
+    "No month checks colour choices, even though light, shadow and colour carry 15 percent of the goal.",
+    "Portfolio layout gets 15 percent of month 12's hours, yet no month builds a layout sheet and the final proof never checks one.",
+    "Month 12 packs a full second two-point room, portfolio layout, final exports and an outside artist review into 32 hours, the same time month 9 spent on one room.",
+    "The working artist reviews in months 9 and 12 are never booked or budgeted from your $300.",
+    "No month sets aside time after month 9 to fix mistakes the working artist finds on your first three pieces.",
+    "M7 written again",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again",
+    "Q4 written again",
+    "M12 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 7,
+      "hours": "32 hours is plenty for one prop; take wrist breaks at 90 minutes.",
+      "unshown": "Colour choices from need 2 never appear in the result or proof.",
+      "before": "",
+      "breaks": "Colour is left out of the proof even though light, shadow and colour share 40 percent."
+     },
+     {
+      "no": 8,
+      "hours": "29 hours fits one imagined posed character with hand photos and shading.",
+      "unshown": "Proof says pass with 2 finished pieces but sets no pass bar for pose, hands or colour.",
+      "before": "M7 proved prop 1; new is 1 imagined posed character with hands and pose.",
+      "breaks": "No clear pass bar for hands, pose or shadows, and colour is never checked."
+     },
+     {
+      "no": 9,
+      "hours": "32 hours is tight for your first two-point room plus finding a working artist.",
+      "unshown": "Proof names no criteria for clean, and the artist review takes days outside one sitting.",
+      "before": "M7 and M8 proved prop 1 and character 1; new is room 1 and the artist check.",
+      "breaks": "Artist criteria are unnamed, the review is not budgeted from your $300, and reply time breaks one sitting."
+     },
+     {
+      "no": 10,
+      "hours": "31 hours covers prop 2 and exports easily; test Krita on your slow laptop early.",
+      "unshown": "Prop 2 gets no light, colour or line-gap check; PNG check misses stray pixels and print size.",
+      "before": "M7 to M9 proved 3 pieces; new is prop 2 and 300 DPI PNG exports.",
+      "breaks": "Skips shading and line checks on prop 2, and skips stray-pixel checks on PNG exports."
+     },
+     {
+      "no": 11,
+      "hours": "29 hours fits character 2 plus re-checking exports on all 5 pieces.",
+      "unshown": "Pass with 5 clean pieces sets no bar for hands, shoulder-hip tilts, colour or edge halos.",
+      "before": "M7 to M10 proved 4 pieces and exports; new is character 2 with shoulder-hip tilts.",
+      "breaks": "No clear pass bar on character 2, and nobody outside views pieces 4 or 5."
+     },
+     {
+      "no": 12,
+      "hours": "32 hours is too packed for room 2, portfolio layout, exports and the artist review.",
+      "unshown": "Covers gives 15 percent to portfolio layout, yet the proof checks no layout or gallery sheet.",
+      "before": "M7 to M11 proved 5 pieces; new is room 2, portfolio layout and final review.",
+      "breaks": "Too much work for 32 hours, and portfolio layout gets hours with nothing shown in proof."
+     }
+    ],
+    "whole": [
+     "No month checks colour choices, even though light, shadow and colour carry 15 percent of the goal.",
+     "Portfolio layout gets 15 percent of month 12's hours, yet no month builds a layout sheet and the final proof never checks one.",
+     "Month 12 packs a full second two-point room, portfolio layout, final exports and an outside artist review into 32 hours, the same time month 9 spent on one room.",
+     "The working artist reviews in months 9 and 12 are never booked or budgeted from your $300.",
+     "No month sets aside time after month 9 to fix mistakes the working artist finds on your first three pieces."
+    ],
+    "changes": [
+     {
+      "what": "M7",
+      "result": "You have 1 shaded, coloured prop with closed lines, matched in light arrow and shadow values to a lit photo.",
+      "proof": "In one 90-minute Procreate sitting with a wrist break, place your prop beside a lit photo, draw the light arrow, zoom to 200 percent. Pass with 1 prop showing matching dark sides, distinct lit colour and 0 open gaps.",
+      "figure": 1,
+      "because": "Without matching shadow values and colour to a real photo now, next month's character shading turns muddy and guessed.",
+      "title": "Shade and colour one clean prop",
+      "covers": [
+       {
+        "need": 2,
+        "share": 40
+       },
+       {
+        "need": 5,
+        "share": 35
+       },
+       {
+        "need": 6,
+        "share": 25
+       }
+      ]
+     },
+     {
+      "what": "M8",
+      "result": "You have 2 shaded, coloured pieces: your prop plus 1 imagined posed character with hands matched to your own hand photo.",
+      "proof": "In one 90-minute sitting with a break, check both pieces beside your gesture sketch and hand photo. Trace the curved spine, finger joints, lit colour and light arrow. Pass with 2 pieces and 0 mitten hands.",
+      "figure": 2,
+      "because": "Without passing clear checks for joints, spine curve and shadows now, you keep drawing stiff bodies and mitten hands.",
+      "title": "Draw and shade one imagined character",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 35
+       },
+       {
+        "need": 2,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "what": "Q3",
+      "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+      "proof": "In one sitting, trace red lines on the room to both vanishing points and read notes from your working artist booked within your $300 budget. Pass when room lines meet both points and at least 2 of 3 pass.",
+      "figure": 3,
+      "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+      "title": "Finish and review three shaded pieces",
+      "covers": []
+     },
+     {
+      "what": "M9",
+      "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+      "proof": "In one sitting, trace red lines on the room to both vanishing points and read notes from your working artist booked within your $300 budget. Pass when room lines meet both points and at least 2 of 3 pass.",
+      "figure": 3,
+      "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+      "title": "Build and check one two-point room",
+      "covers": [
+       {
+        "need": 3,
+        "share": 55
+       },
+       {
+        "need": 2,
+        "share": 25
+       },
+       {
+        "need": 6,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "what": "M10",
+      "result": "You have 4 shaded, coloured pieces exported at 300 DPI as clean transparent PNGs inside a draft portfolio sheet.",
+      "proof": "In one sitting with breaks, open all 4 exports and the draft sheet in Procreate and Krita. Check prop 2's light arrow, 300 DPI size and PNGs on black. Pass with 0 white halos and 0 stray pixels.",
+      "figure": 4,
+      "because": "Without testing 300 DPI files, transparent PNG edges and your portfolio sheet now, export errors and messy layout stall December.",
+      "title": "Finish prop two, exports and layout",
+      "covers": [
+       {
+        "need": 7,
+        "share": 30
+       },
+       {
+        "need": 5,
+        "share": 30
+       },
+       {
+        "need": 2,
+        "share": 20
+       },
+       {
+        "need": 8,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "what": "M11",
+      "result": "You have 5 shaded, coloured, exported pieces: 2 props, 1 room and 2 posed characters with hands matched to photos.",
+      "proof": "In one sitting with breaks, open all 5 exports. On character 2, check finger joints, shoulder and hip tilts, light arrow, 300 DPI and PNG on black. Pass with 5 clean pieces, 0 halos and 0 mitten hands.",
+      "figure": 5,
+      "because": "Without checking character 2 for pose tilt, hands, light and clean exports, your portfolio relies on only one proven figure.",
+      "title": "Pose, shade and export character two",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 30
+       },
+       {
+        "need": 2,
+        "share": 15
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     },
+     {
+      "what": "Q4",
+      "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+      "title": "Complete and review six-piece portfolio",
+      "covers": []
+     },
+     {
+      "what": "M12",
+      "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+      "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+      "figure": 6,
+      "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+      "title": "Complete and review six-piece portfolio",
+      "covers": [
+       {
+        "need": 3,
+        "share": 65
+       },
+       {
+        "need": 2,
+        "share": 25
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "call": "PLAN",
+   "ms": 36054,
+   "usd": 0.0879465,
+   "tokensIn": 5806,
+   "tokensOut": 10565,
+   "error": "",
+   "notes": [
+    "M8: You could pass with flat colour and a stiff pose, since the pass sign checks only 0 mitten hands.",
+    "M9: Artist criteria are unnamed, so the room can fail perspective, line or light and Q3 still passes.",
+    "M10: Proof skips prop 2's shading and gives no pass sign for the draft portfolio sheet layout.",
+    "M11: Proof omits your hand photo and character 2's shadow values, so flat shading can pass.",
+    "Months 8, 10 and 11 leave shadow values, hand photos or pose checks out of their pass signs, letting flat or stiff work through before December.",
+    "Quarter 3 and month 9 ask for a working artist review without naming line, hands, perspective and light, so mid-year feedback can miss what December tests.",
+    "Month 10 starts a draft portfolio sheet with no pass sign, and neither month 11 nor month 12 finishes or checks the final layout.",
+    "Month 12 packs a full second two-point room, shading, exports and the final artist review into 32 hours with no spare time for fixes if two pieces fail.",
+    "M8 written again",
+    "Q3 written again",
+    "M9 written again",
+    "M10 written again",
+    "M11 written again"
+   ],
+   "raw": {
+    "months": [
+     {
+      "no": 7,
+      "hours": "1 shaded prop matched to a lit photo fits 32 hours, including breaks for your sore wrist.",
+      "unshown": "",
+      "before": "",
+      "breaks": ""
+     },
+     {
+      "no": 8,
+      "hours": "1 imagined posed character with real hands and shading fits 29 hours, with wrist breaks.",
+      "unshown": "Shading dark sides on the character; the proof names lit colour and light arrow, not shadows.",
+      "before": "Month 7 proved the prop; new is 1 imagined posed character with hands matched to your photo.",
+      "breaks": "You could pass with flat colour and a stiff pose, since the pass sign checks only 0 mitten hands."
+     },
+     {
+      "no": 9,
+      "hours": "Learning two-point rooms from scratch plus shading and artist notes is tight in 32 hours, but doable for one room.",
+      "unshown": "Shading, line quality and which checks the artist marks; 2 of 3 pass lets the room fail.",
+      "before": "Months 7 and 8 proved prop 1 and character 1; new is the two-point room and artist review.",
+      "breaks": "Artist criteria are unnamed, so the room can fail perspective, line or light and Q3 still passes."
+     },
+     {
+      "no": 10,
+      "hours": "Prop 2, 300 DPI transparent exports and a draft portfolio sheet fit 31 hours, even on a slow laptop.",
+      "unshown": "Prop 2's dark sides and closed lines, plus whether the draft portfolio sheet is cleanly laid out.",
+      "before": "Months 7 to 9 proved pieces 1 to 3; new is prop 2, exports and draft sheet.",
+      "breaks": "Proof skips prop 2's shading and gives no pass sign for the draft portfolio sheet layout."
+     },
+     {
+      "no": 11,
+      "hours": "1 second posed character with hands, shading and 300 DPI export fits 29 hours with wrist breaks.",
+      "unshown": "Comparing hands to your photo and checking dark sides against the light arrow on character 2.",
+      "before": "Month 8 proved character 1 and month 10 proved exports; new is a second posed character with tilted shoulders.",
+      "breaks": "Proof omits your hand photo and character 2's shadow values, so flat shading can pass."
+     },
+     {
+      "no": 12,
+      "hours": "1 new two-point room, final shading, exports and artist review pack tightly into 32 hours, leaving no fix time.",
+      "unshown": "",
+      "before": "Months 7 to 11 proved 5 pieces and exports; new is room 2 and final artist sign-off.",
+      "breaks": ""
+     }
+    ],
+    "whole": [
+     "Months 8, 10 and 11 leave shadow values, hand photos or pose checks out of their pass signs, letting flat or stiff work through before December.",
+     "Quarter 3 and month 9 ask for a working artist review without naming line, hands, perspective and light, so mid-year feedback can miss what December tests.",
+     "Month 10 starts a draft portfolio sheet with no pass sign, and neither month 11 nor month 12 finishes or checks the final layout.",
+     "Month 12 packs a full second two-point room, shading, exports and the final artist review into 32 hours with no spare time for fixes if two pieces fail."
+    ],
+    "changes": [
+     {
+      "what": "M8",
+      "result": "You have 2 shaded, coloured pieces: your prop plus 1 imagined posed character with hands matched to your own hand photo.",
+      "proof": "In one 90-minute sitting with a break, put character 1 beside your gesture sketch and hand photo. Check curved spine, finger joints, matching dark sides and lit colour against the light arrow. Pass with 2 shaded pieces, 0 mitten hands.",
+      "figure": 2,
+      "because": "Without checking spine curve, joints and dark sides now, you repeat stiff poses, mitten hands and flat shading.",
+      "title": "Draw and shade one imagined character",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 35
+       },
+       {
+        "need": 2,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "what": "Q3",
+      "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+      "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+      "figure": 3,
+      "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+      "title": "Finish and review three shaded pieces",
+      "covers": []
+     },
+     {
+      "what": "M9",
+      "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+      "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+      "figure": 3,
+      "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+      "title": "Build and check one two-point room",
+      "covers": [
+       {
+        "need": 3,
+        "share": 55
+       },
+       {
+        "need": 2,
+        "share": 25
+       },
+       {
+        "need": 6,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "what": "M10",
+      "result": "You have 4 shaded, coloured pieces exported at 300 DPI as clean transparent PNGs inside a neat draft portfolio sheet.",
+      "proof": "In one sitting with breaks, open all 4 exports and the draft sheet in Procreate and Krita. Check prop 2's dark sides and closed lines, 300 DPI, PNGs on black, and readable labels. Pass with 0 halos, 0 stray pixels.",
+      "figure": 4,
+      "because": "Without checking prop 2's shadows, 300 DPI files, PNG edges and readable labels now, messy files and layout stall December.",
+      "title": "Finish prop two, exports and layout",
+      "covers": [
+       {
+        "need": 7,
+        "share": 30
+       },
+       {
+        "need": 5,
+        "share": 30
+       },
+       {
+        "need": 2,
+        "share": 20
+       },
+       {
+        "need": 8,
+        "share": 20
+       }
+      ]
+     },
+     {
+      "what": "M11",
+      "result": "You have 5 shaded, coloured, exported pieces: 2 props, 1 room and 2 posed characters with hands matched to photos.",
+      "proof": "In one sitting with breaks, open all 5 exports beside character 2's hand photo. Check finger joints, shoulder and hip tilts, matching dark sides against the light arrow, 300 DPI and PNG on black. Pass with 0 halos, 0 mittens.",
+      "figure": 5,
+      "because": "Without checking character 2's hand photo, tilt, shadow values and clean exports, your portfolio relies on one proven figure.",
+      "title": "Pose, shade and export character two",
+      "covers": [
+       {
+        "need": 1,
+        "share": 45
+       },
+       {
+        "need": 4,
+        "share": 30
+       },
+       {
+        "need": 2,
+        "share": 15
+       },
+       {
+        "need": 7,
+        "share": 10
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "input": {
+  "slot": 0,
+  "words": "I want to become a working 2D artist this year, doing characters, props and backgrounds for games, apps and print. By the end of the year I want a portfolio good enough that someone would hire me as a junior or pay me for a commission.",
+  "reason": "I've worked in a pharmacy for eight years and drawing is the only thing I lose track of time doing. I want at least part of my income to come from it before I turn 35.",
+  "level": "Beginner. I can copy a cartoon character from a reference and it looks close, but when I draw from my head the body goes stiff and the hands are mittens. I did a six-week beginner drawing course two years ago and know one-point perspective, but I get lost with two-point and anything with a room in it. I've finished about five digital pieces, all flat colour. I stop at shading because I don't know where the light goes, and I've never drawn a full background or been paid.",
+  "limits": "Third-hand iPad with a first-generation Pencil and Procreate, plus an old laptop that runs Krita but is slow with big files. About $300 for the whole year for courses, books or software. My right wrist gets sore after about 90 minutes of drawing, so I need breaks. Weeknights only after 8 pm once my daughter is asleep, and Saturday mornings while she is at swimming and her nan's.",
+  "hoursPerWeek": 8,
+  "daysPerWeek": 4,
+  "weekdays": [
+   1,
+   3,
+   4,
+   6
+  ],
+  "times": {
+   "1": 90,
+   "3": 90,
+   "4": 90,
+   "6": 210
+  },
+  "answers": [],
+  "from": "2027-07-01",
+  "year": 2027
+ },
+ "frame": {
+  "kind": "SKILL",
+  "theme": "Arts and music",
+  "name": "2D artist portfolio",
+  "activity": "",
+  "result": "A finished 6-piece 2D portfolio of characters, props and two-point backgrounds with full shading, exported for games, apps and print, ready to show for commissions.",
+  "because": "You build a real path from the pharmacy toward earning part of your income from drawing before you turn 35.",
+  "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+  "unit": "shaded portfolio pieces",
+  "startFigure": 0,
+  "yearFigure": 6,
+  "hardPart": "You keep copying flat references and stopping before shading, rooms and hands, instead of pushing awkward drawings from your head all the way through light and space.",
+  "changed": "Two hundred and ten hours from a beginner start will not make you a hireable junior artist yet, so this year ends with a 6-piece shaded portfolio ready for commissions rather than a job or paid work.",
+  "material": [
+   {
+    "name": "Two posed cartoon characters with hands",
+    "known": false
+   },
+   {
+    "name": "Two shaded game or app props",
+    "known": false
+   },
+   {
+    "name": "Two two-point perspective room backgrounds",
+    "known": false
+   },
+   {
+    "name": "Working artist for your end-of-year review",
+    "known": false
+   },
+   {
+    "name": "Export settings for print and transparent PNGs",
+    "known": true
+   }
+  ],
+  "watch": [
+   "Being hired as a junior 2D artist",
+   "Getting paid for your first commission",
+   "Earning part of your income from art before 35"
+  ],
+  "limits": [
+   "Third-hand iPad with first-generation Pencil and Procreate, plus a slow laptop running Krita",
+   "$300 budget for the whole year for courses, books or software",
+   "Right wrist gets sore after 90 minutes of drawing, so you need breaks",
+   "Weeknights only after 8 pm once your daughter is asleep, and Saturday mornings",
+   "8 hours a week across Monday, Wednesday, Thursday (90 min each) and Saturday (210 min) from 2027-07-01 to 2027-12-31"
+  ],
+  "needs": [
+   {
+    "name": "Characters from imagination",
+    "weight": 20,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Light, shadow and colour",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Two-point perspective backgrounds",
+    "weight": 15,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Anatomy and expressive hands",
+    "weight": 12,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Props in clean shapes",
+    "weight": 10,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Line quality and digital finish",
+    "weight": 8,
+    "have": "PART",
+    "out": ""
+   },
+   {
+    "name": "Print, game and app files",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Portfolio layout and presentation",
+    "weight": 6,
+    "have": "NO",
+    "out": ""
+   },
+   {
+    "name": "Client brief and revisions",
+    "weight": 4,
+    "have": "NO",
+    "out": "210 hours leave room for drawing craft, not mock client jobs."
+   },
+   {
+    "name": "Pricing and commission terms",
+    "weight": 4,
+    "have": "NO",
+    "out": "Too light compared to shading, hands and backgrounds in 210 hours."
+   }
+  ]
+ },
+ "months": [
+  {
+   "from": "2027-07-01",
+   "to": "2027-07-31",
+   "no": 7,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-08-01",
+   "to": "2027-08-31",
+   "no": 8,
+   "quarter": 3,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-09-01",
+   "to": "2027-09-30",
+   "no": 9,
+   "quarter": 3,
+   "closes": "QUARTER"
+  },
+  {
+   "from": "2027-10-01",
+   "to": "2027-10-31",
+   "no": 10,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-11-01",
+   "to": "2027-11-30",
+   "no": 11,
+   "quarter": 4,
+   "closes": "MONTH"
+  },
+  {
+   "from": "2027-12-01",
+   "to": "2027-12-31",
+   "no": 12,
+   "quarter": 4,
+   "closes": "YEAR"
+  }
+ ],
+ "year": {
+  "quarters": [
+   {
+    "quarter": 3,
+    "title": "Finish and review three shaded pieces",
+    "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+    "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+    "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+    "figure": 3
+   },
+   {
+    "quarter": 4,
+    "title": "Complete and review six-piece portfolio",
+    "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+    "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+    "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+    "figure": 6
+   }
+  ],
+  "months": [
+   {
+    "no": 7,
+    "title": "Shade and colour one clean prop",
+    "result": "You have 1 shaded, coloured prop with closed lines, matched in light arrow and shadow values to a lit photo.",
+    "proof": "In one 90-minute Procreate sitting with a wrist break, place your prop beside a lit photo, draw the light arrow, zoom to 200 percent. Pass with 1 prop showing matching dark sides, distinct lit colour and 0 open gaps.",
+    "because": "Without matching shadow values and colour to a real photo now, next month's character shading turns muddy and guessed.",
+    "figure": 1,
+    "covers": [
+     {
+      "need": 2,
+      "share": 40
+     },
+     {
+      "need": 5,
+      "share": 35
+     },
+     {
+      "need": 6,
+      "share": 25
+     }
+    ]
+   },
+   {
+    "no": 8,
+    "title": "Draw and shade one imagined character",
+    "result": "You have 2 shaded, coloured pieces: your prop plus 1 imagined posed character with hands matched to your own hand photo.",
+    "proof": "In one 90-minute sitting with a break, put character 1 beside your gesture sketch and hand photo. Check curved spine, finger joints, matching dark sides and lit colour against the light arrow. Pass with 2 shaded pieces, 0 mitten hands.",
+    "because": "Without checking spine curve, joints and dark sides now, you repeat stiff poses, mitten hands and flat shading.",
+    "figure": 2,
+    "covers": [
+     {
+      "need": 1,
+      "share": 45
+     },
+     {
+      "need": 4,
+      "share": 35
+     },
+     {
+      "need": 2,
+      "share": 20
+     }
+    ]
+   },
+   {
+    "no": 9,
+    "title": "Build and check one two-point room",
+    "result": "You have 3 shaded, coloured pieces checked by a working artist: 1 prop, 1 imagined character and 1 two-point room.",
+    "proof": "In one sitting, trace red lines to both vanishing points, check dark sides and gaps, and read your working artist's notes (within $300) on line, hands, perspective and light. Pass when lines meet both points and 2 of 3 pass.",
+    "because": "Without an artist check on line, hands, perspective and light now, you spend Q4 repeating hidden mistakes across three more pieces.",
+    "figure": 3,
+    "covers": [
+     {
+      "need": 3,
+      "share": 55
+     },
+     {
+      "need": 2,
+      "share": 25
+     },
+     {
+      "need": 6,
+      "share": 20
+     }
+    ]
+   },
+   {
+    "no": 10,
+    "title": "Finish prop two, exports and layout",
+    "result": "You have 4 shaded, coloured pieces exported at 300 DPI as clean transparent PNGs inside a neat draft portfolio sheet.",
+    "proof": "In one sitting with breaks, open all 4 exports and the draft sheet in Procreate and Krita. Check prop 2's dark sides and closed lines, 300 DPI, PNGs on black, and readable labels. Pass with 0 halos, 0 stray pixels.",
+    "because": "Without checking prop 2's shadows, 300 DPI files, PNG edges and readable labels now, messy files and layout stall December.",
+    "figure": 4,
+    "covers": [
+     {
+      "need": 7,
+      "share": 30
+     },
+     {
+      "need": 5,
+      "share": 30
+     },
+     {
+      "need": 2,
+      "share": 20
+     },
+     {
+      "need": 8,
+      "share": 20
+     }
+    ]
+   },
+   {
+    "no": 11,
+    "title": "Pose, shade and export character two",
+    "result": "You have 5 shaded, coloured, exported pieces: 2 props, 1 room and 2 posed characters with hands matched to photos.",
+    "proof": "In one sitting with breaks, open all 5 exports beside character 2's hand photo. Check finger joints, shoulder and hip tilts, matching dark sides against the light arrow, 300 DPI and PNG on black. Pass with 0 halos, 0 mittens.",
+    "because": "Without checking character 2's hand photo, tilt, shadow values and clean exports, your portfolio relies on one proven figure.",
+    "figure": 5,
+    "covers": [
+     {
+      "need": 1,
+      "share": 45
+     },
+     {
+      "need": 4,
+      "share": 30
+     },
+     {
+      "need": 2,
+      "share": 15
+     },
+     {
+      "need": 7,
+      "share": 10
+     }
+    ]
+   },
+   {
+    "no": 12,
+    "title": "Complete and review six-piece portfolio",
+    "result": "You have a finished 6-piece shaded 2D portfolio exported for print and apps, checked clean by a working artist.",
+    "proof": "Open your 6 finished portfolio pieces in one sitting: 2 posed characters with real hands, 2 props and 2 two-point room backgrounds, all shaded from one light source, exported at 300 DPI and as transparent PNGs. Pass when a working artist marks at least 5 of 6 clean for line, hands, perspective and light.",
+    "because": "Without 6 shaded, exported pieces marked clean by a working artist, studios and clients have no proof you can finish paid work.",
+    "figure": 6,
+    "covers": [
+     {
+      "need": 3,
+      "share": 65
+     },
+     {
+      "need": 2,
+      "share": 25
+     },
+     {
+      "need": 7,
+      "share": 10
+     }
+    ]
+   }
+  ]
+ }
+}

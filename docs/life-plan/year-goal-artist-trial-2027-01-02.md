@@ -43,3 +43,46 @@ Seen after a failed month (weaker evidence, see above):
   taught in a step only = S 30 days from its last use; never taught = known before (reader says) or 10 %.
 - Two examiners who see only what she did also mark the exam by hand, as a check on the formula.
 - Pass 60, hireable 75. It is an estimate: nobody drew anything.
+
+# Second run, the same artist, after the fixes (2027-01-02, system at 5e2d53b)
+
+The same person and the same exam, which the system never saw. She is not an unseen person any more: the fixes answer faults found on her.
+
+| | First run | Second run |
+|---|---|---|
+| Two examiners, of 100 | 29.5 and 28.5 (21-38) | 37.5 and 38.25 (29-45) |
+| The formula, of 100 | 22 (19-28) | 26 (23-33) |
+| of it knowledge, of 30 | 8.3 | 12.1 |
+| of it practical, of 70 | 13.8 | 14.2 |
+| Share of the possible gain (formula, 13 to 45) | 28 % | 42 % |
+| Coverage: practical marks whose skill got 3 h or more | 53 % | 83 % |
+| the same with 10 h or more | 43 % | 43 and 53 % |
+| Coverage: exam questions taught (partly = half) | 22 % | 40 % |
+| Months an expert would sign | 3 and 2 of 6 | 3 and 3 of 6 |
+| Steps that fit her | 28 and 26 of 32 | 24 and 25 of 33 |
+| Steps false or unsafe | 0 and 0 | 0 and 2 |
+| Hours: practice + revision | 210 + 4 | 210 + 6 |
+
+Pass 60, hireable 75: not passed. Months: July and August passed, September, October and November not.
+Coverage was added after the first run; its 3 h line was chosen when both results were known, so 10 h stands beside it.
+
+## Why the two can't be set side by side exactly
+- This time whoever played her was told that the days after the six written steps train the month's remaining parts. The first time they weren't.
+- Her day times are now given to the planner (Mon, Wed, Thu 90 min, Sat 210 min).
+- One trial, estimated marks, nobody drew anything. The examiners' ranges overlap.
+
+## Better
+Every part named has its months; the last test opens six pieces; a failed part is repaired while new work goes on; characters and hands start in month two; breaks are written in; $300 goes to an artist's critique.
+
+## Still wrong, none fixed
+1. Hours spread thinner: more skills are touched, few get enough to hold. The practical mark hardly moved.
+2. Composition, lettering and layout, and client briefs get no hours. Composition isn't even on the list of what it takes, so nobody is told. Client work and pricing are left out with a reason both readers call false: an evening or two would do.
+3. A step is sent back by the check and not replaced, and the ones that lean on it stay. November's long Saturday (first drawing of character two) was refused three times; the next step repairs a drawing that doesn't exist. December's long Saturday went the same way. 5 of 6 and 4 of 6 steps were left, a 90 minute step on a 210 minute day.
+4. Steps fit her less well: eight or nine of 33 lean on something not yet made, or ask too much of one evening.
+5. Order inside a month: furniture before the room (September); ink before the shape is carved (December).
+6. Her sore wrist is reported each month and the long Saturday is never cut.
+7. The critique is needed in four months and never booked, priced or divided.
+8. A wrong explanation of an inside corner (September, method); three tones on each finger link (October), which went muddy.
+9. Six pieces, all kept: the trade asks for 8-12 and a choice among them.
+
+API: US$2.43 this run; US$18.45 of 18.80 in all.
